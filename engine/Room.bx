@@ -1,0 +1,26 @@
+/**
+ * A room. An area file may name a class extending this one to override
+ * the hooks, which the game calls on the game thread.
+ */
+class {
+
+	function init( data ) {
+		this.id = arguments.data.id
+		this.name = arguments.data.name
+		this.area = arguments.data.area
+		this.description = arguments.data.description
+		this.exits = arguments.data.exits
+		this.occupants = []
+		return this
+	}
+
+	function onEnter( sess ) {
+	}
+
+	function onLeave( sess ) {
+	}
+
+	function onTick() {
+	}
+
+}

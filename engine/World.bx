@@ -1,0 +1,88 @@
+/**
+ * Every room, by its global id ("area:room"), loaded from one directory
+ * per area. Any problem in an area file stops the boot.
+ */
+class {
+
+	static {
+		DIRECTIONS = [ "north", "east", "south", "west", "up", "down" ]
+	}
+
+	function init() {
+		variables.roomsById = [:]
+		return this
+	}
+
+	function load( areasDir, classRoot = "areas" ) {
+		for ( var areaDir in directoryList( arguments.areasDir, false, "name" ).sort( "text" ) ) {
+			var areaFile = arguments.areasDir & "/" & areaDir & "/area.json"
+			if ( fileExists( areaFile ) ) {
+				loadArea( areaFile, arguments.classRoot & "." & areaDir )
+			}
+		}
+		for ( var roomId in variables.roomsById ) {
+			var room = variables.roomsById[ roomId ]
+			for ( var direction in room.exits ) {
+				if ( !variables.roomsById.keyExists( room.exits[ direction ] ) ) {
+					bad( "#roomId# has an exit #direction# to #room.exits[ direction ]#, which does not exist" )
+				}
+			}
+		}
+		return this
+	}
+
+	function loadArea( areaFile, classPath ) {
+		var area = ""
+		try {
+			area = jsonDeserialize( fileRead( arguments.areaFile ) )
+		} catch ( any e ) {
+			bad( "#arguments.areaFile# is not valid JSON: #e.message#" )
+		}
+		for ( var roomData in area.rooms ) {
+			var roomId = area.id & ":" & roomData.id
+			if ( variables.roomsById.keyExists( roomId ) ) {
+				bad( "duplicate room id #roomId# in #arguments.areaFile#" )
+			}
+			var exits = [:]
+			for ( var direction in static.DIRECTIONS ) {
+				if ( roomData.exits.keyExists( direction ) ) {
+					var target = roomData.exits[ direction ]
+					exits[ direction ] = target.find( ":" ) ? target : area.id & ":" & target
+				}
+			}
+			for ( var direction in roomData.exits ) {
+				if ( !static.DIRECTIONS.findNoCase( direction ) ) {
+					bad( "#roomId# has an exit in an unknown direction: #direction#" )
+				}
+			}
+			var data = { id: roomId, name: roomData.name, area: area.name, description: roomData.description, exits: exits }
+			var className = roomData.class ?: ""
+			if ( len( className ) ) {
+				try {
+					variables.roomsById[ roomId ] = createObject( "class", arguments.classPath & "." & className ).init( data )
+				} catch ( any e ) {
+					bad( "#roomId# names class #className#, which did not load: #e.message#" )
+				}
+			} else {
+				variables.roomsById[ roomId ] = new Room( data )
+			}
+		}
+	}
+
+	function bad( message ) {
+		throw( type = "Mud.BadArea", message = arguments.message )
+	}
+
+	function hasRoom( id ) {
+		return variables.roomsById.keyExists( arguments.id )
+	}
+
+	function getRoom( id ) {
+		return variables.roomsById[ arguments.id ] ?: javacast( "null", "" )
+	}
+
+	function rooms() {
+		return variables.roomsById.valueArray()
+	}
+
+}

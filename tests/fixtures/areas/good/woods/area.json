@@ -1,0 +1,8 @@
+{
+	"id": "woods",
+	"name": "Test Woods",
+	"start": "edge",
+	"rooms": [
+		{ "id": "edge", "name": "Edge of the Woods", "description": "Trees begin here.", "exits": { "west": "town:plaza" } }
+	]
+}

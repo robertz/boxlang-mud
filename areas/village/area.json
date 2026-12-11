@@ -1,0 +1,56 @@
+{
+	"id": "village",
+	"name": "The Village",
+	"start": "square",
+	"rooms": [
+		{
+			"id": "square",
+			"name": "Village Square",
+			"description": "Worn cobbles spread out around an old stone fountain, its basin green with moss. Shuttered houses lean in on every side. The inn's sign creaks to the north, a forge glows to the east, and the temple's doors stand open to the west. A muddy lane runs south.",
+			"exits": { "north": "inn", "east": "smithy", "west": "temple", "south": "lane" },
+			"class": "Fountain"
+		},
+		{
+			"id": "inn",
+			"name": "The Leaning Stag",
+			"description": "Smoke and the smell of stew hang under low black beams. A long table fills the room, scarred by years of knives and tankards, and a fire snaps in a hearth big enough to stand in. A narrow stair climbs to the loft, and the door south opens onto the square.",
+			"exits": { "south": "square", "up": "loft" }
+		},
+		{
+			"id": "loft",
+			"name": "The Loft",
+			"description": "Straw pallets line the floor beneath the slope of the roof, each with a folded blanket that has seen better winters. A small round window looks down on the square. The stair leads back down to the common room.",
+			"exits": { "down": "inn" }
+		},
+		{
+			"id": "smithy",
+			"name": "The Smithy",
+			"description": "Heat rolls off the forge in waves. Hammers, tongs and half-finished blades hang from every post, and the anvil in the middle of the floor is polished bright by use. The square lies back to the west.",
+			"exits": { "west": "square" }
+		},
+		{
+			"id": "temple",
+			"name": "The Temple",
+			"description": "Cool, still air and the scent of old incense. Candles gutter before a plain stone altar, and the flagstones in front of it are worn into two shallow hollows by generations of knees. The doors east lead out to the square.",
+			"exits": { "east": "square" }
+		},
+		{
+			"id": "lane",
+			"name": "Muddy Lane",
+			"description": "Cart ruts full of brown water run between leaning fences. Chickens scatter out of your way. The square is north, a stable stands open to the east, and the lane carries on south towards the village gate.",
+			"exits": { "north": "square", "east": "stable", "south": "gate" }
+		},
+		{
+			"id": "stable",
+			"name": "The Stable",
+			"description": "Warm, dim, and thick with the smell of hay and horse. A grey mare watches you over the door of her stall, unimpressed. Tack hangs along one wall, and the lane is back to the west.",
+			"exits": { "west": "lane" }
+		},
+		{
+			"id": "gate",
+			"name": "The Village Gate",
+			"description": "Two heavy timber doors stand in a palisade of sharpened logs, barred from the inside with a beam as thick as your leg. Through the gaps you can see a road winding off into dark hills. Whatever is out there, the gate is shut for now. The lane leads back north.",
+			"exits": { "north": "lane" }
+		}
+	]
+}

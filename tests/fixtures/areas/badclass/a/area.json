@@ -1,0 +1,1 @@
+{ "id": "a", "name": "A", "start": "x", "rooms": [ { "id": "x", "name": "X", "description": "x", "exits": {}, "class": "Missing" } ] }

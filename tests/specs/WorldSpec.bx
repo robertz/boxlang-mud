@@ -1,0 +1,90 @@
+
+class extends="testbox.system.BaseSpec" {
+
+	function fixture( name ) {
+		return new engine.World().load( expandPath( "/tests/fixtures/areas/" & name ), "tests.fixtures.areas." & name )
+	}
+
+	function run() {
+		describe( "World.load()", function() {
+
+			it( "loads every area and gives rooms global ids", function() {
+				var world = fixture( "good" )
+				expect( world.rooms().len() ).toBe( 4 )
+				expect( world.hasRoom( "town:plaza" ) ).toBeTrue()
+				expect( world.hasRoom( "plaza" ) ).toBeFalse()
+				var hall = world.getRoom( "town:hall" )
+				expect( hall.name ).toBe( "The Hall" )
+				expect( hall.area ).toBe( "Test Town" )
+				expect( hall.description ).toBe( "A quiet hall." )
+				expect( hall.occupants ).toBe( [] )
+				expect( isNull( world.getRoom( "town:nope" ) ) ).toBeTrue()
+			} )
+
+			it( "resolves an unprefixed exit to the same area and keeps a prefixed one", function() {
+				var plaza = fixture( "good" ).getRoom( "town:plaza" )
+				expect( plaza.exits.north ).toBe( "town:hall" )
+				expect( plaza.exits.east ).toBe( "woods:edge" )
+			} )
+
+			it( "builds a room from its class when one is named", function() {
+				var world = fixture( "good" )
+				var plaza = world.getRoom( "town:plaza" )
+				expect( isInstanceOf( plaza, "tests.fixtures.areas.good.town.Special" ) ).toBeTrue()
+				expect( plaza.name ).toBe( "The Plaza" )
+				var heard = []
+				plaza.onEnter( { send: ( text ) => heard.append( text ) } )
+				expect( heard ).toBe( [ "Special room says hello." ] )
+				world.getRoom( "town:hall" ).onEnter( { send: ( text ) => heard.append( text ) } )
+				world.getRoom( "town:hall" ).onLeave( {} )
+				world.getRoom( "town:hall" ).onTick()
+				expect( heard.len() ).withContext( "base hooks do nothing" ).toBe( 1 )
+			} )
+
+			it( "refuses a broken area, naming the problem", function() {
+				var cases = [ "dup": "duplicate", "badexit": "nowhere", "baddir": "sideways", "badclass": "Missing", "badjson": "area.json" ]
+				for ( var name in cases ) {
+					var thrown = ""
+					try {
+						fixture( name )
+					} catch ( "Mud.BadArea" e ) {
+						thrown = e.message
+					}
+					expect( thrown ).withContext( name ).toInclude( cases[ name ] )
+				}
+			} )
+
+		} )
+
+		describe( "the village", function() {
+
+			beforeEach( function() {
+				variables.world = new engine.World().load( expandPath( "/areas" ) )
+			} )
+
+			it( "has 8 rooms including the start room, built from the Fountain class", function() {
+				expect( variables.world.rooms().len() ).toBe( 8 )
+				expect( isInstanceOf( variables.world.getRoom( "village:square" ), "areas.village.Fountain" ) ).toBeTrue()
+				var heard = []
+				variables.world.getRoom( "village:square" ).onEnter( { send: ( text ) => heard.append( text ) } )
+				expect( heard ).toBe( [ "The fountain murmurs quietly." ] )
+			} )
+
+			it( "has a way up and a way down, and every exit has a way back", function() {
+				var opposite = { north: "south", south: "north", east: "west", west: "east", up: "down", down: "up" }
+				var directions = {}
+				for ( var room in variables.world.rooms() ) {
+					expect( len( room.description ) ).withContext( room.id ).toBeGT( 40 )
+					for ( var direction in room.exits ) {
+						directions[ direction ] = true
+						var target = variables.world.getRoom( room.exits[ direction ] )
+						expect( target.exits[ opposite[ direction ] ] ?: "" ).withContext( room.id & " " & direction ).toBe( room.id )
+					}
+				}
+				expect( directions.keyExists( "up" ) && directions.keyExists( "down" ) ).toBeTrue()
+			} )
+
+		} )
+	}
+
+}
