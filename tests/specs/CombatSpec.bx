@@ -227,6 +227,18 @@ class extends="testbox.system.BaseSpec" {
 				expect( variables.h.mobsIn( "town:hall" ).len() ).toBe( 2 )
 			} )
 
+			it( "keeps a player in the fight when their target dies and another mob is still on them", function() {
+				variables.h.rolls.push( 2 )
+				variables.h.type( variables.bob, "kill rat" )
+				variables.rats[ 2 ].fighting = variables.bobSess
+				variables.rat.hp = 1
+				variables.h.rolls.push( 20, 4 )
+				variables.h.type( variables.ann, "kill rat" )
+				expect( variables.h.mobsIn( "town:hall" ).len() ).toBe( 1 )
+				expect( variables.bobSess.fighting.id ).toBe( variables.rats[ 2 ].id )
+				expect( isSimpleValue( variables.h.sess( variables.ann ).fighting ) ).toBeTrue()
+			} )
+
 			it( "cannot flee a room with no exits", function() {
 				variables.h.rolls.push( 2 )
 				variables.h.type( variables.bob, "kill rat" )
@@ -299,6 +311,7 @@ class extends="testbox.system.BaseSpec" {
 				expect( variables.bobSess.character.mp ).toBe( 10 )
 				expect( variables.rat.hp ).toBe( 2 )
 				expect( data( variables.bob, "Char.Vitals" ).last() ).toBe( { hp: 7, maxhp: 20, mp: 10, maxmp: 10 } )
+				expect( variables.bobSess.character.hp.getClass().getSimpleName() ).withContext( "hp stays a whole number for the database" ).toBe( "Integer" )
 
 				variables.h.combat.regen()
 				expect( variables.bobSess.character.mp ).withContext( "never past the maximum" ).toBe( 10 )
@@ -338,12 +351,15 @@ class extends="testbox.system.BaseSpec" {
 				h.mud.getWorld().removeMob( h.mobsIn( "town:hall" )[ 1 ] )
 				h.rolls.push( 2 )
 				h.type( bob, "kill rat" )
+				var wolf = h.mobsIn( "woods:edge" )[ 1 ]
+				wolf.hp = 1
 				bob.clear()
 				for ( var i = 1; i <= 12; i++ ) {
 					h.mud.tick()
 				}
 				expect( bob.texts().len() ).withContext( "rounds were fought" ).toBeGT( 0 )
 				expect( h.mobsIn( "town:hall" ).len() ).withContext( "the missing rat came back" ).toBe( 2 )
+				expect( wolf.hp ).withContext( "the idle wolf healed" ).toBeGT( 1 )
 			} )
 
 		} )

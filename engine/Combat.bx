@@ -178,8 +178,8 @@ class {
 
 	/**
 	 * Ends every fight a fighter is in. Call it while the fighter is
-	 * still in its room. A mob left without its target turns on anyone
-	 * else still attacking it.
+	 * still in its room. Whoever was fighting it turns to anyone else
+	 * still fighting them.
 	 */
 	function forget( fighter ) {
 		var fighter = arguments.fighter
@@ -188,6 +188,12 @@ class {
 		for ( var other in room.occupants ) {
 			if ( Combat::same( other.fighting, fighter ) ) {
 				other.fighting = ""
+				for ( var mob in room.mobs ) {
+					if ( Combat::same( mob.fighting, other ) && !Combat::same( mob, fighter ) ) {
+						other.fighting = mob
+						break
+					}
+				}
 			}
 		}
 		for ( var mob in room.mobs ) {
@@ -271,7 +277,7 @@ class {
 	}
 
 	function healed( current, maximum ) {
-		return max( arguments.current, min( arguments.maximum, arguments.current + max( 1, int( arguments.maximum / 10 ) ) ) )
+		return javacast( "int", max( arguments.current, min( arguments.maximum, arguments.current + max( 1, int( arguments.maximum / 10 ) ) ) ) )
 	}
 
 	function respawn() {
