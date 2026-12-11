@@ -1,0 +1,54 @@
+/**
+ * The players table. Called from the database worker thread with plain
+ * structs; never holds or returns live game objects.
+ */
+class {
+
+	function init( required db ) {
+		variables.db = arguments.db
+		return this
+	}
+
+	struct function findByName( required string name ) {
+		var q = variables.db.query(
+			"SELECT id, name, password_hash, room_id, level, hp, max_hp, mp, max_mp FROM players WHERE name = ?",
+			[ arguments.name ]
+		)
+		if ( !q.recordCount ) {
+			return {}
+		}
+		return {
+			id: q.id, name: q.name, passwordHash: q.password_hash, roomId: q.room_id,
+			level: q.level, hp: q.hp, maxHp: q.max_hp, mp: q.mp, maxMp: q.max_mp
+		}
+	}
+
+	numeric function create( required struct player ) {
+		var p = arguments.player
+		try {
+			var result = variables.db.execute(
+				"INSERT INTO players ( name, password_hash, room_id, level, hp, max_hp, mp, max_mp, created_at ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP() )",
+				[ p.name, p.passwordHash, p.roomId, p.level, p.hp, p.maxHp, p.mp, p.maxMp ]
+			)
+			return result.generatedKey
+		} catch ( database e ) {
+			if ( e.message.findNoCase( "Duplicate entry" ) ) {
+				throw( type = "Mud.NameTaken", message = "The name #p.name# is taken" )
+			}
+			rethrow
+		}
+	}
+
+	function save( required struct player ) {
+		var p = arguments.player
+		variables.db.execute(
+			"UPDATE players SET room_id = ?, level = ?, hp = ?, max_hp = ?, mp = ?, max_mp = ? WHERE id = ?",
+			[ p.roomId, p.level, p.hp, p.maxHp, p.mp, p.maxMp, p.id ]
+		)
+	}
+
+	function touchLogin( required numeric id ) {
+		variables.db.execute( "UPDATE players SET last_login_at = UTC_TIMESTAMP() WHERE id = ?", [ arguments.id ] )
+	}
+
+}

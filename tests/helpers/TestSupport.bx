@@ -5,6 +5,7 @@ class {
 	static {
 		TEST_DATABASE = "boxlang_mud_test"
 		CREATED = false
+		MIGRATED = false
 	}
 
 	static function datasource( databaseName = static.TEST_DATABASE ) {
@@ -29,6 +30,15 @@ class {
 			static.CREATED = true
 		}
 		return new Db( TestSupport::datasource() )
+	}
+
+	static function resetDatabase() {
+		var testDb = TestSupport::db()
+		if ( !static.MIGRATED ) {
+			new services.Migrator( testDb, expandPath( "/migrations" ) ).run()
+			static.MIGRATED = true
+		}
+		testDb.execute( "DELETE FROM players" )
 	}
 
 }

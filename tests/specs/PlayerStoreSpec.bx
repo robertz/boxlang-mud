@@ -1,0 +1,52 @@
+import tests.helpers.TestSupport;
+
+class extends="testbox.system.BaseSpec" {
+
+	function newPlayer( name ) {
+		return { name: name, passwordHash: "hash-for-" & name, roomId: "village:square", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10 }
+	}
+
+	function run() {
+		describe( "PlayerStore", function() {
+
+			beforeEach( function() {
+				TestSupport::resetDatabase()
+				variables.store = new services.PlayerStore( TestSupport::db() )
+			} )
+
+			it( "finds a created player by name in any case", function() {
+				var id = variables.store.create( newPlayer( "Bob" ) )
+				expect( id ).toBeGT( 0 )
+				var found = variables.store.findByName( "bOB" )
+				expect( found ).toBe( { id: id, name: "Bob", passwordHash: "hash-for-Bob", roomId: "village:square", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10 } )
+			} )
+
+			it( "returns an empty struct for a name nobody has", function() {
+				expect( variables.store.findByName( "nobody" ) ).toBe( {} )
+			} )
+
+			it( "refuses a second player with the same name", function() {
+				variables.store.create( newPlayer( "Bob" ) )
+				expect( () => variables.store.create( newPlayer( "BOB" ) ) ).toThrow( "Mud.NameTaken" )
+			} )
+
+			it( "saves a player's room and vitals", function() {
+				var id = variables.store.create( newPlayer( "Bob" ) )
+				variables.store.save( { id: id, roomId: "village:inn", level: 2, hp: 7, maxHp: 25, mp: 3, maxMp: 12 } )
+				var found = variables.store.findByName( "Bob" )
+				expect( found.roomId ).toBe( "village:inn" )
+				expect( [ found.level, found.hp, found.maxHp, found.mp, found.maxMp ] ).toBe( [ 2, 7, 25, 3, 12 ] )
+			} )
+
+			it( "records the last login", function() {
+				var id = variables.store.create( newPlayer( "Bob" ) )
+				var db = TestSupport::db()
+				expect( db.query( "SELECT last_login_at FROM players WHERE id = ?", [ id ] ).last_login_at ).toBe( "" )
+				variables.store.touchLogin( id )
+				expect( isDate( db.query( "SELECT last_login_at FROM players WHERE id = ?", [ id ] ).last_login_at ) ).toBeTrue()
+			} )
+
+		} )
+	}
+
+}

@@ -1,0 +1,14 @@
+CREATE TABLE players (
+	id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+	name VARCHAR(12) NOT NULL,
+	password_hash VARCHAR(255) NOT NULL,
+	room_id VARCHAR(64) NOT NULL,
+	level INT NOT NULL,
+	hp INT NOT NULL,
+	max_hp INT NOT NULL,
+	mp INT NOT NULL,
+	max_mp INT NOT NULL,
+	created_at DATETIME NOT NULL,
+	last_login_at DATETIME NULL,
+	UNIQUE KEY uq_players_name ( name )
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

@@ -1,0 +1,48 @@
+/**
+ * Applies numbered SQL files (001_name.sql, 002_name.sql, ...) in order and
+ * records each applied number in schema_version. MySQL commits DDL
+ * implicitly, so a failed file is not rolled back: fix it and rerun.
+ */
+class {
+
+	function init( required db, required string directory ) {
+		variables.db        = arguments.db
+		variables.directory = arguments.directory
+		return this
+	}
+
+	array function run() {
+		variables.db.execute( "CREATE TABLE IF NOT EXISTS schema_version ( version INT NOT NULL PRIMARY KEY, applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP )" )
+		var current = variables.db.query( "SELECT COALESCE( MAX( version ), 0 ) AS v FROM schema_version" ).v
+		var directory = variables.directory
+		var applied = []
+		var pending = directoryList( directory, false, "name", "*.sql", "name" )
+			.filter( ( name ) => reFind( "^\d+_", name ) )
+			.map( ( name ) => {
+				return { name: name, version: val( listFirst( name, "_" ) ), path: directory & "/" & name }
+			} )
+			.filter( ( m ) => m.version > current )
+			.sort( ( a, b ) => a.version - b.version )
+
+		for ( var migration in pending ) {
+			for ( var statement in splitStatements( fileRead( migration.path ) ) ) {
+				variables.db.execute( statement )
+			}
+			variables.db.execute( "INSERT INTO schema_version ( version ) VALUES ( ? )", [ migration.version ] )
+			applied.append( migration.name )
+		}
+		return applied
+	}
+
+	/**
+	 * Splits on semicolons that end a line. Good enough for hand-written
+	 * migrations; a semicolon inside a string literal at end of line would break it.
+	 */
+	array function splitStatements( required string sqlText ) {
+		var pieces = createObject( "java", "java.util.regex.Pattern" ).compile( ";\s*(\r?\n|$)" ).split( arguments.sqlText )
+		return arrayNew( 1 ).append( pieces, true )
+			.map( ( s ) => trim( s ) )
+			.filter( ( s ) => len( s ) )
+	}
+
+}
