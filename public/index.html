@@ -2,10 +2,41 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Village</title>
 <link rel="stylesheet" href="client.css">
 </head>
 <body>
+<main class="terminal">
+	<pre id="output" aria-live="polite"></pre>
+	<div class="entry">
+		<span id="prompt"></span>
+		<input id="input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command" autofocus>
+	</div>
+</main>
+<aside class="sidebar">
+	<section>
+		<h2>Vitals</h2>
+		<div class="vital">
+			<label>HP <span id="hp-text">&ndash;</span></label>
+			<div class="bar"><div id="hp-bar" class="fill hp"></div></div>
+		</div>
+		<div class="vital">
+			<label>MP <span id="mp-text">&ndash;</span></label>
+			<div class="bar"><div id="mp-bar" class="fill mp"></div></div>
+		</div>
+	</section>
+	<section>
+		<h2>Location</h2>
+		<p id="room-name">&ndash;</p>
+		<p id="room-area" class="dim"></p>
+		<p id="room-exits" class="exits"></p>
+	</section>
+	<section>
+		<p id="status" class="dim">Connecting&hellip;</p>
+		<button id="reconnect" hidden>Reconnect</button>
+	</section>
+</aside>
 <script src="client.js"></script>
 </body>
 </html>
