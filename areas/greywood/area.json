@@ -6,13 +6,13 @@
 		{
 			"id": "road",
 			"name": "The South Road",
-			"description": "The palisade falls away behind you and the road runs on south, rutted and half grown over, toward a dark line of trees. Nobody has mended it in years. The village gate stands to the north.",
+			"description": "The road runs south from the palisade, rutted and half grown over, towards the grey mass of the wood. Nobody has mended it in years. The village gate stands to the north.",
 			"exits": { "north": "village:gate", "south": "edge" }
 		},
 		{
 			"id": "edge",
 			"name": "The Wood's Edge",
-			"description": "The first trees of the Greywood stand like a wall, their trunks the colour of ash. The road dwindles here to a track that slips between them to the south. Open grass lies to the east, and you can hear water to the west.",
+			"description": "The first trees of the Greywood stand like a wall, their trunks the colour of ash. The road from the north dwindles here to a track that slips between them to the south. Open grass lies to the east, and you can hear water to the west.",
 			"exits": { "north": "road", "east": "meadow", "west": "brook", "south": "thicket" }
 		},
 		{
@@ -37,7 +37,7 @@
 		{
 			"id": "hollow",
 			"name": "The Hollow",
-			"description": "The ground dips into a wide hollow roofed with branches, carpeted in leaves that have lain for a hundred autumns. Tracks cross here. A reek of wet fur drifts from the east, sunlight shows through the trees to the west, and to the south old paving stones break the leaf mould.",
+			"description": "The ground dips into a wide hollow roofed with branches, carpeted in leaves that have lain for a hundred autumns. Tracks cross here, and the thicket is back to the north. A reek of wet fur drifts from the east, sunlight shows through the trees to the west, and to the south old paving stones break the leaf mould.",
 			"exits": { "north": "thicket", "east": "den", "west": "glade", "south": "causeway" }
 		},
 		{
@@ -61,7 +61,7 @@
 		{
 			"id": "courtyard",
 			"name": "A Ruined Courtyard",
-			"description": "Roofless walls enclose a yard of cracked flagstones where a garrison once drilled. Now there are bedrolls along the wall, a spit over a fire pit, and plunder heaped under an oilcloth. The causeway is north, and the stump of a watchtower stands to the east.",
+			"description": "Roofless walls enclose a yard of cracked flagstones where a garrison once drilled. Now there are bedrolls along the wall, a spit over a fire pit, and the litter of men who do not expect visitors. The causeway is north, and the stump of a watchtower stands to the east.",
 			"exits": { "north": "causeway", "east": "tower" }
 		},
 		{
@@ -110,14 +110,14 @@
 			"id": "shortsword",
 			"name": "a short sword",
 			"keywords": [ "sword", "short" ],
-			"long": "A short sword lies among the bones, its owner past needing it.",
+			"long": "A short sword lies here, pitted but sound.",
 			"type": "weapon", "damage": "1d8"
 		},
 		{
 			"id": "jerkin",
 			"name": "a hide jerkin",
 			"keywords": [ "jerkin", "hide" ],
-			"long": "A hide jerkin lies crumpled in the dirt.",
+			"long": "A hide jerkin lies crumpled here.",
 			"type": "armour", "slot": "body", "ac": 2
 		},
 		{
@@ -125,7 +125,7 @@
 			"name": "a notched hatchet",
 			"keywords": [ "hatchet", "notched" ],
 			"long": "A notched hatchet lies here.",
-			"type": "weapon", "damage": "1d6+1"
+			"type": "weapon", "damage": "1d8+1"
 		},
 		{
 			"id": "greaves",
@@ -178,7 +178,7 @@
 			"name": "a grey fox",
 			"keywords": [ "fox", "grey" ],
 			"long": "A grey fox laps at the brook, one eye on you.",
-			"level": 2, "hp": 14, "ac": 7, "damage": "1d5", "aggressive": false,
+			"level": 2, "hp": 14, "ac": 7, "damage": "1d4", "aggressive": false,
 			"loot": [ { "item": "foxfur", "chance": 30 } ]
 		},
 		{
@@ -193,22 +193,23 @@
 			"name": "a great stag",
 			"keywords": [ "stag", "great" ],
 			"long": "A great stag stands in the light, antlers like a winter tree.",
-			"level": 3, "hp": 26, "ac": 7, "damage": "1d8", "aggressive": false
+			"level": 3, "hp": 26, "ac": 7, "damage": "1d8", "aggressive": false,
+			"loot": [ { "item": "jerkin", "chance": 40 } ]
 		},
 		{
 			"id": "wolf",
 			"name": "a grey wolf",
 			"keywords": [ "wolf", "grey" ],
 			"long": "A grey wolf circles you, lips drawn back.",
-			"level": 3, "hp": 18, "ac": 7, "damage": "1d6", "aggressive": true,
-			"loot": [ { "item": "pelt", "chance": 50 } ]
+			"level": 3, "hp": 14, "ac": 7, "damage": "1d5", "aggressive": true,
+			"loot": [ { "item": "pelt", "chance": 50 }, { "item": "shortsword", "chance": 35 } ]
 		},
 		{
 			"id": "bandit",
 			"name": "a bandit",
 			"keywords": [ "bandit" ],
 			"long": "A bandit looks up from the fire and reaches for a weapon.",
-			"level": 4, "hp": 24, "ac": 6, "damage": "1d8", "aggressive": true,
+			"level": 4, "hp": 20, "ac": 6, "damage": "1d6", "aggressive": true,
 			"loot": [ { "item": "hatchet", "chance": 25 }, { "item": "greaves", "chance": 30 } ]
 		},
 		{
@@ -216,7 +217,7 @@
 			"name": "a bandit lookout",
 			"keywords": [ "lookout", "bandit" ],
 			"long": "A bandit lookout steps out from behind the crates.",
-			"level": 4, "hp": 28, "ac": 5, "damage": "1d6+2", "aggressive": true,
+			"level": 4, "hp": 24, "ac": 5, "damage": "1d6+1", "aggressive": true,
 			"loot": [ { "item": "helm", "chance": 40 }, { "item": "buckler", "chance": 25 } ]
 		},
 		{
@@ -224,7 +225,7 @@
 			"name": "the bandit chief",
 			"keywords": [ "chief", "bandit" ],
 			"long": "The bandit chief rises from his chair, unhurried, falchion in hand.",
-			"level": 5, "hp": 45, "ac": 5, "damage": "1d10", "aggressive": true, "xp": 200,
+			"level": 5, "hp": 40, "ac": 5, "damage": "1d10", "aggressive": true, "xp": 200,
 			"loot": [ { "item": "falchion", "chance": 100 }, { "item": "helm", "chance": 50 } ]
 		}
 	],
@@ -237,8 +238,6 @@
 		{ "mob": "wolf", "room": "den", "max": 2 },
 		{ "mob": "bandit", "room": "courtyard", "max": 2 },
 		{ "mob": "lookout", "room": "tower", "max": 1 },
-		{ "mob": "chief", "room": "top", "max": 1 },
-		{ "item": "shortsword", "room": "den", "max": 1 },
-		{ "item": "jerkin", "room": "den", "max": 1 }
+		{ "mob": "chief", "room": "top", "max": 1 }
 	]
 }

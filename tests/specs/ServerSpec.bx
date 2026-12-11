@@ -83,6 +83,11 @@ class extends="testbox.system.BaseSpec" {
 				expect( thrown ).toInclude( "a fat grey spider" )
 			} )
 
+			it( "accepts a respawn room whose monsters leave people alone", function() {
+				var svc = Bootstrap::build( Bootstrap::loadSettings( { datasource: TestSupport::datasource(), respawnRoomId: "village:stable" } ) )
+				expect( svc.game.getRespawnRoomId() ).toBe( "village:stable" )
+			} )
+
 			it( "refuses to start with a respawn room that does not exist", function() {
 				expect( () => Bootstrap::build( Bootstrap::loadSettings( { datasource: TestSupport::datasource(), respawnRoomId: "village:crypt" } ) ) ).toThrow( "Mud.BadArea" )
 			} )

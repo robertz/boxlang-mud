@@ -196,6 +196,7 @@ class extends="testbox.system.BaseSpec" {
 				expect( variables.world.getRoom( "village:gate" ).exits.south ).toBe( "greywood:road" )
 				expect( variables.world.getRoom( "greywood:road" ).exits.north ).toBe( "village:gate" )
 				expect( variables.world.getRoom( "village:gate" ).description ).notToInclude( "shut" )
+				expect( variables.world.getRoom( "village:gate" ).description ).withContext( "the gate warns" ).toInclude( "GO ARMED" )
 			} )
 
 			it( "gets more dangerous in three tiers", function() {
@@ -219,6 +220,10 @@ class extends="testbox.system.BaseSpec" {
 				}
 				expect( variables.world.getRoom( "greywood:den" ).mobs.filter( ( mob ) => mob.keywords.find( "wolf" ) ).len() ).withContext( "wolves hunt in a pair" ).toBe( 2 )
 				expect( variables.world.getRoom( "greywood:thicket" ).mobs ).withContext( "the warning room is a place to turn back" ).toBe( [] )
+				expect( variables.world.getRoom( "greywood:den" ).mobs.filter( ( mob ) => mob.aggressive ).len() ).toBe( 2 )
+				for ( var deep in [ "thicket", "hollow", "den", "glade", "causeway", "courtyard", "tower", "top" ] ) {
+					expect( variables.world.getRoom( "greywood:" & deep ).items ).withContext( "nothing good lies free in #deep#" ).toBe( [] )
+				}
 			} )
 
 			it( "has one boss, at the top of the tower, carrying the best blade for certain", function() {
