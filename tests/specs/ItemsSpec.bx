@@ -164,6 +164,28 @@ class extends="testbox.system.BaseSpec" {
 				expect( c.equipment.count() ).toBe( 2 )
 			} )
 
+			it( "loads what was saved last when the character quits elsewhere during a login", function() {
+				variables.h.type( variables.bob, "get dagger" )
+				variables.h.type( variables.bob, "save" )
+				var held = []
+				variables.h.mud.runSlow = ( work, callback ) => {
+					held.append( callback )
+				}
+				var second = variables.h.connect( "b2" )
+				variables.h.type( second, "Bob" )
+				variables.h.type( second, "secret1" )
+				expect( held.len() ).toBe( 1 )
+				variables.h.type( variables.bob, "drop dagger" )
+				variables.h.type( variables.bob, "quit" )
+				variables.h.mud.enqueue( { type: "db", callback: held[ 1 ], result: true, error: "" } )
+				variables.h.settle()
+				variables.h.settle()
+				var c = variables.h.sess( second ).character
+				expect( c.name ).toBe( "Bob" )
+				expect( c.inventory ).toBe( [] )
+				expect( variables.tower.items.filter( ( item ) => item.name == "a rusty dagger" ).len() ).toBe( 1 )
+			} )
+
 			it( "drops saved items the world no longer has, and unstacks a slot saved twice", function() {
 				variables.h.type( variables.bob, "quit" )
 				variables.h.store.rows.bob.items = [
@@ -216,6 +238,28 @@ class extends="testbox.system.BaseSpec" {
 				expect( says( variables.bob, "get all corpse" ) ).toBe( [ "There is nothing in the corpse of a grey wolf." ] )
 				expect( says( variables.bob, "look in corpse" ) ).toBe( [ "The corpse of a grey wolf holds:" & char( 10 ) & "  Nothing." ] )
 				expect( says( variables.bob, "look in chest" ) ).toBe( [ "You don't see that here." ] )
+			} )
+
+			it( "give up their loot when an emptied corpse of the same kind lies in front", function() {
+				variables.h.type( variables.bob, "get all corpse" )
+				variables.h.mud.getWorld().resetAreas()
+				variables.edge.mobs[ 1 ].hp = 1
+				variables.h.rolls.push( 20, 4, 50, 1 )
+				variables.h.type( variables.bob, "kill wolf" )
+				expect( variables.edge.items.len() ).toBe( 2 )
+				expect( says( variables.bob, "look in corpse" )[ 1 ] ).toInclude( "a leather cap" )
+				expect( says( variables.bob, "get all corpse" ).len() ).toBe( 2 )
+			} )
+
+			it( "are not hidden by a loose thing with the same keyword, nor hide it", function() {
+				var decoy = variables.h.mud.getWorld().makeItem( "town:stone" )
+				decoy.keywords = [ "wolf" ]
+				variables.edge.items.prepend( decoy )
+				expect( says( variables.bob, "look in wolf" )[ 1 ] ).toInclude( "holds:" )
+				expect( says( variables.bob, "get cap wolf" ) ).toBe( [ "You get a leather cap from the corpse of a grey wolf." ] )
+				variables.edge.items.deleteAt( 1 )
+				variables.edge.items.append( decoy )
+				expect( says( variables.bob, "get wolf" ) ).toBe( [ "You get a smooth stone." ] )
 			} )
 
 			it( "will not be looked into unless they are corpses", function() {

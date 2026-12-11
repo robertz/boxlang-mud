@@ -55,6 +55,21 @@ class {
 		) )
 	}
 
+	/**
+	 * The corpse a word means: one with something in it if there is
+	 * one, so an emptied corpse never hides a full one. Null if none.
+	 */
+	static function corpseIn( things, word ) {
+		var corpses = arguments.things.filter( ( thing ) => thing.isCorpse )
+		var full = corpses.filter( ( corpse ) => corpse.contents.len() )
+		var at = Items::indexOf( full, arguments.word )
+		if ( at ) {
+			return full[ at ]
+		}
+		at = Items::indexOf( corpses, arguments.word )
+		return at ? corpses[ at ] : javacast( "null", "" )
+	}
+
 	static function fits( item, slot ) {
 		if ( arguments.slot == "wield" ) {
 			return arguments.item.type == "weapon"
@@ -128,12 +143,12 @@ class {
 		}
 		var room = roomOf( sess )
 		if ( words.len() > 1 ) {
-			var at = Items::indexOf( room.items, words[ 2 ] )
-			if ( !at || !room.items[ at ].isCorpse ) {
+			var corpse = Items::corpseIn( room.items, words[ 2 ] )
+			if ( isNull( corpse ) ) {
 				sess.send( "You don't see that here." )
 				return
 			}
-			loot( sess, room, room.items[ at ], words[ 1 ] )
+			loot( sess, room, corpse, words[ 1 ] )
 			return
 		}
 		if ( words[ 1 ] == "all" ) {
@@ -148,13 +163,14 @@ class {
 			}
 			return
 		}
-		var at = Items::indexOf( room.items, words[ 1 ] )
-		if ( !at ) {
-			sess.send( "You don't see that here." )
-		} else if ( room.items[ at ].isCorpse ) {
+		var loose = room.items.filter( ( item ) => !item.isCorpse )
+		var at = Items::indexOf( loose, words[ 1 ] )
+		if ( at ) {
+			pickUp( sess, room, loose[ at ] )
+		} else if ( Items::indexOf( room.items, words[ 1 ] ) ) {
 			sess.send( "You can't take that." )
 		} else {
-			pickUp( sess, room, room.items[ at ] )
+			sess.send( "You don't see that here." )
 		}
 	}
 
@@ -316,17 +332,13 @@ class {
 
 	function lookIn( sess, word ) {
 		var items = roomOf( arguments.sess ).items
-		var at = Items::indexOf( items, arguments.word )
-		if ( !at ) {
-			arguments.sess.send( "You don't see that here." )
+		var corpse = Items::corpseIn( items, arguments.word )
+		if ( isNull( corpse ) ) {
+			arguments.sess.send( Items::indexOf( items, arguments.word ) ? "You can't look inside that." : "You don't see that here." )
 			return
 		}
-		if ( !items[ at ].isCorpse ) {
-			arguments.sess.send( "You can't look inside that." )
-			return
-		}
-		var lines = [ "#Combat::cap( items[ at ].name )# holds:" ]
-		for ( var item in items[ at ].contents ) {
+		var lines = [ "#Combat::cap( corpse.name )# holds:" ]
+		for ( var item in corpse.contents ) {
 			lines.append( "  " & item.name )
 		}
 		arguments.sess.send( listing( lines ) )

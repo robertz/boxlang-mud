@@ -102,6 +102,9 @@ class {
 	function loadItems( area ) {
 		for ( var itemData in ( arguments.area.items ?: [] ) ) {
 			var templateId = arguments.area.id & ":" & itemData.id
+			if ( len( templateId ) > 64 ) {
+				bad( "item #templateId# has an id longer than the 64 characters a saved item can hold" )
+			}
 			var template = {
 				templateId: templateId,
 				name: itemData.name,

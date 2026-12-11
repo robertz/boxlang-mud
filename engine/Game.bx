@@ -32,6 +32,7 @@ class {
 		variables.sessionsById = [:]
 		variables.pulses = []
 		variables.tickCount = 0
+		variables.savesQueued = 0
 		variables.tickExecutor = ""
 		variables.dbExecutor = ""
 		variables.slowExecutor = ""
@@ -66,6 +67,10 @@ class {
 
 	function getItems() {
 		return variables.items
+	}
+
+	function getSavesQueued() {
+		return variables.savesQueued
 	}
 
 	function ticks() {
@@ -556,6 +561,7 @@ class {
 		var game = this
 		var players = variables.players
 		var snapshot = snapshotOf( sess )
+		variables.savesQueued++
 		runDb(
 			() => players.save( snapshot ),
 			( result, error ) => {

@@ -96,7 +96,7 @@ class {
 						if ( !isSimpleValue( verifyError ) ) {
 							Login::backToName( sess, static.DB_FAILURE )
 						} else if ( matched ) {
-							Login::admit( game, sess, row )
+							Login::admitFresh( game, sess, name )
 						} else if ( ++sess.scratch.tries >= static.MAX_TRIES ) {
 							sess.send( "Too many tries." )
 							game.disconnect( sess )
@@ -106,6 +106,39 @@ class {
 						}
 					}
 				)
+			}
+		)
+	}
+
+	/**
+	 * The row the password was checked against may be out of date by
+	 * now: the character can have quit elsewhere while the check ran,
+	 * and admitting on the old row would bring back what it has since
+	 * dropped. So read once more, and again if a save was queued
+	 * meanwhile.
+	 */
+	static function admitFresh( game, sess, name ) {
+		var sess = arguments.sess
+		var game = arguments.game
+		var name = arguments.name
+		var players = game.getPlayers()
+		var savesSeen = game.getSavesQueued()
+		sess.waiting = true
+		game.runDb(
+			() => players.findByName( name ),
+			( row, error ) => {
+				if ( !Login::stillHere( game, sess ) ) {
+					return
+				}
+				if ( !isSimpleValue( error ) || row.isEmpty() ) {
+					sess.waiting = false
+					Login::backToName( sess, static.DB_FAILURE )
+				} else if ( game.getSavesQueued() != savesSeen ) {
+					Login::admitFresh( game, sess, name )
+				} else {
+					sess.waiting = false
+					Login::admit( game, sess, row )
+				}
 			}
 		)
 	}
