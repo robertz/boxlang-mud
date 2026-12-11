@@ -18,6 +18,10 @@ class {
 		DECAY_TICKS = 100
 		LINK_DEAD_TICKS = 600
 		LINK_CHECK_TICKS = 10
+		THROTTLE_PRUNE_TICKS = 600
+		TOO_MANY_CONNECTIONS = "Too many connections from your address."
+		TOO_MANY_FAILED_LOGINS = "Too many failed logins from your address. Try again in a few minutes."
+		TOO_MANY_NEW_CHARACTERS = "Too many new characters from your address. Try again later."
 	}
 
 	function init( options ) {
@@ -48,7 +52,9 @@ class {
 		variables.worldLoader = arguments.options.worldLoader ?: ""
 		variables.reloading = false
 		variables.linkDeadTicks = arguments.options.linkDeadTicks ?: static.LINK_DEAD_TICKS
+		variables.throttle = new Throttle( arguments.options.limits ?: {} )
 		var game = this
+		onPulse( static.THROTTLE_PRUNE_TICKS, () => game.getThrottle().prune( game.ticks() ) )
 		onPulse( static.LINK_CHECK_TICKS, () => game.reapLinkDead() )
 		onPulse( arguments.options.autosaveTicks ?: static.AUTOSAVE_TICKS, () => game.saveAll() )
 		onPulse( arguments.options.roomTickTicks ?: static.ROOM_TICK_TICKS, () => game.tickRooms() )
@@ -179,6 +185,44 @@ class {
 		}
 	}
 
+	function getThrottle() {
+		return variables.throttle
+	}
+
+	function addressOf( sess ) {
+		return arguments.sess.connection.address ?: ""
+	}
+
+	/**
+	 * Connections open from this one's address already. A character
+	 * that lost its link has no connection, so it holds no place.
+	 */
+	function tooManyHeld( sess ) {
+		var address = addressOf( arguments.sess )
+		var max = variables.throttle.held()
+		if ( !max || !len( address ) ) {
+			return false
+		}
+		return sessions().filter( ( other ) => !other.linkDead && compare( addressOf( other ), address ) == 0 ).len() >= max
+	}
+
+	/**
+	 * True, having said so and closed the connection, when this
+	 * session's address has used up what it is allowed of a kind.
+	 */
+	function refused( kind, sess ) {
+		if ( !variables.throttle.reached( arguments.kind, addressOf( arguments.sess ), variables.tickCount ) ) {
+			return false
+		}
+		arguments.sess.send( arguments.kind == "failedLogins" ? static.TOO_MANY_FAILED_LOGINS : static.TOO_MANY_NEW_CHARACTERS )
+		disconnect( arguments.sess )
+		return true
+	}
+
+	function count( kind, sess ) {
+		variables.throttle.record( arguments.kind, addressOf( arguments.sess ), variables.tickCount )
+	}
+
 	function getHelp() {
 		return variables.help
 	}
@@ -236,8 +280,14 @@ class {
 		switch ( arguments.event.type ) {
 			case "connect":
 				var sess = new Session( arguments.event.connectionId, arguments.event.connection )
+				var crowded = tooManyHeld( sess )
 				variables.sessionsById[ sess.id ] = sess
-				onConnect( sess )
+				if ( crowded ) {
+					sess.send( static.TOO_MANY_CONNECTIONS )
+					disconnect( sess )
+				} else {
+					onConnect( sess )
+				}
 				break
 			case "input":
 				var sess = sessionFor( arguments.event.connectionId )

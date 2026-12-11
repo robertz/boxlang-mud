@@ -10,7 +10,10 @@ class extends="testbox.system.BaseSpec" {
 	function beforeAll() {
 		variables.port = 4091
 		TestSupport::resetDatabase()
-		variables.svc = Bootstrap::build( Bootstrap::loadSettings( { port: variables.port, datasource: TestSupport::datasource(), reloadOnChange: false } ) )
+		variables.svc = Bootstrap::build( Bootstrap::loadSettings( {
+			port: variables.port, datasource: TestSupport::datasource(), reloadOnChange: false,
+			maxConnectsPerMinute: 0, maxConnections: 0, maxFailedLogins: 0, maxNewCharacters: 0
+		} ) )
 		variables.svc.game.start()
 		variables.svc.app.listen( port = variables.port, options = { block: false } )
 		sleep( 300 )
@@ -138,6 +141,81 @@ class extends="testbox.system.BaseSpec" {
 				client.sendText( jsonSerialize( [ [ "t": "cmd", "d": repeatString( "a", 5000 ) ] ] ) )
 				expect( client.readTextFrameWithTimeout( 1500 ) ).toInclude( "exceeded max message size" )
 				client.close()
+			} )
+
+		} )
+
+		describe( "limits by address", function() {
+
+			function serve( port, overrides ) {
+				var settings = { port: arguments.port, datasource: TestSupport::datasource(), reloadOnChange: false }
+				settings.append( arguments.overrides )
+				var svc = Bootstrap::build( Bootstrap::loadSettings( settings ) )
+				svc.game.start()
+				svc.app.listen( port = arguments.port, options = { block: false } )
+				sleep( 300 )
+				return svc
+			}
+
+			function dial( port, headers = {} ) {
+				var client = new tests.helpers.WsClient()
+				return { client: client, status: client.connect( "127.0.0.1", arguments.port, "/ws", arguments.headers ) }
+			}
+
+			it( "gives the game each connection's address, holds only so many, and refuses to open more past the rate", function() {
+				var svc = serve( 4093, { maxConnectsPerMinute: 3, maxConnections: 2 } )
+				try {
+					var first = dial( 4093 )
+					var second = dial( 4093 )
+					readUntil( first.client, "By what name" )
+					readUntil( second.client, "By what name" )
+					expect( svc.game.sessions().map( ( sess ) => sess.connection.address ) ).toBe( [ "127.0.0.1", "127.0.0.1" ] )
+
+					var third = dial( 4093 )
+					expect( third.status ).toInclude( "101" )
+					readUntil( third.client, "Too many connections from your address." )
+					expect( third.client.readFrame().opcode ).toBe( 8 )
+
+					var fourth = dial( 4093 )
+					expect( fourth.status ).toInclude( "429" )
+					expect( svc.game.sessions().len() ).toBe( 2 )
+				} finally {
+					svc.app.shutdown( { timeoutMs: 0 } )
+				}
+			} )
+
+			it( "takes the address from the proxy when told there is one", function() {
+				var svc = serve( 4094, { trustProxy: 1 } )
+				try {
+					var proxied = dial( 4094, { "X-Forwarded-For": "203.0.113.7" } )
+					readUntil( proxied.client, "By what name" )
+					expect( svc.game.sessions().map( ( sess ) => sess.connection.address ) ).toBe( [ "203.0.113.7" ] )
+				} finally {
+					svc.app.shutdown( { timeoutMs: 0 } )
+				}
+			} )
+
+			it( "does not believe a forwarded address when there is no proxy", function() {
+				var spoofed = new tests.helpers.WsClient()
+				spoofed.connect( "127.0.0.1", variables.port, "/ws", { "X-Forwarded-For": "203.0.113.7" } )
+				readUntil( spoofed, "By what name" )
+				expect( variables.svc.game.sessions().map( ( sess ) => sess.connection.address ) ).toInclude( "127.0.0.1" )
+				expect( variables.svc.game.sessions().map( ( sess ) => sess.connection.address ) ).notToInclude( "203.0.113.7" )
+				spoofed.close()
+			} )
+
+			it( "reads its limits from settings and refuses one that is not a whole number", function() {
+				var settings = Bootstrap::loadSettings( {} )
+				expect( settings.maxConnectsPerMinute ).toBe( 20 )
+				expect( settings.maxConnections ).toBe( 5 )
+				expect( settings.maxFailedLogins ).toBe( 5 )
+				expect( settings.maxNewCharacters ).toBe( 3 )
+				expect( settings.trustProxy ).toBe( 0 )
+				expect( () => Bootstrap::whole( "MUD_MAX_CONNECTIONS", "five" ) ).toThrow( "Mud.BadSetting" )
+				expect( () => Bootstrap::whole( "MUD_MAX_CONNECTIONS", "-1" ) ).toThrow( "Mud.BadSetting" )
+				expect( () => Bootstrap::whole( "MUD_MAX_CONNECTIONS", "2.5" ) ).toThrow( "Mud.BadSetting" )
+				expect( Bootstrap::whole( "MUD_MAX_CONNECTIONS", "0" ) ).toBe( 0 )
+				expect( Bootstrap::whole( "MUD_MAX_CONNECTIONS", " 12 " ) ).toBe( 12 )
 			} )
 
 		} )

@@ -1,0 +1,71 @@
+/**
+ * Counts things by the address they came from, each within a window of
+ * game ticks. Lives on the game thread; a restart forgets it all.
+ */
+class {
+
+	function init( limits = {} ) {
+		variables.limits = { held: 0, failedLogins: 0, failedLoginTicks: 6000, newCharacters: 0, newCharacterTicks: 36000 }
+		variables.limits.append( arguments.limits )
+		variables.kinds = {
+			failedLogins: { max: variables.limits.failedLogins, ticks: variables.limits.failedLoginTicks, seen: newMap() },
+			newCharacters: { max: variables.limits.newCharacters, ticks: variables.limits.newCharacterTicks, seen: newMap() }
+		}
+		return this
+	}
+
+	/**
+	 * A Java map: a struct would treat number-like keys as numbers.
+	 */
+	function newMap() {
+		return createObject( "java", "java.util.HashMap" ).init()
+	}
+
+	function held() {
+		return variables.limits.held
+	}
+
+	function record( kind, address, now ) {
+		var entry = variables.kinds[ arguments.kind ]
+		if ( !entry.max || !len( arguments.address ) ) {
+			return
+		}
+		if ( !entry.seen.containsKey( arguments.address ) ) {
+			entry.seen.put( arguments.address, [] )
+		}
+		entry.seen.get( arguments.address ).append( arguments.now )
+	}
+
+	function reached( kind, address, now ) {
+		var entry = variables.kinds[ arguments.kind ]
+		if ( !entry.max || !len( arguments.address ) || !entry.seen.containsKey( arguments.address ) ) {
+			return false
+		}
+		return recent( entry, arguments.address, arguments.now ).len() >= entry.max
+	}
+
+	function recent( entry, address, now ) {
+		var oldest = arguments.now - arguments.entry.ticks
+		var kept = arguments.entry.seen.get( arguments.address ).filter( ( at ) => at > oldest )
+		if ( kept.len() ) {
+			arguments.entry.seen.put( arguments.address, kept )
+		} else {
+			arguments.entry.seen.remove( arguments.address )
+		}
+		return kept
+	}
+
+	function prune( now ) {
+		for ( var kind in variables.kinds ) {
+			var entry = variables.kinds[ kind ]
+			for ( var address in entry.seen.keySet().toArray() ) {
+				recent( entry, address, arguments.now )
+			}
+		}
+	}
+
+	function tracked() {
+		return variables.kinds.failedLogins.seen.size() + variables.kinds.newCharacters.seen.size()
+	}
+
+}

@@ -1,0 +1,254 @@
+/**
+ * Limits counted by the address a connection comes from.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function harness( limits = {} ) {
+		var all = { held: 5, failedLogins: 5, failedLoginTicks: 6000, newCharacters: 3, newCharacterTicks: 36000 }
+		all.append( arguments.limits )
+		variables.h = new tests.helpers.MudHarness( options = { limits: all } )
+		variables.next = 0
+		return variables.h
+	}
+
+	function from( address ) {
+		return variables.h.connect( "c" & ++variables.next, arguments.address )
+	}
+
+	/**
+	 * A new connection from the address that types one wrong password
+	 * at Ann, then goes away.
+	 */
+	function guess( address ) {
+		var conn = from( arguments.address )
+		variables.h.type( conn, "Ann" )
+		variables.h.type( conn, "wrong-password" )
+		var heard = conn.texts()
+		variables.h.drop( conn )
+		return heard
+	}
+
+	function make( address, name ) {
+		var conn = from( arguments.address )
+		variables.h.type( conn, arguments.name )
+		variables.h.type( conn, "y" )
+		variables.h.type( conn, "secret1" )
+		variables.h.type( conn, "secret1" )
+		return conn
+	}
+
+	function run() {
+		describe( "limits by address", function() {
+
+			describe( "connections held open", function() {
+
+				it( "refuses the sixth from one address and leaves the first five alone", function() {
+					harness()
+					var five = [ 1, 2, 3, 4, 5 ].map( ( n ) => from( "10.0.0.1" ) )
+					var sixth = from( "10.0.0.1" )
+					expect( sixth.texts() ).toBe( [ "Too many connections from your address." ] )
+					expect( sixth.closed ).toBeTrue()
+					expect( isNull( variables.h.sess( sixth ) ) ).toBeTrue()
+					for ( var conn in five ) {
+						expect( conn.closed ).toBeFalse()
+						expect( conn.texts().last() ).toInclude( "By what name" )
+					}
+				} )
+
+				it( "counts each address on its own", function() {
+					harness()
+					[ 1, 2, 3, 4, 5 ].each( ( n ) => from( "10.0.0.1" ) )
+					expect( from( "10.0.0.2" ).texts().last() ).toInclude( "By what name" )
+				} )
+
+				it( "frees a place when a connection closes", function() {
+					harness()
+					var five = [ 1, 2, 3, 4, 5 ].map( ( n ) => from( "10.0.0.1" ) )
+					variables.h.drop( five[ 2 ] )
+					expect( from( "10.0.0.1" ).texts().last() ).toInclude( "By what name" )
+				} )
+
+				it( "does not count a character that has lost its link", function() {
+					harness( { held: 1 } )
+					var ann = make( "10.0.0.1", "Ann" )
+					variables.h.drop( ann )
+					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Ann" ] )
+					var again = from( "10.0.0.1" )
+					variables.h.type( again, "Ann" )
+					variables.h.type( again, "secret1" )
+					expect( again.texts() ).toInclude( "Reconnecting." )
+				} )
+
+				it( "does not limit a connection with no address", function() {
+					harness( { held: 1 } )
+					from( "" )
+					expect( from( "" ).texts().last() ).toInclude( "By what name" )
+				} )
+
+				it( "is off at 0", function() {
+					harness( { held: 0 } )
+					[ 1, 2, 3, 4, 5, 6, 7 ].each( ( n ) => from( "10.0.0.1" ) )
+					expect( from( "10.0.0.1" ).texts().last() ).toInclude( "By what name" )
+				} )
+
+			} )
+
+			describe( "failed passwords", function() {
+
+				beforeEach( function() {
+					harness()
+					variables.h.leave( make( "10.0.0.9", "Ann" ) )
+				} )
+
+				it( "locks the address after five across several connections", function() {
+					for ( var n = 1; n <= 4; n++ ) {
+						expect( guess( "10.0.0.1" ).last() ).withContext( "guess #n#" ).toBe( "Password:" )
+					}
+					var fifth = from( "10.0.0.1" )
+					variables.h.type( fifth, "Ann" )
+					variables.h.type( fifth, "wrong-password" )
+					expect( fifth.texts().last() ).toBe( "Too many failed logins from your address. Try again in a few minutes." )
+					expect( fifth.closed ).toBeTrue()
+
+					var sixth = from( "10.0.0.1" )
+					variables.h.type( sixth, "Ann" )
+					expect( sixth.texts().last() ).toBe( "Too many failed logins from your address. Try again in a few minutes." )
+					expect( sixth.texts() ).notToInclude( "Password:" )
+					expect( sixth.closed ).toBeTrue()
+				} )
+
+				it( "refuses the right password too while locked, and a new character", function() {
+					[ 1, 2, 3, 4, 5 ].each( ( n ) => guess( "10.0.0.1" ) )
+					var ann = from( "10.0.0.1" )
+					variables.h.type( ann, "Ann" )
+					expect( ann.closed ).toBeTrue()
+					var fresh = from( "10.0.0.1" )
+					variables.h.type( fresh, "Zed" )
+					expect( fresh.texts().last() ).toInclude( "Too many failed logins" )
+				} )
+
+				it( "leaves another address alone, even for the same character", function() {
+					[ 1, 2, 3, 4, 5 ].each( ( n ) => guess( "10.0.0.1" ) )
+					var ann = from( "10.0.0.2" )
+					variables.h.type( ann, "Ann" )
+					variables.h.type( ann, "secret1" )
+					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Ann" ] )
+				} )
+
+				it( "does not clear the count on a right password", function() {
+					[ 1, 2, 3, 4 ].each( ( n ) => guess( "10.0.0.1" ) )
+					var ann = from( "10.0.0.1" )
+					variables.h.type( ann, "Ann" )
+					variables.h.type( ann, "secret1" )
+					variables.h.leave( ann )
+					expect( guess( "10.0.0.1" ).last() ).toInclude( "Too many failed logins" )
+				} )
+
+				it( "lifts when the window has passed", function() {
+					harness( { failedLoginTicks: 200 } )
+					variables.h.leave( make( "10.0.0.9", "Ann" ) )
+					[ 1, 2, 3, 4, 5 ].each( ( n ) => guess( "10.0.0.1" ) )
+					for ( var n = 1; n <= 200; n++ ) {
+						variables.h.mud.tick()
+					}
+					var ann = from( "10.0.0.1" )
+					variables.h.type( ann, "Ann" )
+					expect( ann.texts().last() ).toBe( "Password:" )
+				} )
+
+				it( "is off at 0", function() {
+					harness( { failedLogins: 0 } )
+					variables.h.leave( make( "10.0.0.9", "Ann" ) )
+					[ 1, 2, 3, 4, 5, 6, 7 ].each( ( n ) => guess( "10.0.0.1" ) )
+					expect( guess( "10.0.0.1" ).last() ).toBe( "Password:" )
+				} )
+
+			} )
+
+			describe( "new characters", function() {
+
+				it( "refuses the fourth from one address when its name is confirmed", function() {
+					harness()
+					for ( var name in [ "Ann", "Bob", "Cal" ] ) {
+						variables.h.leave( make( "10.0.0.1", name ) )
+					}
+					var fourth = from( "10.0.0.1" )
+					variables.h.type( fourth, "Dee" )
+					variables.h.type( fourth, "y" )
+					expect( fourth.texts().last() ).toBe( "Too many new characters from your address. Try again later." )
+					expect( fourth.closed ).toBeTrue()
+					expect( variables.h.store.findByName( "Dee" ).isEmpty() ).toBeTrue()
+				} )
+
+				it( "still lets the address log in to a character it has", function() {
+					harness()
+					for ( var name in [ "Ann", "Bob", "Cal" ] ) {
+						variables.h.leave( make( "10.0.0.1", name ) )
+					}
+					var ann = from( "10.0.0.1" )
+					variables.h.type( ann, "Ann" )
+					variables.h.type( ann, "secret1" )
+					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Ann" ] )
+				} )
+
+				it( "leaves another address alone", function() {
+					harness()
+					for ( var name in [ "Ann", "Bob", "Cal" ] ) {
+						variables.h.leave( make( "10.0.0.1", name ) )
+					}
+					make( "10.0.0.2", "Dee" )
+					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Dee" ] )
+				} )
+
+				it( "does not count a character that was never finished", function() {
+					harness( { newCharacters: 1 } )
+					var unsure = from( "10.0.0.1" )
+					variables.h.type( unsure, "Ann" )
+					variables.h.type( unsure, "y" )
+					variables.h.drop( unsure )
+					make( "10.0.0.1", "Bob" )
+					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Bob" ] )
+				} )
+
+				it( "lifts when the window has passed", function() {
+					harness( { newCharacters: 1, newCharacterTicks: 200 } )
+					variables.h.leave( make( "10.0.0.1", "Ann" ) )
+					for ( var n = 1; n <= 200; n++ ) {
+						variables.h.mud.tick()
+					}
+					make( "10.0.0.1", "Bob" )
+					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Bob" ] )
+				} )
+
+				it( "is off at 0", function() {
+					harness( { newCharacters: 0 } )
+					for ( var name in [ "Ann", "Bob", "Cal", "Dee" ] ) {
+						variables.h.leave( make( "10.0.0.1", name ) )
+					}
+					make( "10.0.0.1", "Eve" )
+					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Eve" ] )
+				} )
+
+			} )
+
+			describe( "what an admin sees", function() {
+
+				it( "shows each player's address in where and stat", function() {
+					harness()
+					var ann = make( "10.0.0.1", "Ann" )
+					var bob = make( "10.0.0.2", "Bob" )
+					variables.h.sess( ann ).character.isAdmin = true
+					ann.clear()
+					variables.h.type( ann, "where" )
+					expect( ann.texts()[ 1 ] ).toInclude( "Bob  town:plaza  10.0.0.2" )
+					ann.clear()
+					variables.h.type( ann, "stat bob" )
+					expect( ann.texts()[ 1 ] ).toInclude( "address 10.0.0.2" )
+				} )
+
+			} )
+
+		} )
+	}
+
+}

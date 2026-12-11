@@ -65,7 +65,8 @@ class {
 	}
 
 	static function where( game, sess ) {
-		var lines = arguments.game.playing().map( ( other ) => other.character.name & "  " & other.character.roomId & ( other.linkDead ? "  (link-dead)" : "" ) )
+		var game = arguments.game
+		var lines = game.playing().map( ( other ) => [ other.character.name, other.character.roomId, game.addressOf( other ), other.linkDead ? "(link-dead)" : "" ].filter( ( part ) => len( part ) > 0 ).toList( "  " ) )
 		arguments.sess.send( lines.toList( static.NL ) )
 	}
 
@@ -97,6 +98,9 @@ class {
 				]
 				if ( c.isAdmin ) {
 					parts.append( "admin" )
+				}
+				if ( len( arguments.game.addressOf( other ) ) ) {
+					parts.append( "address " & arguments.game.addressOf( other ) )
 				}
 				if ( other.linkDead ) {
 					parts.append( "link-dead" )

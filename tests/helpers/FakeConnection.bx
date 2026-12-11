@@ -3,8 +3,9 @@
  */
 class {
 
-	function init( id ) {
+	function init( id, address = "" ) {
 		this.id = arguments.id
+		this.address = arguments.address
 		this.sent = []
 		this.closed = false
 		return this

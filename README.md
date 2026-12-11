@@ -40,6 +40,11 @@ Copy `.env.example` to `.env` and fill in the database settings:
 | `MUD_ENV` | `production` | `development` shows error details |
 | `MUD_PORT` | `4000` | HTTP and websocket port |
 | `MUD_RELOAD_ON_CHANGE` | `false` | `true` restarts the server when a `.bx` or `.bxs` file is saved; for development only |
+| `MUD_TRUST_PROXY` | `0` | How many reverse proxies are in front; `1` behind one. See [Limits by address](#limits-by-address) |
+| `MUD_MAX_CONNECTS_PER_MINUTE` | `20` | Connections one address may open a minute; `0` for no limit |
+| `MUD_MAX_CONNECTIONS` | `5` | Connections one address may hold open; `0` for no limit |
+| `MUD_MAX_FAILED_LOGINS` | `5` | Wrong passwords from one address in 10 minutes; `0` for no limit |
+| `MUD_MAX_NEW_CHARACTERS` | `3` | Characters one address may create an hour; `0` for no limit |
 | `MUD_DB_HOST` | `127.0.0.1` | |
 | `MUD_DB_PORT` | `3306` | |
 | `MUD_DB_NAME` | `boxlang_mud` | |
@@ -57,6 +62,23 @@ saves every player before it closes their connections.
 
 The server does not terminate TLS. Put it behind a reverse proxy for
 anything but local play; the client switches to `wss:` on its own.
+
+### Limits by address
+
+One address can open only so many connections a minute, hold only so
+many open, get only so many passwords wrong, and create only so many
+characters. Past the first the socket is refused with a 429; past the
+others the player is told why and disconnected. A character that has
+lost its link does not count as a connection. The counts are kept in
+memory, so a restart clears them. Nothing is counted by character
+name: wrong passwords typed at your character from elsewhere do not
+lock you out.
+
+**Behind a reverse proxy, set `MUD_TRUST_PROXY=1`** (the number of
+proxies in front) and have the proxy send `X-Forwarded-For`. Without
+it every player appears to come from the proxy's address and they
+share one set of limits: the sixth player could not connect. Leave it
+at `0` when nothing is in front, or a client could claim any address.
 
 ## Playing
 

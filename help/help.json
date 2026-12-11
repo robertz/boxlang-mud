@@ -174,14 +174,14 @@
 			"where"
 		],
 		"admin": true,
-		"text": "where\n\nLists every character in the game and the id of the room it is in."
+		"text": "where\n\nLists every character in the game, the id of the room it is in, and the address it is connected from."
 	},
 	{
 		"keywords": [
 			"stat"
 		],
 		"admin": true,
-		"text": "stat\nstat <monster or player>\n\nstat alone shows the room you are in: its id, class, exits, and each monster and item with its template id. With a name it shows the numbers of a monster or player in the room."
+		"text": "stat\nstat <monster or player>\n\nstat alone shows the room you are in: its id, class, exits, and each monster and item with its template id. With a name it shows the numbers of a monster or player in the room, and a player's address."
 	},
 	{
 		"keywords": [

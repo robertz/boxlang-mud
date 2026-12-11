@@ -13,6 +13,11 @@ class {
 			env: getSystemSetting( "MUD_ENV", "production" ),
 			port: val( getSystemSetting( "MUD_PORT", "4000" ) ),
 			reloadOnChange: compare( getSystemSetting( "MUD_RELOAD_ON_CHANGE", "false" ), "true" ) == 0,
+			trustProxy: Bootstrap::whole( "MUD_TRUST_PROXY", getSystemSetting( "MUD_TRUST_PROXY", "0" ) ),
+			maxConnectsPerMinute: Bootstrap::whole( "MUD_MAX_CONNECTS_PER_MINUTE", getSystemSetting( "MUD_MAX_CONNECTS_PER_MINUTE", "20" ) ),
+			maxConnections: Bootstrap::whole( "MUD_MAX_CONNECTIONS", getSystemSetting( "MUD_MAX_CONNECTIONS", "5" ) ),
+			maxFailedLogins: Bootstrap::whole( "MUD_MAX_FAILED_LOGINS", getSystemSetting( "MUD_MAX_FAILED_LOGINS", "5" ) ),
+			maxNewCharacters: Bootstrap::whole( "MUD_MAX_NEW_CHARACTERS", getSystemSetting( "MUD_MAX_NEW_CHARACTERS", "3" ) ),
 			datasource: "mud",
 			areasDir: static.ROOT & "/areas",
 			migrationsDir: static.ROOT & "/migrations",
@@ -23,6 +28,18 @@ class {
 		}
 		settings.append( arguments.overrides )
 		return settings
+	}
+
+	/**
+	 * A limit mistyped must stop the server: read leniently, "five"
+	 * would be 0, and 0 turns a limit off.
+	 */
+	static function whole( name, value ) {
+		var typed = trim( arguments.value )
+		if ( !reFind( "^[0-9]{1,6}$", typed ) ) {
+			throw( type = "Mud.BadSetting", message = "#arguments.name# must be a whole number of 0 or more, not '#arguments.value#'" )
+		}
+		return val( typed )
 	}
 
 	static struct function build( required struct settings ) {
@@ -40,7 +57,12 @@ class {
 			players: players,
 			startRoomId: arguments.settings.startRoomId,
 			respawnRoomId: arguments.settings.respawnRoomId,
-			helpFile: arguments.settings.helpFile
+			helpFile: arguments.settings.helpFile,
+			limits: {
+				held: arguments.settings.maxConnections,
+				failedLogins: arguments.settings.maxFailedLogins,
+				newCharacters: arguments.settings.maxNewCharacters
+			}
 		} )
 
 		var app = boxExpress()
@@ -51,15 +73,26 @@ class {
 		// A typed line is at most 512 characters; nothing a client sends needs more.
 		app.set( "wsMaxMessageSize", 4096 )
 		app.set( "wsIdleTimeoutMs", 60000 )
+		// Behind a reverse proxy every player would otherwise share the
+		// proxy's address, and the limits by address with it.
+		if ( arguments.settings.trustProxy ) {
+			app.set( "trust proxy", arguments.settings.trustProxy )
+		}
+		// An upgrade only tells the handler who is connecting if it ran
+		// middleware, so there is always one.
+		var onUpgrade = [ ( req, res, next ) => next() ]
+		if ( arguments.settings.maxConnectsPerMinute ) {
+			onUpgrade.append( boxExpressRateLimit( { windowMs: 60000, max: arguments.settings.maxConnectsPerMinute } ) )
+		}
 		app.use( boxExpressStatic( arguments.settings.publicDir ) )
 		// This handler and its callbacks run on BoxExpress's threads: they
 		// only enqueue. The game thread does the rest.
-		app.ws( "/ws", ( webSocket ) => {
-			var conn = new engine.WsConnection( webSocket )
+		app.ws( "/ws", ( webSocket, req ) => {
+			var conn = new engine.WsConnection( webSocket, req.ip ?: "" )
 			game.enqueue( { type: "connect", connectionId: conn.id, connection: conn } )
 			webSocket.onMessage( ( text ) => game.enqueue( { type: "input", connectionId: conn.id, frame: text } ) )
 			webSocket.onClose( ( code, reason ) => game.enqueue( { type: "disconnect", connectionId: conn.id } ) )
-		} )
+		}, { use: onUpgrade } )
 		app.onShutdown( () => game.stop() )
 
 		return { db: db, players: players, world: loaded, game: game, app: app }
