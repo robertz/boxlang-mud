@@ -1,0 +1,171 @@
+/**
+ * Fleeing somewhere safe, consider noticing a crowd, and experience
+ * that falls off for monsters below the player's level.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function moveMob( mob, toRoomId ) {
+		var from = variables.h.room( "town:hall" )
+		from.mobs.deleteAt( from.mobs.find( arguments.mob ) )
+		variables.h.room( arguments.toRoomId ).mobs.append( arguments.mob )
+		arguments.mob.roomId = arguments.toRoomId
+	}
+
+	function fleeWith() {
+		variables.h.rolls.push( 2 )
+		variables.h.type( variables.bob, "kill rat" )
+		variables.bob.clear()
+		variables.h.rolls.push( argumentCollection = arguments )
+		variables.h.type( variables.bob, "flee" )
+		return variables.bobSess.character.roomId
+	}
+
+	function run() {
+		describe( "a fair fight", function() {
+
+			beforeEach( function() {
+				variables.h = new tests.helpers.MudHarness()
+				variables.bob = variables.h.create( "b", "Bob" )
+				variables.ann = variables.h.create( "a", "Ann" )
+				variables.h.type( variables.bob, "n" )
+				variables.h.type( variables.ann, "n" )
+				variables.bobSess = variables.h.sess( variables.bob )
+				variables.annSess = variables.h.sess( variables.ann )
+				variables.c = variables.bobSess.character
+				variables.rat = variables.h.mobsIn( "town:hall" )[ 1 ]
+				variables.other = variables.h.mobsIn( "town:hall" )[ 2 ]
+				variables.levels = variables.h.mud.getLevels()
+				variables.bob.clear()
+				variables.ann.clear()
+			} )
+
+			describe( "fleeing", function() {
+
+				it( "takes the exit with nothing aggressive beyond it", function() {
+					variables.other.aggressive = true
+					moveMob( variables.other, "town:plaza" )
+					expect( fleeWith( 75, 1 ) ).withContext( "south is first, and is not safe" ).toBe( "town:tower" )
+					expect( variables.bob.texts()[ 1 ] ).toBe( "You flee head over heels." )
+				} )
+
+				it( "treats a room with a peaceful monster as safe", function() {
+					moveMob( variables.other, "town:plaza" )
+					expect( fleeWith( 75, 1 ) ).toBe( "town:plaza" )
+				} )
+
+				it( "still picks among the safe exits at random", function() {
+					expect( fleeWith( 75, 2 ) ).toBe( "town:tower" )
+				} )
+
+				it( "flees anyway when no exit is safe", function() {
+					variables.other.aggressive = true
+					moveMob( variables.other, "town:plaza" )
+					variables.h.mud.getWorld().resetAreas()
+					var third = variables.h.mobsIn( "town:hall" )[ 2 ]
+					third.aggressive = true
+					moveMob( third, "town:tower" )
+					expect( fleeWith( 75, 2 ) ).toBe( "town:tower" )
+				} )
+
+			} )
+
+			describe( "consider", function() {
+
+				function verdict() {
+					variables.bob.clear()
+					variables.h.type( variables.bob, "consider rat" )
+					return variables.bob.texts()
+				}
+
+				it( "says so when another aggressive monster would join in", function() {
+					variables.other.aggressive = true
+					expect( verdict() ).toBe( [ "Fairly easy.", "And it is not alone." ] )
+				} )
+
+				it( "says nothing more for a peaceful monster beside it", function() {
+					expect( verdict() ).toBe( [ "Fairly easy." ] )
+				} )
+
+				it( "says nothing more for an aggressive monster on its own", function() {
+					variables.rat.aggressive = true
+					expect( verdict() ).toBe( [ "Fairly easy." ] )
+				} )
+
+				it( "does not count a monster that is busy with someone else", function() {
+					variables.other.aggressive = true
+					variables.other.fighting = variables.annSess
+					expect( verdict() ).toBe( [ "Fairly easy." ] )
+				} )
+
+				it( "counts one that is already fighting you", function() {
+					variables.other.aggressive = true
+					variables.other.fighting = variables.bobSess
+					expect( verdict() ).toBe( [ "Fairly easy.", "And it is not alone." ] )
+				} )
+
+			} )
+
+			describe( "experience", function() {
+
+				it( "falls by a fifth for each level the monster is below the killer", function() {
+					variables.rat.level = 5
+					variables.rat.xp = 100
+					var expected = [ [ 3, 100 ], [ 5, 100 ], [ 6, 80 ], [ 7, 60 ], [ 8, 40 ], [ 9, 20 ], [ 10, 0 ], [ 15, 0 ] ]
+					for ( var row in expected ) {
+						variables.c.level = row[ 1 ]
+						variables.c.xp = engine.Levels::needed( row[ 1 ] )
+						variables.bob.clear()
+						variables.levels.award( variables.rat, [ variables.bobSess ] )
+						variables.h.settle()
+						expect( variables.c.xp - engine.Levels::needed( row[ 1 ] ) ).withContext( "level #row[ 1 ]#" ).toBe( row[ 2 ] )
+						expect( variables.bob.texts()[ 1 ] ).withContext( "level #row[ 1 ]#" ).toBe(
+							row[ 2 ] ? "You receive #row[ 2 ]# experience points." : "You learn nothing from so easy a kill."
+						)
+					}
+					variables.c.level = 7
+					variables.c.xp = javacast( "int", 2100 )
+					variables.levels.award( variables.rat, [ variables.bobSess ] )
+					expect( variables.c.xp ).toBe( 2160 )
+					expect( variables.c.xp.getClass().getSimpleName() ).withContext( "experience stays a whole number" ).toBe( "Integer" )
+				} )
+
+				it( "scales each killer's own share", function() {
+					variables.rat.level = 3
+					variables.rat.xp = 101
+					variables.c.level = 3
+					variables.c.xp = 300
+					variables.annSess.character.level = 5
+					variables.annSess.character.xp = 1000
+					variables.levels.award( variables.rat, [ variables.bobSess, variables.annSess ] )
+					expect( [ variables.c.xp, variables.annSess.character.xp ] ).toBe( [ 350, 1030 ] )
+				} )
+
+				it( "gives at least 1 while it gives anything", function() {
+					variables.rat.level = 1
+					variables.rat.xp = 3
+					variables.c.level = 5
+					variables.c.xp = 1000
+					variables.levels.award( variables.rat, [ variables.bobSess ] )
+					expect( variables.c.xp ).toBe( 1001 )
+				} )
+
+				it( "still raises a level on a scaled award", function() {
+					variables.rat.xp = 30
+					variables.c.level = 2
+					variables.c.xp = 290
+					variables.h.rolls.push( 3, 2 )
+					variables.levels.award( variables.rat, [ variables.bobSess ] )
+					expect( [ variables.c.level, variables.c.xp ] ).toBe( [ 3, 314 ] )
+				} )
+
+				it( "is explained in help", function() {
+					variables.h.type( variables.bob, "help experience" )
+					expect( variables.bob.texts()[ 1 ] ).toInclude( "five or more levels below you" )
+				} )
+
+			} )
+
+		} )
+	}
+
+}

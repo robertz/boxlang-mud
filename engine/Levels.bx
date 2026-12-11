@@ -9,6 +9,16 @@ class {
 		HP_GAIN = "1d6+4"
 		MP_GAIN = "1d4"
 		DEATH_COST = 0.1
+		EASY_STEP = 20
+		TOO_EASY = "You learn nothing from so easy a kill."
+	}
+
+	/**
+	 * The percentage of a monster's experience a killer gets: a fifth
+	 * less for each level the monster is below them.
+	 */
+	static function worth( killerLevel, mobLevel ) {
+		return max( 0, min( 100, 100 - static.EASY_STEP * ( arguments.killerLevel - arguments.mobLevel ) ) )
 	}
 
 	function init( game, dice ) {
@@ -47,9 +57,14 @@ class {
 		if ( !arguments.killers.len() ) {
 			return
 		}
-		var share = javacast( "int", max( 1, int( arguments.mob.xp / arguments.killers.len() ) ) )
+		var share = max( 1, int( arguments.mob.xp / arguments.killers.len() ) )
 		for ( var sess in arguments.killers ) {
-			gain( sess, share )
+			var percent = Levels::worth( sess.character.level, arguments.mob.level )
+			if ( percent ) {
+				gain( sess, javacast( "int", max( 1, int( share * percent / 100 ) ) ) )
+			} else {
+				sess.send( static.TOO_EASY )
+			}
 		}
 	}
 

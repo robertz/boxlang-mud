@@ -62,13 +62,13 @@
 		"keywords": [
 			"consider"
 		],
-		"text": "consider <target>\n\nJudge a monster against your level before you fight it. It weighs one monster only: two of them are more than twice the trouble."
+		"text": "consider <target>\n\nJudge a monster against your level before you fight it. It weighs that one monster against you, and adds a warning when other aggressive monsters in the room would join the fight."
 	},
 	{
 		"keywords": [
 			"flee"
 		],
-		"text": "flee\n\nRun from a fight through a random exit. It does not always work, and it does not choose where you end up."
+		"text": "flee\n\nRun from a fight. It does not always work. You run through a random exit, avoiding rooms with aggressive monsters in them when there is any other way out."
 	},
 	{
 		"keywords": [
@@ -153,7 +153,7 @@
 			"levels",
 			"xp"
 		],
-		"text": "Killing monsters earns experience, shared among everyone fighting. Enough of it raises your level, which gives you more hit points and makes your blows land more often. score shows how far you have to go."
+		"text": "Killing monsters earns experience, shared among everyone fighting. A monster of your level or above is worth all of its experience; each level it is below you takes a fifth off, and one five or more levels below you teaches you nothing. Enough of it raises your level, which gives you more hit points and makes your blows land more often. score shows how far you have to go."
 	},
 	{
 		"keywords": [

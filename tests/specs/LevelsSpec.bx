@@ -97,6 +97,7 @@ class extends="testbox.system.BaseSpec" {
 			it( "stop at level 20", function() {
 				variables.c.level = 20
 				variables.c.xp = 19000
+				variables.rat.level = 20
 				variables.rat.xp = 30000
 				slay( variables.bob )
 				expect( [ variables.c.level, variables.c.xp, variables.c.maxHp ] ).toBe( [ 20, 49000, 20 ] )

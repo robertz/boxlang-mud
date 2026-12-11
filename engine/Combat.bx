@@ -92,14 +92,18 @@ class {
 		if ( isNull( mob ) ) {
 			return
 		}
-		var gap = mob.level - arguments.sess.character.level
-		for ( var line in static.ODDS ) {
-			if ( gap <= line.upTo ) {
-				arguments.sess.send( line.text )
-				return
-			}
+		var sess = arguments.sess
+		var gap = mob.level - sess.character.level
+		var odds = static.ODDS.filter( ( line ) => gap <= line.upTo )
+		sess.send( odds.len() ? odds[ 1 ].text : static.WORST_ODDS )
+		// Aggressive monsters attack whoever is not fighting, so these
+		// are in the fight too, whatever the player chose to hit.
+		var joining = roomOf( sess ).mobs.filter( ( other ) => {
+			return !Combat::same( other, mob ) && other.aggressive && ( isSimpleValue( other.fighting ) || Combat::same( other.fighting, sess ) )
+		} )
+		if ( joining.len() ) {
+			sess.send( "And it is not alone." )
 		}
-		arguments.sess.send( static.WORST_ODDS )
 	}
 
 	/**
@@ -205,7 +209,9 @@ class {
 			sess.send( "PANIC!  You couldn't escape!" )
 			return
 		}
-		var direction = variables.dice.pick( exits )
+		var world = variables.game.getWorld()
+		var safe = exits.filter( ( way ) => !world.getRoom( room.exits[ way ] ).mobs.some( ( mob ) => mob.aggressive ) )
+		var direction = variables.dice.pick( safe.len() ? safe : exits )
 		forget( sess )
 		sess.send( "You flee head over heels." )
 		variables.game.tellRoom( room, "#sess.character.name# has fled!", sess )
