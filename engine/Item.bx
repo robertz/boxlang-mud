@@ -15,6 +15,7 @@ class {
 		this.damage = t.damage ?: ""
 		this.slot = t.slot ?: ""
 		this.ac = t.ac ?: 0
+		this.value = t.value ?: 0
 		this.isCorpse = false
 		this.contents = []
 		this.decayAt = 0

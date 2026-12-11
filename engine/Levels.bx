@@ -122,7 +122,8 @@ class {
 			"You are #c.name#, level #c.level#.",
 			"Hit points: #c.hp#/#c.maxHp#   Mana: #c.mp#/#c.maxMp#",
 			"Armour class: #Items::armourClass( c )#   Damage: #Items::weaponDice( c )#",
-			"Experience: #c.xp#" & ( standing.tnl ? ", #standing.tnl# more to level #c.level + 1#." : "." )
+			"Experience: #c.xp#" & ( standing.tnl ? ", #standing.tnl# more to level #c.level + 1#." : "." ),
+			"Gold: #c.gold#"
 		].toList( static.NL ) )
 	}
 

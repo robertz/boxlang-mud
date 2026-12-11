@@ -11,7 +11,7 @@ class {
 
 	struct function findByName( required string name ) {
 		var q = variables.db.query(
-			"SELECT id, name, password_hash, room_id, level, xp, hp, max_hp, mp, max_mp, is_admin FROM players WHERE name = ?",
+			"SELECT id, name, password_hash, room_id, level, xp, gold, hp, max_hp, mp, max_mp, is_admin FROM players WHERE name = ?",
 			[ arguments.name ]
 		)
 		if ( !q.recordCount ) {
@@ -27,7 +27,7 @@ class {
 		}
 		return {
 			id: q.id, name: q.name, passwordHash: q.password_hash, roomId: q.room_id,
-			level: q.level, xp: q.xp, hp: q.hp, maxHp: q.max_hp, mp: q.mp, maxMp: q.max_mp, items: items, aliases: aliases,
+			level: q.level, xp: q.xp, gold: q.gold, hp: q.hp, maxHp: q.max_hp, mp: q.mp, maxMp: q.max_mp, items: items, aliases: aliases,
 			isAdmin: q.is_admin ? true : false
 		}
 	}
@@ -50,15 +50,15 @@ class {
 
 	/**
 	 * The player and everything they carry are saved together or not at
-	 * all. A snapshot without `items`, `aliases` or `xp` leaves the saved
+	 * all. A snapshot without `items`, `aliases`, `xp` or `gold` leaves the saved
 	 * ones alone.
 	 */
 	function save( required struct player ) {
 		var p = arguments.player
 		transaction {
 			variables.db.execute(
-				"UPDATE players SET room_id = ?, level = ?, xp = COALESCE( ?, xp ), hp = ?, max_hp = ?, mp = ?, max_mp = ? WHERE id = ?",
-				[ p.roomId, p.level, { value: p.xp ?: 0, null: !p.keyExists( "xp" ) }, p.hp, p.maxHp, p.mp, p.maxMp, p.id ]
+				"UPDATE players SET room_id = ?, level = ?, xp = COALESCE( ?, xp ), gold = COALESCE( ?, gold ), hp = ?, max_hp = ?, mp = ?, max_mp = ? WHERE id = ?",
+				[ p.roomId, p.level, { value: p.xp ?: 0, null: !p.keyExists( "xp" ) }, { value: p.gold ?: 0, null: !p.keyExists( "gold" ) }, p.hp, p.maxHp, p.mp, p.maxMp, p.id ]
 			)
 			if ( p.keyExists( "items" ) ) {
 				variables.db.execute( "DELETE FROM player_items WHERE player_id = ?", [ p.id ] )

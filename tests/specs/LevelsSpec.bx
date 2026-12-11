@@ -104,7 +104,7 @@ class extends="testbox.system.BaseSpec" {
 				expect( status( variables.bob ).last() ).toBe( { level: 20, xp: 49000, tnl: 0, span: 0 } )
 				variables.bob.clear()
 				variables.h.type( variables.bob, "score" )
-				expect( variables.bob.texts()[ 1 ].listToArray( char( 10 ) ).last() ).toBe( "Experience: 49000." )
+				expect( variables.bob.texts()[ 1 ].listToArray( char( 10 ) )[ 4 ] ).toBe( "Experience: 49000." )
 			} )
 
 			it( "cost a tenth of the level's experience on death, and never a level", function() {
@@ -137,7 +137,8 @@ class extends="testbox.system.BaseSpec" {
 					"You are Bob, level 2.",
 					"Hit points: 23/27   Mana: 12/12",
 					"Armour class: 10   Damage: 1d4",
-					"Experience: 140, 160 more to level 3."
+					"Experience: 140, 160 more to level 3.",
+					"Gold: 0"
 				].toList( char( 10 ) ) ] )
 				var world = variables.h.mud.getWorld()
 				variables.c.equipment = { wield: world.makeItem( "town:dagger" ), head: world.makeItem( "town:cap" ) }

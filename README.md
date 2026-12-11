@@ -101,7 +101,7 @@ client is usually given a whole network to pick addresses from.
 | `save` | Save your character. |
 | `kill <target>` or `hit <target>` | Attack a monster in the room, by any word of its name. |
 | `consider <target>` (`con`) | Judge a monster against your level before you fight it. |
-| `flee` | Run from a fight through a random exit. It works three times in four. |
+| `flee` | Run from a fight. It works three times in four, and avoids rooms with aggressive monsters when it can. |
 | `get <item>`, `get all` | Pick something up. `get <item> corpse` and `get all corpse` loot a corpse. |
 | `drop <item>`, `drop all` | Put something down. |
 | `inventory` (`i`) | What you are carrying, up to 20 things. |
@@ -110,7 +110,9 @@ client is usually given a whole network to pick addresses from.
 | `wear <item>` | Put on a piece of armour. |
 | `remove <item>` | Take off something you are using. |
 | `look in corpse` | See what a corpse holds. |
-| `score` (`sc`) | Your level, hit points, armour class, damage and experience. |
+| `score` (`sc`) | Your level, hit points, armour class, damage, experience and gold. |
+| `list`, `buy <item>` | In a shop: see what is for sale, and buy it. |
+| `sell <item>`, `value <item>` | In a shop: sell something you carry for half its worth, or ask what it would fetch. |
 | `quit` | Leave. Must be typed in full. Not while fighting. |
 
 Fights follow DikuMUD rules: each side rolls a d20 against the other's
@@ -119,10 +121,16 @@ or your weapon's. Each piece of armour lowers your armour class from 10.
 A dead monster leaves a corpse with its loot, which crumbles after three
 minutes.
 
-Kills earn experience, shared among everyone fighting the monster. Level
-2 takes 100, level 3 takes 300, and so on up to level 20. Each level
-improves your aim and adds hit points and mana. Dying costs a tenth of
-what you have earned within your current level.
+Kills earn experience, shared among everyone fighting the monster. A
+monster below your level is worth a fifth less for each level, and
+nothing at five below. Level 2 takes 100, level 3 takes 300, and so on
+up to level 20. Each level improves your aim and adds hit points and
+mana. Dying costs a tenth of what you have earned within your current
+level.
+
+Some monsters carry gold, and most of what monsters drop can be sold to
+the smith in the village, who also sells arms and armour. Dying costs
+no gold.
 You cannot walk out of a fight, only `flee`. Dying sends you to the
 temple with 1 hp; hp and mp come back slowly when you are not fighting,
 and monsters return a few minutes after they are killed.
@@ -158,6 +166,11 @@ five more commands, which do not exist for anyone else:
 the running world is left as it was. When it succeeds, monsters and
 the ground are reset, fights end, and players stay where they stand, or
 move to the start room if theirs is gone. What they carry is untouched.
+
+In an area file an item may have a `value` in gold; without one no shop
+will buy it. A monster may carry `"gold": "2d6"`, and one with
+`"shop": { "sells": [ "cap", "greywood:jerkin" ] }` keeps a shop and
+cannot be attacked.
 
 `reload` reads `area.json` and `help.json` again, and builds every room
 afresh. With BoxLang's default settings (`trustedCache` off) that also
@@ -234,5 +247,5 @@ data later. A frame may be at most 4096 bytes.
 
 ## Not built yet
 
-Classes and skills, gold and shops, spells, a telnet listener,
+Classes and skills, spells, a telnet listener,
 and editing the world from inside the game.

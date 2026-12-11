@@ -1,0 +1,315 @@
+import tests.helpers.TempAreas;
+
+/**
+ * Gold from kills, and a shop to spend it in.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	/**
+	 * The fixture town with a smith in the plaza who sells caps and
+	 * stones, a rat that carries 1d6 gold, and a dagger worth nothing.
+	 */
+	function town( change = "" ) {
+		var extra = arguments.change
+		variables.dir = TempAreas::copy()
+		TempAreas::edit( variables.dir, "town", ( area ) => {
+			area.items[ 2 ].value = 10
+			area.items[ 3 ].value = 5
+			area.mobs[ 1 ].gold = "1d6"
+			area.mobs.append( {
+				id: "smith", name: "the smith", keywords: [ "smith" ], long: "The smith works the bellows here.",
+				level: 10, hp: 100, ac: 0, damage: "1d8", shop: { sells: [ "cap", "stone" ] }
+			} )
+			area.resets.append( { mob: "smith", room: "plaza", max: 1 } )
+			if ( !isSimpleValue( extra ) ) {
+				extra( area )
+			}
+		} )
+		return variables.dir
+	}
+
+	function play() {
+		variables.h = new tests.helpers.MudHarness( options = { areasDir: variables.dir } )
+		variables.bob = variables.h.create( "b", "Bob" )
+		variables.ann = variables.h.create( "a", "Ann" )
+		variables.bobSess = variables.h.sess( variables.bob )
+		variables.c = variables.bobSess.character
+		variables.bob.clear()
+		variables.ann.clear()
+	}
+
+	function says( line ) {
+		variables.bob.clear()
+		variables.h.type( variables.bob, arguments.line )
+		return variables.bob.texts()
+	}
+
+	function give( templateId ) {
+		var item = variables.h.mud.getWorld().makeItem( arguments.templateId )
+		variables.c.inventory.append( item )
+		return item
+	}
+
+	function refusal( change ) {
+		var dir = town( arguments.change )
+		try {
+			TempAreas::load( dir )
+		} catch ( "Mud.BadArea" e ) {
+			return e.message
+		} finally {
+			directoryDelete( dir, true )
+		}
+		return ""
+	}
+
+	function run() {
+		describe( "gold and shops", function() {
+
+			afterEach( function() {
+				if ( directoryExists( variables.dir ) ) {
+					directoryDelete( variables.dir, true )
+				}
+			} )
+
+			describe( "gold", function() {
+
+				beforeEach( function() {
+					town()
+					play()
+					variables.h.type( variables.bob, "n" )
+					variables.h.type( variables.ann, "n" )
+					variables.rat = variables.h.mobsIn( "town:hall" )[ 1 ]
+				} )
+
+				it( "starts at nothing", function() {
+					expect( variables.c.gold ).toBe( 0 )
+				} )
+
+				it( "comes from a kill, rolled on the monster's dice", function() {
+					variables.rat.hp = 1
+					variables.h.rolls.push( 20, 4, 5 )
+					expect( says( "kill rat" ).last() ).toBe( "You find 5 gold coins." )
+					expect( variables.c.gold ).toBe( 5 )
+					expect( variables.c.gold.getClass().getSimpleName() ).toBe( "Integer" )
+					expect( variables.h.rolls.asked.last() ).toBe( 6 )
+				} )
+
+				it( "says coin for one", function() {
+					variables.rat.hp = 1
+					variables.h.rolls.push( 20, 4, 1 )
+					expect( says( "kill rat" ).last() ).toBe( "You find 1 gold coin." )
+				} )
+
+				it( "is split among the killers, rounded down, and says nothing at none", function() {
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+					variables.rat.hp = 1
+					variables.ann.clear()
+					variables.h.rolls.push( 20, 4, 5 )
+					variables.h.type( variables.ann, "kill rat" )
+					expect( [ variables.c.gold, variables.h.sess( variables.ann ).character.gold ] ).toBe( [ 2, 2 ] )
+					expect( variables.ann.texts().last() ).toBe( "You find 2 gold coins." )
+
+					var second = variables.h.mobsIn( "town:hall" )[ 1 ]
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+					second.hp = 1
+					variables.ann.clear()
+					variables.h.rolls.push( 20, 4, 1 )
+					variables.h.type( variables.ann, "kill rat" )
+					expect( variables.ann.texts().filter( ( text ) => text.find( "gold" ) ) ).toBeEmpty()
+					expect( variables.c.gold ).toBe( 2 )
+				} )
+
+				it( "is not rolled for a monster that carries none", function() {
+					variables.rat.gold = ""
+					variables.rat.hp = 1
+					variables.h.rolls.push( 20, 4 )
+					var heard = says( "kill rat" )
+					expect( heard.filter( ( text ) => text.find( "gold" ) ) ).toBeEmpty()
+					expect( variables.h.rolls.asked.last() ).notToBe( 6 )
+				} )
+
+				it( "shows in score and at the end of the inventory", function() {
+					expect( says( "inventory" )[ 1 ].listToArray( char( 10 ) ).last() ).toBe( "You have no gold." )
+					variables.c.gold = 12
+					expect( says( "score" )[ 1 ] ).toInclude( "Gold: 12" )
+					expect( says( "inventory" )[ 1 ].listToArray( char( 10 ) ).last() ).toBe( "You have 12 gold coins." )
+					variables.c.gold = 1
+					expect( says( "inventory" )[ 1 ].listToArray( char( 10 ) ).last() ).toBe( "You have 1 gold coin." )
+				} )
+
+				it( "comes back after quit and login, and survives death", function() {
+					variables.c.gold = 40
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+					variables.h.combat.die( variables.bobSess )
+					expect( variables.c.gold ).toBe( 40 )
+					variables.h.leave( variables.bob )
+					expect( variables.h.store.rows.bob.gold ).toBe( 40 )
+					var again = variables.h.login( "b2", "Bob" )
+					expect( variables.h.sess( again ).character.gold ).toBe( 40 )
+				} )
+
+				it( "shows to an admin in stat", function() {
+					variables.c.gold = 7
+					variables.h.sess( variables.ann ).character.isAdmin = true
+					variables.ann.clear()
+					variables.h.type( variables.ann, "stat bob" )
+					expect( variables.ann.texts()[ 1 ] ).toInclude( "gold 7" )
+				} )
+
+			} )
+
+			describe( "a shop", function() {
+
+				beforeEach( function() {
+					town()
+					play()
+				} )
+
+				it( "lists what it sells with prices", function() {
+					expect( says( "list" ) ).toBe( [ [
+						"The smith sells:",
+						"  a leather cap           10 gold",
+						"  a smooth stone           5 gold"
+					].toList( char( 10 ) ) ] )
+				} )
+
+				it( "sells an item for its value", function() {
+					variables.c.gold = 12
+					variables.ann.clear()
+					expect( says( "buy cap" ) ).toBe( [ "You buy a leather cap for 10 gold coins." ] )
+					expect( variables.ann.texts() ).toBe( [ "Bob buys a leather cap." ] )
+					expect( variables.c.gold ).toBe( 2 )
+					expect( variables.c.inventory.map( ( item ) => item.templateId ) ).toBe( [ "town:cap" ] )
+					expect( says( "wear cap" ) ).toBe( [ "You wear a leather cap." ] )
+				} )
+
+				it( "refuses a sale it cannot make", function() {
+					expect( says( "buy" ) ).toBe( [ "Buy what?" ] )
+					expect( says( "buy dagger" ) ).toBe( [ "The smith doesn't sell that." ] )
+					variables.c.gold = 9
+					expect( says( "buy cap" ) ).toBe( [ "You can't afford it." ] )
+					variables.c.gold = 100
+					for ( var i = 1; i <= 20; i++ ) {
+						give( "town:dagger" )
+					}
+					expect( says( "buy cap" ) ).toBe( [ "You can't carry any more." ] )
+					expect( variables.c.gold ).toBe( 100 )
+				} )
+
+				it( "buys anything with a value for half of it, at least 1", function() {
+					give( "town:cap" )
+					variables.ann.clear()
+					expect( says( "value cap" ) ).toBe( [ "The smith would give you 5 gold coins for a leather cap." ] )
+					expect( variables.c.inventory.len() ).toBe( 1 )
+					expect( says( "sell cap" ) ).toBe( [ "You sell a leather cap for 5 gold coins." ] )
+					expect( variables.ann.texts() ).toBe( [ "Bob sells a leather cap." ] )
+					expect( [ variables.c.gold, variables.c.inventory.len() ] ).toBe( [ 5, 0 ] )
+					expect( variables.h.room( "town:plaza" ).items ).toBeEmpty()
+
+					give( "town:stone" )
+					expect( says( "sell stone" ) ).toBe( [ "You sell a smooth stone for 2 gold coins." ] )
+					var cheap = give( "town:stone" )
+					cheap.value = 1
+					expect( says( "sell stone" ) ).toBe( [ "You sell a smooth stone for 1 gold coin." ] )
+					expect( variables.c.gold ).toBe( 8 )
+				} )
+
+				it( "refuses to buy what it cannot", function() {
+					expect( says( "sell" ) ).toBe( [ "Sell what?" ] )
+					expect( says( "value" ) ).toBe( [ "Value what?" ] )
+					expect( says( "sell cap" ) ).toBe( [ "You don't have that." ] )
+					give( "town:dagger" )
+					expect( says( "sell dagger" ) ).toBe( [ "The smith has no use for that." ] )
+					expect( says( "value dagger" ) ).toBe( [ "The smith has no use for that." ] )
+					expect( variables.c.inventory.len() ).toBe( 1 )
+				} )
+
+				it( "does not buy what is being worn", function() {
+					give( "town:cap" )
+					says( "wear cap" )
+					expect( says( "sell cap" ) ).toBe( [ "You don't have that." ] )
+					expect( variables.c.equipment.keyExists( "head" ) ).toBeTrue()
+				} )
+
+				it( "loses half on buying and selling back", function() {
+					variables.c.gold = 10
+					says( "buy cap" )
+					says( "sell cap" )
+					expect( variables.c.gold ).toBe( 5 )
+				} )
+
+				it( "is only where a shopkeeper is", function() {
+					variables.h.type( variables.bob, "n" )
+					for ( var typed in [ "list", "buy cap", "sell cap", "value cap" ] ) {
+						expect( says( typed ) ).withContext( typed ).toBe( [ "There is no shop here." ] )
+					}
+				} )
+
+				it( "has a keeper who cannot be attacked or sized up", function() {
+					expect( says( "kill smith" ) ).toBe( [ "The smith would not stand for that." ] )
+					expect( says( "consider smith" ) ).toBe( [ "The smith would not stand for that." ] )
+					expect( isSimpleValue( variables.bobSess.fighting ) ).toBeTrue()
+					expect( isSimpleValue( variables.h.mobsIn( "town:plaza" )[ 1 ].fighting ) ).toBeTrue()
+				} )
+
+				it( "leaves the old abbreviations alone", function() {
+					var parser = new engine.CommandParser( engine.CommandParser::defaultVerbs() )
+					var expected = [ "l": "look", "li": "list", "s": "south", "sa": "say", "sav": "save", "sc": "score", "se": "sell", "b": "buy", "v": "value", "w": "west", "wi": "wield" ]
+					for ( var typed in expected ) {
+						expect( parser.parse( typed ).verb ).withContext( typed ).toBe( expected[ typed ] )
+					}
+				} )
+
+				it( "is explained in help", function() {
+					for ( var topic in [ "list", "buy", "sell", "value", "gold" ] ) {
+						expect( says( "help " & topic )[ 1 ] ).withContext( topic ).notToInclude( "no help" )
+					}
+				} )
+
+			} )
+
+			describe( "the loader", function() {
+
+				it( "refuses gold, values and shops that make no sense", function() {
+					var smith = ( area ) => area.mobs[ area.mobs.len() ]
+					var cases = [
+						"gold": ( area ) => { area.mobs[ 1 ].gold = "lots" },
+						"value -1": ( area ) => { area.items[ 2 ].value = -1 },
+						"value 2.5": ( area ) => { area.items[ 2 ].value = 2.5 },
+						"value 5": ( area ) => { area.items[ 2 ].value = "5" },
+						"town:dagger": ( area ) => { smith( area ).shop.sells = [ "dagger" ] },
+						"town:anvil": ( area ) => { smith( area ).shop.sells = [ "anvil" ] },
+						"sells": ( area ) => { smith( area ).shop = { sells: "cap" } },
+						"nothing": ( area ) => { smith( area ).shop = { sells: [] } },
+						"aggressive": ( area ) => { smith( area ).aggressive = true }
+					]
+					for ( var name in cases ) {
+						var message = refusal( cases[ name ] )
+						expect( message ).withContext( name ).toInclude( "town:" )
+						expect( message ).withContext( name ).toInclude( name.listFirst( " " ) )
+					}
+				} )
+
+				it( "loads the shipped areas with a smith who sells only what has a value", function() {
+					town()
+					var world = new engine.World().load( expandPath( "/areas" ) )
+					var smith = world.getRoom( "village:smithy" ).mobs.filter( ( mob ) => !isSimpleValue( mob.shop ) )
+					expect( smith.len() ).toBe( 1 )
+					expect( smith[ 1 ].shop.sells.len() ).toBeGTE( 5 )
+					for ( var id in smith[ 1 ].shop.sells ) {
+						expect( world.itemTemplate( id ).value ).withContext( id ).toBeGT( 0 )
+					}
+					for ( var id in [ "village:dagger", "village:boots", "village:lid" ] ) {
+						expect( world.itemTemplate( id ).value ).withContext( id & " reappears on the floor" ).toBe( 0 )
+					}
+				} )
+
+			} )
+
+		} )
+	}
+
+}

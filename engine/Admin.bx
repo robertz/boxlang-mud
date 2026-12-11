@@ -94,7 +94,7 @@ class {
 				var c = other.character
 				var parts = [
 					c.name, "level " & c.level, "hp #c.hp#/#c.maxHp#", "mp #c.mp#/#c.maxMp#", "ac " & Items::armourClass( c ),
-					"damage " & Items::weaponDice( c ), "xp " & c.xp, "fighting " & Admin::opponent( other )
+					"damage " & Items::weaponDice( c ), "xp " & c.xp, "gold " & c.gold, "fighting " & Admin::opponent( other )
 				]
 				if ( c.isAdmin ) {
 					parts.append( "admin" )

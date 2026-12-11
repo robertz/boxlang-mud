@@ -82,14 +82,25 @@ class {
 			return
 		}
 		var mob = mobNamed( sess, arguments.args, "Kill whom?" )
-		if ( !isNull( mob ) ) {
+		if ( !isNull( mob ) && !shielded( sess, mob ) ) {
 			attack( sess, mob )
 		}
 	}
 
+	/**
+	 * True, having said so, for a monster nobody may fight.
+	 */
+	function shielded( sess, mob ) {
+		if ( isSimpleValue( arguments.mob.shop ) ) {
+			return false
+		}
+		arguments.sess.send( "#Combat::cap( arguments.mob.name )# would not stand for that." )
+		return true
+	}
+
 	function consider( sess, args ) {
 		var mob = mobNamed( arguments.sess, arguments.args, "Consider killing whom?" )
-		if ( isNull( mob ) ) {
+		if ( isNull( mob ) || shielded( arguments.sess, mob ) ) {
 			return
 		}
 		var sess = arguments.sess
@@ -183,6 +194,7 @@ class {
 		variables.game.getItems().leaveCorpse( mob )
 		variables.game.getWorld().removeMob( mob )
 		variables.game.getLevels().award( mob, killers )
+		variables.game.getShops().pay( mob, killers )
 	}
 
 	function die( sess ) {

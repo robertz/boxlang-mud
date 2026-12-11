@@ -53,6 +53,17 @@ class {
 				}
 			}
 		}
+		for ( var templateId in variables.mobTemplates ) {
+			var shop = variables.mobTemplates[ templateId ].shop
+			for ( var id in ( isSimpleValue( shop ) ? [] : shop.sells ) ) {
+				if ( !variables.itemTemplates.keyExists( id ) ) {
+					bad( "mob #templateId# sells #id#, which does not exist" )
+				}
+				if ( variables.itemTemplates[ id ].value < 1 ) {
+					bad( "mob #templateId# sells #id#, which has no value" )
+				}
+			}
+		}
 		for ( var reset in variables.itemResets ) {
 			if ( !variables.itemTemplates.keyExists( reset.item ) ) {
 				bad( "a reset names item #reset.item#, which does not exist" )
@@ -122,7 +133,11 @@ class {
 				name: itemData.name,
 				keywords: itemData.keywords,
 				long: itemData.long,
-				type: itemData.type
+				type: itemData.type,
+				value: itemData.value ?: 0
+			}
+			if ( !whole( template.value, 0 ) ) {
+				bad( "item #templateId# has value #isSimpleValue( template.value ) ? template.value : 'set to something'#, which is not a whole number of 0 or more" )
 			}
 			switch ( itemData.type ) {
 				case "weapon":
@@ -186,6 +201,24 @@ class {
 					bad( "mob #templateId# carries #entry.item ?: 'something'# with chance #entry.chance ?: 'nothing'#, which is not from 0 to 100" )
 				}
 			}
+			if ( mobData.keyExists( "gold" ) ) {
+				try {
+					Dice::parse( mobData.gold )
+				} catch ( any e ) {
+					bad( "mob #templateId# has gold #isSimpleValue( mobData.gold ) ? mobData.gold : 'set to something'#, which is not a dice string" )
+				}
+			}
+			var shop = ""
+			if ( mobData.keyExists( "shop" ) ) {
+				var sells = isStruct( mobData.shop ) ? ( mobData.shop.sells ?: "" ) : ""
+				if ( !isArray( sells ) || !sells.len() || sells.some( ( id ) => !text( id ) ) ) {
+					bad( "mob #templateId# has a shop that sells nothing: sells must be a list of item ids" )
+				}
+				if ( mobData.aggressive ?: false ) {
+					bad( "mob #templateId# keeps a shop and is aggressive, and cannot be both" )
+				}
+				shop = { sells: sells.map( ( id ) => scoped( area, id ) ) }
+			}
 			if ( !isNumeric( mobData.xp ?: 0 ) || ( mobData.xp ?: 0 ) < 0 ) {
 				bad( "mob #templateId# has xp #mobData.xp#, which is not a number from 0 up" )
 			}
@@ -200,6 +233,8 @@ class {
 				damage: mobData.damage,
 				aggressive: mobData.aggressive ?: false,
 				xp: mobData.xp ?: mobData.level * 25,
+				gold: mobData.gold ?: "",
+				shop: shop,
 				loot: ( mobData.loot ?: [] ).map( ( entry ) => {
 					return { item: scoped( area, entry.item ), chance: entry.chance }
 				} )
@@ -240,6 +275,10 @@ class {
 			}
 		}
 		return spawned
+	}
+
+	function itemTemplate( templateId ) {
+		return variables.itemTemplates[ arguments.templateId ]
 	}
 
 	function makeItem( templateId ) {

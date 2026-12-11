@@ -19,6 +19,8 @@ class {
 		this.aggressive = t.aggressive
 		this.loot = t.loot
 		this.xp = t.xp
+		this.gold = t.gold ?: ""
+		this.shop = t.shop ?: ""
 		this.roomId = arguments.roomId
 		this.fighting = ""
 		return this

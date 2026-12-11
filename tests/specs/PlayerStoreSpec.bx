@@ -18,7 +18,7 @@ class extends="testbox.system.BaseSpec" {
 				var id = variables.store.create( newPlayer( "Bob" ) )
 				expect( id ).toBeGT( 0 )
 				var found = variables.store.findByName( "bOB" )
-				expect( found ).toBe( { id: id, name: "Bob", passwordHash: "hash-for-Bob", roomId: "village:square", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10, xp: 0, items: [], aliases: [], isAdmin: false } )
+				expect( found ).toBe( { id: id, name: "Bob", passwordHash: "hash-for-Bob", roomId: "village:square", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10, xp: 0, gold: 0, items: [], aliases: [], isAdmin: false } )
 			} )
 
 			it( "returns an empty struct for a name nobody has", function() {
@@ -28,6 +28,15 @@ class extends="testbox.system.BaseSpec" {
 			it( "refuses a second player with the same name", function() {
 				variables.store.create( newPlayer( "Bob" ) )
 				expect( () => variables.store.create( newPlayer( "BOB" ) ) ).toThrow( "Mud.NameTaken" )
+			} )
+
+			it( "saves gold, and leaves it alone when a snapshot has none", function() {
+				var id = variables.store.create( newPlayer( "Bob" ) )
+				var vitals = { id: id, roomId: "village:inn", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10 }
+				variables.store.save( vitals.append( { gold: 37 } ) )
+				expect( variables.store.findByName( "Bob" ).gold ).toBe( 37 )
+				variables.store.save( { id: id, roomId: "village:inn", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10 } )
+				expect( variables.store.findByName( "Bob" ).gold ).toBe( 37 )
 			} )
 
 			it( "saves a player's room and vitals", function() {

@@ -30,6 +30,14 @@ class {
 				return game.getItems().get( sess, arguments.args )
 			case "drop":
 				return game.getItems().drop( sess, arguments.args )
+			case "list":
+				return game.getShops().list( sess )
+			case "buy":
+				return game.getShops().buy( sess, arguments.args )
+			case "sell":
+				return game.getShops().sell( sess, arguments.args )
+			case "value":
+				return game.getShops().value( sess, arguments.args )
 			case "inventory":
 				return game.getItems().inventory( sess )
 			case "equipment":

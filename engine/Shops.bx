@@ -1,0 +1,166 @@
+/**
+ * Gold from kills, and the shopkeepers who take it. A shopkeeper is a
+ * monster whose template has a shop. Everything here runs on the game
+ * thread.
+ */
+class {
+
+	static {
+		NL = char( 10 )
+		NO_SHOP = "There is no shop here."
+	}
+
+	function init( game, dice ) {
+		variables.game = arguments.game
+		variables.dice = arguments.dice
+		return this
+	}
+
+	static function coins( amount ) {
+		return arguments.amount == 1 ? "1 gold coin" : "#arguments.amount# gold coins"
+	}
+
+	static function purse( character ) {
+		return arguments.character.gold ? "You have #Shops::coins( arguments.character.gold )#." : "You have no gold."
+	}
+
+	static function offer( item ) {
+		return javacast( "int", max( 1, int( arguments.item.value / 2 ) ) )
+	}
+
+	/**
+	 * A dead monster's gold, rolled once and split among its killers.
+	 */
+	function pay( mob, killers ) {
+		if ( !len( arguments.mob.gold ) || !arguments.killers.len() ) {
+			return
+		}
+		var share = javacast( "int", int( variables.dice.roll( arguments.mob.gold ) / arguments.killers.len() ) )
+		if ( share < 1 ) {
+			return
+		}
+		for ( var sess in arguments.killers ) {
+			sess.character.gold = javacast( "int", sess.character.gold + share )
+			sess.send( "You find #Shops::coins( share )#." )
+		}
+	}
+
+	/**
+	 * The shopkeeper in the player's room. If there is none it says so
+	 * and returns null.
+	 */
+	function keeperFor( sess ) {
+		var room = variables.game.getWorld().getRoom( arguments.sess.character.roomId )
+		for ( var mob in room.mobs ) {
+			if ( !isSimpleValue( mob.shop ) ) {
+				return mob
+			}
+		}
+		arguments.sess.send( static.NO_SHOP )
+		return javacast( "null", "" )
+	}
+
+	function stock( keeper ) {
+		var world = variables.game.getWorld()
+		return arguments.keeper.shop.sells.map( ( id ) => world.itemTemplate( id ) )
+	}
+
+	function list( sess ) {
+		var keeper = keeperFor( arguments.sess )
+		if ( isNull( keeper ) ) {
+			return
+		}
+		var lines = [ "#Combat::cap( keeper.name )# sells:" ]
+		for ( var template in stock( keeper ) ) {
+			lines.append( "  " & left( template.name & repeatString( " ", 22 ), max( 22, len( template.name ) ) ) & right( repeatString( " ", 4 ) & template.value, 4 ) & " gold" )
+		}
+		arguments.sess.send( lines.toList( static.NL ) )
+	}
+
+	function buy( sess, args ) {
+		var sess = arguments.sess
+		var keeper = keeperFor( sess )
+		if ( isNull( keeper ) ) {
+			return
+		}
+		var words = arguments.args.listToArray( " " )
+		if ( !words.len() ) {
+			sess.send( "Buy what?" )
+			return
+		}
+		var forSale = stock( keeper )
+		var at = Items::indexOf( forSale, words[ 1 ] )
+		if ( !at ) {
+			sess.send( "#Combat::cap( keeper.name )# doesn't sell that." )
+			return
+		}
+		var c = sess.character
+		var template = forSale[ at ]
+		if ( c.gold < template.value ) {
+			sess.send( "You can't afford it." )
+			return
+		}
+		if ( variables.game.getItems().full( sess ) ) {
+			sess.send( "You can't carry any more." )
+			return
+		}
+		c.gold = javacast( "int", c.gold - template.value )
+		c.inventory.append( variables.game.getWorld().makeItem( template.templateId ) )
+		sess.send( "You buy #template.name# for #Shops::coins( template.value )#." )
+		variables.game.tellRoom( variables.game.getWorld().getRoom( c.roomId ), "#c.name# buys #template.name#.", sess )
+	}
+
+	/**
+	 * The carried item a word names that the keeper would buy. Says why
+	 * not and returns null otherwise.
+	 */
+	function wanted( sess, keeper, args, askWhat ) {
+		var sess = arguments.sess
+		var words = arguments.args.listToArray( " " )
+		if ( !words.len() ) {
+			sess.send( arguments.askWhat )
+			return javacast( "null", "" )
+		}
+		var at = Items::indexOf( sess.character.inventory, words[ 1 ] )
+		if ( !at ) {
+			sess.send( "You don't have that." )
+			return javacast( "null", "" )
+		}
+		var item = sess.character.inventory[ at ]
+		if ( item.value < 1 ) {
+			sess.send( "#Combat::cap( arguments.keeper.name )# has no use for that." )
+			return javacast( "null", "" )
+		}
+		return item
+	}
+
+	function sell( sess, args ) {
+		var sess = arguments.sess
+		var keeper = keeperFor( sess )
+		if ( isNull( keeper ) ) {
+			return
+		}
+		var item = wanted( sess, keeper, arguments.args, "Sell what?" )
+		if ( isNull( item ) ) {
+			return
+		}
+		var c = sess.character
+		var price = Shops::offer( item )
+		c.inventory = variables.game.getItems().without( c.inventory, item )
+		c.gold = javacast( "int", c.gold + price )
+		sess.send( "You sell #item.name# for #Shops::coins( price )#." )
+		variables.game.tellRoom( variables.game.getWorld().getRoom( c.roomId ), "#c.name# sells #item.name#.", sess )
+	}
+
+	function value( sess, args ) {
+		var keeper = keeperFor( arguments.sess )
+		if ( isNull( keeper ) ) {
+			return
+		}
+		var item = wanted( arguments.sess, keeper, arguments.args, "Value what?" )
+		if ( !isNull( item ) ) {
+			arguments.sess.send( "#Combat::cap( keeper.name )# would give you #Shops::coins( Shops::offer( item ) )# for #item.name#." )
+		}
+	}
+
+}

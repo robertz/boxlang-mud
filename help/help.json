@@ -47,7 +47,7 @@
 		"keywords": [
 			"score"
 		],
-		"text": "score\n\nYour character sheet: level, hit points, mana, armour class, damage, and the experience you need for the next level."
+		"text": "score\n\nYour character sheet: level, hit points, mana, armour class, damage, the experience you need for the next level, and your gold."
 	},
 	{
 		"keywords": [
@@ -87,7 +87,7 @@
 		"keywords": [
 			"inventory"
 		],
-		"text": "inventory\n\nLists what you carry and are not using."
+		"text": "inventory\n\nLists what you carry and are not using, and how much gold you have."
 	},
 	{
 		"keywords": [
@@ -154,6 +154,40 @@
 			"xp"
 		],
 		"text": "Killing monsters earns experience, shared among everyone fighting. A monster of your level or above is worth all of its experience; each level it is below you takes a fifth off, and one five or more levels below you teaches you nothing. Enough of it raises your level, which gives you more hit points and makes your blows land more often. score shows how far you have to go."
+	},
+	{
+		"keywords": [
+			"list"
+		],
+		"text": "list\n\nIn a shop, shows what is for sale and what each thing costs."
+	},
+	{
+		"keywords": [
+			"buy"
+		],
+		"text": "buy <item>\n\nIn a shop, buys one of the things on its list for the price shown. You need the gold and a free hand to carry it."
+	},
+	{
+		"keywords": [
+			"sell"
+		],
+		"text": "sell <item>\n\nIn a shop, sells something you are carrying for half what it is worth. Take off what you are wearing first. A shopkeeper has no use for things that are worth nothing."
+	},
+	{
+		"keywords": [
+			"value"
+		],
+		"text": "value <item>\n\nIn a shop, asks what the shopkeeper would pay for something you are carrying, without selling it."
+	},
+	{
+		"keywords": [
+			"gold",
+			"money",
+			"coins",
+			"shops",
+			"shop"
+		],
+		"text": "Some monsters carry gold, which goes to whoever kills them, shared among everyone fighting. Much of what monsters drop can be sold. The smith in the village buys and sells: see list, buy, sell and value. You keep your gold when you die."
 	},
 	{
 		"keywords": [

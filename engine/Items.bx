@@ -316,7 +316,7 @@ class {
 		for ( var item in arguments.sess.character.inventory ) {
 			lines.append( "  " & item.name )
 		}
-		arguments.sess.send( listing( lines ) )
+		arguments.sess.send( listing( lines ) & static.NL & Shops::purse( arguments.sess.character ) )
 	}
 
 	function equipment( sess ) {

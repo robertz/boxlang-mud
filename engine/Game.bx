@@ -33,6 +33,7 @@ class {
 		variables.items = new Items( this, dice )
 		variables.combat = new Combat( this, dice )
 		variables.levels = new Levels( this, dice )
+		variables.shops = new Shops( this, dice )
 		variables.dbInline = arguments.options.dbInline ?: false
 		variables.queue = createObject( "java", "java.util.concurrent.ConcurrentLinkedQueue" ).init()
 		variables.accepting = createObject( "java", "java.util.concurrent.atomic.AtomicBoolean" ).init( true )
@@ -83,6 +84,10 @@ class {
 
 	function getLevels() {
 		return variables.levels
+	}
+
+	function getShops() {
+		return variables.shops
 	}
 
 	function getItems() {
@@ -561,6 +566,7 @@ class {
 		variables.items.equip( sess.character )
 		Aliases::load( sess.character )
 		sess.character.isAdmin = sess.character.isAdmin ?: false
+		sess.character.gold = javacast( "int", sess.character.gold ?: 0 )
 		if ( !variables.world.hasRoom( sess.character.roomId ) ) {
 			sess.character.roomId = variables.startRoomId
 		}
@@ -781,7 +787,7 @@ class {
 
 	function snapshotOf( sess ) {
 		var c = arguments.sess.character
-		return { id: c.id, roomId: c.roomId, level: c.level, hp: c.hp, maxHp: c.maxHp, mp: c.mp, maxMp: c.maxMp, xp: c.xp, items: Items::saved( c ), aliases: Aliases::saved( c ) }
+		return { id: c.id, roomId: c.roomId, level: c.level, hp: c.hp, maxHp: c.maxHp, mp: c.mp, maxMp: c.maxMp, xp: c.xp, gold: c.gold, items: Items::saved( c ), aliases: Aliases::saved( c ) }
 	}
 
 	function save( sess ) {

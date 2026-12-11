@@ -39,7 +39,7 @@ class extends="testbox.system.BaseSpec" {
 				expect( says( variables.bob, "get RUS" ) ).toBe( [ "You get a rusty dagger." ] )
 				expect( variables.ann.texts() ).toBe( [ "Bob gets a rusty dagger." ] )
 				expect( variables.tower.items.len() ).toBe( 3 )
-				expect( says( variables.bob, "inventory" ) ).toBe( [ "You are carrying:" & char( 10 ) & "  a rusty dagger" ] )
+				expect( says( variables.bob, "inventory" ) ).toBe( [ "You are carrying:" & char( 10 ) & "  a rusty dagger" & char( 10 ) & "You have no gold." ] )
 			} )
 
 			it( "refuses a get it cannot make sense of", function() {
@@ -47,7 +47,7 @@ class extends="testbox.system.BaseSpec" {
 				expect( says( variables.bob, "get sword" ) ).toBe( [ "You don't see that here." ] )
 				expect( says( variables.bob, "get dagger chest" ) ).toBe( [ "You don't see that here." ] )
 				expect( says( variables.bob, "get ann" ) ).toBe( [ "You don't see that here." ] )
-				expect( says( variables.bob, "i" ) ).toBe( [ "You are carrying:" & char( 10 ) & "  Nothing." ] )
+				expect( says( variables.bob, "i" ) ).toBe( [ "You are carrying:" & char( 10 ) & "  Nothing." & char( 10 ) & "You have no gold." ] )
 			} )
 
 			it( "takes everything with get all", function() {

@@ -206,14 +206,14 @@ class extends="testbox.system.BaseSpec" {
 				for ( var safe in [ "village:square", "village:inn", "village:temple" ] ) {
 					expect( variables.world.getRoom( safe ).mobs.filter( ( mob ) => mob.aggressive ) ).withContext( safe ).toBe( [] )
 				}
-				for ( var mob in villagers ) {
+				for ( var mob in villagers.filter( ( mob ) => isSimpleValue( mob.shop ) ) ) {
 					expect( mob.level ).withContext( mob.name ).toBe( 1 )
 					expect( mob.hp ).withContext( mob.name ).toBeLTE( 12 )
 				}
 			} )
 
-			it( "has a weapon lying in the smithy and loot on its monsters", function() {
-				expect( variables.world.getRoom( "village:smithy" ).items.filter( ( item ) => item.type == "weapon" ).len() ).toBe( 1 )
+			it( "has a free weapon lying in the loft and loot on its monsters", function() {
+				expect( variables.world.getRoom( "village:loft" ).items.filter( ( item ) => item.type == "weapon" && item.value == 0 ).len() ).toBe( 1 )
 				expect( variables.world.mobs().filter( ( mob ) => mob.loot.len() ).len() ).toBeGTE( 3 )
 			} )
 
