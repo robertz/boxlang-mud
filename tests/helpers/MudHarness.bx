@@ -31,7 +31,7 @@ class {
 	function connect( id ) {
 		var conn = new tests.helpers.FakeConnection( arguments.id )
 		this.mud.enqueue( { type: "connect", connectionId: arguments.id, connection: conn } )
-		this.mud.enqueue( { type: "input", connectionId: arguments.id, frame: '[{"t":"hello","d":{"client":"spec","version":"1","supports":["Char.Vitals","Room.Info"]}}]' } )
+		this.mud.enqueue( { type: "input", connectionId: arguments.id, frame: '[{"t":"hello","d":{"client":"spec","version":"1","supports":["Char.Vitals","Room.Info","Char.Status"]}}]' } )
 		settle()
 		return conn
 	}

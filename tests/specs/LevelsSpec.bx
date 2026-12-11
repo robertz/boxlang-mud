@@ -1,0 +1,153 @@
+class extends="testbox.system.BaseSpec" {
+
+	function status( conn ) {
+		return conn.messages().filter( ( m ) => m.t == "Char.Status" ).map( ( m ) => m.d )
+	}
+
+	function slay( conn ) {
+		variables.rat.hp = 1
+		variables.h.rolls.push( 20, 4 )
+		variables.h.type( arguments.conn, "kill rat" )
+	}
+
+	function run() {
+		describe( "levels", function() {
+
+			beforeEach( function() {
+				variables.h = new tests.helpers.MudHarness()
+				variables.bob = variables.h.create( "b", "Bob" )
+				variables.ann = variables.h.create( "a", "Ann" )
+				variables.entered = status( variables.bob )
+				variables.h.type( variables.bob, "n" )
+				variables.h.type( variables.ann, "n" )
+				variables.bobSess = variables.h.sess( variables.bob )
+				variables.c = variables.bobSess.character
+				variables.rat = variables.h.mobsIn( "town:hall" )[ 1 ]
+				variables.bob.clear()
+				variables.ann.clear()
+			} )
+
+			it( "need 100 experience for level 2, 300 for 3, 600 for 4 and 1000 for 5", function() {
+				expect( [ 1, 2, 3, 4, 5, 20 ].map( ( level ) => engine.Levels::needed( level ) ) ).toBe( [ 0, 100, 300, 600, 1000, 19000 ] )
+			} )
+
+			it( "tell the client where a character stands on entering the game", function() {
+				expect( variables.entered ).toBe( [ { level: 1, xp: 0, tnl: 100, span: 100 } ] )
+			} )
+
+			it( "give a mob's experience to its killer", function() {
+				slay( variables.bob )
+				expect( variables.bob.texts() ).toBe( [ "You graze a large rat.", "A large rat is dead!  R.I.P.", "You receive 30 experience points." ] )
+				expect( variables.c.xp ).toBe( 30 )
+				expect( status( variables.bob ) ).toBe( [ { level: 1, xp: 30, tnl: 70, span: 100 } ] )
+				expect( variables.ann.texts() ).toBe( [ "Bob grazes a large rat.", "A large rat is dead!  R.I.P." ] )
+			} )
+
+			it( "share it equally among everyone fighting the mob", function() {
+				variables.h.rolls.push( 2 )
+				variables.h.type( variables.bob, "kill rat" )
+				variables.rat.xp = 31
+				slay( variables.ann )
+				expect( [ variables.c.xp, variables.h.sess( variables.ann ).character.xp ] ).toBe( [ 15, 15 ] )
+				expect( variables.bob.texts().last() ).toBe( "You receive 15 experience points." )
+			} )
+
+			it( "never give less than 1 each", function() {
+				variables.rat.xp = 0
+				slay( variables.bob )
+				expect( variables.c.xp ).toBe( 1 )
+			} )
+
+			it( "raise hp and mana by dice on a level-up, tell the room, and save at once", function() {
+				variables.c.xp = 90
+				variables.c.hp = 11
+				var savesBefore = variables.h.store.saves
+				variables.rat.hp = 1
+				variables.h.rolls.push( 20, 4, 3, 2 )
+				variables.h.type( variables.bob, "kill rat" )
+				expect( variables.bob.texts().slice( 3 ) ).toBe( [ "You receive 30 experience points.", "You rise to level 2!", "You gain 7 hit points and 2 mana." ] )
+				expect( variables.ann.texts().last() ).toBe( "Bob has reached level 2!" )
+				expect( [ variables.c.level, variables.c.xp, variables.c.maxHp, variables.c.hp, variables.c.maxMp, variables.c.mp ] ).toBe( [ 2, 120, 27, 18, 12, 12 ] )
+				expect( variables.h.rolls.asked.slice( variables.h.rolls.asked.len() - 1 ) ).toBe( [ 6, 4 ] )
+				expect( status( variables.bob ).last() ).toBe( { level: 2, xp: 120, tnl: 180, span: 200 } )
+				expect( variables.bob.messages().filter( ( m ) => m.t == "Char.Vitals" ).last().d ).toBe( { hp: 18, maxhp: 27, mp: 12, maxmp: 12 } )
+				expect( variables.h.store.saves ).toBe( savesBefore + 1 )
+				expect( [ variables.h.store.rows.bob.level, variables.h.store.rows.bob.xp, variables.h.store.rows.bob.maxHp ] ).toBe( [ 2, 120, 27 ] )
+			} )
+
+			it( "can rise two levels on one kill", function() {
+				variables.c.xp = 90
+				variables.rat.xp = 250
+				variables.rat.hp = 1
+				variables.h.rolls.push( 20, 4, 1, 1, 1, 1 )
+				variables.h.type( variables.bob, "kill rat" )
+				expect( [ variables.c.level, variables.c.xp, variables.c.maxHp, variables.c.maxMp ] ).toBe( [ 3, 340, 30, 12 ] )
+				expect( variables.bob.texts().filter( ( text ) => text.find( "You rise" ) ) ).toBe( [ "You rise to level 2!", "You rise to level 3!" ] )
+			} )
+
+			it( "stop at level 20", function() {
+				variables.c.level = 20
+				variables.c.xp = 19000
+				variables.rat.xp = 30000
+				slay( variables.bob )
+				expect( [ variables.c.level, variables.c.xp, variables.c.maxHp ] ).toBe( [ 20, 49000, 20 ] )
+				expect( status( variables.bob ).last() ).toBe( { level: 20, xp: 49000, tnl: 0, span: 0 } )
+				variables.bob.clear()
+				variables.h.type( variables.bob, "score" )
+				expect( variables.bob.texts()[ 1 ].listToArray( char( 10 ) ).last() ).toBe( "Experience: 49000." )
+			} )
+
+			it( "cost a tenth of the level's experience on death, and never a level", function() {
+				variables.c.level = 2
+				variables.c.xp = 250
+				variables.h.combat.die( variables.bobSess )
+				variables.h.settle()
+				expect( variables.bob.texts().slice( 1, 2 ) ).toBe( [ "You are dead!  R.I.P.", "You lose 15 experience points." ] )
+				expect( [ variables.c.level, variables.c.xp ] ).toBe( [ 2, 235 ] )
+				expect( status( variables.bob ).last() ).toBe( { level: 2, xp: 235, tnl: 65, span: 200 } )
+
+				variables.c.xp = 104
+				variables.bob.clear()
+				variables.h.combat.die( variables.bobSess )
+				variables.h.settle()
+				expect( variables.c.xp ).toBe( 104 )
+				expect( variables.bob.texts().filter( ( text ) => text.find( "You lose" ) ) ).toBe( [] )
+			} )
+
+			it( "show on the score sheet, with what is worn and wielded", function() {
+				variables.c.level = 2
+				variables.c.xp = 140
+				variables.c.hp = 23
+				variables.c.maxHp = 27
+				variables.c.mp = 12
+				variables.c.maxMp = 12
+				variables.h.type( variables.bob, "sc" )
+				expect( variables.bob.texts() ).toBe( [ [
+					"You are Bob, level 2.",
+					"Hit points: 23/27   Mana: 12/12",
+					"Armour class: 10   Damage: 1d4",
+					"Experience: 140, 160 more to level 3."
+				].toList( char( 10 ) ) ] )
+				var world = variables.h.mud.getWorld()
+				variables.c.equipment = { wield: world.makeItem( "town:dagger" ), head: world.makeItem( "town:cap" ) }
+				variables.bob.clear()
+				variables.h.type( variables.bob, "score" )
+				expect( variables.bob.texts()[ 1 ] ).toInclude( "Armour class: 9   Damage: 1d6" )
+			} )
+
+			it( "come back after quit and login", function() {
+				variables.c.xp = 90
+				variables.rat.hp = 1
+				variables.h.rolls.push( 20, 4, 3, 2 )
+				variables.h.type( variables.bob, "kill rat" )
+				variables.h.type( variables.bob, "quit" )
+				var back = variables.h.login( "b2", "Bob" )
+				var c = variables.h.sess( back ).character
+				expect( [ c.level, c.xp, c.maxHp ] ).toBe( [ 2, 120, 27 ] )
+				expect( status( back ) ).toBe( [ { level: 2, xp: 120, tnl: 180, span: 200 } ] )
+			} )
+
+		} )
+	}
+
+}

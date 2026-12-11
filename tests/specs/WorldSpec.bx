@@ -66,6 +66,8 @@ class extends="testbox.system.BaseSpec" {
 				expect( rats[ 1 ].id ).notToBe( rats[ 2 ].id )
 				expect( loaded.getRoom( "woods:edge" ).mobs[ 1 ].aggressive ).toBeTrue()
 				expect( loaded.getRoom( "town:plaza" ).mobs ).toBe( [] )
+				expect( rats[ 1 ].xp ).withContext( "set in the area file" ).toBe( 30 )
+				expect( loaded.getRoom( "woods:edge" ).mobs[ 1 ].xp ).withContext( "25 a level otherwise" ).toBe( 50 )
 			} )
 
 			it( "tops mobs back up on a reset, and no further", function() {
@@ -115,7 +117,7 @@ class extends="testbox.system.BaseSpec" {
 			} )
 
 			it( "refuses an item, loot or item reset it cannot make sense of", function() {
-				var cases = [ "baditemtype": "potion", "badslot": "tail", "noac": "ac", "badweapon": "sharp", "badloot": "crown", "baditemreset": "helm", "longitem": "64 characters" ]
+				var cases = [ "baditemtype": "potion", "badslot": "tail", "noac": "ac", "badweapon": "sharp", "badloot": "crown", "baditemreset": "helm", "longitem": "64 characters", "badxp": "xp" ]
 				for ( var name in cases ) {
 					var thrown = ""
 					try {

@@ -26,6 +26,7 @@ class {
 		var dice = arguments.options.dice ?: new Dice()
 		variables.items = new Items( this, dice )
 		variables.combat = new Combat( this, dice )
+		variables.levels = new Levels( this, dice )
 		variables.dbInline = arguments.options.dbInline ?: false
 		variables.queue = createObject( "java", "java.util.concurrent.ConcurrentLinkedQueue" ).init()
 		variables.accepting = createObject( "java", "java.util.concurrent.atomic.AtomicBoolean" ).init( true )
@@ -63,6 +64,10 @@ class {
 
 	function getRespawnRoomId() {
 		return variables.respawnRoomId
+	}
+
+	function getLevels() {
+		return variables.levels
 	}
 
 	function getItems() {
@@ -355,6 +360,7 @@ class {
 	function afterEnter( sess ) {
 		Commands::look( this, arguments.sess )
 		arguments.sess.sendData( "Char.Vitals", vitals( arguments.sess ) )
+		variables.levels.sendStatus( arguments.sess )
 		arguments.sess.sendData( "Room.Info", roomInfo( variables.world.getRoom( arguments.sess.character.roomId ) ) )
 	}
 
@@ -553,7 +559,7 @@ class {
 
 	function snapshotOf( sess ) {
 		var c = arguments.sess.character
-		return { id: c.id, roomId: c.roomId, level: c.level, hp: c.hp, maxHp: c.maxHp, mp: c.mp, maxMp: c.maxMp, items: Items::saved( c ) }
+		return { id: c.id, roomId: c.roomId, level: c.level, hp: c.hp, maxHp: c.maxHp, mp: c.mp, maxMp: c.maxMp, xp: c.xp, items: Items::saved( c ) }
 	}
 
 	function save( sess ) {

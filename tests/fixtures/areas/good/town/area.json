@@ -44,7 +44,8 @@
 			"hp": 8,
 			"ac": 8,
 			"damage": "1d3",
-			"aggressive": false
+			"aggressive": false,
+			"xp": 30
 		}
 	],
 	"resets": [

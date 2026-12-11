@@ -24,6 +24,8 @@ class {
 					return game.getItems().lookIn( sess, words[ 2 ] )
 				}
 				return Commands::look( game, sess )
+			case "score":
+				return game.getLevels().score( sess )
 			case "get":
 				return game.getItems().get( sess, arguments.args )
 			case "drop":

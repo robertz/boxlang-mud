@@ -80,6 +80,7 @@ body {
 .fill { height: 100%; width: 0; transition: width 0.2s; }
 .fill.hp { background: #b8443c; }
 .fill.mp { background: #3c6fb8; }
+.fill.xp { background: #b89a3c; }
 
 .dim { color: var(--dim); }
 .exits { color: #5fae5f; }

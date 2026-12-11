@@ -61,6 +61,11 @@ const handlers = {
 	"prompt": ( d ) => { el( "prompt" ).textContent = String( d ); },
 	"input": ( d ) => setMask( !!( d && d.mask ) ),
 	"Char.Vitals": ( d ) => { setBar( "hp", d.hp, d.maxhp ); setBar( "mp", d.mp, d.maxmp ); },
+	"Char.Status": ( d ) => {
+		el( "level-text" ).textContent = d.level;
+		el( "xp-text" ).textContent = d.span > 0 ? d.tnl + " to go" : d.xp;
+		el( "xp-bar" ).style.width = ( d.span > 0 ? Math.max( 0, Math.min( 100, ( 1 - d.tnl / d.span ) * 100 ) ) : 100 ) + "%";
+	},
 	"Room.Info": ( d ) => {
 		el( "room-name" ).textContent = d.name;
 		el( "room-area" ).textContent = d.area;
@@ -74,7 +79,7 @@ function connect() {
 	socket = new WebSocket( ( location.protocol === "https:" ? "wss://" : "ws://" ) + location.host + "/ws" );
 	socket.onopen = () => {
 		el( "status" ).textContent = "Connected";
-		socket.send( JSON.stringify( [ { t: "hello", d: { client: "web", version: "1", supports: [ "Char.Vitals", "Room.Info" ] } } ] ) );
+		socket.send( JSON.stringify( [ { t: "hello", d: { client: "web", version: "1", supports: [ "Char.Vitals", "Room.Info", "Char.Status" ] } } ] ) );
 		input.focus();
 	};
 	socket.onmessage = ( event ) => {

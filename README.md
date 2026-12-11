@@ -76,6 +76,7 @@ anything but local play; the client switches to `wss:` on its own.
 | `wear <item>` | Put on a piece of armour. |
 | `remove <item>` | Take off something you are using. |
 | `look in corpse` | See what a corpse holds. |
+| `score` (`sc`) | Your level, hit points, armour class, damage and experience. |
 | `quit` | Leave. Must be typed in full. Not while fighting. |
 
 Fights follow DikuMUD rules: each side rolls a d20 against the other's
@@ -83,6 +84,11 @@ armour class every two seconds, and damage is dice: `1d4` bare-handed,
 or your weapon's. Each piece of armour lowers your armour class from 10.
 A dead monster leaves a corpse with its loot, which crumbles after three
 minutes.
+
+Kills earn experience, shared among everyone fighting the monster. Level
+2 takes 100, level 3 takes 300, and so on up to level 20. Each level
+improves your aim and adds hit points and mana. Dying costs a tenth of
+what you have earned within your current level.
 You cannot walk out of a fight, only `flee`. Dying sends you to the
 temple with 1 hp; hp and mp come back slowly when you are not fighting,
 and monsters return a few minutes after they are killed.
@@ -121,7 +127,7 @@ they create.
 ```
 server.bxs      boot
 services/       settings, database, migrations, player store, passwords
-engine/         game loop, sessions, login, commands, combat, items, world, protocol
+engine/         game loop, sessions, login, commands, combat, items, levels, world, protocol
 areas/          area data and room classes
 public/         the web client
 migrations/     numbered SQL files
@@ -141,6 +147,7 @@ Server to client:
 | `prompt` | The prompt string |
 | `input` | `{ "mask": true }` to hide typing (passwords), `false` to show it |
 | `Char.Vitals` | `{ "hp", "maxhp", "mp", "maxmp" }` |
+| `Char.Status` | `{ "level", "xp", "tnl", "span" }`: experience still needed for the next level, and the size of the current level |
 | `Room.Info` | `{ "id", "name", "area", "exits" }` |
 
 Client to server:
@@ -150,11 +157,11 @@ Client to server:
 | `hello` | `{ "client", "version", "supports": [ ... ] }`, sent first |
 | `cmd` | One typed line |
 
-`Char.Vitals` and `Room.Info` are sent only to a client that lists them in
+`Char.Vitals`, `Char.Status` and `Room.Info` are sent only to a client that lists them in
 `supports`. Their names follow GMCP so a telnet client can use the same
 data later. A frame may be at most 4096 bytes.
 
 ## Not built yet
 
-Experience and levels, gold and shops, spells, a telnet listener,
+Classes and skills, gold and shops, spells, a telnet listener,
 hot reload of areas, and building tools.

@@ -1,0 +1,116 @@
+/**
+ * Experience and what it buys. Everything here runs on the game thread.
+ */
+class {
+
+	static {
+		NL = char( 10 )
+		MAX_LEVEL = 20
+		HP_GAIN = "1d6+4"
+		MP_GAIN = "1d4"
+		DEATH_COST = 0.1
+	}
+
+	function init( game, dice ) {
+		variables.game = arguments.game
+		variables.dice = arguments.dice
+		return this
+	}
+
+	/**
+	 * Total experience a character needs to be this level.
+	 */
+	static function needed( level ) {
+		return 50 * arguments.level * ( arguments.level - 1 )
+	}
+
+	static function status( character ) {
+		var c = arguments.character
+		var capped = c.level >= static.MAX_LEVEL
+		return [
+			"level": c.level,
+			"xp": c.xp,
+			"tnl": capped ? 0 : Levels::needed( c.level + 1 ) - c.xp,
+			"span": capped ? 0 : Levels::needed( c.level + 1 ) - Levels::needed( c.level )
+		]
+	}
+
+	function sendStatus( sess ) {
+		arguments.sess.sendData( "Char.Status", Levels::status( arguments.sess.character ) )
+	}
+
+	/**
+	 * Shares a dead mob's experience among the players fighting it.
+	 * Call before their fights are ended.
+	 */
+	function award( mob, room ) {
+		var mob = arguments.mob
+		var killers = arguments.room.occupants.filter( ( sess ) => Combat::same( sess.fighting, mob ) )
+		if ( !killers.len() ) {
+			return
+		}
+		var share = max( 1, int( mob.xp / killers.len() ) )
+		for ( var sess in killers ) {
+			gain( sess, share )
+		}
+	}
+
+	function gain( sess, amount ) {
+		var sess = arguments.sess
+		var c = sess.character
+		c.xp += arguments.amount
+		sess.send( "You receive #arguments.amount# experience points." )
+		var rose = false
+		while ( c.level < static.MAX_LEVEL && c.xp >= Levels::needed( c.level + 1 ) ) {
+			levelUp( sess )
+			rose = true
+		}
+		sendStatus( sess )
+		if ( rose ) {
+			sess.sendData( "Char.Vitals", variables.game.vitals( sess ) )
+			variables.game.save( sess )
+		}
+	}
+
+	function levelUp( sess ) {
+		var sess = arguments.sess
+		var c = sess.character
+		var hpGain = variables.dice.roll( static.HP_GAIN )
+		var mpGain = variables.dice.roll( static.MP_GAIN )
+		c.level++
+		c.maxHp += hpGain
+		c.hp += hpGain
+		c.maxMp += mpGain
+		c.mp += mpGain
+		sess.send( "You rise to level #c.level#!" )
+		sess.send( "You gain #hpGain# hit points and #mpGain# mana." )
+		variables.game.tellRoom( variables.game.getWorld().getRoom( c.roomId ), "#c.name# has reached level #c.level#!", sess )
+	}
+
+	/**
+	 * Dying costs part of what was earned within the current level,
+	 * so it can never take a level away.
+	 */
+	function penalty( sess ) {
+		var c = arguments.sess.character
+		var lost = int( ( c.xp - Levels::needed( c.level ) ) * static.DEATH_COST )
+		if ( lost <= 0 ) {
+			return
+		}
+		c.xp -= lost
+		arguments.sess.send( "You lose #lost# experience points." )
+		sendStatus( arguments.sess )
+	}
+
+	function score( sess ) {
+		var c = arguments.sess.character
+		var standing = Levels::status( c )
+		arguments.sess.send( [
+			"You are #c.name#, level #c.level#.",
+			"Hit points: #c.hp#/#c.maxHp#   Mana: #c.mp#/#c.maxMp#",
+			"Armour class: #Items::armourClass( c )#   Damage: #Items::weaponDice( c )#",
+			"Experience: #c.xp#" & ( standing.tnl ? ", #standing.tnl# more to level #c.level + 1#." : "." )
+		].toList( static.NL ) )
+	}
+
+}

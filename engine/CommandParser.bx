@@ -12,7 +12,7 @@ class {
 			{ name: "quit", exact: true },
 			{ name: "kill" }, { name: "hit" }, { name: "flee" },
 			{ name: "get" }, { name: "drop" }, { name: "inventory" }, { name: "equipment" },
-			{ name: "wear" }, { name: "wield" }, { name: "remove" }
+			{ name: "wear" }, { name: "wield" }, { name: "remove" }, { name: "score" }
 		]
 	}
 

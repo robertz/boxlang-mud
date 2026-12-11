@@ -153,6 +153,9 @@ class {
 			} catch ( "Mud.BadDice" e ) {
 				bad( "mob #templateId# has damage #mobData.damage#, which is not a dice string" )
 			}
+			if ( !isNumeric( mobData.xp ?: 0 ) || ( mobData.xp ?: 0 ) < 0 ) {
+				bad( "mob #templateId# has xp #mobData.xp#, which is not a number from 0 up" )
+			}
 			variables.mobTemplates[ templateId ] = {
 				templateId: templateId,
 				name: mobData.name,
@@ -163,6 +166,7 @@ class {
 				ac: mobData.ac,
 				damage: mobData.damage,
 				aggressive: mobData.aggressive ?: false,
+				xp: mobData.xp ?: mobData.level * 25,
 				loot: ( mobData.loot ?: [] ).map( ( entry ) => {
 					return { item: scoped( area, entry.item ), chance: entry.chance }
 				} )

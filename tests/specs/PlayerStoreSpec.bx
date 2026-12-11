@@ -18,7 +18,7 @@ class extends="testbox.system.BaseSpec" {
 				var id = variables.store.create( newPlayer( "Bob" ) )
 				expect( id ).toBeGT( 0 )
 				var found = variables.store.findByName( "bOB" )
-				expect( found ).toBe( { id: id, name: "Bob", passwordHash: "hash-for-Bob", roomId: "village:square", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10, items: [] } )
+				expect( found ).toBe( { id: id, name: "Bob", passwordHash: "hash-for-Bob", roomId: "village:square", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10, xp: 0, items: [] } )
 			} )
 
 			it( "returns an empty struct for a name nobody has", function() {
@@ -69,6 +69,14 @@ class extends="testbox.system.BaseSpec" {
 				var found = variables.store.findByName( "Bob" )
 				expect( [ found.roomId, found.hp ] ).toBe( [ "village:inn", 20 ] )
 				expect( found.items ).toBe( [ { item: "village:cap", slot: "head" } ] )
+			} )
+
+			it( "saves experience, and leaves it alone when a snapshot has none", function() {
+				var id = variables.store.create( newPlayer( "Bob" ) )
+				variables.store.save( { id: id, roomId: "village:inn", level: 2, hp: 7, maxHp: 25, mp: 3, maxMp: 12, xp: 140 } )
+				expect( variables.store.findByName( "Bob" ).xp ).toBe( 140 )
+				variables.store.save( { id: id, roomId: "village:inn", level: 2, hp: 7, maxHp: 25, mp: 3, maxMp: 12 } )
+				expect( variables.store.findByName( "Bob" ).xp ).toBe( 140 )
 			} )
 
 			it( "records the last login", function() {

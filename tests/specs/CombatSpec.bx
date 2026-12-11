@@ -132,7 +132,7 @@ class extends="testbox.system.BaseSpec" {
 				variables.ann.clear()
 				variables.h.combat.round()
 				variables.h.settle()
-				expect( variables.bob.texts() ).toBe( [ "You graze a large rat.", "A large rat is dead!  R.I.P." ] )
+				expect( variables.bob.texts() ).toBe( [ "You graze a large rat.", "A large rat is dead!  R.I.P.", "You receive 30 experience points." ] )
 				expect( variables.ann.texts() ).toBe( [ "Bob grazes a large rat.", "A large rat is dead!  R.I.P." ] )
 				expect( variables.h.mobsIn( "town:hall" ).len() ).toBe( 1 )
 				expect( isSimpleValue( variables.bobSess.fighting ) ).toBeTrue()

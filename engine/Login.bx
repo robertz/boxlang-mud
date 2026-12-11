@@ -159,6 +159,7 @@ class {
 		game.enterGame( sess, {
 			id: row.id, name: row.name, roomId: row.roomId,
 			level: row.level, hp: row.hp, maxHp: row.maxHp, mp: row.mp, maxMp: row.maxMp,
+			xp: row.xp ?: 0,
 			items: row.items ?: []
 		} )
 	}
@@ -202,7 +203,7 @@ class {
 			return
 		}
 		var players = game.getPlayers()
-		var character = { name: name, roomId: game.getStartRoomId(), level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10 }
+		var character = { name: name, roomId: game.getStartRoomId(), level: 1, xp: 0, hp: 20, maxHp: 20, mp: 10, maxMp: 10 }
 		sess.waiting = true
 		game.runSlow(
 			() => services.Passwords::hash( password ),

@@ -140,6 +140,7 @@ class {
 
 	function slay( mob ) {
 		variables.game.tellRoom( roomOf( arguments.mob ), "#Combat::cap( arguments.mob.name )# is dead!  R.I.P." )
+		variables.game.getLevels().award( arguments.mob, roomOf( arguments.mob ) )
 		forget( arguments.mob )
 		variables.game.getItems().leaveCorpse( arguments.mob )
 		variables.game.getWorld().removeMob( arguments.mob )
@@ -148,6 +149,7 @@ class {
 	function die( sess ) {
 		var sess = arguments.sess
 		sess.send( "You are dead!  R.I.P." )
+		variables.game.getLevels().penalty( sess )
 		variables.game.tellRoom( roomOf( sess ), "#sess.character.name# is dead!  R.I.P.", sess )
 		forget( sess )
 		sess.character.hp = 1
