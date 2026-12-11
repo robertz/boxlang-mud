@@ -68,10 +68,21 @@ anything but local play; the client switches to `wss:` on its own.
 | `save` | Save your character. |
 | `kill <target>` or `hit <target>` | Attack a monster in the room, by any word of its name. |
 | `flee` | Run from a fight through a random exit. It works three times in four. |
+| `get <item>`, `get all` | Pick something up. `get <item> corpse` and `get all corpse` loot a corpse. |
+| `drop <item>`, `drop all` | Put something down. |
+| `inventory` (`i`) | What you are carrying, up to 20 things. |
+| `equipment` (`eq`) | What you are wearing and wielding. |
+| `wield <item>` | Fight with a weapon you are carrying. |
+| `wear <item>` | Put on a piece of armour. |
+| `remove <item>` | Take off something you are using. |
+| `look in corpse` | See what a corpse holds. |
 | `quit` | Leave. Must be typed in full. Not while fighting. |
 
 Fights follow DikuMUD rules: each side rolls a d20 against the other's
-armour class every two seconds, and damage is dice (`1d4` bare-handed).
+armour class every two seconds, and damage is dice: `1d4` bare-handed,
+or your weapon's. Each piece of armour lowers your armour class from 10.
+A dead monster leaves a corpse with its loot, which crumbles after three
+minutes.
 You cannot walk out of a fight, only `flee`. Dying sends you to the
 temple with 1 hp; hp and mp come back slowly when you are not fighting,
 and monsters return a few minutes after they are killed.
@@ -96,12 +107,12 @@ they create.
   command per player, runs timed pulses, then sends each player's output
   as one frame. Nothing else touches the world, so there are no locks.
 - **The database is not live state.** Players are read at login and
-  written from snapshots (on `save`, quit, disconnect, a five-minute
+  written, with what they carry, from snapshots (on `save`, quit, disconnect, a five-minute
   autosave and shutdown), on a separate thread that reports back through
   the same queue.
 - **The world is files.** Each directory under `areas/` has an `area.json`
-  listing its rooms, its monsters (`mobs`) and where they appear
-  (`resets`). A room can name a BoxLang class in the same directory
+  listing its rooms, its monsters (`mobs`), its things (`items`) and
+  where both appear (`resets`). A room can name a BoxLang class in the same directory
   that extends `engine.Room` and overrides `onEnter`, `onLeave` or
   `onTick`; see `areas/village/Fountain.bx`.
 - **The engine does not know about websockets.** It talks to anything with
@@ -110,7 +121,7 @@ they create.
 ```
 server.bxs      boot
 services/       settings, database, migrations, player store, passwords
-engine/         game loop, sessions, login, commands, combat, world, protocol
+engine/         game loop, sessions, login, commands, combat, items, world, protocol
 areas/          area data and room classes
 public/         the web client
 migrations/     numbered SQL files
@@ -145,5 +156,5 @@ data later. A frame may be at most 4096 bytes.
 
 ## Not built yet
 
-Items and equipment, experience and levels, spells, a telnet listener,
+Experience and levels, gold and shops, spells, a telnet listener,
 hot reload of areas, and building tools.

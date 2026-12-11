@@ -154,6 +154,11 @@ class extends="testbox.system.BaseSpec" {
 				}
 			} )
 
+			it( "has a weapon lying in the smithy and loot on its monsters", function() {
+				expect( variables.world.getRoom( "village:smithy" ).items.filter( ( item ) => item.type == "weapon" ).len() ).toBe( 1 )
+				expect( variables.world.mobs().filter( ( mob ) => mob.loot.len() ).len() ).toBeGTE( 3 )
+			} )
+
 			it( "has a way up and a way down, and every exit has a way back", function() {
 				var opposite = { north: "south", south: "north", east: "west", west: "east", up: "down", down: "up" }
 				var directions = {}

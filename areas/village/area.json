@@ -53,32 +53,89 @@
 			"exits": { "north": "lane" }
 		}
 	],
+	"items": [
+		{
+			"id": "dagger",
+			"name": "a rusty dagger",
+			"keywords": [ "dagger", "rusty" ],
+			"long": "A rusty dagger lies forgotten beside the anvil.",
+			"type": "weapon", "damage": "1d6"
+		},
+		{
+			"id": "boots",
+			"name": "a pair of worn boots",
+			"keywords": [ "boots", "worn", "pair" ],
+			"long": "A pair of worn boots stands by the stall door.",
+			"type": "armour", "slot": "feet", "ac": 1
+		},
+		{
+			"id": "lid",
+			"name": "a wooden pot lid",
+			"keywords": [ "lid", "pot", "wooden" ],
+			"long": "A wooden pot lid leans against the hearth.",
+			"type": "armour", "slot": "shield", "ac": 1
+		},
+		{
+			"id": "pot",
+			"name": "a dented tin pot",
+			"keywords": [ "pot", "tin", "dented" ],
+			"long": "A dented tin pot lies on its side.",
+			"type": "armour", "slot": "head", "ac": 1
+		},
+		{
+			"id": "gloves",
+			"name": "a pair of ratskin gloves",
+			"keywords": [ "gloves", "ratskin", "pair" ],
+			"long": "A pair of ratskin gloves has been dropped here.",
+			"type": "armour", "slot": "hands", "ac": 1
+		},
+		{
+			"id": "tail",
+			"name": "a rat tail",
+			"keywords": [ "tail", "rat" ],
+			"long": "A rat tail lies curled on the ground.",
+			"type": "other"
+		},
+		{
+			"id": "silk",
+			"name": "a ball of spider silk",
+			"keywords": [ "silk", "ball", "spider" ],
+			"long": "A sticky ball of spider silk clings to the floor.",
+			"type": "other"
+		}
+	],
 	"mobs": [
 		{
 			"id": "rat",
 			"name": "a large rat",
 			"keywords": [ "rat", "large" ],
 			"long": "A large rat noses through the straw.",
-			"level": 1, "hp": 8, "ac": 8, "damage": "1d3", "aggressive": false
+			"level": 1, "hp": 8, "ac": 8, "damage": "1d3", "aggressive": false,
+			"loot": [ { "item": "tail", "chance": 60 }, { "item": "gloves", "chance": 15 } ]
 		},
 		{
 			"id": "dog",
 			"name": "a mangy stray dog",
 			"keywords": [ "dog", "stray", "mangy" ],
 			"long": "A mangy stray dog watches you from the shadows, ribs showing.",
-			"level": 1, "hp": 12, "ac": 9, "damage": "1d4", "aggressive": false
+			"level": 1, "hp": 12, "ac": 9, "damage": "1d4", "aggressive": false,
+			"loot": [ { "item": "pot", "chance": 35 } ]
 		},
 		{
 			"id": "spider",
 			"name": "a fat grey spider",
 			"keywords": [ "spider", "fat", "grey" ],
 			"long": "A fat grey spider hangs in the rafters, legs twitching.",
-			"level": 1, "hp": 5, "ac": 9, "damage": "1d2", "aggressive": true
+			"level": 1, "hp": 5, "ac": 9, "damage": "1d2", "aggressive": true,
+			"loot": [ { "item": "silk", "chance": 50 } ]
 		}
 	],
 	"resets": [
 		{ "mob": "rat", "room": "stable", "max": 2 },
 		{ "mob": "dog", "room": "lane", "max": 1 },
-		{ "mob": "spider", "room": "loft", "max": 1 }
+		{ "mob": "spider", "room": "loft", "max": 1 },
+		{ "item": "dagger", "room": "smithy", "max": 1 },
+		{ "item": "boots", "room": "stable", "max": 1 },
+		{ "item": "lid", "room": "inn", "max": 1 }
 	]
 }
