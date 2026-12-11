@@ -4,14 +4,26 @@
  */
 class {
 
-	function init( areas = "good", startRoomId = "town:plaza" ) {
+	function init( areas = "good", startRoomId = "town:plaza", options = {} ) {
 		this.store = new tests.helpers.FakePlayerStore()
-		this.mud = new engine.Game( {
+		this.rolls = new tests.helpers.ScriptedRolls()
+		var rolls = this.rolls
+		var settings = {
+			dice: new engine.Dice( ( sides ) => rolls.next( sides ) ),
+			respawnRoomId: "town:tower",
+			combatTicks: 100000000,
+			regenTicks: 100000000,
+			respawnTicks: 100000000
+		}
+		settings.append( arguments.options )
+		settings.append( {
 			world: new engine.World().load( expandPath( "/tests/fixtures/areas/" & arguments.areas ), "tests.fixtures.areas." & arguments.areas ),
 			players: this.store,
 			startRoomId: arguments.startRoomId,
 			dbInline: true
 		} )
+		this.mud = new engine.Game( settings )
+		this.combat = this.mud.getCombat()
 		return this
 	}
 
@@ -57,6 +69,14 @@ class {
 
 	function room( id ) {
 		return this.mud.getWorld().getRoom( arguments.id )
+	}
+
+	function sess( conn ) {
+		return this.mud.sessionFor( arguments.conn.id )
+	}
+
+	function mobsIn( roomId ) {
+		return room( arguments.roomId ).mobs
 	}
 
 	function names( roomId ) {

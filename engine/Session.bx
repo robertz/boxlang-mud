@@ -16,6 +16,8 @@ class {
 		this.framesThisTick = 0
 		this.scratch = {}
 		this.character = {}
+		this.isMob = false
+		this.fighting = ""
 		return this
 	}
 

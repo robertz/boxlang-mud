@@ -8,6 +8,7 @@ class {
 		ESC = char( 27 )
 		NL = char( 10 )
 		DIRECTIONS = [ "north", "east", "south", "west", "up", "down" ]
+		NO_WAY = "No way!  You are fighting for your life!"
 	}
 
 	static function run( game, sess, verb, args ) {
@@ -27,7 +28,16 @@ class {
 				game.save( sess )
 				sess.send( "Saved." )
 				return
+			case "kill":
+			case "hit":
+				return game.getCombat().kill( sess, arguments.args )
+			case "flee":
+				return game.getCombat().flee( sess )
 			case "quit":
+				if ( !isSimpleValue( sess.fighting ) ) {
+					sess.send( static.NO_WAY )
+					return
+				}
 				sess.send( "Goodbye." )
 				game.disconnect( sess )
 				return
@@ -35,6 +45,10 @@ class {
 	}
 
 	static function move( game, sess, direction ) {
+		if ( !isSimpleValue( arguments.sess.fighting ) ) {
+			arguments.sess.send( static.NO_WAY )
+			return
+		}
 		var room = arguments.game.getWorld().getRoom( arguments.sess.character.roomId )
 		if ( !room.exits.keyExists( arguments.direction ) ) {
 			arguments.sess.send( "Alas, you cannot go that way." )
@@ -52,9 +66,16 @@ class {
 			room.description,
 			static.ESC & "[32m[Exits: " & ( exits.len() ? exits.toList( " " ) : "none" ) & "]" & static.ESC & "[0m"
 		]
+		for ( var mob in room.mobs ) {
+			if ( isSimpleValue( mob.fighting ) ) {
+				lines.append( mob.long )
+			} else {
+				lines.append( Combat::cap( mob.name ) & " is here, fighting " & ( Combat::same( mob.fighting, sess ) ? "you" : mob.fighting.character.name ) & "." )
+			}
+		}
 		for ( var occupant in room.occupants ) {
 			if ( occupant.id != sess.id ) {
-				lines.append( occupant.character.name & " is here." )
+				lines.append( occupant.character.name & " is here" & ( isSimpleValue( occupant.fighting ) ? "" : ", fighting " & occupant.fighting.name ) & "." )
 			}
 		}
 		sess.send( lines.toList( static.NL ) )

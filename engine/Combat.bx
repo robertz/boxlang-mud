@@ -1,0 +1,283 @@
+/**
+ * Diku combat. A fighter is a player session or a mob; each holds its
+ * opponent in `fighting`. Everything here runs on the game thread.
+ */
+class {
+
+	static {
+		FLEE_PERCENT = 75
+		PLAYER_AC = 10
+		PLAYER_DAMAGE = "1d4"
+		WORDS = [
+			{ upTo: 0, you: "miss", they: "misses" },
+			{ upTo: 2, you: "scratch", they: "scratches" },
+			{ upTo: 4, you: "graze", they: "grazes" },
+			{ upTo: 6, you: "hit", they: "hits" },
+			{ upTo: 10, you: "injure", they: "injures" },
+			{ upTo: 14, you: "wound", they: "wounds" },
+			{ upTo: 19, you: "maul", they: "mauls" },
+			{ upTo: 24, you: "decimate", they: "decimates" },
+			{ upTo: 34, you: "devastate", they: "devastates" }
+		]
+		TOP_WORD = { you: "massacre", they: "massacres" }
+	}
+
+	function init( game, dice ) {
+		variables.game = arguments.game
+		variables.dice = arguments.dice
+		return this
+	}
+
+	static function hits( level, targetAc, roll ) {
+		if ( arguments.roll == 1 ) {
+			return false
+		}
+		if ( arguments.roll == 20 ) {
+			return true
+		}
+		return max( 1, 20 - arguments.level ) - arguments.roll <= arguments.targetAc
+	}
+
+	static function wording( damage ) {
+		for ( var word in static.WORDS ) {
+			if ( arguments.damage <= word.upTo ) {
+				return word
+			}
+		}
+		return static.TOP_WORD
+	}
+
+	static function cap( text ) {
+		return uCase( arguments.text.left( 1 ) ) & mid( arguments.text, 2, len( arguments.text ) )
+	}
+
+	static function same( a, b ) {
+		return !isSimpleValue( arguments.a ) && !isSimpleValue( arguments.b ) && compare( arguments.a.id, arguments.b.id ) == 0
+	}
+
+	/**
+	 * Where a fighter's name, level, hp and room live: on the mob itself,
+	 * or on a session's character.
+	 */
+	function sheet( fighter ) {
+		return arguments.fighter.isMob ? arguments.fighter : arguments.fighter.character
+	}
+
+	function roomOf( fighter ) {
+		return variables.game.getWorld().getRoom( sheet( arguments.fighter ).roomId )
+	}
+
+	function kill( sess, args ) {
+		var sess = arguments.sess
+		var words = arguments.args.listToArray( " " )
+		if ( !words.len() ) {
+			sess.send( "Kill whom?" )
+			return
+		}
+		if ( !isSimpleValue( sess.fighting ) ) {
+			sess.send( "You do the best you can!" )
+			return
+		}
+		var word = lCase( words[ 1 ] )
+		var room = roomOf( sess )
+		var startsWith = ( text ) => text.len() >= word.len() && compare( lCase( text ).left( word.len() ), word ) == 0
+		for ( var mob in room.mobs ) {
+			if ( mob.keywords.some( startsWith ) ) {
+				attack( sess, mob )
+				return
+			}
+		}
+		if ( room.occupants.some( ( other ) => startsWith( other.character.name ) ) ) {
+			sess.send( "You can't attack other players." )
+			return
+		}
+		sess.send( "They aren't here." )
+	}
+
+	function attack( attacker, target ) {
+		var attacker = arguments.attacker
+		var target = arguments.target
+		if ( isSimpleValue( attacker.fighting ) ) {
+			attacker.fighting = target
+		}
+		if ( isSimpleValue( target.fighting ) ) {
+			target.fighting = attacker
+		}
+		var damage = 0
+		var targetAc = target.isMob ? target.ac : static.PLAYER_AC
+		if ( Combat::hits( sheet( attacker ).level, targetAc, variables.dice.d( 20 ) ) ) {
+			damage = max( 1, variables.dice.roll( attacker.isMob ? attacker.damage : static.PLAYER_DAMAGE ) )
+		}
+		announce( attacker, target, damage )
+		if ( !damage ) {
+			return
+		}
+		var hurt = sheet( target )
+		hurt.hp -= damage
+		if ( hurt.hp <= 0 ) {
+			if ( target.isMob ) {
+				slay( target )
+			} else {
+				die( target )
+			}
+		} else if ( !target.isMob ) {
+			target.sendData( "Char.Vitals", variables.game.vitals( target ) )
+		}
+	}
+
+	function announce( attacker, target, damage ) {
+		var words = Combat::wording( arguments.damage )
+		var attackerName = sheet( arguments.attacker ).name
+		var targetName = sheet( arguments.target ).name
+		for ( var watcher in roomOf( arguments.target ).occupants ) {
+			if ( Combat::same( watcher, arguments.attacker ) ) {
+				watcher.send( "You #words.you# #targetName#." )
+			} else if ( Combat::same( watcher, arguments.target ) ) {
+				watcher.send( "#Combat::cap( attackerName )# #words.they# you." )
+			} else {
+				watcher.send( "#Combat::cap( attackerName )# #words.they# #targetName#." )
+			}
+		}
+	}
+
+	function slay( mob ) {
+		variables.game.tellRoom( roomOf( arguments.mob ), "#Combat::cap( arguments.mob.name )# is dead!  R.I.P." )
+		forget( arguments.mob )
+		variables.game.getWorld().removeMob( arguments.mob )
+	}
+
+	function die( sess ) {
+		var sess = arguments.sess
+		sess.send( "You are dead!  R.I.P." )
+		variables.game.tellRoom( roomOf( sess ), "#sess.character.name# is dead!  R.I.P.", sess )
+		forget( sess )
+		sess.character.hp = 1
+		sess.send( "You wake in the temple, weak but alive." )
+		variables.game.relocate( sess, variables.game.getRespawnRoomId() )
+		sess.sendData( "Char.Vitals", variables.game.vitals( sess ) )
+	}
+
+	function flee( sess ) {
+		var sess = arguments.sess
+		if ( isSimpleValue( sess.fighting ) ) {
+			sess.send( "You aren't fighting anyone." )
+			return
+		}
+		var room = roomOf( sess )
+		var exits = room.exits.keyArray()
+		if ( !exits.len() || !variables.dice.chance( static.FLEE_PERCENT ) ) {
+			sess.send( "PANIC!  You couldn't escape!" )
+			return
+		}
+		var direction = variables.dice.pick( exits )
+		forget( sess )
+		sess.send( "You flee head over heels." )
+		variables.game.tellRoom( room, "#sess.character.name# has fled!", sess )
+		variables.game.moveTo( sess, room.exits[ direction ], direction )
+	}
+
+	/**
+	 * Ends every fight a fighter is in. Call it while the fighter is
+	 * still in its room. A mob left without its target turns on anyone
+	 * else still attacking it.
+	 */
+	function forget( fighter ) {
+		var fighter = arguments.fighter
+		var room = roomOf( fighter )
+		fighter.fighting = ""
+		for ( var other in room.occupants ) {
+			if ( Combat::same( other.fighting, fighter ) ) {
+				other.fighting = ""
+			}
+		}
+		for ( var mob in room.mobs ) {
+			if ( Combat::same( mob.fighting, fighter ) ) {
+				mob.fighting = ""
+				for ( var other in room.occupants ) {
+					if ( Combat::same( other.fighting, mob ) ) {
+						mob.fighting = other
+						break
+					}
+				}
+			}
+		}
+	}
+
+	/**
+	 * A character changed hands: its fights go with it.
+	 */
+	function transfer( old, fresh ) {
+		var old = arguments.old
+		arguments.fresh.fighting = old.fighting
+		for ( var mob in roomOf( old ).mobs ) {
+			if ( Combat::same( mob.fighting, old ) ) {
+				mob.fighting = arguments.fresh
+			}
+		}
+		old.fighting = ""
+	}
+
+	function engaged( fighter ) {
+		var fighter = arguments.fighter
+		if ( isSimpleValue( fighter.fighting ) ) {
+			return false
+		}
+		var target = fighter.fighting
+		var present = target.isMob
+			? roomOf( fighter ).mobs.some( ( mob ) => Combat::same( mob, target ) )
+			: target.isPlaying() && compare( target.character.roomId, sheet( fighter ).roomId ) == 0
+		if ( !present ) {
+			fighter.fighting = ""
+		}
+		return present
+	}
+
+	function round() {
+		for ( var sess in variables.game.playing() ) {
+			if ( engaged( sess ) ) {
+				attack( sess, sess.fighting )
+			}
+		}
+		for ( var mob in variables.game.getWorld().mobs() ) {
+			if ( engaged( mob ) ) {
+				attack( mob, mob.fighting )
+			} else if ( mob.aggressive ) {
+				var prey = roomOf( mob ).occupants
+				if ( prey.len() ) {
+					attack( mob, variables.dice.pick( prey ) )
+				}
+			}
+		}
+	}
+
+	function regen() {
+		for ( var sess in variables.game.playing() ) {
+			if ( !isSimpleValue( sess.fighting ) ) {
+				continue
+			}
+			var c = sess.character
+			var before = c.hp & "/" & c.mp
+			c.hp = healed( c.hp, c.maxHp )
+			c.mp = healed( c.mp, c.maxMp )
+			if ( before != c.hp & "/" & c.mp ) {
+				sess.sendData( "Char.Vitals", variables.game.vitals( sess ) )
+			}
+		}
+		for ( var mob in variables.game.getWorld().mobs() ) {
+			if ( isSimpleValue( mob.fighting ) ) {
+				mob.hp = healed( mob.hp, mob.maxHp )
+			}
+		}
+	}
+
+	function healed( current, maximum ) {
+		return max( arguments.current, min( arguments.maximum, arguments.current + max( 1, int( arguments.maximum / 10 ) ) ) )
+	}
+
+	function respawn() {
+		for ( var mob in variables.game.getWorld().resetAreas() ) {
+			variables.game.tellRoom( roomOf( mob ), "#Combat::cap( mob.name )# has arrived." )
+		}
+	}
+
+}

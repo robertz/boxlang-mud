@@ -1,0 +1,352 @@
+class extends="testbox.system.BaseSpec" {
+
+	function data( conn, type ) {
+		return conn.messages().filter( ( m ) => m.t == type ).map( ( m ) => m.d )
+	}
+
+	function run() {
+		describe( "the rules", function() {
+
+			it( "hits when THAC0 minus the roll is no more than the target's armour class", function() {
+				expect( engine.Combat::hits( 1, 10, 9 ) ).toBeTrue()
+				expect( engine.Combat::hits( 1, 10, 8 ) ).toBeFalse()
+				expect( engine.Combat::hits( 1, 8, 11 ) ).toBeTrue()
+				expect( engine.Combat::hits( 1, 8, 10 ) ).toBeFalse()
+				expect( engine.Combat::hits( 5, 8, 7 ) ).toBeTrue()
+				expect( engine.Combat::hits( 5, 8, 6 ) ).toBeFalse()
+			} )
+
+			it( "always misses on a 1 and always hits on a 20", function() {
+				expect( engine.Combat::hits( 30, 10, 1 ) ).toBeFalse()
+				expect( engine.Combat::hits( 1, -10, 20 ) ).toBeTrue()
+			} )
+
+			it( "words damage the Diku way", function() {
+				var expected = [
+					[ 0, "miss", "misses" ], [ 1, "scratch", "scratches" ], [ 2, "scratch", "scratches" ],
+					[ 3, "graze", "grazes" ], [ 4, "graze", "grazes" ], [ 5, "hit", "hits" ], [ 6, "hit", "hits" ],
+					[ 7, "injure", "injures" ], [ 10, "injure", "injures" ], [ 11, "wound", "wounds" ], [ 14, "wound", "wounds" ],
+					[ 15, "maul", "mauls" ], [ 19, "maul", "mauls" ], [ 20, "decimate", "decimates" ], [ 24, "decimate", "decimates" ],
+					[ 25, "devastate", "devastates" ], [ 34, "devastate", "devastates" ], [ 35, "massacre", "massacres" ], [ 900, "massacre", "massacres" ]
+				]
+				for ( var row in expected ) {
+					var words = engine.Combat::wording( row[ 1 ] )
+					expect( [ words.you, words.they ] ).withContext( row[ 1 ] ).toBe( [ row[ 2 ], row[ 3 ] ] )
+				}
+			} )
+
+		} )
+
+		describe( "fighting", function() {
+
+			beforeEach( function() {
+				variables.h = new tests.helpers.MudHarness()
+				variables.bob = variables.h.create( "b", "Bob" )
+				variables.ann = variables.h.create( "a", "Ann" )
+				variables.h.type( variables.bob, "n" )
+				variables.h.type( variables.ann, "n" )
+				variables.bobSess = variables.h.sess( variables.bob )
+				variables.rats = variables.h.mobsIn( "town:hall" )
+				variables.rat = variables.rats[ 1 ]
+				variables.bob.clear()
+				variables.ann.clear()
+			} )
+
+			it( "shows mobs in a room before players", function() {
+				variables.h.type( variables.bob, "look" )
+				var lines = variables.bob.texts()[ 1 ].listToArray( char( 10 ) )
+				expect( lines.slice( 4 ) ).toBe( [ "A large rat scurries about here.", "A large rat scurries about here.", "Ann is here." ] )
+			} )
+
+			it( "attacks at once on kill, telling attacker and room", function() {
+				variables.h.rolls.push( 15, 3 )
+				variables.h.type( variables.bob, "kill rat" )
+				expect( variables.bob.texts() ).toBe( [ "You graze a large rat." ] )
+				expect( variables.ann.texts() ).toBe( [ "Bob grazes a large rat." ] )
+				expect( variables.rat.hp ).toBe( 5 )
+				expect( variables.bobSess.fighting.id ).toBe( variables.rat.id )
+				expect( variables.rat.fighting.id ).toBe( variables.bobSess.id )
+				expect( variables.rats[ 2 ].hp ).toBe( 8 )
+			} )
+
+			it( "says so on a miss", function() {
+				variables.h.rolls.push( 2 )
+				variables.h.type( variables.bob, "k rat" )
+				expect( variables.bob.texts() ).toBe( [ "You miss a large rat." ] )
+				expect( variables.ann.texts() ).toBe( [ "Bob misses a large rat." ] )
+				expect( variables.rat.hp ).toBe( 8 )
+			} )
+
+			it( "finds a target by any keyword prefix, in any case, and hit means kill", function() {
+				variables.h.rolls.push( 2 )
+				variables.h.type( variables.bob, "hit LAR" )
+				expect( variables.bob.texts() ).toBe( [ "You miss a large rat." ] )
+			} )
+
+			it( "refuses a kill it cannot make sense of", function() {
+				var cases = [
+					"kill": "Kill whom?",
+					"kill    ": "Kill whom?",
+					"kill dragon": "They aren't here.",
+					"kill ann": "You can't attack other players.",
+					"kill bob": "You can't attack other players.",
+					"kill #repeatString( 'x', 500 )#": "They aren't here."
+				]
+				for ( var typed in cases ) {
+					variables.bob.clear()
+					variables.h.type( variables.bob, typed )
+					expect( variables.bob.texts() ).withContext( typed ).toBe( [ cases[ typed ] ] )
+				}
+				expect( isSimpleValue( variables.bobSess.fighting ) ).toBeTrue()
+			} )
+
+			it( "does not start a second fight", function() {
+				variables.h.rolls.push( 2 )
+				variables.h.type( variables.bob, "kill rat" )
+				variables.bob.clear()
+				variables.h.type( variables.bob, "kill rat" )
+				expect( variables.bob.texts() ).toBe( [ "You do the best you can!" ] )
+			} )
+
+			it( "trades blows each round, players first, and shows the damage in vitals and prompt", function() {
+				variables.h.rolls.push( 2 )
+				variables.h.type( variables.bob, "kill rat" )
+				variables.bob.clear()
+				variables.ann.clear()
+				variables.h.rolls.push( 15, 1, 12, 2 )
+				variables.h.combat.round()
+				variables.h.settle()
+				expect( variables.bob.texts() ).toBe( [ "You scratch a large rat.", "A large rat scratches you." ] )
+				expect( variables.ann.texts() ).toBe( [ "Bob scratches a large rat.", "A large rat scratches Bob." ] )
+				expect( variables.rat.hp ).toBe( 7 )
+				expect( variables.bobSess.character.hp ).toBe( 18 )
+				expect( data( variables.bob, "Char.Vitals" ).last() ).toBe( { hp: 18, maxhp: 20, mp: 10, maxmp: 10 } )
+				expect( variables.bob.messages().last() ).toBe( { t: "prompt", d: "<18hp 10mp> " } )
+			} )
+
+			it( "kills a mob, tells the room and ends the fight", function() {
+				variables.h.rolls.push( 20, 4 )
+				variables.h.type( variables.bob, "kill rat" )
+				variables.h.rolls.push( 20, 4 )
+				variables.bob.clear()
+				variables.ann.clear()
+				variables.h.combat.round()
+				variables.h.settle()
+				expect( variables.bob.texts() ).toBe( [ "You graze a large rat.", "A large rat is dead!  R.I.P." ] )
+				expect( variables.ann.texts() ).toBe( [ "Bob grazes a large rat.", "A large rat is dead!  R.I.P." ] )
+				expect( variables.h.mobsIn( "town:hall" ).len() ).toBe( 1 )
+				expect( isSimpleValue( variables.bobSess.fighting ) ).toBeTrue()
+				variables.bob.clear()
+				variables.h.combat.round()
+				variables.h.settle()
+				expect( variables.bob.texts() ).withContext( "the dead do not swing back" ).toBe( [] )
+			} )
+
+			it( "lets several players fight one mob, which keeps its first target", function() {
+				variables.h.rolls.push( 2 )
+				variables.h.type( variables.bob, "kill rat" )
+				variables.h.rolls.push( 2 )
+				variables.h.type( variables.ann, "kill rat" )
+				expect( variables.rat.fighting.id ).toBe( variables.bobSess.id )
+				expect( variables.h.sess( variables.ann ).fighting.id ).toBe( variables.rat.id )
+			} )
+
+			it( "will not let a fighter walk away or quit", function() {
+				variables.h.rolls.push( 2 )
+				variables.h.type( variables.bob, "kill rat" )
+				variables.bob.clear()
+				variables.h.type( variables.bob, "south" )
+				variables.h.type( variables.bob, "quit" )
+				expect( variables.bob.texts() ).toBe( [ "No way!  You are fighting for your life!", "No way!  You are fighting for your life!" ] )
+				expect( variables.h.names( "town:hall" ) ).toInclude( "Bob" )
+				expect( variables.bob.closed ).toBeFalse()
+			} )
+
+			it( "shows who a mob is fighting", function() {
+				variables.h.rolls.push( 2 )
+				variables.h.type( variables.bob, "kill rat" )
+				variables.ann.clear()
+				variables.h.type( variables.ann, "look" )
+				expect( variables.ann.texts()[ 1 ] ).toInclude( "A large rat is here, fighting Bob." )
+				expect( variables.ann.texts()[ 1 ] ).toInclude( "Bob is here, fighting a large rat." )
+				variables.bob.clear()
+				variables.h.type( variables.bob, "look" )
+				expect( variables.bob.texts()[ 1 ] ).toInclude( "A large rat is here, fighting you." )
+			} )
+
+			it( "flees through a random exit three times in four", function() {
+				variables.h.type( variables.bob, "flee" )
+				expect( variables.bob.texts() ).toBe( [ "You aren't fighting anyone." ] )
+
+				variables.h.rolls.push( 2 )
+				variables.h.type( variables.bob, "kill rat" )
+				variables.bob.clear()
+				variables.h.rolls.push( 76 )
+				variables.h.type( variables.bob, "flee" )
+				expect( variables.bob.texts() ).toBe( [ "PANIC!  You couldn't escape!" ] )
+				expect( variables.h.names( "town:hall" ) ).toInclude( "Bob" )
+
+				variables.bob.clear()
+				variables.ann.clear()
+				variables.h.rolls.push( 75, 2 )
+				variables.h.type( variables.bob, "fl" )
+				expect( variables.bob.texts()[ 1 ] ).toBe( "You flee head over heels." )
+				expect( variables.bobSess.character.roomId ).withContext( "the second exit of south, up" ).toBe( "town:tower" )
+				expect( variables.ann.texts() ).toBe( [ "Bob has fled!", "Bob leaves up." ] )
+				expect( isSimpleValue( variables.bobSess.fighting ) ).toBeTrue()
+				expect( isSimpleValue( variables.rat.fighting ) ).toBeTrue()
+			} )
+
+			it( "turns a mob on its other attacker when its target flees", function() {
+				variables.h.rolls.push( 2 )
+				variables.h.type( variables.bob, "kill rat" )
+				variables.h.rolls.push( 2 )
+				variables.h.type( variables.ann, "kill rat" )
+				variables.h.rolls.push( 1, 1 )
+				variables.h.type( variables.bob, "flee" )
+				expect( variables.rat.fighting.id ).toBe( variables.h.sess( variables.ann ).id )
+			} )
+
+			it( "drops a fight whose target is no longer in the room", function() {
+				variables.h.rolls.push( 2 )
+				variables.h.type( variables.bob, "kill rat" )
+				variables.h.mud.relocate( variables.bobSess, "town:tower" )
+				variables.h.settle()
+				variables.bob.clear()
+				variables.h.combat.round()
+				variables.h.settle()
+				expect( variables.bob.texts() ).toBe( [] )
+				expect( isSimpleValue( variables.bobSess.fighting ) && isSimpleValue( variables.rat.fighting ) ).toBeTrue()
+			} )
+
+			it( "tells the room when a mob comes back", function() {
+				variables.h.mud.getWorld().removeMob( variables.rats[ 2 ] )
+				variables.h.combat.respawn()
+				variables.h.settle()
+				expect( variables.bob.texts() ).toBe( [ "A large rat has arrived." ] )
+				expect( variables.h.mobsIn( "town:hall" ).len() ).toBe( 2 )
+			} )
+
+			it( "cannot flee a room with no exits", function() {
+				variables.h.rolls.push( 2 )
+				variables.h.type( variables.bob, "kill rat" )
+				variables.h.room( "town:hall" ).exits = [:]
+				variables.bob.clear()
+				variables.h.rolls.push( 1 )
+				variables.h.type( variables.bob, "flee" )
+				expect( variables.bob.texts() ).toBe( [ "PANIC!  You couldn't escape!" ] )
+			} )
+
+			it( "sends a dead player to the respawn room at 1 hp, and no second blow lands", function() {
+				variables.h.rolls.push( 2 )
+				variables.h.type( variables.bob, "kill rat" )
+				variables.rats[ 2 ].fighting = variables.bobSess
+				variables.bobSess.character.hp = 2
+				variables.bob.clear()
+				variables.ann.clear()
+				variables.h.rolls.push( 2, 20, 3, 20, 3 )
+				variables.h.combat.round()
+				variables.h.settle()
+
+				expect( variables.bob.texts().slice( 1, 4 ) ).toBe( [
+					"You miss a large rat.",
+					"A large rat grazes you.",
+					"You are dead!  R.I.P.",
+					"You wake in the temple, weak but alive."
+				] )
+				expect( variables.bob.texts()[ 5 ] ).toInclude( "The Tower" )
+				expect( variables.bobSess.character.hp ).toBe( 1 )
+				expect( variables.bobSess.character.roomId ).toBe( "town:tower" )
+				expect( variables.h.names( "town:tower" ) ).toBe( [ "Bob" ] )
+				expect( variables.h.names( "town:hall" ) ).toBe( [ "Ann" ] )
+				expect( data( variables.bob, "Room.Info" ).last().id ).toBe( "town:tower" )
+				expect( data( variables.bob, "Char.Vitals" ).last().hp ).toBe( 1 )
+				expect( variables.ann.texts() ).toBe( [ "Bob misses a large rat.", "A large rat grazes Bob.", "Bob is dead!  R.I.P." ] )
+				expect( isSimpleValue( variables.bobSess.fighting ) ).toBeTrue()
+				expect( isSimpleValue( variables.rat.fighting ) && isSimpleValue( variables.rats[ 2 ].fighting ) ).toBeTrue()
+				expect( variables.h.rolls.queue ).withContext( "the second rat never rolled" ).toBe( [ 20, 3 ] )
+			} )
+
+			it( "ends a fight when the player disconnects", function() {
+				variables.h.rolls.push( 2 )
+				variables.h.type( variables.bob, "kill rat" )
+				variables.h.drop( variables.bob )
+				expect( isSimpleValue( variables.rat.fighting ) ).toBeTrue()
+				variables.h.combat.round()
+			} )
+
+			it( "carries a fight over to the connection that takes the character over", function() {
+				variables.h.rolls.push( 2 )
+				variables.h.type( variables.bob, "kill rat" )
+				var fresh = variables.h.login( "b2", "Bob" )
+				var freshSess = variables.h.sess( fresh )
+				expect( variables.rat.fighting.id ).toBe( freshSess.id )
+				expect( freshSess.fighting.id ).toBe( variables.rat.id )
+				fresh.clear()
+				variables.h.rolls.push( 2, 12, 1 )
+				variables.h.combat.round()
+				variables.h.settle()
+				expect( fresh.texts() ).toBe( [ "You miss a large rat.", "A large rat scratches you." ] )
+			} )
+
+			it( "heals a tenth of the maximum every regen pulse, but not in a fight", function() {
+				variables.bobSess.character.hp = 5
+				variables.bobSess.character.mp = 9
+				variables.rat.hp = 1
+				variables.h.combat.regen()
+				variables.h.settle()
+				expect( variables.bobSess.character.hp ).toBe( 7 )
+				expect( variables.bobSess.character.mp ).toBe( 10 )
+				expect( variables.rat.hp ).toBe( 2 )
+				expect( data( variables.bob, "Char.Vitals" ).last() ).toBe( { hp: 7, maxhp: 20, mp: 10, maxmp: 10 } )
+
+				variables.h.combat.regen()
+				expect( variables.bobSess.character.mp ).withContext( "never past the maximum" ).toBe( 10 )
+
+				variables.h.rolls.push( 2 )
+				variables.h.type( variables.bob, "kill rat" )
+				variables.h.combat.regen()
+				expect( variables.bobSess.character.hp ).toBe( 9 )
+				expect( variables.rat.hp ).toBe( 3 )
+				variables.h.combat.regen()
+				expect( variables.bobSess.character.hp ).withContext( "no healing mid-fight" ).toBe( 9 )
+			} )
+
+		} )
+
+		describe( "the world fights back", function() {
+
+			it( "has an aggressive mob attack a player in its room", function() {
+				var h = new tests.helpers.MudHarness()
+				var bob = h.create( "b", "Bob" )
+				h.type( bob, "east" )
+				var wolf = h.mobsIn( "woods:edge" )[ 1 ]
+				bob.clear()
+				h.rolls.push( 1, 20, 2 )
+				h.combat.round()
+				h.settle()
+				expect( bob.texts() ).toBe( [ "A grey wolf scratches you." ] )
+				expect( wolf.fighting.id ).toBe( h.sess( bob ).id )
+				expect( h.sess( bob ).fighting.id ).toBe( wolf.id )
+			} )
+
+			it( "runs combat, regen and respawn on their pulses", function() {
+				var h = new tests.helpers.MudHarness( "good", "town:plaza", { combatTicks: 5, regenTicks: 7, respawnTicks: 11 } )
+				var bob = h.create( "b", "Bob" )
+				h.type( bob, "n" )
+				h.sess( bob ).character.hp = 10
+				h.mud.getWorld().removeMob( h.mobsIn( "town:hall" )[ 1 ] )
+				h.rolls.push( 2 )
+				h.type( bob, "kill rat" )
+				bob.clear()
+				for ( var i = 1; i <= 12; i++ ) {
+					h.mud.tick()
+				}
+				expect( bob.texts().len() ).withContext( "rounds were fought" ).toBeGT( 0 )
+				expect( h.mobsIn( "town:hall" ).len() ).withContext( "the missing rat came back" ).toBe( 2 )
+			} )
+
+		} )
+	}
+
+}

@@ -9,7 +9,8 @@ class {
 			{ name: "north" }, { name: "east" }, { name: "south" }, { name: "west" },
 			{ name: "up" }, { name: "down" },
 			{ name: "look" }, { name: "say" }, { name: "save" }, { name: "who" },
-			{ name: "quit", exact: true }
+			{ name: "quit", exact: true },
+			{ name: "kill" }, { name: "hit" }, { name: "flee" }
 		]
 	}
 

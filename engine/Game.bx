@@ -12,12 +12,17 @@ class {
 		STOP_WAIT_SECONDS = 5
 		AUTOSAVE_TICKS = 3000
 		ROOM_TICK_TICKS = 600
+		COMBAT_TICKS = 20
+		REGEN_TICKS = 300
+		RESPAWN_TICKS = 1800
 	}
 
 	function init( options ) {
 		variables.world = arguments.options.world
 		variables.players = arguments.options.players
 		variables.startRoomId = arguments.options.startRoomId
+		variables.respawnRoomId = arguments.options.respawnRoomId ?: variables.startRoomId
+		variables.combat = new Combat( this, arguments.options.dice ?: new Dice() )
 		variables.dbInline = arguments.options.dbInline ?: false
 		variables.queue = createObject( "java", "java.util.concurrent.ConcurrentLinkedQueue" ).init()
 		variables.accepting = createObject( "java", "java.util.concurrent.atomic.AtomicBoolean" ).init( true )
@@ -33,6 +38,9 @@ class {
 		var game = this
 		onPulse( arguments.options.autosaveTicks ?: static.AUTOSAVE_TICKS, () => game.saveAll() )
 		onPulse( arguments.options.roomTickTicks ?: static.ROOM_TICK_TICKS, () => game.tickRooms() )
+		onPulse( arguments.options.combatTicks ?: static.COMBAT_TICKS, () => game.getCombat().round() )
+		onPulse( arguments.options.regenTicks ?: static.REGEN_TICKS, () => game.getCombat().regen() )
+		onPulse( arguments.options.respawnTicks ?: static.RESPAWN_TICKS, () => game.getCombat().respawn() )
 		return this
 	}
 
@@ -46,6 +54,14 @@ class {
 
 	function getStartRoomId() {
 		return variables.startRoomId
+	}
+
+	function getRespawnRoomId() {
+		return variables.respawnRoomId
+	}
+
+	function getCombat() {
+		return variables.combat
 	}
 
 	function setLineHandler( fn ) {
@@ -193,12 +209,22 @@ class {
 	}
 
 	function moveTo( sess, roomId, direction ) {
+		relocate( arguments.sess, arguments.roomId, "#arguments.sess.character.name# leaves #arguments.direction#." )
+	}
+
+	/**
+	 * Puts a playing character in another room. departure is what the
+	 * room left behind is told, if anything.
+	 */
+	function relocate( sess, roomId, departure = "" ) {
 		var sess = arguments.sess
 		var from = variables.world.getRoom( sess.character.roomId )
 		var to = variables.world.getRoom( arguments.roomId )
 		from.occupants.delete( sess )
 		hook( from, "onLeave", sess )
-		tellRoom( from, "#sess.character.name# leaves #arguments.direction#." )
+		if ( len( arguments.departure ) ) {
+			tellRoom( from, arguments.departure )
+		}
 		tellRoom( to, "#sess.character.name# has arrived." )
 		to.occupants.append( sess )
 		sess.character.roomId = to.id
@@ -324,6 +350,7 @@ class {
 		var room = variables.world.getRoom( old.character.roomId )
 		fresh.character = old.character
 		fresh.state = "playing"
+		variables.combat.transfer( old, fresh )
 		room.occupants[ room.occupants.find( old ) ] = fresh
 		old.character = {}
 		old.state = "closed"
@@ -340,6 +367,7 @@ class {
 			return
 		}
 		save( sess )
+		variables.combat.forget( sess )
 		sess.state = "closed"
 		var room = variables.world.getRoom( sess.character.roomId )
 		room.occupants.delete( sess )
