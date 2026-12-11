@@ -160,7 +160,7 @@
 			"reload"
 		],
 		"admin": true,
-		"text": "reload\n\nReads the area files and the help file again and swaps them into the running game. A mistake in a file is reported and nothing changes. Fights end, the ground is reset, and players stay where they stand. It has to be typed in full. Changed room classes (.bx files) are not picked up: those need a restart."
+		"text": "reload\n\nReads the area files and the help file again and swaps them into the running game. A mistake in a file is reported and nothing changes. Fights end, the ground is reset, and players stay where they stand. It has to be typed in full. Rooms are built afresh, so a changed room class is normally picked up too."
 	},
 	{
 		"keywords": [

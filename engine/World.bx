@@ -14,7 +14,6 @@ class {
 		variables.itemTemplates = {}
 		variables.resets = []
 		variables.itemResets = []
-		variables.classFiles = {}
 		return this
 	}
 
@@ -22,7 +21,13 @@ class {
 		for ( var areaDir in directoryList( arguments.areasDir, false, "name" ).sort( "text" ) ) {
 			var areaFile = arguments.areasDir & "/" & areaDir & "/area.json"
 			if ( fileExists( areaFile ) ) {
-				loadArea( areaFile, arguments.classRoot & "." & areaDir )
+				try {
+					loadArea( areaFile, arguments.classRoot & "." & areaDir )
+				} catch ( "Mud.BadArea" e ) {
+					rethrow
+				} catch ( any e ) {
+					bad( "#areaFile# is missing something or has it in the wrong shape: #e.message#" )
+				}
 			}
 		}
 		for ( var roomId in variables.roomsById ) {
@@ -84,11 +89,14 @@ class {
 					bad( "#roomId# has an exit in an unknown direction: #direction#" )
 				}
 			}
+			for ( var field in [ "name", "description" ] ) {
+				if ( !text( roomData[ field ] ?: "" ) ) {
+					bad( "room #roomId# has no #field#" )
+				}
+			}
 			var data = { id: roomId, name: roomData.name, area: area.name, description: roomData.description, exits: exits }
 			var className = roomData.class ?: ""
 			if ( len( className ) ) {
-				var classFile = getDirectoryFromPath( arguments.areaFile ) & className & ".bx"
-				variables.classFiles[ classFile ] = createObject( "java", "java.io.File" ).init( classFile ).lastModified()
 				try {
 					variables.roomsById[ roomId ] = createObject( "class", arguments.classPath & "." & className ).init( data )
 				} catch ( any e ) {
@@ -108,6 +116,7 @@ class {
 			if ( len( templateId ) > 64 ) {
 				bad( "item #templateId# has an id longer than the 64 characters a saved item can hold" )
 			}
+			describes( "item", templateId, itemData )
 			var template = {
 				templateId: templateId,
 				name: itemData.name,
@@ -168,18 +177,9 @@ class {
 			if ( !whole( mobData.ac ?: "", -100 ) ) {
 				bad( "mob #templateId# has ac #mobData.ac ?: 'nothing'#, which is not a whole number" )
 			}
-			if ( !isArray( mobData.keywords ?: "" ) || !mobData.keywords.len() ) {
-				bad( "mob #templateId# has no keywords" )
-			}
-			for ( var keyword in mobData.keywords ) {
-				if ( !isSimpleValue( keyword ) || !reFind( "^[A-Za-z]+$", keyword ) ) {
-					bad( "mob #templateId# has a keyword that is not a plain word: #isSimpleValue( keyword ) ? keyword : 'not text'#" )
-				}
-			}
-			for ( var field in [ "name", "long" ] ) {
-				if ( !isSimpleValue( mobData[ field ] ?: {} ) || !len( trim( mobData[ field ] ) ) ) {
-					bad( "mob #templateId# has no #field#" )
-				}
+			describes( "mob", templateId, mobData )
+			if ( mobData.keyExists( "aggressive" ) && !isType( mobData.aggressive, "Boolean" ) ) {
+				bad( "mob #templateId# has aggressive #isSimpleValue( mobData.aggressive ) ? mobData.aggressive : 'set to something'#, which is not true or false" )
 			}
 			for ( var entry in ( mobData.loot ?: [] ) ) {
 				if ( !isNumeric( entry.chance ?: "" ) || entry.chance < 0 || entry.chance > 100 ) {
@@ -206,8 +206,8 @@ class {
 			}
 		}
 		for ( var reset in ( area.resets ?: [] ) ) {
-			if ( !whole( reset.max ?: "", 0 ) ) {
-				bad( "the reset of #scoped( area, reset.item ?: reset.mob ?: 'nothing' )# in #scoped( area, reset.room ?: 'nowhere' )# has max #reset.max ?: 'nothing'#, which is not a whole number of 0 or more" )
+			if ( !whole( reset.max ?: "", 0, 100 ) ) {
+				bad( "the reset of #scoped( area, reset.item ?: reset.mob ?: 'nothing' )# in #scoped( area, reset.room ?: 'nowhere' )# has max #reset.max ?: 'nothing'#, which is not a whole number from 0 to 100" )
 			}
 			if ( reset.keyExists( "item" ) ) {
 				variables.itemResets.append( { item: scoped( area, reset.item ), room: scoped( area, reset.room ), max: reset.max } )
@@ -263,16 +263,42 @@ class {
 		return all
 	}
 
+	/**
+	 * A number as JSON writes one, not a string that looks like one:
+	 * "5" would be stored and shown as typed.
+	 */
 	function whole( value, min, max = 1000000 ) {
-		return isNumeric( arguments.value ) && int( arguments.value ) == arguments.value && arguments.value >= arguments.min && arguments.value <= arguments.max
+		return isSimpleValue( arguments.value ) && !isType( arguments.value, "String" ) && isNumeric( arguments.value )
+			&& int( arguments.value ) == arguments.value && arguments.value >= arguments.min && arguments.value <= arguments.max
+	}
+
+	function isType( value, name ) {
+		return compare( arguments.value.getClass().getSimpleName(), arguments.name ) == 0
+	}
+
+	function text( value ) {
+		return isSimpleValue( arguments.value ) && isType( arguments.value, "String" ) && len( trim( arguments.value ) ) > 0
 	}
 
 	/**
-	 * Room class files this world was built from, with when each was
-	 * last changed on disk.
+	 * A mob or item needs a name, a line for the room, and keywords a
+	 * player can type: each one word, since only one word is matched.
 	 */
-	function getClassFiles() {
-		return variables.classFiles
+	function describes( kind, templateId, data ) {
+		for ( var field in [ "name", "long" ] ) {
+			if ( !text( arguments.data[ field ] ?: "" ) ) {
+				bad( "#arguments.kind# #arguments.templateId# has no #field#" )
+			}
+		}
+		var keywords = arguments.data.keywords ?: ""
+		if ( !isArray( keywords ) || !keywords.len() ) {
+			bad( "#arguments.kind# #arguments.templateId# has no keywords" )
+		}
+		for ( var keyword in keywords ) {
+			if ( !text( keyword ) || reFind( "\s", keyword ) ) {
+				bad( "#arguments.kind# #arguments.templateId# has a keyword that is not one word: #isSimpleValue( keyword ) ? keyword : 'not text'#" )
+			}
+		}
 	}
 
 	function summary() {

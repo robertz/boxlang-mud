@@ -8,9 +8,7 @@
 import services.Bootstrap;
 
 settings = Bootstrap::loadSettings()
-db = new services.Db( settings.datasource )
-new services.Migrator( db, settings.migrationsDir ).run()
-store = new services.PlayerStore( db )
+store = new services.PlayerStore( new services.Db( settings.datasource ) )
 
 positionals = cliGetArgs().positionals
 action = positionals.len() > 1 ? lCase( positionals[ 2 ] ) : ""

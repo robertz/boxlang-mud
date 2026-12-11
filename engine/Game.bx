@@ -47,7 +47,6 @@ class {
 		variables.help = new Help().load( variables.helpFile, CommandParser::defaultVerbs(), CommandParser::adminVerbs() )
 		variables.worldLoader = arguments.options.worldLoader ?: ""
 		variables.reloading = false
-		variables.classesSeen = structCopy( variables.world.getClassFiles() )
 		variables.linkDeadTicks = arguments.options.linkDeadTicks ?: static.LINK_DEAD_TICKS
 		var game = this
 		onPulse( static.LINK_CHECK_TICKS, () => game.reapLinkDead() )
@@ -149,14 +148,6 @@ class {
 		swapWorld( arguments.loaded.world, arguments.loaded.help )
 		var counts = variables.world.summary()
 		arguments.sess.send( "Reloaded: #counts.rooms# rooms, #counts.mobs# kinds of monster, #counts.items# kinds of item, #variables.help.count()# help entries." )
-		var files = variables.world.getClassFiles()
-		for ( var path in files ) {
-			if ( !variables.classesSeen.keyExists( path ) ) {
-				variables.classesSeen[ path ] = files[ path ]
-			} else if ( variables.classesSeen[ path ] != files[ path ] ) {
-				arguments.sess.send( "#getFileFromPath( path )# changed and needs a restart to take effect." )
-			}
-		}
 	}
 
 	/**
@@ -178,9 +169,13 @@ class {
 			variables.world.getRoom( sess.character.roomId ).occupants.append( sess )
 		}
 		for ( var sess in everyone ) {
-			sess.send( "The world shimmers." )
-			Commands::look( this, sess )
-			sess.sendData( "Room.Info", roomInfo( variables.world.getRoom( sess.character.roomId ) ) )
+			try {
+				sess.send( "The world shimmers." )
+				Commands::look( this, sess )
+				sess.sendData( "Room.Info", roomInfo( variables.world.getRoom( sess.character.roomId ) ) )
+			} catch ( any e ) {
+				logError( "showing #sess.character.name# the reloaded world", e )
+			}
 		}
 	}
 

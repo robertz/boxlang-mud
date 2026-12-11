@@ -17,6 +17,10 @@ class extends="testbox.system.BaseSpec" {
 	function run() {
 		describe( "builder and operator tools", function() {
 
+			afterEach( function() {
+				directoryDelete( variables.dir, true )
+			} )
+
 			beforeEach( function() {
 				variables.dir = TempAreas::copy()
 				variables.h = new tests.helpers.MudHarness( options = { areasDir: variables.dir } )
@@ -265,11 +269,22 @@ class extends="testbox.system.BaseSpec" {
 					expect( cat.texts()[ 1 ] ).toInclude( "look" )
 				} )
 
-				it( "says when a room class changed on disk, since that needs a restart", function() {
-					expect( says( variables.bob, "reload" ).last() ).notToInclude( "restart" )
-					var classFile = variables.dir & "/town/Special.bx"
-					fileSetLastModified( classFile, dateAdd( "n", 5, now() ) )
-					expect( says( variables.bob, "reload" ).last() ).toInclude( "Special.bx changed and needs a restart" )
+				it( "does not claim a changed room class needs a restart", function() {
+					fileSetLastModified( variables.dir & "/town/Special.bx", dateAdd( "n", 5, now() ) )
+					expect( says( variables.bob, "reload" ).last() ).toInclude( "Reloaded: 4 rooms" )
+				} )
+
+				it( "finishes for everyone else when one player cannot be shown the new world", function() {
+					var cal = variables.h.create( "c", "Cal" )
+					hush()
+					cal.clear()
+					variables.annSess.send = ( text ) => {
+						throw( type = "Test.Boom", message = "a session that cannot be written to" )
+					}
+					var heard = says( variables.bob, "reload" )
+					expect( heard.last() ).toInclude( "Reloaded: 4 rooms" )
+					expect( cal.texts()[ 1 ] ).toBe( "The world shimmers." )
+					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Bob", "Ann", "Cal" ] )
 				} )
 
 			} )

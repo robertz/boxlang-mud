@@ -39,7 +39,7 @@ Copy `.env.example` to `.env` and fill in the database settings:
 |---|---|---|
 | `MUD_ENV` | `production` | `development` shows error details |
 | `MUD_PORT` | `4000` | HTTP and websocket port |
-| `MUD_RELOAD_ON_CHANGE` | `false` | `true` restarts the server when a `.bx` or `.bxs` file is saved; for building only |
+| `MUD_RELOAD_ON_CHANGE` | `false` | `true` restarts the server when a `.bx` or `.bxs` file is saved; for development only |
 | `MUD_DB_HOST` | `127.0.0.1` | |
 | `MUD_DB_PORT` | `3306` | |
 | `MUD_DB_NAME` | `boxlang_mud` | |
@@ -132,11 +132,13 @@ the running world is left as it was. When it succeeds, monsters and
 the ground are reset, fights end, and players stay where they stand, or
 move to the start room if theirs is gone. What they carry is untouched.
 
-`reload` reads data: `area.json` and `help.json`. Room classes (`.bx`
-files) are compiled once per process, so a changed one needs a restart,
-and `reload` says so when it sees one. While building, set
-`MUD_RELOAD_ON_CHANGE=true` and the server restarts itself whenever a
-`.bx` file is saved.
+`reload` reads `area.json` and `help.json` again, and builds every room
+afresh. With BoxLang's default settings (`trustedCache` off) that also
+picks up a changed or new room class: BoxLang recompiles a `.bx` file
+that has changed when it is next used. With `trustedCache` on, a
+changed class needs a restart. The engine itself is not reloaded; when
+working on it, set `MUD_RELOAD_ON_CHANGE=true` and the server restarts
+whenever a `.bx` file is saved.
 
 ## Tests
 
