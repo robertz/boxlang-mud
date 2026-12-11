@@ -3,8 +3,55 @@
 	"name": "Test Town",
 	"start": "plaza",
 	"rooms": [
-		{ "id": "plaza", "name": "The Plaza", "description": "A wide plaza.", "exits": { "north": "hall", "east": "woods:edge" }, "class": "Special" },
-		{ "id": "hall", "name": "The Hall", "description": "A quiet hall.", "exits": { "south": "plaza", "up": "tower" } },
-		{ "id": "tower", "name": "The Tower", "description": "A windy tower.", "exits": { "down": "hall" } }
+		{
+			"id": "plaza",
+			"name": "The Plaza",
+			"description": "A wide plaza.",
+			"exits": {
+				"north": "hall",
+				"east": "woods:edge"
+			},
+			"class": "Special"
+		},
+		{
+			"id": "hall",
+			"name": "The Hall",
+			"description": "A quiet hall.",
+			"exits": {
+				"south": "plaza",
+				"up": "tower"
+			}
+		},
+		{
+			"id": "tower",
+			"name": "The Tower",
+			"description": "A windy tower.",
+			"exits": {
+				"down": "hall"
+			}
+		}
+	],
+	"mobs": [
+		{
+			"id": "rat",
+			"name": "a large rat",
+			"keywords": [
+				"rat",
+				"large"
+			],
+			"long": "A large rat scurries about here.",
+			"level": 1,
+			"hp": 8,
+			"ac": 8,
+			"damage": "1d3",
+			"aggressive": false
+		}
+	],
+	"resets": [
+		{
+			"mob": "rat",
+			"room": "hall",
+			"max": 2
+		}
 	]
 }

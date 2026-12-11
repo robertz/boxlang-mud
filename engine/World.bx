@@ -10,6 +10,8 @@ class {
 
 	function init() {
 		variables.roomsById = [:]
+		variables.mobTemplates = {}
+		variables.resets = []
 		return this
 	}
 
@@ -28,6 +30,15 @@ class {
 				}
 			}
 		}
+		for ( var reset in variables.resets ) {
+			if ( !variables.mobTemplates.keyExists( reset.mob ) ) {
+				bad( "a reset names mob #reset.mob#, which does not exist" )
+			}
+			if ( !variables.roomsById.keyExists( reset.room ) ) {
+				bad( "a reset puts #reset.mob# in room #reset.room#, which does not exist" )
+			}
+		}
+		resetAreas()
 		return this
 	}
 
@@ -67,6 +78,67 @@ class {
 				variables.roomsById[ roomId ] = new Room( data )
 			}
 		}
+		loadMobs( area )
+	}
+
+	function loadMobs( area ) {
+		for ( var mobData in ( arguments.area.mobs ?: [] ) ) {
+			var templateId = arguments.area.id & ":" & mobData.id
+			try {
+				Dice::parse( mobData.damage )
+			} catch ( "Mud.BadDice" e ) {
+				bad( "mob #templateId# has damage #mobData.damage#, which is not a dice string" )
+			}
+			variables.mobTemplates[ templateId ] = {
+				templateId: templateId,
+				name: mobData.name,
+				keywords: mobData.keywords,
+				long: mobData.long,
+				level: mobData.level,
+				hp: mobData.hp,
+				ac: mobData.ac,
+				damage: mobData.damage,
+				aggressive: mobData.aggressive ?: false
+			}
+		}
+		for ( var reset in ( arguments.area.resets ?: [] ) ) {
+			variables.resets.append( {
+				mob: reset.mob.find( ":" ) ? reset.mob : arguments.area.id & ":" & reset.mob,
+				room: reset.room.find( ":" ) ? reset.room : arguments.area.id & ":" & reset.room,
+				max: reset.max
+			} )
+		}
+	}
+
+	/**
+	 * Tops every reset's room back up to its max. Returns the new mobs.
+	 */
+	function resetAreas() {
+		var spawned = []
+		for ( var reset in variables.resets ) {
+			var room = variables.roomsById[ reset.room ]
+			var alive = room.mobs.filter( ( mob ) => mob.templateId == reset.mob ).len()
+			for ( var i = alive + 1; i <= reset.max; i++ ) {
+				var mob = new Mob( variables.mobTemplates[ reset.mob ], room.id )
+				room.mobs.append( mob )
+				spawned.append( mob )
+			}
+		}
+		return spawned
+	}
+
+	function removeMob( mob ) {
+		var room = variables.roomsById[ arguments.mob.roomId ]
+		var target = arguments.mob
+		room.mobs = room.mobs.filter( ( other ) => other.id != target.id )
+	}
+
+	function mobs() {
+		var all = []
+		for ( var roomId in variables.roomsById ) {
+			all.append( variables.roomsById[ roomId ].mobs, true )
+		}
+		return all
 	}
 
 	function bad( message ) {

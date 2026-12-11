@@ -3,6 +3,36 @@
 	"name": "Test Woods",
 	"start": "edge",
 	"rooms": [
-		{ "id": "edge", "name": "Edge of the Woods", "description": "Trees begin here.", "exits": { "west": "town:plaza" } }
+		{
+			"id": "edge",
+			"name": "Edge of the Woods",
+			"description": "Trees begin here.",
+			"exits": {
+				"west": "town:plaza"
+			}
+		}
+	],
+	"mobs": [
+		{
+			"id": "wolf",
+			"name": "a grey wolf",
+			"keywords": [
+				"wolf",
+				"grey"
+			],
+			"long": "A grey wolf watches you, hackles raised.",
+			"level": 2,
+			"hp": 14,
+			"ac": 7,
+			"damage": "1d6",
+			"aggressive": true
+		}
+	],
+	"resets": [
+		{
+			"mob": "wolf",
+			"room": "edge",
+			"max": 1
+		}
 	]
 }

@@ -54,6 +54,46 @@ class extends="testbox.system.BaseSpec" {
 				}
 			} )
 
+
+			it( "spawns each reset's mobs up to its max", function() {
+				var loaded = fixture( "good" )
+				var rats = loaded.getRoom( "town:hall" ).mobs
+				expect( rats.len() ).toBe( 2 )
+				expect( rats[ 1 ].name ).toBe( "a large rat" )
+				expect( [ rats[ 1 ].level, rats[ 1 ].hp, rats[ 1 ].maxHp, rats[ 1 ].ac, rats[ 1 ].damage ] ).toBe( [ 1, 8, 8, 8, "1d3" ] )
+				expect( rats[ 1 ].roomId ).toBe( "town:hall" )
+				expect( rats[ 1 ].isMob ).toBeTrue()
+				expect( rats[ 1 ].id ).notToBe( rats[ 2 ].id )
+				expect( loaded.getRoom( "woods:edge" ).mobs[ 1 ].aggressive ).toBeTrue()
+				expect( loaded.getRoom( "town:plaza" ).mobs ).toBe( [] )
+			} )
+
+			it( "tops mobs back up on a reset, and no further", function() {
+				var loaded = fixture( "good" )
+				var hall = loaded.getRoom( "town:hall" )
+				expect( loaded.resetAreas() ).withContext( "nothing missing" ).toBe( [] )
+				hall.mobs[ 1 ].hp = 2
+				loaded.removeMob( hall.mobs[ 2 ] )
+				expect( hall.mobs.len() ).toBe( 1 )
+				var spawned = loaded.resetAreas()
+				expect( spawned.len() ).toBe( 1 )
+				expect( hall.mobs.len() ).toBe( 2 )
+				expect( hall.mobs[ 1 ].hp ).withContext( "a survivor is left as it is" ).toBe( 2 )
+			} )
+
+			it( "refuses a reset or mob it cannot make sense of", function() {
+				var cases = [ "badresetmob": "ghost", "badresetroom": "attic", "baddice": "lots" ]
+				for ( var name in cases ) {
+					var thrown = ""
+					try {
+						fixture( name )
+					} catch ( "Mud.BadArea" e ) {
+						thrown = e.message
+					}
+					expect( thrown ).withContext( name ).toInclude( cases[ name ] )
+				}
+			} )
+
 		} )
 
 		describe( "the village", function() {

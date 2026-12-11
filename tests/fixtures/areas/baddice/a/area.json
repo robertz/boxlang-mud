@@ -1,0 +1,29 @@
+{
+	"id": "a",
+	"name": "A",
+	"start": "x",
+	"rooms": [
+		{
+			"id": "x",
+			"name": "X",
+			"description": "x",
+			"exits": {}
+		}
+	],
+	"mobs": [
+		{
+			"id": "rat",
+			"name": "a rat",
+			"keywords": [
+				"rat"
+			],
+			"long": "A rat.",
+			"level": 1,
+			"hp": 5,
+			"ac": 9,
+			"damage": "lots",
+			"aggressive": false
+		}
+	],
+	"resets": []
+}

@@ -1,0 +1,25 @@
+/**
+ * One monster in the world, made from a template in an area file.
+ */
+class {
+
+	function init( template, roomId ) {
+		var t = arguments.template
+		this.id = createUUID()
+		this.isMob = true
+		this.templateId = t.templateId
+		this.name = t.name
+		this.keywords = t.keywords
+		this.long = t.long
+		this.level = t.level
+		this.hp = t.hp
+		this.maxHp = t.hp
+		this.ac = t.ac
+		this.damage = t.damage
+		this.aggressive = t.aggressive
+		this.roomId = arguments.roomId
+		this.fighting = ""
+		return this
+	}
+
+}
