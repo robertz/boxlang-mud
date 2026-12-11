@@ -51,6 +51,8 @@ class {
 			case "kill":
 			case "hit":
 				return game.getCombat().kill( sess, arguments.args )
+			case "consider":
+				return game.getCombat().consider( sess, arguments.args )
 			case "flee":
 				return game.getCombat().flee( sess )
 			case "quit":

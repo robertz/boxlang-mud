@@ -1,0 +1,244 @@
+{
+	"id": "greywood",
+	"name": "The Greywood",
+	"start": "road",
+	"rooms": [
+		{
+			"id": "road",
+			"name": "The South Road",
+			"description": "The palisade falls away behind you and the road runs on south, rutted and half grown over, toward a dark line of trees. Nobody has mended it in years. The village gate stands to the north.",
+			"exits": { "north": "village:gate", "south": "edge" }
+		},
+		{
+			"id": "edge",
+			"name": "The Wood's Edge",
+			"description": "The first trees of the Greywood stand like a wall, their trunks the colour of ash. The road dwindles here to a track that slips between them to the south. Open grass lies to the east, and you can hear water to the west.",
+			"exits": { "north": "road", "east": "meadow", "west": "brook", "south": "thicket" }
+		},
+		{
+			"id": "meadow",
+			"name": "A Trampled Meadow",
+			"description": "Long grass has been flattened and torn up in great ragged patches, and the ground is pocked with hoofprints. Something heavy feeds here. The wood's edge is back to the west.",
+			"exits": { "west": "edge" }
+		},
+		{
+			"id": "brook",
+			"name": "A Stony Brook",
+			"description": "A cold brook chatters over grey stones on its way out of the wood. The mud along its banks is a map of small tracks, and the water tastes of iron. The wood's edge is back to the east.",
+			"exits": { "east": "edge" }
+		},
+		{
+			"id": "thicket",
+			"name": "A Dense Thicket",
+			"description": "Bramble and hazel crowd the track until you have to push through sideways, and the light turns green and dim. This is as far as most villagers ever come. The way back to open sky is north; the track goes on south, deeper in.",
+			"exits": { "north": "edge", "south": "hollow" },
+			"class": "DeepWood"
+		},
+		{
+			"id": "hollow",
+			"name": "The Hollow",
+			"description": "The ground dips into a wide hollow roofed with branches, carpeted in leaves that have lain for a hundred autumns. Tracks cross here. A reek of wet fur drifts from the east, sunlight shows through the trees to the west, and to the south old paving stones break the leaf mould.",
+			"exits": { "north": "thicket", "east": "den", "west": "glade", "south": "causeway" }
+		},
+		{
+			"id": "den",
+			"name": "A Wolf Den",
+			"description": "A bank of earth has been dug out beneath the roots of a fallen oak. Gnawed bones lie everywhere, and not all of them belonged to deer: rags of cloth and a rotted boot are trodden into the dirt. The hollow is back to the west.",
+			"exits": { "west": "hollow" }
+		},
+		{
+			"id": "glade",
+			"name": "A Sunlit Glade",
+			"description": "The canopy opens and for a moment the wood is almost gentle: tall grass, foxgloves, a shaft of gold light full of drifting seeds. The quiet is the watchful kind. The hollow lies back to the east.",
+			"exits": { "east": "hollow" }
+		},
+		{
+			"id": "causeway",
+			"name": "The Old Causeway",
+			"description": "A raised road of fitted stone runs south through the trees, older than the village and built for heavier traffic than it will ever see again. Someone has dragged a dead tree half across it and left a cold fire beside it. The hollow is north. Broken walls show to the south.",
+			"exits": { "north": "hollow", "south": "courtyard" }
+		},
+		{
+			"id": "courtyard",
+			"name": "A Ruined Courtyard",
+			"description": "Roofless walls enclose a yard of cracked flagstones where a garrison once drilled. Now there are bedrolls along the wall, a spit over a fire pit, and plunder heaped under an oilcloth. The causeway is north, and the stump of a watchtower stands to the east.",
+			"exits": { "north": "causeway", "east": "tower" }
+		},
+		{
+			"id": "tower",
+			"name": "The Watchtower",
+			"description": "The tower's ground floor is a round room of black stone, its door long gone. Crates and stolen barrels are stacked to the ceiling, and a stair with no rail climbs the inside of the wall. The courtyard is back to the west.",
+			"exits": { "west": "courtyard", "up": "top" }
+		},
+		{
+			"id": "top",
+			"name": "The Top of the Watchtower",
+			"description": "The upper floors fell in long ago, leaving a broken platform open to the sky. From here the whole Greywood rolls away like a grey sea, and the smoke of the village is a thread on the northern edge of it. A chair has been set where it commands the stair, which is the only way down.",
+			"exits": { "down": "tower" }
+		}
+	],
+	"items": [
+		{
+			"id": "feather",
+			"name": "a black feather",
+			"keywords": [ "feather", "black" ],
+			"long": "A black feather lies here.",
+			"type": "other"
+		},
+		{
+			"id": "tusk",
+			"name": "a boar tusk",
+			"keywords": [ "tusk", "boar" ],
+			"long": "A yellowed boar tusk lies here.",
+			"type": "other"
+		},
+		{
+			"id": "pelt",
+			"name": "a wolf pelt",
+			"keywords": [ "pelt", "wolf" ],
+			"long": "A grey wolf pelt lies in a heap.",
+			"type": "other"
+		},
+		{
+			"id": "foxfur",
+			"name": "a pair of fox-fur mittens",
+			"keywords": [ "mittens", "fox", "fur", "pair" ],
+			"long": "A pair of fox-fur mittens lies here.",
+			"type": "armour", "slot": "hands", "ac": 1
+		},
+		{
+			"id": "shortsword",
+			"name": "a short sword",
+			"keywords": [ "sword", "short" ],
+			"long": "A short sword lies among the bones, its owner past needing it.",
+			"type": "weapon", "damage": "1d8"
+		},
+		{
+			"id": "jerkin",
+			"name": "a hide jerkin",
+			"keywords": [ "jerkin", "hide" ],
+			"long": "A hide jerkin lies crumpled in the dirt.",
+			"type": "armour", "slot": "body", "ac": 2
+		},
+		{
+			"id": "hatchet",
+			"name": "a notched hatchet",
+			"keywords": [ "hatchet", "notched" ],
+			"long": "A notched hatchet lies here.",
+			"type": "weapon", "damage": "1d6+1"
+		},
+		{
+			"id": "greaves",
+			"name": "a pair of leather greaves",
+			"keywords": [ "greaves", "leather", "pair" ],
+			"long": "A pair of leather greaves lies here.",
+			"type": "armour", "slot": "legs", "ac": 1
+		},
+		{
+			"id": "helm",
+			"name": "an iron helm",
+			"keywords": [ "helm", "iron" ],
+			"long": "An iron helm lies on its side.",
+			"type": "armour", "slot": "head", "ac": 2
+		},
+		{
+			"id": "buckler",
+			"name": "a battered buckler",
+			"keywords": [ "buckler", "battered" ],
+			"long": "A battered buckler lies face down.",
+			"type": "armour", "slot": "shield", "ac": 2
+		},
+		{
+			"id": "falchion",
+			"name": "the chief's falchion",
+			"keywords": [ "falchion", "chief" ],
+			"long": "A heavy falchion lies here, its edge bright.",
+			"type": "weapon", "damage": "2d4+1"
+		}
+	],
+	"mobs": [
+		{
+			"id": "crow",
+			"name": "a carrion crow",
+			"keywords": [ "crow", "carrion" ],
+			"long": "A carrion crow watches you from a low branch.",
+			"level": 2, "hp": 10, "ac": 7, "damage": "1d4", "aggressive": false,
+			"loot": [ { "item": "feather", "chance": 50 } ]
+		},
+		{
+			"id": "boar",
+			"name": "a wild boar",
+			"keywords": [ "boar", "wild" ],
+			"long": "A wild boar roots in the torn earth, snorting.",
+			"level": 2, "hp": 18, "ac": 8, "damage": "1d6", "aggressive": false,
+			"loot": [ { "item": "tusk", "chance": 60 } ]
+		},
+		{
+			"id": "fox",
+			"name": "a grey fox",
+			"keywords": [ "fox", "grey" ],
+			"long": "A grey fox laps at the brook, one eye on you.",
+			"level": 2, "hp": 14, "ac": 7, "damage": "1d5", "aggressive": false,
+			"loot": [ { "item": "foxfur", "chance": 30 } ]
+		},
+		{
+			"id": "adder",
+			"name": "a forest adder",
+			"keywords": [ "adder", "forest", "snake" ],
+			"long": "A forest adder lies coiled in the leaves, almost invisible.",
+			"level": 3, "hp": 16, "ac": 6, "damage": "1d6+1", "aggressive": true
+		},
+		{
+			"id": "stag",
+			"name": "a great stag",
+			"keywords": [ "stag", "great" ],
+			"long": "A great stag stands in the light, antlers like a winter tree.",
+			"level": 3, "hp": 26, "ac": 7, "damage": "1d8", "aggressive": false
+		},
+		{
+			"id": "wolf",
+			"name": "a grey wolf",
+			"keywords": [ "wolf", "grey" ],
+			"long": "A grey wolf circles you, lips drawn back.",
+			"level": 3, "hp": 18, "ac": 7, "damage": "1d6", "aggressive": true,
+			"loot": [ { "item": "pelt", "chance": 50 } ]
+		},
+		{
+			"id": "bandit",
+			"name": "a bandit",
+			"keywords": [ "bandit" ],
+			"long": "A bandit looks up from the fire and reaches for a weapon.",
+			"level": 4, "hp": 24, "ac": 6, "damage": "1d8", "aggressive": true,
+			"loot": [ { "item": "hatchet", "chance": 25 }, { "item": "greaves", "chance": 30 } ]
+		},
+		{
+			"id": "lookout",
+			"name": "a bandit lookout",
+			"keywords": [ "lookout", "bandit" ],
+			"long": "A bandit lookout steps out from behind the crates.",
+			"level": 4, "hp": 28, "ac": 5, "damage": "1d6+2", "aggressive": true,
+			"loot": [ { "item": "helm", "chance": 40 }, { "item": "buckler", "chance": 25 } ]
+		},
+		{
+			"id": "chief",
+			"name": "the bandit chief",
+			"keywords": [ "chief", "bandit" ],
+			"long": "The bandit chief rises from his chair, unhurried, falchion in hand.",
+			"level": 5, "hp": 45, "ac": 5, "damage": "1d10", "aggressive": true, "xp": 200,
+			"loot": [ { "item": "falchion", "chance": 100 }, { "item": "helm", "chance": 50 } ]
+		}
+	],
+	"resets": [
+		{ "mob": "crow", "room": "edge", "max": 2 },
+		{ "mob": "boar", "room": "meadow", "max": 1 },
+		{ "mob": "fox", "room": "brook", "max": 1 },
+		{ "mob": "adder", "room": "hollow", "max": 1 },
+		{ "mob": "stag", "room": "glade", "max": 1 },
+		{ "mob": "wolf", "room": "den", "max": 2 },
+		{ "mob": "bandit", "room": "courtyard", "max": 2 },
+		{ "mob": "lookout", "room": "tower", "max": 1 },
+		{ "mob": "chief", "room": "top", "max": 1 },
+		{ "item": "shortsword", "room": "den", "max": 1 },
+		{ "item": "jerkin", "room": "den", "max": 1 }
+	]
+}

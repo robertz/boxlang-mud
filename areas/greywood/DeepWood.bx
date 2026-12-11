@@ -1,0 +1,7 @@
+class extends="engine.Room" {
+
+	function onEnter( sess ) {
+		arguments.sess.send( "The trees close in behind you. Nothing in here is afraid of you." )
+	}
+
+}

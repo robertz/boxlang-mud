@@ -49,8 +49,8 @@
 		{
 			"id": "gate",
 			"name": "The Village Gate",
-			"description": "Two heavy timber doors stand in a palisade of sharpened logs, barred from the inside with a beam as thick as your leg. Through the gaps you can see a road winding off into dark hills. Whatever is out there, the gate is shut for now. The lane leads back north.",
-			"exits": { "north": "lane" }
+			"description": "Two heavy timber doors stand in a palisade of sharpened logs, one of them dragged open just wide enough for a cart. A notice nailed to the post reads, in a careful hand: THE GREYWOOD TAKES THE UNREADY. GO ARMED, OR GO HOME. Beyond, a road winds south toward a dark line of trees. The lane leads back north.",
+			"exits": { "north": "lane", "south": "greywood:road" }
 		}
 	],
 	"items": [

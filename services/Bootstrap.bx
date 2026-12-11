@@ -34,6 +34,10 @@ class {
 				throw( type = "Mud.BadArea", message = "The #setting# #arguments.settings[ setting ]# does not exist" )
 			}
 		}
+		var waiting = loaded.getRoom( arguments.settings.respawnRoomId ).mobs.filter( ( mob ) => mob.aggressive )
+		if ( waiting.len() ) {
+			throw( type = "Mud.BadArea", message = "The respawn room #arguments.settings.respawnRoomId# holds #waiting[ 1 ].name#, which attacks on sight: the dead would wake to it" )
+		}
 		var game = new engine.Game( {
 			world: loaded,
 			players: players,

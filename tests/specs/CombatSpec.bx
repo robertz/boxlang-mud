@@ -100,6 +100,30 @@ class extends="testbox.system.BaseSpec" {
 				expect( isSimpleValue( variables.bobSess.fighting ) ).toBeTrue()
 			} )
 
+			it( "sizes a mob up against the character's level", function() {
+				var lines = [
+					[ -7, "Now where did that chicken go?" ], [ -5, "Now where did that chicken go?" ],
+					[ -4, "You could do it with a needle!" ], [ -2, "You could do it with a needle!" ],
+					[ -1, "Easy." ], [ 0, "Fairly easy." ], [ 1, "The perfect match!" ],
+					[ 2, "You would need some luck!" ], [ 3, "You would need a lot of luck!" ],
+					[ 4, "Do you feel lucky, punk?" ], [ 9, "Do you feel lucky, punk?" ]
+				]
+				variables.bobSess.character.level = 10
+				for ( var row in lines ) {
+					variables.rat.level = 10 + row[ 1 ]
+					variables.bob.clear()
+					variables.h.type( variables.bob, "con RAT" )
+					expect( variables.bob.texts() ).withContext( row[ 1 ] ).toBe( [ row[ 2 ] ] )
+				}
+				expect( isSimpleValue( variables.bobSess.fighting ) ).withContext( "looking is not fighting" ).toBeTrue()
+				var refusals = [ "consider": "Consider killing whom?", "consider dragon": "They aren't here.", "consider ann": "You can't attack other players." ]
+				for ( var typed in refusals ) {
+					variables.bob.clear()
+					variables.h.type( variables.bob, typed )
+					expect( variables.bob.texts() ).withContext( typed ).toBe( [ refusals[ typed ] ] )
+				}
+			} )
+
 			it( "does not start a second fight", function() {
 				variables.h.rolls.push( 2 )
 				variables.h.type( variables.bob, "kill rat" )

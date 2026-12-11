@@ -4,9 +4,9 @@ A classic text MUD in the DikuMUD tradition, written in [BoxLang](https://boxlan
 on [BoxExpress](https://github.com/robertz/boxlang-express). You play it in a
 browser: a terminal-style page talks to the server over a websocket.
 
-This is the MVP. You can create a character, walk around a small village,
-talk to other players, fight the local vermin, quit, and come back where
-you left off.
+You can create a character, learn the ropes in a small village, talk to
+other players, fight, loot, level up, and then try your luck in the
+Greywood beyond the gate. Quit, and you come back where you left off.
 
 ## Requirements
 
@@ -67,6 +67,7 @@ anything but local play; the client switches to `wss:` on its own.
 | `who` | See who is online. |
 | `save` | Save your character. |
 | `kill <target>` or `hit <target>` | Attack a monster in the room, by any word of its name. |
+| `consider <target>` (`con`) | Judge a monster against your level before you fight it. |
 | `flee` | Run from a fight through a random exit. It works three times in four. |
 | `get <item>`, `get all` | Pick something up. `get <item> corpse` and `get all corpse` loot a corpse. |
 | `drop <item>`, `drop all` | Put something down. |

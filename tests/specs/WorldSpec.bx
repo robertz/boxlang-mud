@@ -138,7 +138,7 @@ class extends="testbox.system.BaseSpec" {
 			} )
 
 			it( "has 8 rooms including the start room, built from the Fountain class", function() {
-				expect( variables.world.rooms().len() ).toBe( 8 )
+				expect( variables.world.rooms().filter( ( room ) => room.id.left( 8 ) == "village:" ).len() ).toBe( 8 )
 				expect( isInstanceOf( variables.world.getRoom( "village:square" ), "areas.village.Fountain" ) ).toBeTrue()
 				var heard = []
 				variables.world.getRoom( "village:square" ).onEnter( { send: ( text ) => heard.append( text ) } )
@@ -146,11 +146,12 @@ class extends="testbox.system.BaseSpec" {
 			} )
 
 			it( "has monsters to fight, and none that attack first where new players stand", function() {
-				expect( variables.world.mobs().len() ).toBeGTE( 3 )
+				var villagers = variables.world.mobs().filter( ( mob ) => mob.roomId.left( 8 ) == "village:" )
+				expect( villagers.len() ).toBeGTE( 3 )
 				for ( var safe in [ "village:square", "village:inn", "village:temple" ] ) {
 					expect( variables.world.getRoom( safe ).mobs.filter( ( mob ) => mob.aggressive ) ).withContext( safe ).toBe( [] )
 				}
-				for ( var mob in variables.world.mobs() ) {
+				for ( var mob in villagers ) {
 					expect( mob.level ).withContext( mob.name ).toBe( 1 )
 					expect( mob.hp ).withContext( mob.name ).toBeLTE( 12 )
 				}
@@ -173,6 +174,85 @@ class extends="testbox.system.BaseSpec" {
 					}
 				}
 				expect( directions.keyExists( "up" ) && directions.keyExists( "down" ) ).toBeTrue()
+			} )
+
+		} )
+
+		describe( "the Greywood", function() {
+
+			beforeEach( function() {
+				variables.world = new engine.World().load( expandPath( "/areas" ) )
+				variables.tiers = [
+					{ rooms: [ "road", "edge", "meadow", "brook" ], levels: [ 2 ], aggressive: "none" },
+					{ rooms: [ "thicket", "hollow", "den", "glade" ], levels: [ 3 ], aggressive: "some" },
+					{ rooms: [ "causeway", "courtyard", "tower", "top" ], levels: [ 4, 5 ], aggressive: "all" }
+				]
+			} )
+
+			it( "lies beyond the village gate, a dozen rooms deep", function() {
+				var rooms = variables.world.rooms().filter( ( room ) => room.id.left( 9 ) == "greywood:" )
+				expect( rooms.len() ).toBe( 12 )
+				expect( rooms[ 1 ].area ).toBe( "The Greywood" )
+				expect( variables.world.getRoom( "village:gate" ).exits.south ).toBe( "greywood:road" )
+				expect( variables.world.getRoom( "greywood:road" ).exits.north ).toBe( "village:gate" )
+				expect( variables.world.getRoom( "village:gate" ).description ).notToInclude( "shut" )
+			} )
+
+			it( "gets more dangerous in three tiers", function() {
+				for ( var tier in variables.tiers ) {
+					var mobs = []
+					for ( var roomId in tier.rooms ) {
+						mobs.append( variables.world.getRoom( "greywood:" & roomId ).mobs, true )
+					}
+					expect( mobs.len() ).withContext( tier.rooms[ 1 ] ).toBeGTE( 3 )
+					for ( var mob in mobs ) {
+						expect( tier.levels.find( mob.level ) ).withContext( mob.name & " level " & mob.level ).toBeGT( 0 )
+					}
+					var hostile = mobs.filter( ( mob ) => mob.aggressive ).len()
+					if ( tier.aggressive == "none" ) {
+						expect( hostile ).toBe( 0 )
+					} else if ( tier.aggressive == "all" ) {
+						expect( hostile ).toBe( mobs.len() )
+					} else {
+						expect( hostile > 0 && hostile < mobs.len() ).toBeTrue()
+					}
+				}
+				expect( variables.world.getRoom( "greywood:den" ).mobs.filter( ( mob ) => mob.keywords.find( "wolf" ) ).len() ).withContext( "wolves hunt in a pair" ).toBe( 2 )
+				expect( variables.world.getRoom( "greywood:thicket" ).mobs ).withContext( "the warning room is a place to turn back" ).toBe( [] )
+			} )
+
+			it( "has one boss, at the top of the tower, carrying the best blade for certain", function() {
+				var bosses = variables.world.mobs().filter( ( mob ) => mob.level == 5 )
+				expect( bosses.len() ).toBe( 1 )
+				expect( bosses[ 1 ].roomId ).toBe( "greywood:top" )
+				var sure = bosses[ 1 ].loot.filter( ( entry ) => entry.chance == 100 ).map( ( entry ) => variables.world.makeItem( entry.item ) )
+				expect( sure.filter( ( item ) => item.type == "weapon" && item.damage == "2d4+1" ).len() ).toBe( 1 )
+			} )
+
+			it( "gives nothing better than 2d4+1 or 2 armour a piece, anywhere", function() {
+				var things = []
+				for ( var room in variables.world.rooms() ) {
+					things.append( room.items, true )
+					for ( var mob in room.mobs ) {
+						things.append( mob.loot.map( ( entry ) => variables.world.makeItem( entry.item ) ), true )
+					}
+				}
+				expect( things.filter( ( item ) => item.type == "weapon" ).len() ).toBeGTE( 3 )
+				for ( var item in things ) {
+					if ( item.type == "weapon" ) {
+						var dice = engine.Dice::parse( item.damage )
+						expect( dice.count * dice.sides + dice.bonus ).withContext( item.name ).toBeLTE( 9 )
+					} else if ( item.type == "armour" ) {
+						expect( item.ac >= 1 && item.ac <= 2 ).withContext( item.name ).toBeTrue()
+					}
+				}
+			} )
+
+			it( "warns whoever walks into the deep wood", function() {
+				var heard = []
+				variables.world.getRoom( "greywood:thicket" ).onEnter( { send: ( text ) => heard.append( text ) } )
+				expect( heard.len() ).toBe( 1 )
+				expect( isInstanceOf( variables.world.getRoom( "greywood:thicket" ), "areas.greywood.DeepWood" ) ).toBeTrue()
 			} )
 
 		} )
