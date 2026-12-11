@@ -1,0 +1,48 @@
+/**
+ * What a character can be: how it grows and which skills it learns.
+ */
+class {
+
+	static {
+		ALL = [
+			"warrior": { name: "warrior", short: "Wa", hp: "1d6+6", mp: "1d2", skills: [ { name: "kick", level: 1 }, { name: "bash", level: 3 } ] },
+			"thief": { name: "thief", short: "Th", hp: "1d6+3", mp: "1d4", skills: [ { name: "backstab", level: 1 }, { name: "sneak", level: 2 } ] }
+		]
+		QUESTION = "Choose a class: warrior or thief."
+	}
+
+	static function prompt() {
+		return static.QUESTION
+	}
+
+	static function ids() {
+		return static.ALL.keyArray()
+	}
+
+	static function known( id ) {
+		return isSimpleValue( arguments.id ) && static.ALL.keyExists( arguments.id )
+	}
+
+	/**
+	 * The one class a typed word is the start of, or "".
+	 */
+	static function named( text ) {
+		var word = lCase( trim( arguments.text ) )
+		if ( !len( word ) ) {
+			return ""
+		}
+		var matches = static.ALL.keyArray().filter( ( id ) => id.len() >= word.len() && compare( id.left( word.len() ), word ) == 0 )
+		return matches.len() == 1 ? matches[ 1 ] : ""
+	}
+
+	static function of( character ) {
+		return static.ALL[ arguments.character.job ]
+	}
+
+	static function knows( character, skill ) {
+		var level = arguments.character.level
+		var wanted = arguments.skill
+		return static.ALL[ arguments.character.job ].skills.some( ( entry ) => entry.name == wanted && level >= entry.level )
+	}
+
+}

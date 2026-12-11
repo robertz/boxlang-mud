@@ -28,8 +28,10 @@ class extends="testbox.system.BaseSpec" {
 				variables.h.type( conn, "secret1" )
 				expect( conn.texts().last() ).toBe( "Please retype password:" )
 				variables.h.type( conn, "secret1" )
-
+				expect( conn.texts().last() ).toBe( "Choose a class: warrior or thief." )
 				expect( masks( conn ) ).toBe( [ true, false ] )
+				variables.h.type( conn, "warrior" )
+
 				var sess = variables.h.mud.sessionFor( "c1" )
 				expect( sess.state ).toBe( "playing" )
 				expect( variables.h.names( "town:plaza" ) ).toBe( [ "Bob" ] )
@@ -167,6 +169,8 @@ class extends="testbox.system.BaseSpec" {
 				}
 				variables.h.type( one, "secret1" )
 				variables.h.type( two, "secret1" )
+				variables.h.type( one, "warrior" )
+				variables.h.type( two, "warrior" )
 				expect( variables.h.mud.sessionFor( "c1" ).state ).toBe( "playing" )
 				expect( two.texts().last() ).toBe( "That name was just taken. " & variables.NAME_QUESTION )
 				expect( variables.h.mud.sessionFor( "c2" ).state ).toBe( "name" )

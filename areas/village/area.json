@@ -88,7 +88,8 @@
 			],
 			"long": "A rusty dagger lies forgotten under one of the pallets.",
 			"type": "weapon",
-			"damage": "1d6"
+			"damage": "1d6",
+			"dagger": true
 		},
 		{
 			"id": "boots",
@@ -177,7 +178,8 @@
 			"long": "A steel dagger lies here, its edge clean.",
 			"type": "weapon",
 			"damage": "1d6+1",
-			"value": 30
+			"value": 30,
+			"dagger": true
 		},
 		{
 			"id": "shield",
@@ -190,7 +192,10 @@
 			"type": "armour",
 			"slot": "shield",
 			"ac": 2,
-			"value": 60
+			"value": 60,
+			"classes": [
+				"warrior"
+			]
 		},
 		{
 			"id": "leggings",
@@ -216,7 +221,10 @@
 			"long": "A broadsword lies here, newly forged.",
 			"type": "weapon",
 			"damage": "1d8+1",
-			"value": 150
+			"value": 150,
+			"classes": [
+				"warrior"
+			]
 		},
 		{
 			"id": "brigandine",
@@ -229,7 +237,10 @@
 			"type": "armour",
 			"slot": "body",
 			"ac": 3,
-			"value": 200
+			"value": 200,
+			"classes": [
+				"warrior"
+			]
 		}
 	],
 	"mobs": [

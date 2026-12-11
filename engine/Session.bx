@@ -19,6 +19,9 @@ class {
 		this.character = {}
 		this.isMob = false
 		this.fighting = ""
+		this.busyUntil = 0
+		this.toldBusy = false
+		this.sneaking = false
 		this.linkDead = false
 		this.linkDeadAt = 0
 		return this

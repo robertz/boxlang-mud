@@ -1,0 +1,1 @@
+ALTER TABLE players ADD COLUMN class_name VARCHAR(16) NOT NULL DEFAULT 'warrior';

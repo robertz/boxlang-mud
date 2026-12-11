@@ -7,6 +7,7 @@ class {
 	static {
 		FLEE_PERCENT = 75
 		WANDER_PERCENT = 25
+		SNEAK_PERCENT = 75
 		PEACE = "Not here. This is a place of peace."
 		WORDS = [
 			{ upTo: 0, you: "miss", they: "misses" },
@@ -89,6 +90,7 @@ class {
 		}
 		var mob = mobNamed( sess, arguments.args, "Kill whom?" )
 		if ( !isNull( mob ) && !shielded( sess, mob ) ) {
+			unsneak( sess )
 			attack( sess, mob )
 		}
 	}
@@ -146,26 +148,61 @@ class {
 		return javacast( "null", "" )
 	}
 
+	static function peaceful() {
+		return static.PEACE
+	}
+
+	function engage( attacker, target ) {
+		if ( isSimpleValue( arguments.attacker.fighting ) ) {
+			arguments.attacker.fighting = arguments.target
+		}
+		if ( isSimpleValue( arguments.target.fighting ) ) {
+			arguments.target.fighting = arguments.attacker
+		}
+	}
+
+	function unsneak( sess ) {
+		if ( arguments.sess.sneaking ) {
+			arguments.sess.sneaking = false
+			arguments.sess.send( "You stop sneaking." )
+		}
+	}
+
+	/**
+	 * A sneaking player usually goes unseen; one who is seen is
+	 * sneaking no longer.
+	 */
+	function notices( mob, sess ) {
+		if ( !arguments.sess.sneaking ) {
+			return true
+		}
+		if ( variables.dice.chance( static.SNEAK_PERCENT ) ) {
+			return false
+		}
+		arguments.sess.sneaking = false
+		arguments.sess.send( "#Combat::cap( arguments.mob.name )# notices you!" )
+		return true
+	}
+
 	function attack( attacker, target ) {
 		var attacker = arguments.attacker
 		var target = arguments.target
-		if ( isSimpleValue( attacker.fighting ) ) {
-			attacker.fighting = target
-		}
-		if ( isSimpleValue( target.fighting ) ) {
-			target.fighting = attacker
-		}
+		engage( attacker, target )
 		var damage = 0
 		var targetAc = target.isMob ? target.ac : Items::armourClass( target.character )
 		if ( Combat::hits( sheet( attacker ).level, targetAc, variables.dice.d( 20 ) ) ) {
 			damage = max( 1, variables.dice.roll( attacker.isMob ? attacker.damage : Items::weaponDice( attacker.character ) ) )
 		}
 		announce( attacker, target, damage )
-		if ( !damage ) {
-			return
+		if ( damage ) {
+			hurt( target, damage )
 		}
+	}
+
+	function hurt( target, damage ) {
+		var target = arguments.target
 		var hurt = sheet( target )
-		hurt.hp -= damage
+		hurt.hp -= arguments.damage
 		if ( hurt.hp <= 0 ) {
 			if ( target.isMob ) {
 				slay( target )
@@ -305,12 +342,20 @@ class {
 			}
 		}
 		for ( var mob in variables.game.getWorld().mobs() ) {
-			if ( engaged( mob ) ) {
+			if ( mob.down > 0 ) {
+				mob.down--
+				if ( !mob.down ) {
+					variables.game.tellRoom( roomOf( mob ), "#Combat::cap( mob.name )# scrambles back to its feet." )
+				}
+			} else if ( engaged( mob ) ) {
 				attack( mob, mob.fighting )
 			} else if ( mob.aggressive && !roomOf( mob ).safe ) {
 				var prey = roomOf( mob ).occupants
 				if ( prey.len() ) {
-					attack( mob, variables.dice.pick( prey ) )
+					var target = variables.dice.pick( prey )
+					if ( notices( mob, target ) ) {
+						attack( mob, target )
+					}
 				}
 			}
 		}

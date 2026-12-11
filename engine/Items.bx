@@ -275,6 +275,10 @@ class {
 			sess.send( wielding ? "You can't wield that." : "You can't wear that." )
 			return
 		}
+		if ( item.classes.len() && !item.classes.find( c.job ) ) {
+			sess.send( "You are not trained to use that." )
+			return
+		}
 		var slot = wielding ? "wield" : item.slot
 		if ( c.equipment.keyExists( slot ) ) {
 			sess.send( wielding ? "You are already wielding something." : "You are already wearing something there." )

@@ -11,7 +11,7 @@ class {
 
 	struct function findByName( required string name ) {
 		var q = variables.db.query(
-			"SELECT id, name, password_hash, room_id, level, xp, gold, hp, max_hp, mp, max_mp, is_admin FROM players WHERE name = ?",
+			"SELECT id, name, password_hash, room_id, level, xp, gold, hp, max_hp, mp, max_mp, is_admin, class_name FROM players WHERE name = ?",
 			[ arguments.name ]
 		)
 		if ( !q.recordCount ) {
@@ -28,7 +28,7 @@ class {
 		return {
 			id: q.id, name: q.name, passwordHash: q.password_hash, roomId: q.room_id,
 			level: q.level, xp: q.xp, gold: q.gold, hp: q.hp, maxHp: q.max_hp, mp: q.mp, maxMp: q.max_mp, items: items, aliases: aliases,
-			isAdmin: q.is_admin ? true : false
+			isAdmin: q.is_admin ? true : false, job: q.class_name
 		}
 	}
 
@@ -36,8 +36,8 @@ class {
 		var p = arguments.player
 		try {
 			var result = variables.db.execute(
-				"INSERT INTO players ( name, password_hash, room_id, level, hp, max_hp, mp, max_mp, created_at ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP() )",
-				[ p.name, p.passwordHash, p.roomId, p.level, p.hp, p.maxHp, p.mp, p.maxMp ]
+				"INSERT INTO players ( name, password_hash, room_id, level, hp, max_hp, mp, max_mp, class_name, created_at ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP() )",
+				[ p.name, p.passwordHash, p.roomId, p.level, p.hp, p.maxHp, p.mp, p.maxMp, p.job ?: "warrior" ]
 			)
 			return result.generatedKey
 		} catch ( database e ) {

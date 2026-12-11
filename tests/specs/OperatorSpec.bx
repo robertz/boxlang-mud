@@ -35,7 +35,7 @@ class extends="testbox.system.BaseSpec" {
 			describe( "admins", function() {
 
 				it( "have commands that do not exist for anyone else", function() {
-					for ( var typed in [ "reload", "goto town:hall", "where", "stat", "kick bob", "got town:hall", "whe", "st", "kic bob" ] ) {
+					for ( var typed in [ "reload", "goto town:hall", "where", "stat", "boot bob", "got town:hall", "whe", "st", "boo bob" ] ) {
 						expect( says( variables.ann, typed ) ).withContext( typed ).toBe( [ "Huh?" ] )
 					}
 					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Bob", "Ann" ] )
@@ -117,21 +117,21 @@ class extends="testbox.system.BaseSpec" {
 					expect( says( variables.bob, "stat dragon" ) ).toBe( [ "Nothing here by that name." ] )
 				} )
 
-				it( "kick a player out, fight or no fight, saving them first", function() {
+				it( "boot a player out, fight or no fight, saving them first", function() {
 					variables.h.type( variables.ann, "n" )
 					variables.h.rolls.push( 2 )
 					variables.h.type( variables.ann, "kill rat" )
 					variables.annSess.character.hp = 11
 					var rat = variables.h.mobsIn( "town:hall" )[ 1 ]
-					expect( says( variables.bob, "kick an" ) ).toBe( [ "Ann has been kicked." ] )
-					expect( variables.ann.texts().last() ).toBe( "You have been kicked." )
+					expect( says( variables.bob, "boot an" ) ).toBe( [ "Ann has been booted." ] )
+					expect( variables.ann.texts().last() ).toBe( "You have been booted." )
 					expect( variables.ann.closed ).toBeTrue()
 					expect( variables.h.names( "town:hall" ) ).toBe( [] )
 					expect( variables.h.store.rows.ann.hp ).toBe( 11 )
 					expect( isSimpleValue( rat.fighting ) ).toBeTrue()
-					expect( says( variables.bob, "kick ann" ) ).toBe( [ "No-one by that name here." ] )
-					expect( says( variables.bob, "kick" ) ).toBe( [ "Kick whom?" ] )
-					expect( says( variables.bob, "kick bob" ) ).toBe( [ "Kick yourself?" ] )
+					expect( says( variables.bob, "boot ann" ) ).toBe( [ "No-one by that name here." ] )
+					expect( says( variables.bob, "boot" ) ).toBe( [ "Boot whom?" ] )
+					expect( says( variables.bob, "boot bob" ) ).toBe( [ "Boot yourself?" ] )
 				} )
 
 			} )

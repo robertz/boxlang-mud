@@ -16,6 +16,8 @@ class {
 		this.slot = t.slot ?: ""
 		this.ac = t.ac ?: 0
 		this.value = t.value ?: 0
+		this.classes = t.classes ?: []
+		this.dagger = t.dagger ?: false
 		this.isCorpse = false
 		this.contents = []
 		this.decayAt = 0

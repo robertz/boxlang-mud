@@ -25,6 +25,7 @@ class {
 		this.home = arguments.roomId
 		this.roomId = arguments.roomId
 		this.fighting = ""
+		this.down = 0
 		return this
 	}
 

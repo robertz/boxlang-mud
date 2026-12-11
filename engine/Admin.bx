@@ -18,8 +18,8 @@ class {
 				return Admin::where( arguments.game, arguments.sess )
 			case "stat":
 				return Admin::stat( arguments.game, arguments.sess, arguments.args )
-			case "kick":
-				return Admin::kick( arguments.game, arguments.sess, arguments.args )
+			case "boot":
+				return Admin::boot( arguments.game, arguments.sess, arguments.args )
 		}
 	}
 
@@ -95,7 +95,7 @@ class {
 			if ( startsWith( other.character.name ) ) {
 				var c = other.character
 				var parts = [
-					c.name, "level " & c.level, "hp #c.hp#/#c.maxHp#", "mp #c.mp#/#c.maxMp#", "ac " & Items::armourClass( c ),
+					c.name, c.job, "level " & c.level, "hp #c.hp#/#c.maxHp#", "mp #c.mp#/#c.maxMp#", "ac " & Items::armourClass( c ),
 					"damage " & Items::weaponDice( c ), "xp " & c.xp, "gold " & c.gold, "fighting " & Admin::opponent( other )
 				]
 				if ( c.isAdmin ) {
@@ -140,23 +140,23 @@ class {
 		return lines.toList( static.NL )
 	}
 
-	static function kick( game, sess, args ) {
+	static function boot( game, sess, args ) {
 		var sess = arguments.sess
 		var words = arguments.args.listToArray( " " )
 		if ( !words.len() ) {
-			sess.send( "Kick whom?" )
+			sess.send( "Boot whom?" )
 			return
 		}
 		var target = Admin::playerNamed( arguments.game, words[ 1 ] )
 		if ( isNull( target ) ) {
 			sess.send( "No-one by that name here." )
 		} else if ( target.id == sess.id ) {
-			sess.send( "Kick yourself?" )
+			sess.send( "Boot yourself?" )
 		} else {
 			var name = target.character.name
-			target.send( "You have been kicked." )
+			target.send( "You have been booted." )
 			arguments.game.disconnect( target )
-			sess.send( "#name# has been kicked." )
+			sess.send( "#name# has been booted." )
 		}
 	}
 

@@ -73,6 +73,16 @@ class {
 				return game.getCombat().kill( sess, arguments.args )
 			case "consider":
 				return game.getCombat().consider( sess, arguments.args )
+			case "kick":
+				return game.getSkills().kick( sess )
+			case "bash":
+				return game.getSkills().bash( sess )
+			case "backstab":
+				return game.getSkills().backstab( sess, arguments.args )
+			case "sneak":
+				return game.getSkills().sneak( sess )
+			case "skills":
+				return game.getSkills().list( sess )
 			case "flee":
 				return game.getCombat().flee( sess )
 			case "quit":
@@ -147,7 +157,7 @@ class {
 		var lines = [ "Players online:" ]
 		var online = arguments.game.playing()
 		for ( var other in online ) {
-			lines.append( "[" & right( "  " & other.character.level, 2 ) & "] " & other.character.name & ( other.linkDead ? " (link-dead)" : "" ) )
+			lines.append( "[" & right( "  " & other.character.level, 2 ) & " " & Classes::of( other.character ).short & "] " & other.character.name & ( other.linkDead ? " (link-dead)" : "" ) )
 		}
 		lines.append( online.len() & " player(s)." )
 		arguments.sess.send( lines.toList( static.NL ) )

@@ -167,6 +167,26 @@ class {
 			if ( !whole( template.value, 0 ) ) {
 				bad( "item #templateId# has value #isSimpleValue( template.value ) ? template.value : 'set to something'#, which is not a whole number of 0 or more" )
 			}
+			if ( named( itemData, "classes" ) ) {
+				if ( !isArray( itemData.classes ?: "" ) ) {
+					bad( "item #templateId# has classes that is not a list of classes" )
+				}
+				for ( var job in itemData.classes ) {
+					if ( !Classes::known( job ) ) {
+						bad( "item #templateId# is for class #isSimpleValue( job ) ? job : 'something'#, which is not a class" )
+					}
+				}
+				template.classes = itemData.classes
+			}
+			if ( named( itemData, "dagger" ) ) {
+				if ( !isType( itemData.dagger ?: "", "Boolean" ) ) {
+					bad( "item #templateId# has dagger #isSimpleValue( itemData.dagger ?: {} ) ? itemData.dagger : 'set to something'#, which is not true or false" )
+				}
+				if ( itemData.dagger && itemData.type != "weapon" ) {
+					bad( "item #templateId# is a dagger but not a weapon" )
+				}
+				template.dagger = itemData.dagger
+			}
 			switch ( itemData.type ) {
 				case "weapon":
 					try {

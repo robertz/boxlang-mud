@@ -113,6 +113,9 @@ client is usually given a whole network to pick addresses from.
 | `score` (`sc`) | Your level, hit points, armour class, damage, experience and gold. |
 | `list`, `buy <item>` | In a shop: see what is for sale, and buy it. |
 | `sell <item>`, `value <item>` | In a shop: sell something you carry for half its worth, or ask what it would fetch. |
+| `skills` | The skills of your class, and the level each is learned at. |
+| `kick`, `bash` | Warrior, in a fight: an extra attack, or knock your opponent down for two rounds. |
+| `backstab <target>`, `sneak` | Thief: open a fight with a dagger in the back, or move unseen. |
 | `quit` | Leave. Must be typed in full. Not while fighting. |
 
 Fights follow DikuMUD rules: each side rolls a d20 against the other's
@@ -120,6 +123,14 @@ armour class every two seconds, and damage is dice: `1d4` bare-handed,
 or your weapon's. Each piece of armour lowers your armour class from 10.
 A dead monster leaves a corpse with its loot, which crumbles after three
 minutes.
+
+A new character chooses a class, for good. A warrior gains 1d6+6 hit
+points and 1d2 mana a level and may use anything; a thief gains 1d6+3
+and 1d4, and may not use shields or heavy gear. Each skill has a level:
+kick 1 and bash 3 for a warrior, backstab 1 and sneak 2 for a thief.
+After a skill your next command waits a few seconds (four, or six after
+a failed bash), and runs when the wait is over. Characters made before
+there were classes are warriors.
 
 Out of a fight, hit points and mana come back a tenth at a time every
 half minute. In a safe room (the village inn and temple, and the
@@ -166,7 +177,7 @@ five more commands, which do not exist for anyone else:
 | `goto <room id>`, `goto <player>` | Go straight there. Room ids look like `village:square`. |
 | `where` | Every character and the room it is in. |
 | `stat`, `stat <monster or player>` | The insides of the room, or of something in it. |
-| `kick <player>` | Save a player and close their connection. |
+| `boot <player>` | Save a player and close their connection. |
 
 `reload` checks everything first. A mistake in a file is reported and
 the running world is left as it was. When it succeeds, monsters and
@@ -182,6 +193,9 @@ cannot be attacked or be aggressive, a room holds only one, and
 everything it sells needs a value of 2 or more. It pays half an item's
 value for anything a player brings, so price what monsters drop with
 that in mind.
+
+An item with `"classes": [ "warrior" ]` can be worn or wielded only by
+that class, and a weapon with `"dagger": true` can be used to backstab.
 
 A room with `"safe": true` is a safe room; a reset cannot put an
 aggressive monster in one. A monster with `"wander": 2` may stray up to
@@ -265,5 +279,5 @@ data later. A frame may be at most 4096 bytes.
 
 ## Not built yet
 
-Classes and skills, spells, a telnet listener,
+Mages and clerics, spells, a telnet listener,
 and editing the world from inside the game.

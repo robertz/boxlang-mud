@@ -84,7 +84,7 @@ class extends="testbox.system.BaseSpec" {
 			it( "lists who is online", function() {
 				variables.bob.clear()
 				variables.h.type( variables.bob, "wh" )
-				expect( variables.bob.texts() ).toBe( [ "Players online:" & char( 10 ) & "[ 1] Bob" & char( 10 ) & "[ 1] Ann" & char( 10 ) & "2 player(s)." ] )
+				expect( variables.bob.texts() ).toBe( [ "Players online:" & char( 10 ) & "[ 1 Wa] Bob" & char( 10 ) & "[ 1 Wa] Ann" & char( 10 ) & "2 player(s)." ] )
 			} )
 
 			it( "saves on save", function() {

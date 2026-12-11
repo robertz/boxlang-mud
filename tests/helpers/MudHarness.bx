@@ -61,12 +61,13 @@ class {
 		type( arguments.conn, "quit" )
 	}
 
-	function create( id, name, password = "secret1" ) {
+	function create( id, name, password = "secret1", job = "warrior" ) {
 		var conn = connect( arguments.id )
 		type( conn, arguments.name )
 		type( conn, "y" )
 		type( conn, arguments.password )
 		type( conn, arguments.password )
+		type( conn, arguments.job )
 		return conn
 	}
 

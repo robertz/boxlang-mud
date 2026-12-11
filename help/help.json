@@ -202,6 +202,47 @@
 	},
 	{
 		"keywords": [
+			"classes",
+			"class",
+			"warrior",
+			"thief"
+		],
+		"text": "You choose a class when you make a character, and it cannot be changed.\n\nA warrior gains the most hit points, may use any weapon or armour, and learns kick and bash.\n\nA thief gains fewer hit points and may not use shields or heavy gear, but learns backstab and sneak.\n\nSee skills for what your class learns and when."
+	},
+	{
+		"keywords": [
+			"skills",
+			"delay",
+			"recovering"
+		],
+		"text": "skills\n\nLists the skills of your class and the level each is learned at. Every skill but sneak costs a few seconds in which your next command waits; what you type is not lost, and runs when you have recovered. The fight goes on meanwhile."
+	},
+	{
+		"keywords": [
+			"kick"
+		],
+		"text": "kick\n\nWarrior, level 1. An extra attack on whatever you are fighting, using your usual chance to hit. You cannot act again for four seconds."
+	},
+	{
+		"keywords": [
+			"bash"
+		],
+		"text": "bash\n\nWarrior, level 3. Knock down whatever you are fighting, so that it loses its next two rounds. It works about half the time against a monster of your own level, more often against a weaker one. If it fails you are the one on the ground, and wait six seconds rather than four."
+	},
+	{
+		"keywords": [
+			"backstab"
+		],
+		"text": "backstab <target>\n\nThief, level 1. Start a fight by stabbing a monster in the back. You must be wielding a dagger and the monster must not be fighting. It hits more easily than a plain attack and does double damage, triple from level 5 and four times from level 10. You cannot act again for four seconds."
+	},
+	{
+		"keywords": [
+			"sneak"
+		],
+		"text": "sneak\n\nThief, level 2. Move silently: other players do not see you come and go, and a monster that would attack on sight will usually fail to notice you. Each round it has one chance in four of seeing you, and then you are sneaking no longer. Attacking anything ends it too. Type sneak again to stop."
+	},
+	{
+		"keywords": [
 			"reload"
 		],
 		"admin": true,
@@ -230,9 +271,9 @@
 	},
 	{
 		"keywords": [
-			"kick"
+			"boot"
 		],
 		"admin": true,
-		"text": "kick <player>\n\nSaves a player and closes their connection, whether or not they are fighting."
+		"text": "boot <player>\n\nSaves a player and closes their connection, whether or not they are fighting."
 	}
 ]

@@ -34,6 +34,7 @@ class extends="testbox.system.BaseSpec" {
 		variables.h.type( conn, "y" )
 		variables.h.type( conn, "secret1" )
 		variables.h.type( conn, "secret1" )
+		variables.h.type( conn, "warrior" )
 		return conn
 	}
 
@@ -229,7 +230,7 @@ class extends="testbox.system.BaseSpec" {
 					expect( variables.h.store.findByName( "Dee" ).isEmpty() ).toBeTrue()
 				} )
 
-				it( "counts a character from the moment its password is confirmed, finished or not", function() {
+				it( "counts a character from the moment its class is chosen, finished or not", function() {
 					harness( { newCharacters: 1 } )
 					variables.h.mud.runSlow = ( work, callback ) => {
 					}

@@ -29,6 +29,8 @@ class {
 				return Login::onNewPassword( arguments.game, arguments.sess, arguments.line )
 			case "confirmPassword":
 				return Login::onConfirmPassword( arguments.game, arguments.sess, arguments.line )
+			case "chooseClass":
+				return Login::onChooseClass( arguments.game, arguments.sess, arguments.line )
 		}
 	}
 
@@ -180,6 +182,7 @@ class {
 			level: row.level, hp: row.hp, maxHp: row.maxHp, mp: row.mp, maxMp: row.maxMp,
 			xp: row.xp ?: 0,
 			gold: row.gold ?: 0,
+			job: row.job ?: "warrior",
 			items: row.items ?: [],
 			aliases: row.aliases ?: [],
 			isAdmin: row.isAdmin ?: false
@@ -219,22 +222,39 @@ class {
 	static function onConfirmPassword( game, sess, line ) {
 		var sess = arguments.sess
 		var game = arguments.game
-		var name = sess.scratch.name
-		var password = sess.scratch.password
-		sess.scratch.delete( "password" )
-		if ( compare( arguments.line, password ) != 0 ) {
+		if ( compare( arguments.line, sess.scratch.password ) != 0 ) {
+			sess.scratch.delete( "password" )
 			sess.state = "newPassword"
-			sess.send( "Passwords don't match. Give me a password for #name#:" )
+			sess.send( "Passwords don't match. Give me a password for #sess.scratch.name#:" )
 			return
 		}
 		if ( game.refused( "newCharacters", sess ) ) {
 			return
 		}
+		sess.state = "chooseClass"
+		sess.sendData( "input", { "mask": false } )
+		sess.send( Classes::prompt() )
+	}
+
+	static function onChooseClass( game, sess, line ) {
+		var sess = arguments.sess
+		var game = arguments.game
+		var job = Classes::named( arguments.line )
+		if ( !len( job ) ) {
+			sess.send( "That is not a class. " & Classes::prompt() )
+			return
+		}
+		if ( game.refused( "newCharacters", sess ) ) {
+			return
+		}
+		var name = sess.scratch.name
+		var password = sess.scratch.password
+		sess.scratch.delete( "password" )
 		// Counted here, not when the row is written: a client that hangs
 		// up while its character is being made would never be counted.
 		game.count( "newCharacters", sess )
 		var players = game.getPlayers()
-		var character = { name: name, roomId: game.getStartRoomId(), level: 1, xp: 0, hp: 20, maxHp: 20, mp: 10, maxMp: 10 }
+		var character = { name: name, roomId: game.getStartRoomId(), level: 1, xp: 0, hp: 20, maxHp: 20, mp: 10, maxMp: 10, job: job }
 		sess.waiting = true
 		game.runSlow(
 			() => services.Passwords::hash( password ),

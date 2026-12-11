@@ -35,6 +35,7 @@ class {
 		variables.combat = new Combat( this, dice )
 		variables.levels = new Levels( this, dice )
 		variables.shops = new Shops( this, dice )
+		variables.skills = new Skills( this, dice )
 		variables.dbInline = arguments.options.dbInline ?: false
 		variables.queue = createObject( "java", "java.util.concurrent.ConcurrentLinkedQueue" ).init()
 		variables.accepting = createObject( "java", "java.util.concurrent.atomic.AtomicBoolean" ).init( true )
@@ -82,6 +83,17 @@ class {
 
 	function getRespawnRoomId() {
 		return variables.respawnRoomId
+	}
+
+	function getSkills() {
+		return variables.skills
+	}
+
+	/**
+	 * Makes a player's next command wait this many ticks.
+	 */
+	function busy( sess, ticks ) {
+		arguments.sess.busyUntil = variables.tickCount + arguments.ticks
 	}
 
 	function getLevels() {
@@ -386,6 +398,14 @@ class {
 			if ( sess.waiting || !sess.pending.len() ) {
 				continue
 			}
+			if ( sess.busyUntil > variables.tickCount ) {
+				if ( !sess.toldBusy ) {
+					sess.toldBusy = true
+					sess.send( "You are still recovering." )
+				}
+				continue
+			}
+			sess.toldBusy = false
 			var line = sess.pending[ 1 ]
 			sess.pending.deleteAt( 1 )
 			sess.needsPrompt = true
@@ -445,23 +465,25 @@ class {
 	}
 
 	function moveTo( sess, roomId, direction ) {
-		relocate( arguments.sess, arguments.roomId, "#arguments.sess.character.name# leaves #arguments.direction#." )
+		relocate( arguments.sess, arguments.roomId, "#arguments.sess.character.name# leaves #arguments.direction#.", "", arguments.sess.sneaking )
 	}
 
 	/**
 	 * Puts a playing character in another room. departure is what the
 	 * room left behind is told, if anything; arrival what the new one is.
 	 */
-	function relocate( sess, roomId, departure = "", arrival = "" ) {
+	function relocate( sess, roomId, departure = "", arrival = "", quiet = false ) {
 		var sess = arguments.sess
 		var from = variables.world.getRoom( sess.character.roomId )
 		var to = variables.world.getRoom( arguments.roomId )
 		from.occupants.delete( sess )
 		hook( from, "onLeave", sess )
-		if ( len( arguments.departure ) ) {
+		if ( len( arguments.departure ) && !arguments.quiet ) {
 			tellRoom( from, arguments.departure )
 		}
-		tellRoom( to, len( arguments.arrival ) ? arguments.arrival : "#sess.character.name# has arrived." )
+		if ( !arguments.quiet ) {
+			tellRoom( to, len( arguments.arrival ) ? arguments.arrival : "#sess.character.name# has arrived." )
+		}
 		to.occupants.append( sess )
 		sess.character.roomId = to.id
 		Commands::look( this, sess )
@@ -569,6 +591,9 @@ class {
 		Aliases::load( sess.character )
 		sess.character.isAdmin = sess.character.isAdmin ?: false
 		sess.character.gold = javacast( "int", sess.character.gold ?: 0 )
+		if ( !Classes::known( sess.character.job ?: "" ) ) {
+			sess.character.job = "warrior"
+		}
 		if ( !variables.world.hasRoom( sess.character.roomId ) ) {
 			sess.character.roomId = variables.startRoomId
 		}
@@ -598,6 +623,8 @@ class {
 		var fresh = arguments.fresh
 		var room = variables.world.getRoom( old.character.roomId )
 		fresh.character = old.character
+		fresh.busyUntil = old.busyUntil
+		fresh.sneaking = old.sneaking
 		fresh.state = "playing"
 		variables.combat.transfer( old, fresh )
 		room.occupants[ room.occupants.find( old ) ] = fresh

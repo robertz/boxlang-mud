@@ -1,0 +1,478 @@
+import tests.helpers.TempAreas;
+import engine.Combat;
+
+/**
+ * Warriors and thieves, what each may do, and the delay a skill costs.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function says( conn, line ) {
+		arguments.conn.clear()
+		variables.h.type( arguments.conn, arguments.line )
+		return arguments.conn.texts()
+	}
+
+	function give( sess, templateId ) {
+		var item = variables.h.mud.getWorld().makeItem( arguments.templateId )
+		arguments.sess.character.inventory.append( item )
+		return item
+	}
+
+	function wait( ticks ) {
+		for ( var i = 1; i <= arguments.ticks; i++ ) {
+			variables.h.mud.tick()
+		}
+	}
+
+	function ready( sess ) {
+		arguments.sess.busyUntil = 0
+	}
+
+	function refusal( change ) {
+		var dir = TempAreas::copy()
+		TempAreas::edit( dir, "town", arguments.change )
+		try {
+			TempAreas::load( dir )
+		} catch ( "Mud.BadArea" e ) {
+			return e.message
+		} finally {
+			directoryDelete( dir, true )
+		}
+		return ""
+	}
+
+	function run() {
+		describe( "classes and skills", function() {
+
+			beforeEach( function() {
+				variables.h = new tests.helpers.MudHarness()
+				variables.bob = variables.h.create( "b", "Bob" )
+				variables.tom = variables.h.create( "t", "Tom", "secret1", "thief" )
+				variables.bobSess = variables.h.sess( variables.bob )
+				variables.tomSess = variables.h.sess( variables.tom )
+				variables.b = variables.bobSess.character
+				variables.t = variables.tomSess.character
+				variables.rats = variables.h.mobsIn( "town:hall" )
+				variables.rat = variables.rats[ 1 ]
+			} )
+
+			describe( "a class", function() {
+
+				it( "is asked for when a character is made, and takes a prefix", function() {
+					var conn = variables.h.connect( "c" )
+					variables.h.type( conn, "Cid" )
+					variables.h.type( conn, "y" )
+					variables.h.type( conn, "secret1" )
+					expect( says( conn, "secret1" ) ).toBe( [ "Choose a class: warrior or thief." ] )
+					expect( conn.messages().filter( ( frame ) => frame.t == "input" ).last().d.mask ).toBeFalse()
+					expect( says( conn, "wizard" ) ).toBe( [ "That is not a class. Choose a class: warrior or thief." ] )
+					expect( says( conn, "" ) ).toBe( [ "That is not a class. Choose a class: warrior or thief." ] )
+					expect( variables.h.store.rows.keyExists( "cid" ) ).toBeFalse()
+					variables.h.type( conn, "TH" )
+					expect( variables.h.sess( conn ).character.job ).toBe( "thief" )
+					expect( variables.h.store.rows.cid.job ).toBe( "thief" )
+				} )
+
+				it( "is warrior for a character saved before there were classes", function() {
+					variables.h.leave( variables.bob )
+					variables.h.store.rows.bob.delete( "job" )
+					var again = variables.h.login( "b2", "Bob" )
+					expect( variables.h.sess( again ).character.job ).toBe( "warrior" )
+				} )
+
+				it( "decides what a level brings", function() {
+					variables.h.rolls.push( 3, 1, 3, 2 )
+					variables.bob.clear()
+					variables.tom.clear()
+					variables.h.mud.getLevels().levelUp( variables.bobSess )
+					variables.h.mud.getLevels().levelUp( variables.tomSess )
+					variables.h.settle()
+					expect( variables.bob.texts() ).toInclude( "You gain 9 hit points and 1 mana." )
+					expect( variables.tom.texts() ).toInclude( "You gain 6 hit points and 2 mana." )
+					expect( variables.h.rolls.asked.slice( variables.h.rolls.asked.len() - 3 ) ).toBe( [ 6, 2, 6, 4 ] )
+				} )
+
+				it( "shows in score and who", function() {
+					expect( says( variables.bob, "score" )[ 1 ] ).toInclude( "You are Bob, a level 1 warrior." )
+					expect( says( variables.tom, "score" )[ 1 ] ).toInclude( "You are Tom, a level 1 thief." )
+					expect( says( variables.bob, "who" )[ 1 ] ).toInclude( "[ 1 Wa] Bob" & char( 10 ) & "[ 1 Th] Tom" )
+				} )
+
+				it( "shows in an admin's stat", function() {
+					variables.b.isAdmin = true
+					expect( says( variables.bob, "stat tom" )[ 1 ] ).toInclude( "thief" )
+				} )
+
+				it( "keeps a thief out of a warrior's gear", function() {
+					give( variables.tomSess, "town:cap" ).classes = [ "warrior" ]
+					give( variables.bobSess, "town:cap" ).classes = [ "warrior" ]
+					give( variables.tomSess, "town:dagger" ).classes = [ "warrior" ]
+					expect( says( variables.tom, "wear cap" ) ).toBe( [ "You are not trained to use that." ] )
+					expect( says( variables.tom, "wield dagger" ) ).toBe( [ "You are not trained to use that." ] )
+					expect( variables.t.equipment ).toBeEmpty()
+					expect( says( variables.bob, "wear cap" ) ).toBe( [ "You wear a leather cap." ] )
+				} )
+
+				it( "leaves on what was already worn", function() {
+					variables.h.leave( variables.tom )
+					variables.h.store.rows.tom.items = [ { item: "town:cap", slot: "head" } ]
+					variables.h.mud.getWorld().itemTemplate( "town:cap" ).classes = [ "warrior" ]
+					var again = variables.h.login( "t2", "Tom" )
+					expect( variables.h.sess( again ).character.equipment.keyExists( "head" ) ).toBeTrue()
+				} )
+
+				it( "is checked by the loader, with daggers", function() {
+					var cases = [
+						"wizard": ( area ) => { area.items[ 2 ].classes = [ "wizard" ] },
+						"classes": ( area ) => { area.items[ 2 ].classes = "warrior" },
+						"classes, none": ( area ) => { area.items[ 2 ].classes = javacast( "null", "" ) },
+						"dagger": ( area ) => { area.items[ 1 ].dagger = "yes" },
+						"weapon": ( area ) => { area.items[ 2 ].dagger = true }
+					]
+					for ( var name in cases ) {
+						var message = refusal( cases[ name ] )
+						expect( message ).withContext( name ).toInclude( "town:" )
+						expect( message ).withContext( name ).toInclude( name.listFirst( " ," ) )
+					}
+					var dir = TempAreas::copy()
+					TempAreas::edit( dir, "town", ( area ) => {
+						area.items[ 1 ].dagger = true
+						area.items[ 2 ].classes = [ "warrior", "thief" ]
+					} )
+					var world = TempAreas::load( dir )
+					directoryDelete( dir, true )
+					expect( world.makeItem( "town:dagger" ).dagger ).toBeTrue()
+					expect( world.makeItem( "town:cap" ).classes ).toBe( [ "warrior", "thief" ] )
+					expect( world.makeItem( "town:stone" ).classes ).toBe( [] )
+				} )
+
+			} )
+
+			describe( "skills", function() {
+
+				it( "are listed for your class, marking what you have yet to learn", function() {
+					expect( says( variables.bob, "skills" ) ).toBe( [ [
+						"Warrior skills:",
+						"  kick      " & " level 1",
+						"  bash      " & " level 3  (not yet)"
+					].toList( char( 10 ) ) ] )
+					variables.t.level = 2
+					expect( says( variables.tom, "skills" ) ).toBe( [ [
+						"Thief skills:",
+						"  backstab  " & " level 1",
+						"  sneak     " & " level 2"
+					].toList( char( 10 ) ) ] )
+				} )
+
+				it( "are refused to the wrong class and below their level", function() {
+					for ( var typed in [ "kick", "bash", "sneak" ] ) {
+						expect( says( variables.tom, typed ) ).withContext( "thief " & typed ).toBe( [ "You don't know how to do that." ] )
+					}
+					for ( var typed in [ "bash", "backstab rat", "sneak" ] ) {
+						expect( says( variables.bob, typed ) ).withContext( "warrior " & typed ).toBe( [ "You don't know how to do that." ] )
+					}
+				} )
+
+				it( "are explained in help, with the classes", function() {
+					expect( says( variables.bob, "help kick" )[ 1 ] ).toInclude( "extra attack" )
+					expect( says( variables.bob, "help bash" )[ 1 ] ).toInclude( "two rounds" )
+					expect( says( variables.bob, "help backstab" )[ 1 ] ).toInclude( "dagger" )
+					expect( says( variables.bob, "help sneak" )[ 1 ] ).toInclude( "notice" )
+					expect( says( variables.bob, "help classes" )[ 1 ] ).toInclude( "warrior" )
+					expect( says( variables.bob, "help thief" )[ 1 ] ).toInclude( "backstab" )
+				} )
+
+			} )
+
+			describe( "kick", function() {
+
+				beforeEach( function() {
+					variables.h.type( variables.bob, "n" )
+					variables.h.type( variables.tom, "n" )
+				} )
+
+				it( "needs a fight", function() {
+					expect( says( variables.bob, "kick" ) ).toBe( [ "You aren't fighting anyone." ] )
+					expect( variables.bobSess.busyUntil ).toBe( 0 )
+				} )
+
+				it( "is an extra attack for 1d4 and half your level", function() {
+					variables.b.level = 5
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+					variables.tom.clear()
+					variables.h.rolls.push( 15, 3 )
+					var before = variables.h.mud.ticks()
+					expect( says( variables.bob, "kick" ) ).toBe( [ "Your kick slams into a large rat." ] )
+					expect( variables.rat.hp ).toBe( 3 )
+					expect( variables.tom.texts() ).toBe( [ "Bob's kick slams into a large rat." ] )
+					expect( variables.bobSess.busyUntil - before ).toBeBetween( 40, 43 )
+				} )
+
+				it( "can miss, and still costs the delay", function() {
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+					variables.tom.clear()
+					variables.h.rolls.push( 2 )
+					expect( says( variables.bob, "kick" ) ).toBe( [ "Your kick misses a large rat." ] )
+					expect( variables.tom.texts() ).toBe( [ "Bob's kick misses a large rat." ] )
+					expect( variables.rat.hp ).toBe( 8 )
+					expect( variables.bobSess.busyUntil ).toBeGT( variables.h.mud.ticks() )
+				} )
+
+				it( "can kill", function() {
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+					variables.rat.hp = 1
+					variables.h.rolls.push( 15, 1 )
+					var heard = says( variables.bob, "kick" )
+					expect( heard ).toInclude( "A large rat is dead!  R.I.P." )
+					expect( heard ).toInclude( "You receive 30 experience points." )
+					expect( variables.h.mobsIn( "town:hall" ).len() ).toBe( 1 )
+					expect( isSimpleValue( variables.bobSess.fighting ) ).toBeTrue()
+				} )
+
+			} )
+
+			describe( "the delay after a skill", function() {
+
+				it( "holds what is typed, says so once, and runs it in order when it ends", function() {
+					variables.h.type( variables.bob, "n" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kick" )
+					expect( says( variables.bob, "score" ) ).toBe( [ "You are still recovering." ] )
+					expect( says( variables.bob, "inventory" ) ).toBeEmpty()
+					wait( 30 )
+					expect( variables.bob.texts() ).toBeEmpty()
+					wait( 10 )
+					var heard = variables.bob.texts()
+					expect( heard.len() ).toBe( 2 )
+					expect( heard[ 1 ] ).toInclude( "You are Bob" )
+					expect( heard[ 2 ] ).toInclude( "You are carrying" )
+					expect( says( variables.bob, "score" )[ 1 ] ).toInclude( "You are Bob" )
+				} )
+
+				it( "does not stop the fight", function() {
+					variables.h.type( variables.bob, "n" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kick" )
+					variables.bob.clear()
+					variables.h.combat.round()
+					variables.h.settle()
+					expect( variables.bob.texts().len() ).toBe( 2 )
+				} )
+
+			} )
+
+			describe( "bash", function() {
+
+				beforeEach( function() {
+					variables.b.level = 3
+					variables.h.type( variables.bob, "n" )
+					variables.h.type( variables.tom, "n" )
+					variables.rat.hp = 100
+					variables.rat.maxHp = 100
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+					variables.tom.clear()
+				} )
+
+				it( "needs a fight", function() {
+					variables.bobSess.fighting = ""
+					variables.rat.fighting = ""
+					expect( says( variables.bob, "bash" ) ).toBe( [ "You aren't fighting anyone." ] )
+				} )
+
+				it( "puts the monster down for its next two rounds", function() {
+					variables.h.rolls.push( 70 )
+					var before = variables.h.mud.ticks()
+					expect( says( variables.bob, "bash" ) ).toBe( [ "You send a large rat sprawling." ] )
+					expect( variables.tom.texts() ).toBe( [ "Bob sends a large rat sprawling." ] )
+					expect( variables.bobSess.busyUntil - before ).toBeBetween( 40, 43 )
+					var hp = variables.b.hp
+					variables.h.combat.round()
+					expect( variables.b.hp ).toBe( hp )
+					variables.tom.clear()
+					variables.h.combat.round()
+					variables.h.settle()
+					expect( variables.b.hp ).toBe( hp )
+					expect( variables.tom.texts() ).toInclude( "A large rat scrambles back to its feet." )
+					variables.h.combat.round()
+					expect( variables.b.hp ).toBe( hp - 3 )
+				} )
+
+				it( "puts you down when it fails", function() {
+					variables.h.rolls.push( 71 )
+					var before = variables.h.mud.ticks()
+					expect( says( variables.bob, "bash" ) ).toBe( [ "You fall flat on your face." ] )
+					expect( variables.tom.texts() ).toBe( [ "Bob tries to bash a large rat and falls flat." ] )
+					expect( variables.rat.down ).toBe( 0 )
+					expect( variables.bobSess.busyUntil - before ).toBeBetween( 60, 63 )
+				} )
+
+				it( "is never surer than 90 in 100 nor worse than 10", function() {
+					variables.rat.level = 20
+					variables.h.rolls.push( 11 )
+					expect( says( variables.bob, "bash" ) ).toBe( [ "You fall flat on your face." ] )
+					ready( variables.bobSess )
+					variables.h.rolls.push( 10 )
+					expect( says( variables.bob, "bash" ) ).toBe( [ "You send a large rat sprawling." ] )
+					ready( variables.bobSess )
+					variables.b.level = 20
+					variables.rat.level = 1
+					variables.h.rolls.push( 91 )
+					expect( says( variables.bob, "bash" ) ).toBe( [ "You fall flat on your face." ] )
+				} )
+
+			} )
+
+			describe( "backstab", function() {
+
+				beforeEach( function() {
+					variables.h.type( variables.tom, "n" )
+					variables.blade = give( variables.tomSess, "town:dagger" )
+					variables.blade.dagger = true
+					variables.h.type( variables.tom, "wield dagger" )
+					variables.tom.clear()
+				} )
+
+				it( "opens a fight with double damage", function() {
+					variables.h.type( variables.bob, "n" )
+					variables.bob.clear()
+					variables.h.rolls.push( 15, 3 )
+					var before = variables.h.mud.ticks()
+					expect( says( variables.tom, "backstab rat" ) ).toBe( [ "You bury a rusty dagger in a large rat's back." ] )
+					expect( variables.bob.texts() ).toBe( [ "Tom buries a rusty dagger in a large rat's back." ] )
+					expect( variables.rat.hp ).toBe( 2 )
+					expect( Combat::same( variables.tomSess.fighting, variables.rat ) ).toBeTrue()
+					expect( Combat::same( variables.rat.fighting, variables.tomSess ) ).toBeTrue()
+					expect( variables.tomSess.busyUntil - before ).toBeBetween( 40, 43 )
+				} )
+
+				it( "hits four in twenty more often than a plain attack, and a miss still starts the fight", function() {
+					variables.h.rolls.push( 6 )
+					expect( says( variables.tom, "backstab rat" ) ).toBe( [ "You lunge at a large rat's back and miss." ] )
+					expect( Combat::same( variables.rat.fighting, variables.tomSess ) ).toBeTrue()
+					variables.tomSess.fighting = ""
+					variables.rat.fighting = ""
+					ready( variables.tomSess )
+					variables.h.rolls.push( 7, 1 )
+					expect( says( variables.tom, "backstab rat" ) ).toBe( [ "You bury a rusty dagger in a large rat's back." ] )
+				} )
+
+				it( "does more as the thief rises", function() {
+					expect( [ 1, 4, 5, 9, 10, 20 ].map( ( level ) => engine.Skills::backstabTimes( level ) ) ).toBe( [ 2, 2, 3, 3, 4, 4 ] )
+				} )
+
+				it( "can kill outright", function() {
+					variables.h.rolls.push( 15, 4 )
+					expect( says( variables.tom, "backstab rat" ) ).toInclude( "A large rat is dead!  R.I.P." )
+					expect( isSimpleValue( variables.tomSess.fighting ) ).toBeTrue()
+				} )
+
+				it( "needs a dagger in hand", function() {
+					variables.blade.dagger = false
+					expect( says( variables.tom, "backstab rat" ) ).toBe( [ "You need a dagger to do that." ] )
+					variables.h.type( variables.tom, "remove dagger" )
+					expect( says( variables.tom, "backstab rat" ) ).toBe( [ "You need a dagger to do that." ] )
+					expect( variables.tomSess.busyUntil ).toBe( 0 )
+				} )
+
+				it( "is refused for the other reasons a thief might hope to get round", function() {
+					expect( says( variables.tom, "backstab" ) ).toBe( [ "Backstab whom?" ] )
+					expect( says( variables.tom, "backstab ghost" ) ).toBe( [ "They aren't here." ] )
+					variables.h.type( variables.bob, "n" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+					expect( says( variables.tom, "backstab rat" ) ).toBe( [ "You can't sneak up on something in a fight." ] )
+					variables.rats[ 2 ].shop = { sells: [] }
+					variables.rats[ 2 ].keywords = [ "keeper" ]
+					expect( says( variables.tom, "backstab keeper" ) ).toBe( [ "A large rat would not stand for that." ] )
+					variables.rats[ 2 ].shop = ""
+					variables.h.room( "town:hall" ).safe = true
+					expect( says( variables.tom, "backstab keeper" ) ).toBe( [ "Not here. This is a place of peace." ] )
+					variables.h.room( "town:hall" ).safe = false
+					variables.tomSess.fighting = variables.rats[ 2 ]
+					variables.rats[ 2 ].fighting = variables.tomSess
+					expect( says( variables.tom, "backstab keeper" ) ).toBe( [ "You are too busy fighting." ] )
+				} )
+
+			} )
+
+			describe( "sneak", function() {
+
+				beforeEach( function() {
+					variables.t.level = 2
+				} )
+
+				it( "is turned on and off", function() {
+					expect( says( variables.tom, "sneak" ) ).toBe( [ "You begin to move silently." ] )
+					expect( variables.tomSess.sneaking ).toBeTrue()
+					expect( says( variables.tom, "sneak" ) ).toBe( [ "You stop sneaking." ] )
+					expect( variables.tomSess.sneaking ).toBeFalse()
+				} )
+
+				it( "hides coming and going from other players", function() {
+					var ann = variables.h.create( "a", "Ann" )
+					variables.h.type( variables.bob, "n" )
+					variables.h.type( variables.tom, "sneak" )
+					variables.bob.clear()
+					ann.clear()
+					variables.h.type( variables.tom, "n" )
+					expect( variables.bob.texts() ).toBeEmpty()
+					expect( ann.texts() ).toBeEmpty()
+					expect( says( variables.bob, "look" )[ 1 ] ).toInclude( "Tom is here." )
+					variables.h.type( variables.tom, "sneak" )
+					variables.bob.clear()
+					variables.h.type( variables.tom, "s" )
+					expect( variables.bob.texts() ).toBe( [ "Tom leaves south." ] )
+				} )
+
+				it( "slips past an aggressive monster three times in four, until it is noticed", function() {
+					variables.rats[ 1 ].aggressive = true
+					variables.h.type( variables.tom, "sneak" )
+					variables.h.type( variables.tom, "n" )
+					variables.tom.clear()
+					variables.h.rolls.push( 1, 75 )
+					variables.h.combat.round()
+					variables.h.settle()
+					expect( variables.tom.texts() ).toBeEmpty()
+					expect( isSimpleValue( variables.tomSess.fighting ) ).toBeTrue()
+					variables.h.rolls.push( 1, 76, 2 )
+					variables.h.combat.round()
+					variables.h.settle()
+					expect( variables.tom.texts() ).toBe( [ "A large rat notices you!", "A large rat misses you." ] )
+					expect( variables.tomSess.sneaking ).toBeFalse()
+					expect( Combat::same( variables.tomSess.fighting, variables.rats[ 1 ] ) ).toBeTrue()
+				} )
+
+				it( "ends when the thief attacks", function() {
+					variables.h.type( variables.tom, "n" )
+					variables.h.type( variables.tom, "sneak" )
+					variables.h.rolls.push( 2 )
+					expect( says( variables.tom, "kill rat" ) ).toBe( [ "You stop sneaking.", "You miss a large rat." ] )
+					expect( variables.tomSess.sneaking ).toBeFalse()
+				} )
+
+			} )
+
+			describe( "an admin", function() {
+
+				it( "boots a player, now that kick is a warrior's", function() {
+					variables.b.isAdmin = true
+					expect( says( variables.bob, "boot tom" ).last() ).toBe( "Tom has been booted." )
+					expect( variables.tom.texts().last() ).toBe( "You have been booted." )
+					expect( says( variables.bob, "kick tom" ) ).toBe( [ "You aren't fighting anyone." ] )
+					expect( says( variables.bob, "help boot" )[ 1 ] ).toInclude( "closes their connection" )
+				} )
+
+			} )
+
+		} )
+	}
+
+}

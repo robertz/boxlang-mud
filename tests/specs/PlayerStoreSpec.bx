@@ -18,7 +18,15 @@ class extends="testbox.system.BaseSpec" {
 				var id = variables.store.create( newPlayer( "Bob" ) )
 				expect( id ).toBeGT( 0 )
 				var found = variables.store.findByName( "bOB" )
-				expect( found ).toBe( { id: id, name: "Bob", passwordHash: "hash-for-Bob", roomId: "village:square", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10, xp: 0, gold: 0, items: [], aliases: [], isAdmin: false } )
+				expect( found ).toBe( { id: id, name: "Bob", passwordHash: "hash-for-Bob", roomId: "village:square", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10, xp: 0, gold: 0, items: [], aliases: [], isAdmin: false, job: "warrior" } )
+			} )
+
+			it( "keeps the class a player was made with, through a save", function() {
+				var thief = newPlayer( "Tom" )
+				thief.job = "thief"
+				var id = variables.store.create( thief )
+				variables.store.save( { id: id, roomId: "village:inn", level: 2, hp: 5, maxHp: 26, mp: 3, maxMp: 12 } )
+				expect( variables.store.findByName( "Tom" ).job ).toBe( "thief" )
 			} )
 
 			it( "returns an empty struct for a name nobody has", function() {

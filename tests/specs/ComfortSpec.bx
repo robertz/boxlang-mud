@@ -222,7 +222,7 @@ class extends="testbox.system.BaseSpec" {
 					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Bob", "Ann", "Cal" ] )
 					expect( variables.h.store.saves ).withContext( "saved when the link goes" ).toBe( savesBefore + 1 )
 					expect( says( variables.ann, "look" )[ 1 ] ).toInclude( "Bob is here, staring into space." )
-					expect( says( variables.ann, "who" )[ 1 ] ).toInclude( "[ 1] Bob (link-dead)" & char( 10 ) & "[ 1] Ann" & char( 10 ) )
+					expect( says( variables.ann, "who" )[ 1 ] ).toInclude( "[ 1 Wa] Bob (link-dead)" & char( 10 ) & "[ 1 Wa] Ann" & char( 10 ) )
 					expect( says( variables.ann, "tell bob you there?" ) ).toBe( [ "Bob has lost their link." ] )
 				} )
 

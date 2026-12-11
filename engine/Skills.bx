@@ -1,0 +1,145 @@
+/**
+ * What a class can do beyond trading blows. Everything here runs on
+ * the game thread. Each skill costs a delay, during which the
+ * player's next command waits.
+ */
+class {
+
+	static {
+		NL = char( 10 )
+		UNKNOWN = "You don't know how to do that."
+		NO_FIGHT = "You aren't fighting anyone."
+		KICK_TICKS = 40
+		BASH_TICKS = 40
+		BASH_FAIL_TICKS = 60
+		BASH_ROUNDS = 2
+		BACKSTAB_TICKS = 40
+		BACKSTAB_EDGE = 4
+	}
+
+	static function backstabTimes( level ) {
+		return arguments.level >= 10 ? 4 : arguments.level >= 5 ? 3 : 2
+	}
+
+	function init( game, dice ) {
+		variables.game = arguments.game
+		variables.dice = arguments.dice
+		return this
+	}
+
+	function can( sess, skill ) {
+		if ( Classes::knows( arguments.sess.character, arguments.skill ) ) {
+			return true
+		}
+		arguments.sess.send( static.UNKNOWN )
+		return false
+	}
+
+	function fightingSomething( sess ) {
+		if ( variables.game.getCombat().engaged( arguments.sess ) ) {
+			return true
+		}
+		arguments.sess.send( static.NO_FIGHT )
+		return false
+	}
+
+	function tell( sess, toYou, toRoom ) {
+		arguments.sess.send( arguments.toYou )
+		variables.game.tellRoom( variables.game.getCombat().roomOf( arguments.sess ), arguments.toRoom, arguments.sess )
+	}
+
+	function list( sess ) {
+		var c = arguments.sess.character
+		var job = Classes::of( c )
+		var lines = [ "#Combat::cap( job.name )# skills:" ]
+		for ( var entry in job.skills ) {
+			lines.append( "  " & entry.name & repeatString( " ", 10 - len( entry.name ) ) & " level " & entry.level & ( c.level >= entry.level ? "" : "  (not yet)" ) )
+		}
+		arguments.sess.send( lines.toList( static.NL ) )
+	}
+
+	function kick( sess ) {
+		var sess = arguments.sess
+		if ( !can( sess, "kick" ) || !fightingSomething( sess ) ) {
+			return
+		}
+		var c = sess.character
+		var mob = sess.fighting
+		variables.game.busy( sess, static.KICK_TICKS )
+		if ( !Combat::hits( c.level, mob.ac, variables.dice.d( 20 ) ) ) {
+			tell( sess, "Your kick misses #mob.name#.", "#c.name#'s kick misses #mob.name#." )
+			return
+		}
+		var damage = variables.dice.roll( "1d4" ) + int( c.level / 2 )
+		tell( sess, "Your kick slams into #mob.name#.", "#c.name#'s kick slams into #mob.name#." )
+		variables.game.getCombat().hurt( mob, damage )
+	}
+
+	function bash( sess ) {
+		var sess = arguments.sess
+		if ( !can( sess, "bash" ) || !fightingSomething( sess ) ) {
+			return
+		}
+		var c = sess.character
+		var mob = sess.fighting
+		var percent = max( 10, min( 90, 50 + 10 * ( c.level - mob.level ) ) )
+		if ( variables.dice.chance( percent ) ) {
+			mob.down = static.BASH_ROUNDS
+			variables.game.busy( sess, static.BASH_TICKS )
+			tell( sess, "You send #mob.name# sprawling.", "#c.name# sends #mob.name# sprawling." )
+		} else {
+			variables.game.busy( sess, static.BASH_FAIL_TICKS )
+			tell( sess, "You fall flat on your face.", "#c.name# tries to bash #mob.name# and falls flat." )
+		}
+	}
+
+	function backstab( sess, args ) {
+		var sess = arguments.sess
+		var combat = variables.game.getCombat()
+		if ( !can( sess, "backstab" ) ) {
+			return
+		}
+		if ( combat.engaged( sess ) ) {
+			sess.send( "You are too busy fighting." )
+			return
+		}
+		if ( combat.roomOf( sess ).safe ) {
+			sess.send( Combat::peaceful() )
+			return
+		}
+		var mob = combat.mobNamed( sess, arguments.args, "Backstab whom?" )
+		if ( isNull( mob ) || combat.shielded( sess, mob ) ) {
+			return
+		}
+		var c = sess.character
+		if ( !c.equipment.keyExists( "wield" ) || !c.equipment.wield.dagger ) {
+			sess.send( "You need a dagger to do that." )
+			return
+		}
+		if ( !isSimpleValue( mob.fighting ) ) {
+			sess.send( "You can't sneak up on something in a fight." )
+			return
+		}
+		var weapon = c.equipment.wield
+		combat.unsneak( sess )
+		combat.engage( sess, mob )
+		variables.game.busy( sess, static.BACKSTAB_TICKS )
+		if ( !Combat::hits( c.level, mob.ac + static.BACKSTAB_EDGE, variables.dice.d( 20 ) ) ) {
+			tell( sess, "You lunge at #mob.name#'s back and miss.", "#c.name# lunges at #mob.name#'s back and misses." )
+			return
+		}
+		var damage = max( 1, variables.dice.roll( weapon.damage ) ) * Skills::backstabTimes( c.level )
+		tell( sess, "You bury #weapon.name# in #mob.name#'s back.", "#c.name# buries #weapon.name# in #mob.name#'s back." )
+		combat.hurt( mob, damage )
+	}
+
+	function sneak( sess ) {
+		var sess = arguments.sess
+		if ( !can( sess, "sneak" ) ) {
+			return
+		}
+		sess.sneaking = !sess.sneaking
+		sess.send( sess.sneaking ? "You begin to move silently." : "You stop sneaking." )
+	}
+
+}

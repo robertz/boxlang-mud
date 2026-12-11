@@ -74,14 +74,14 @@ class extends="testbox.system.BaseSpec" {
 				variables.rat.hp = 1
 				variables.h.rolls.push( 20, 4, 3, 2 )
 				variables.h.type( variables.bob, "kill rat" )
-				expect( variables.bob.texts().slice( 3 ) ).toBe( [ "You receive 30 experience points.", "You rise to level 2!", "You gain 7 hit points and 2 mana." ] )
+				expect( variables.bob.texts().slice( 3 ) ).toBe( [ "You receive 30 experience points.", "You rise to level 2!", "You gain 9 hit points and 2 mana." ] )
 				expect( variables.ann.texts().last() ).toBe( "Bob has reached level 2!" )
-				expect( [ variables.c.level, variables.c.xp, variables.c.maxHp, variables.c.hp, variables.c.maxMp, variables.c.mp ] ).toBe( [ 2, 120, 27, 18, 12, 12 ] )
-				expect( variables.h.rolls.asked.slice( variables.h.rolls.asked.len() - 1 ) ).toBe( [ 6, 4 ] )
+				expect( [ variables.c.level, variables.c.xp, variables.c.maxHp, variables.c.hp, variables.c.maxMp, variables.c.mp ] ).toBe( [ 2, 120, 29, 20, 12, 12 ] )
+				expect( variables.h.rolls.asked.slice( variables.h.rolls.asked.len() - 1 ) ).toBe( [ 6, 2 ] )
 				expect( status( variables.bob ).last() ).toBe( { level: 2, xp: 120, tnl: 180, span: 200 } )
 				expect( variables.bob.messages().filter( ( m ) => m.t == "Char.Vitals" ).last().d ).toBe( { hp: 18, maxhp: 27, mp: 12, maxmp: 12 } )
 				expect( variables.h.store.saves ).toBe( savesBefore + 1 )
-				expect( [ variables.h.store.rows.bob.level, variables.h.store.rows.bob.xp, variables.h.store.rows.bob.maxHp ] ).toBe( [ 2, 120, 27 ] )
+				expect( [ variables.h.store.rows.bob.level, variables.h.store.rows.bob.xp, variables.h.store.rows.bob.maxHp ] ).toBe( [ 2, 120, 29 ] )
 			} )
 
 			it( "can rise two levels on one kill", function() {
@@ -90,7 +90,7 @@ class extends="testbox.system.BaseSpec" {
 				variables.rat.hp = 1
 				variables.h.rolls.push( 20, 4, 1, 1, 1, 1 )
 				variables.h.type( variables.bob, "kill rat" )
-				expect( [ variables.c.level, variables.c.xp, variables.c.maxHp, variables.c.maxMp ] ).toBe( [ 3, 340, 30, 12 ] )
+				expect( [ variables.c.level, variables.c.xp, variables.c.maxHp, variables.c.maxMp ] ).toBe( [ 3, 340, 34, 12 ] )
 				expect( variables.bob.texts().filter( ( text ) => text.find( "You rise" ) ) ).toBe( [ "You rise to level 2!", "You rise to level 3!" ] )
 			} )
 
@@ -134,7 +134,7 @@ class extends="testbox.system.BaseSpec" {
 				variables.c.maxMp = 12
 				variables.h.type( variables.bob, "sc" )
 				expect( variables.bob.texts() ).toBe( [ [
-					"You are Bob, level 2.",
+					"You are Bob, a level 2 warrior.",
 					"Hit points: 23/27   Mana: 12/12",
 					"Armour class: 10   Damage: 1d4",
 					"Experience: 140, 160 more to level 3.",
@@ -155,7 +155,7 @@ class extends="testbox.system.BaseSpec" {
 				variables.h.type( variables.bob, "quit" )
 				var back = variables.h.login( "b2", "Bob" )
 				var c = variables.h.sess( back ).character
-				expect( [ c.level, c.xp, c.maxHp ] ).toBe( [ 2, 120, 27 ] )
+				expect( [ c.level, c.xp, c.maxHp ] ).toBe( [ 2, 120, 29 ] )
 				expect( status( back ) ).toBe( [ { level: 2, xp: 120, tnl: 180, span: 200 } ] )
 			} )
 

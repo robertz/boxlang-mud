@@ -6,8 +6,6 @@ class {
 	static {
 		NL = char( 10 )
 		MAX_LEVEL = 20
-		HP_GAIN = "1d6+4"
-		MP_GAIN = "1d4"
 		DEATH_COST = 0.1
 		EASY_STEP = 20
 		TOO_EASY = "You learn nothing from so easy a kill."
@@ -88,8 +86,9 @@ class {
 	function levelUp( sess ) {
 		var sess = arguments.sess
 		var c = sess.character
-		var hpGain = variables.dice.roll( static.HP_GAIN )
-		var mpGain = variables.dice.roll( static.MP_GAIN )
+		var job = Classes::of( c )
+		var hpGain = variables.dice.roll( job.hp )
+		var mpGain = variables.dice.roll( job.mp )
 		c.level++
 		c.maxHp += hpGain
 		c.hp += hpGain
@@ -119,7 +118,7 @@ class {
 		var c = arguments.sess.character
 		var standing = Levels::status( c )
 		arguments.sess.send( [
-			"You are #c.name#, level #c.level#.",
+			"You are #c.name#, a level #c.level# #c.job#.",
 			"Hit points: #c.hp#/#c.maxHp#   Mana: #c.mp#/#c.maxMp#",
 			"Armour class: #Items::armourClass( c )#   Damage: #Items::weaponDice( c )#",
 			"Experience: #c.xp#" & ( standing.tnl ? ", #standing.tnl# more to level #c.level + 1#." : "." ),

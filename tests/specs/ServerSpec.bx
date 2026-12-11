@@ -66,6 +66,8 @@ class extends="testbox.system.BaseSpec" {
 		type( client, "secret1" )
 		readUntil( client, "retype" )
 		type( client, "secret1" )
+		readUntil( client, "Choose a class" )
+		type( client, "warrior" )
 		return { client: client, entered: readUntil( client, "Village Square" ) }
 	}
 
