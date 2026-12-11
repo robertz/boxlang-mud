@@ -1,0 +1,150 @@
+class extends="testbox.system.BaseSpec" {
+
+	function data( conn, type ) {
+		return conn.messages().filter( ( m ) => m.t == type ).map( ( m ) => m.d )
+	}
+
+	function run() {
+		describe( "Commands", function() {
+
+			beforeEach( function() {
+				variables.h = new tests.helpers.MudHarness()
+				variables.bob = variables.h.create( "b", "Bob" )
+				variables.ann = variables.h.create( "a", "Ann" )
+				variables.ESC = char( 27 )
+			} )
+
+			it( "shows the room, its exits and who else is there on entering the game", function() {
+				var looked = variables.ann.texts().filter( ( t ) => t.find( "The Plaza" ) )
+				expect( looked.len() ).toBe( 1 )
+				expect( looked[ 1 ] ).toBe(
+					variables.ESC & "[1;36mThe Plaza" & variables.ESC & "[0m" & char( 10 )
+					& "A wide plaza." & char( 10 )
+					& variables.ESC & "[32m[Exits: north east]" & variables.ESC & "[0m" & char( 10 )
+					& "Bob is here."
+				)
+				expect( data( variables.ann, "Char.Vitals" ) ).toBe( [ { hp: 20, maxhp: 20, mp: 10, maxmp: 10 } ] )
+				expect( data( variables.ann, "Room.Info" ) ).toBe( [ { id: "town:plaza", name: "The Plaza", area: "Test Town", exits: { north: "town:hall", east: "woods:edge" } } ] )
+				var all = variables.ann.messages()
+				var lookAt = all.find( ( m ) => m.t == "text" && m.d.find( "The Plaza" ) )
+				var vitalsAt = all.find( ( m ) => m.t == "Char.Vitals" )
+				expect( vitalsAt ).withContext( "vitals come after the look" ).toBeGT( lookAt )
+				expect( variables.ann.texts() ).withContext( "the room's own hook ran" ).toInclude( "Special room says hello." )
+			} )
+
+			it( "looks again on look, without listing the looker", function() {
+				variables.bob.clear()
+				variables.h.type( variables.bob, "l" )
+				expect( variables.bob.texts().len() ).toBe( 1 )
+				expect( variables.bob.texts()[ 1 ] ).toInclude( "The Plaza" ).toInclude( "Ann is here." ).notToInclude( "Bob is here." )
+				expect( variables.bob.messages().last() ).toBe( { t: "prompt", d: "<20hp 10mp> " } )
+			} )
+
+			it( "moves a player through an exit and tells both rooms", function() {
+				variables.bob.clear()
+				variables.ann.clear()
+				variables.h.type( variables.bob, "n" )
+				expect( variables.h.names( "town:hall" ) ).toBe( [ "Bob" ] )
+				expect( variables.h.names( "town:plaza" ) ).toBe( [ "Ann" ] )
+				expect( variables.ann.texts() ).toBe( [ "Bob leaves north." ] )
+				expect( variables.bob.texts()[ 1 ] ).toInclude( "The Hall" ).toInclude( "[Exits: south up]" )
+				expect( data( variables.bob, "Room.Info" ) ).toBe( [ { id: "town:hall", name: "The Hall", area: "Test Town", exits: { south: "town:plaza", up: "town:tower" } } ] )
+				expect( variables.h.mud.sessionFor( "b" ).character.roomId ).toBe( "town:hall" )
+
+				variables.ann.clear()
+				variables.bob.clear()
+				variables.h.type( variables.bob, "south" )
+				expect( variables.ann.texts() ).toBe( [ "Bob has arrived." ] )
+				expect( variables.bob.texts() ).withContext( "the room hook runs on arrival" ).toInclude( "Special room says hello." )
+			} )
+
+			it( "refuses a direction with no exit", function() {
+				variables.bob.clear()
+				variables.h.type( variables.bob, "w" )
+				expect( variables.bob.texts() ).toBe( [ "Alas, you cannot go that way." ] )
+				expect( data( variables.bob, "Room.Info" ) ).toBe( [] )
+				expect( variables.h.names( "town:plaza" ) ).toBe( [ "Bob", "Ann" ] )
+			} )
+
+			it( "says to the room and not beyond it", function() {
+				var far = variables.h.create( "c", "Cid" )
+				variables.h.type( far, "n" )
+				variables.bob.clear()
+				variables.ann.clear()
+				far.clear()
+				variables.h.type( variables.bob, "say hi there" )
+				variables.h.type( variables.bob, "'again" )
+				expect( variables.bob.texts() ).toBe( [ "You say, 'hi there'", "You say, 'again'" ] )
+				expect( variables.ann.texts() ).toBe( [ "Bob says, 'hi there'", "Bob says, 'again'" ] )
+				expect( far.texts() ).toBe( [] )
+				variables.h.type( variables.bob, "say" )
+				expect( variables.bob.texts().last() ).toBe( "Say what?" )
+			} )
+
+			it( "lists who is online", function() {
+				variables.bob.clear()
+				variables.h.type( variables.bob, "wh" )
+				expect( variables.bob.texts() ).toBe( [ "Players online:" & char( 10 ) & "[ 1] Bob" & char( 10 ) & "[ 1] Ann" & char( 10 ) & "2 player(s)." ] )
+			} )
+
+			it( "saves on save", function() {
+				variables.h.type( variables.bob, "n" )
+				variables.bob.clear()
+				variables.h.type( variables.bob, "save" )
+				expect( variables.bob.texts() ).toBe( [ "Saved." ] )
+				expect( variables.h.store.rows.bob.roomId ).toBe( "town:hall" )
+			} )
+
+			it( "quits only on the whole word, saving and telling the room once", function() {
+				variables.bob.clear()
+				variables.h.type( variables.bob, "qui" )
+				expect( variables.bob.texts() ).toBe( [ "You have to type quit - no less, to quit!" ] )
+				expect( variables.h.mud.sessionFor( "b" ).state ).toBe( "playing" )
+
+				variables.h.type( variables.bob, "n" )
+				variables.h.type( variables.bob, "s" )
+				variables.ann.clear()
+				var savesBefore = variables.h.store.saves
+				variables.h.type( variables.bob, "quit" )
+				expect( variables.bob.texts().last() ).toBe( "Goodbye." )
+				expect( variables.bob.messages().last().t ).withContext( "no prompt after goodbye" ).toBe( "text" )
+				expect( variables.bob.closed ).toBeTrue()
+				expect( variables.h.store.saves ).toBe( savesBefore + 1 )
+				variables.h.drop( variables.bob )
+				expect( variables.ann.texts() ).toBe( [ "Bob has left the game." ] )
+				expect( variables.h.names( "town:plaza" ) ).toBe( [ "Ann" ] )
+			} )
+
+			it( "redraws the prompt on an empty line and shrugs at nonsense", function() {
+				variables.bob.clear()
+				variables.h.type( variables.bob, "" )
+				expect( variables.bob.messages() ).toBe( [ { t: "prompt", d: "<20hp 10mp> " } ] )
+				variables.h.type( variables.bob, "xyzzy" )
+				expect( variables.bob.texts() ).toBe( [ "Huh?" ] )
+			} )
+
+		} )
+
+		describe( "pulses", function() {
+
+			it( "autosaves every playing character and ticks every room", function() {
+				var store = new tests.helpers.FakePlayerStore()
+				var world = new engine.World().load( expandPath( "/tests/fixtures/areas/good" ), "tests.fixtures.areas.good" )
+				var ticked = []
+				world.getRoom( "town:hall" ).onTick = () => ticked.append( "hall" )
+				var h = new tests.helpers.MudHarness()
+				h.store = store
+				h.mud = new engine.Game( { world: world, players: store, startRoomId: "town:plaza", dbInline: true, autosaveTicks: 40, roomTickTicks: 50 } )
+				h.create( "b", "Bob" )
+				h.mud.sessionFor( "b" ).character.hp = 3
+				for ( var i = 1; i <= 60; i++ ) {
+					h.mud.tick()
+				}
+				expect( store.rows.bob.hp ).toBe( 3 )
+				expect( ticked.len() ).toBeGTE( 1 )
+			} )
+
+		} )
+	}
+
+}

@@ -9,6 +9,8 @@ class {
 		TICK_MS = 100
 		MAX_PENDING = 50
 		STOP_WAIT_SECONDS = 5
+		AUTOSAVE_TICKS = 3000
+		ROOM_TICK_TICKS = 600
 	}
 
 	function init( options ) {
@@ -24,6 +26,10 @@ class {
 		variables.tickExecutor = ""
 		variables.dbExecutor = ""
 		variables.lineHandler = ""
+		variables.parser = new CommandParser( CommandParser::defaultVerbs() )
+		var game = this
+		onPulse( arguments.options.autosaveTicks ?: static.AUTOSAVE_TICKS, () => game.saveAll() )
+		onPulse( arguments.options.roomTickTicks ?: static.ROOM_TICK_TICKS, () => game.tickRooms() )
 		return this
 	}
 
@@ -151,6 +157,54 @@ class {
 	}
 
 	function playLine( sess, line ) {
+		var parsed = variables.parser.parse( arguments.line )
+		switch ( parsed.kind ) {
+			case "command":
+				Commands::run( this, arguments.sess, parsed.verb, parsed.args )
+				break
+			case "needFull":
+				arguments.sess.send( "You have to type #parsed.verb# - no less, to #parsed.verb#!" )
+				break
+			case "unknown":
+				arguments.sess.send( "Huh?" )
+				break
+		}
+	}
+
+	function saveAll() {
+		for ( var sess in playing() ) {
+			save( sess )
+		}
+	}
+
+	function tickRooms() {
+		for ( var room in variables.world.rooms() ) {
+			room.onTick()
+		}
+	}
+
+	function moveTo( sess, roomId, direction ) {
+		var sess = arguments.sess
+		var from = variables.world.getRoom( sess.character.roomId )
+		var to = variables.world.getRoom( arguments.roomId )
+		from.occupants.delete( sess )
+		from.onLeave( sess )
+		tellRoom( from, "#sess.character.name# leaves #arguments.direction#." )
+		tellRoom( to, "#sess.character.name# has arrived." )
+		to.occupants.append( sess )
+		sess.character.roomId = to.id
+		Commands::look( this, sess )
+		sess.sendData( "Room.Info", roomInfo( to ) )
+		to.onEnter( sess )
+	}
+
+	function roomInfo( room ) {
+		return [ "id": arguments.room.id, "name": arguments.room.name, "area": arguments.room.area, "exits": arguments.room.exits ]
+	}
+
+	function vitals( sess ) {
+		var c = arguments.sess.character
+		return [ "hp": c.hp, "maxhp": c.maxHp, "mp": c.mp, "maxmp": c.maxMp ]
 	}
 
 	function runPulses() {
@@ -227,6 +281,9 @@ class {
 	}
 
 	function afterEnter( sess ) {
+		Commands::look( this, arguments.sess )
+		arguments.sess.sendData( "Char.Vitals", vitals( arguments.sess ) )
+		arguments.sess.sendData( "Room.Info", roomInfo( variables.world.getRoom( arguments.sess.character.roomId ) ) )
 	}
 
 	/**

@@ -1,0 +1,83 @@
+/**
+ * What a playing character can type. Every function here runs on the
+ * game thread.
+ */
+class {
+
+	static {
+		ESC = char( 27 )
+		NL = char( 10 )
+		DIRECTIONS = [ "north", "east", "south", "west", "up", "down" ]
+	}
+
+	static function run( game, sess, verb, args ) {
+		var game = arguments.game
+		var sess = arguments.sess
+		if ( static.DIRECTIONS.find( arguments.verb ) ) {
+			return Commands::move( game, sess, arguments.verb )
+		}
+		switch ( arguments.verb ) {
+			case "look":
+				return Commands::look( game, sess )
+			case "say":
+				return Commands::say( game, sess, arguments.args )
+			case "who":
+				return Commands::who( game, sess )
+			case "save":
+				game.save( sess )
+				sess.send( "Saved." )
+				return
+			case "quit":
+				sess.send( "Goodbye." )
+				game.disconnect( sess )
+				return
+		}
+	}
+
+	static function move( game, sess, direction ) {
+		var room = arguments.game.getWorld().getRoom( arguments.sess.character.roomId )
+		if ( !room.exits.keyExists( arguments.direction ) ) {
+			arguments.sess.send( "Alas, you cannot go that way." )
+			return
+		}
+		arguments.game.moveTo( arguments.sess, room.exits[ arguments.direction ], arguments.direction )
+	}
+
+	static function look( game, sess ) {
+		var sess = arguments.sess
+		var room = arguments.game.getWorld().getRoom( sess.character.roomId )
+		var exits = room.exits.keyArray()
+		var lines = [
+			static.ESC & "[1;36m" & room.name & static.ESC & "[0m",
+			room.description,
+			static.ESC & "[32m[Exits: " & ( exits.len() ? exits.toList( " " ) : "none" ) & "]" & static.ESC & "[0m"
+		]
+		for ( var occupant in room.occupants ) {
+			if ( occupant.id != sess.id ) {
+				lines.append( occupant.character.name & " is here." )
+			}
+		}
+		sess.send( lines.toList( static.NL ) )
+	}
+
+	static function say( game, sess, text ) {
+		if ( !len( arguments.text ) ) {
+			arguments.sess.send( "Say what?" )
+			return
+		}
+		var room = arguments.game.getWorld().getRoom( arguments.sess.character.roomId )
+		arguments.sess.send( "You say, '#arguments.text#'" )
+		arguments.game.tellRoom( room, "#arguments.sess.character.name# says, '#arguments.text#'", arguments.sess )
+	}
+
+	static function who( game, sess ) {
+		var lines = [ "Players online:" ]
+		var online = arguments.game.playing()
+		for ( var other in online ) {
+			lines.append( "[" & right( "  " & other.character.level, 2 ) & "] " & other.character.name )
+		}
+		lines.append( online.len() & " player(s)." )
+		arguments.sess.send( lines.toList( static.NL ) )
+	}
+
+}
