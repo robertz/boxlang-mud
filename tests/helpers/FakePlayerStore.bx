@@ -1,0 +1,52 @@
+/**
+ * PlayerStore in memory, with the same four methods.
+ */
+class {
+
+	function init() {
+		this.rows = [:]
+		this.failNext = false
+		this.saves = 0
+		variables.nextId = 1
+		return this
+	}
+
+	function maybeFail() {
+		if ( this.failNext ) {
+			this.failNext = false
+			throw( type = "database", message = "the database is down" )
+		}
+	}
+
+	struct function findByName( required string name ) {
+		maybeFail()
+		return this.rows.keyExists( lCase( arguments.name ) ) ? structCopy( this.rows[ lCase( arguments.name ) ] ) : {}
+	}
+
+	numeric function create( required struct player ) {
+		maybeFail()
+		var key = lCase( arguments.player.name )
+		if ( this.rows.keyExists( key ) ) {
+			throw( type = "Mud.NameTaken", message = "The name #arguments.player.name# is taken" )
+		}
+		var row = structCopy( arguments.player )
+		row.id = variables.nextId++
+		this.rows[ key ] = row
+		return row.id
+	}
+
+	function save( required struct player ) {
+		maybeFail()
+		for ( var key in this.rows ) {
+			if ( this.rows[ key ].id == arguments.player.id ) {
+				this.rows[ key ].append( arguments.player )
+				this.saves++
+			}
+		}
+	}
+
+	function touchLogin( required numeric id ) {
+		maybeFail()
+	}
+
+}

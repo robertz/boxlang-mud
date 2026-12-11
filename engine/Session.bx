@@ -1,0 +1,33 @@
+/**
+ * One connection's state: where it is in login, what it typed that has
+ * not run yet, and the output waiting for the end of the tick.
+ */
+class {
+
+	function init( id, connection ) {
+		this.id = arguments.id
+		this.connection = arguments.connection
+		this.state = "name"
+		this.supports = []
+		this.pending = []
+		this.buffer = []
+		this.waiting = false
+		this.needsPrompt = false
+		this.scratch = {}
+		this.character = {}
+		return this
+	}
+
+	function send( text ) {
+		this.buffer.append( { t: "text", d: arguments.text } )
+	}
+
+	function sendData( type, data ) {
+		this.buffer.append( { t: arguments.type, d: arguments.data } )
+	}
+
+	function isPlaying() {
+		return this.state == "playing"
+	}
+
+}

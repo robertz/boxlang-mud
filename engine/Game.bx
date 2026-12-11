@@ -1,0 +1,315 @@
+/**
+ * The game loop. Everything that reads or changes the world runs on one
+ * thread, in tick(): other threads only enqueue() events. Database work
+ * runs on a second thread and reports back through the same queue.
+ */
+class {
+
+	static {
+		TICK_MS = 100
+		MAX_PENDING = 50
+		STOP_WAIT_SECONDS = 5
+	}
+
+	function init( options ) {
+		variables.world = arguments.options.world
+		variables.players = arguments.options.players
+		variables.startRoomId = arguments.options.startRoomId
+		variables.dbInline = arguments.options.dbInline ?: false
+		variables.queue = createObject( "java", "java.util.concurrent.ConcurrentLinkedQueue" ).init()
+		variables.accepting = createObject( "java", "java.util.concurrent.atomic.AtomicBoolean" ).init( true )
+		variables.sessionsById = [:]
+		variables.pulses = []
+		variables.tickCount = 0
+		variables.tickExecutor = ""
+		variables.dbExecutor = ""
+		variables.lineHandler = ( game, sess, line ) => {
+		}
+		return this
+	}
+
+	function getWorld() {
+		return variables.world
+	}
+
+	function getPlayers() {
+		return variables.players
+	}
+
+	function getStartRoomId() {
+		return variables.startRoomId
+	}
+
+	function setLineHandler( fn ) {
+		variables.lineHandler = arguments.fn
+		return this
+	}
+
+	/**
+	 * The only way in from another thread.
+	 */
+	function enqueue( event ) {
+		if ( arguments.event.type != "db" && !variables.accepting.get() ) {
+			return
+		}
+		variables.queue.offer( arguments.event )
+	}
+
+	function onPulse( everyTicks, fn ) {
+		variables.pulses.append( { every: arguments.everyTicks, fn: arguments.fn } )
+		return this
+	}
+
+	function tick() {
+		try {
+			drainEvents()
+			runCommands()
+			runPulses()
+			flush()
+		} catch ( any e ) {
+			logError( "tick", e )
+		}
+	}
+
+	function drainEvents() {
+		while ( true ) {
+			var event = variables.queue.poll()
+			if ( isNull( event ) ) {
+				return
+			}
+			try {
+				handleEvent( event )
+			} catch ( any e ) {
+				logError( "event " & event.type, e )
+			}
+		}
+	}
+
+	function handleEvent( event ) {
+		switch ( arguments.event.type ) {
+			case "connect":
+				var sess = new Session( arguments.event.connectionId, arguments.event.connection )
+				variables.sessionsById[ sess.id ] = sess
+				onConnect( sess )
+				break
+			case "input":
+				var sess = sessionFor( arguments.event.connectionId )
+				if ( !isNull( sess ) ) {
+					receive( sess, arguments.event.frame )
+				}
+				break
+			case "disconnect":
+				var sess = sessionFor( arguments.event.connectionId )
+				if ( !isNull( sess ) ) {
+					leaveGame( sess )
+					variables.sessionsById.delete( sess.id )
+				}
+				break
+			case "db":
+				arguments.event.callback( arguments.event.result, arguments.event.error )
+				break
+		}
+	}
+
+	function receive( sess, frame ) {
+		for ( var message in Protocol::parse( arguments.frame ) ) {
+			if ( message.t == "hello" ) {
+				arguments.sess.supports = message.d.supports
+			} else {
+				arguments.sess.pending.append( message.d )
+			}
+		}
+		if ( arguments.sess.pending.len() > static.MAX_PENDING ) {
+			disconnect( arguments.sess )
+		}
+	}
+
+	function runCommands() {
+		for ( var sess in sessions() ) {
+			if ( sess.waiting || !sess.pending.len() ) {
+				continue
+			}
+			var line = sess.pending[ 1 ]
+			sess.pending.deleteAt( 1 )
+			sess.needsPrompt = true
+			try {
+				handleLine( sess, line )
+			} catch ( any e ) {
+				logError( "command", e )
+				sess.send( "Something went wrong." )
+			}
+		}
+	}
+
+	function handleLine( sess, line ) {
+		variables.lineHandler( this, arguments.sess, arguments.line )
+	}
+
+	function runPulses() {
+		variables.tickCount++
+		for ( var pulse in variables.pulses ) {
+			if ( variables.tickCount % pulse.every == 0 ) {
+				try {
+					pulse.fn()
+				} catch ( any e ) {
+					logError( "pulse", e )
+				}
+			}
+		}
+	}
+
+	function flush() {
+		for ( var sess in sessions() ) {
+			flushSession( sess )
+		}
+	}
+
+	function flushSession( sess ) {
+		var sess = arguments.sess
+		if ( !sess.buffer.len() && !sess.needsPrompt ) {
+			return
+		}
+		if ( sess.isPlaying() ) {
+			sess.buffer.append( { t: "prompt", d: prompt( sess ) } )
+		}
+		var frame = Protocol::serialize( sess.buffer, sess.supports )
+		sess.buffer = []
+		sess.needsPrompt = false
+		if ( frame != "[]" ) {
+			sess.connection.send( frame )
+		}
+	}
+
+	function prompt( sess ) {
+		return "<#arguments.sess.character.hp#hp #arguments.sess.character.mp#mp> "
+	}
+
+	/**
+	 * Server-side goodbye: whatever is buffered is sent first.
+	 */
+	function disconnect( sess ) {
+		if ( !variables.sessionsById.keyExists( arguments.sess.id ) ) {
+			return
+		}
+		leaveGame( arguments.sess )
+		arguments.sess.needsPrompt = false
+		arguments.sess.state = "closed"
+		flushSession( arguments.sess )
+		variables.sessionsById.delete( arguments.sess.id )
+		arguments.sess.connection.close()
+	}
+
+	function onConnect( sess ) {
+	}
+
+	function leaveGame( sess ) {
+	}
+
+	function sessions() {
+		return variables.sessionsById.valueArray()
+	}
+
+	function sessionFor( connectionId ) {
+		return variables.sessionsById[ arguments.connectionId ] ?: javacast( "null", "" )
+	}
+
+	function playing() {
+		return sessions().filter( ( sess ) => sess.isPlaying() )
+	}
+
+	/**
+	 * work() runs off the game thread and must touch nothing but what it
+	 * was handed; callback( result, error ) runs on the game thread in a
+	 * later tick. error is "" or the exception.
+	 */
+	function runDb( work, callback ) {
+		var game = this
+		var job = arguments.work
+		var done = arguments.callback
+		var task = () => {
+			var event = { type: "db", callback: done, result: "", error: "" }
+			try {
+				event.result = job() ?: ""
+			} catch ( any e ) {
+				event.error = e
+				game.logError( "database", e )
+			}
+			game.enqueue( event )
+		}
+		if ( variables.dbInline || isSimpleValue( variables.dbExecutor ) ) {
+			task()
+		} else {
+			variables.dbExecutor.submit( runnable( task ) )
+		}
+	}
+
+	function runnable( fn ) {
+		return createDynamicProxy( new bxModules.boxexpress.models.ThreadRunnable( arguments.fn ), [ "java.lang.Runnable" ] )
+	}
+
+	function start() {
+		var game = this
+		var executors = createObject( "java", "java.util.concurrent.Executors" )
+		variables.dbExecutor = executors.newSingleThreadExecutor()
+		variables.tickExecutor = executors.newSingleThreadScheduledExecutor()
+		variables.tickExecutor.scheduleAtFixedRate(
+			runnable( () => game.tick() ),
+			javacast( "long", static.TICK_MS ),
+			javacast( "long", static.TICK_MS ),
+			createObject( "java", "java.util.concurrent.TimeUnit" ).MILLISECONDS
+		)
+		return this
+	}
+
+	/**
+	 * Stops taking input, runs one last pass on the game thread that says
+	 * goodbye and queues every save, waits for the saves, then closes.
+	 */
+	function stop() {
+		if ( !variables.accepting.compareAndSet( true, false ) ) {
+			return
+		}
+		var game = this
+		var seconds = createObject( "java", "java.util.concurrent.TimeUnit" ).SECONDS
+		var wait = javacast( "long", static.STOP_WAIT_SECONDS )
+		if ( isSimpleValue( variables.tickExecutor ) ) {
+			lastPass()
+		} else {
+			try {
+				variables.tickExecutor.submit( runnable( () => game.lastPass() ) ).get( wait, seconds )
+			} catch ( any e ) {
+				logError( "stop", e )
+			}
+			variables.tickExecutor.shutdownNow()
+		}
+		if ( !isSimpleValue( variables.dbExecutor ) ) {
+			variables.dbExecutor.shutdown()
+			variables.dbExecutor.awaitTermination( wait, seconds )
+		}
+		for ( var sess in sessions() ) {
+			sess.connection.close()
+		}
+		variables.sessionsById = [:]
+	}
+
+	function lastPass() {
+		drainEvents()
+		for ( var sess in sessions() ) {
+			sess.send( "The world is shutting down." & ( sess.isPlaying() ? " Your character has been saved." : "" ) )
+			if ( sess.isPlaying() ) {
+				save( sess )
+			}
+			sess.needsPrompt = false
+			sess.state = "closed"
+		}
+		flush()
+	}
+
+	function save( sess ) {
+	}
+
+	function logError( where, e ) {
+		println( "[mud] #arguments.where#: #arguments.e.message#" )
+	}
+
+}

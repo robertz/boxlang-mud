@@ -1,0 +1,244 @@
+class extends="testbox.system.BaseSpec" {
+
+	function newGame() {
+		variables.store = new tests.helpers.FakePlayerStore()
+		return new engine.Game( {
+			world: new engine.World().load( expandPath( "/tests/fixtures/areas/good" ), "tests.fixtures.areas.good" ),
+			players: variables.store,
+			startRoomId: "town:plaza",
+			dbInline: true
+		} )
+	}
+
+	function connect( mud, id ) {
+		var conn = new tests.helpers.FakeConnection( id )
+		mud.enqueue( { type: "connect", connectionId: id, connection: conn } )
+		return conn
+	}
+
+	function type( mud, conn, lines ) {
+		var frame = []
+		for ( var line in ( isArray( lines ) ? lines : [ lines ] ) ) {
+			frame.append( [ "t": "cmd", "d": line ] )
+		}
+		mud.enqueue( { type: "input", connectionId: conn.id, frame: jsonSerialize( frame ) } )
+	}
+
+	function makePlaying( mud, conn ) {
+		var sess = mud.sessionFor( conn.id )
+		sess.state = "playing"
+		sess.character = { id: 1, name: "Bob", roomId: "town:plaza", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10 }
+		return sess
+	}
+
+	function run() {
+		describe( "Game.tick()", function() {
+
+			beforeEach( function() {
+				variables.mud = newGame()
+				variables.seen = []
+				variables.mud.setLineHandler( ( g, sess, line ) => {
+					variables.seen.append( sess.id & ":" & line )
+					sess.send( "heard " & line )
+				} )
+			} )
+
+			it( "creates a session for a connection only when a tick runs", function() {
+				connect( variables.mud, "c1" )
+				expect( variables.mud.sessions().len() ).toBe( 0 )
+				variables.mud.tick()
+				expect( variables.mud.sessions().len() ).toBe( 1 )
+				expect( variables.mud.sessionFor( "c1" ).state ).toBe( "name" )
+				expect( isNull( variables.mud.sessionFor( "nope" ) ) ).toBeTrue()
+			} )
+
+			it( "does nothing with input until a tick runs", function() {
+				var conn = connect( variables.mud, "c1" )
+				variables.mud.tick()
+				type( variables.mud, conn, "look" )
+				expect( variables.seen ).toBe( [] )
+				variables.mud.tick()
+				expect( variables.seen ).toBe( [ "c1:look" ] )
+			} )
+
+			it( "runs one command per session per tick, in the order typed", function() {
+				var one = connect( variables.mud, "c1" )
+				var two = connect( variables.mud, "c2" )
+				variables.mud.tick()
+				type( variables.mud, one, [ "a", "b", "c" ] )
+				type( variables.mud, two, "x" )
+				variables.mud.tick()
+				expect( variables.seen ).toBe( [ "c1:a", "c2:x" ] )
+				variables.mud.tick()
+				variables.mud.tick()
+				variables.mud.tick()
+				expect( variables.seen ).toBe( [ "c1:a", "c2:x", "c1:b", "c1:c" ] )
+			} )
+
+			it( "disconnects a session with more than 50 commands waiting", function() {
+				var conn = connect( variables.mud, "c1" )
+				variables.mud.tick()
+				var flood = []
+				for ( var i = 1; i <= 51; i++ ) {
+					flood.append( "spam" )
+				}
+				type( variables.mud, conn, flood )
+				variables.mud.tick()
+				expect( conn.closed ).toBeTrue()
+				expect( variables.mud.sessions().len() ).toBe( 0 )
+			} )
+
+			it( "sends a session with output exactly one frame per tick, and others nothing", function() {
+				var one = connect( variables.mud, "c1" )
+				var two = connect( variables.mud, "c2" )
+				variables.mud.tick()
+				one.clear()
+				two.clear()
+				type( variables.mud, one, "look" )
+				variables.mud.tick()
+				variables.mud.sessionFor( "c1" ).send( "more" )
+				variables.mud.sessionFor( "c1" ).send( "and more" )
+				variables.mud.tick()
+				expect( one.sent.len() ).toBe( 2 )
+				expect( one.texts() ).toBe( [ "heard look", "more", "and more" ] )
+				expect( two.sent.len() ).toBe( 0 )
+			} )
+
+			it( "ends a playing session's frame with its prompt, and sends no prompt before the game", function() {
+				var one = connect( variables.mud, "c1" )
+				var two = connect( variables.mud, "c2" )
+				variables.mud.tick()
+				makePlaying( variables.mud, one )
+				one.clear()
+				two.clear()
+				type( variables.mud, one, "look" )
+				type( variables.mud, two, "look" )
+				variables.mud.tick()
+				expect( one.messages().last() ).toBe( { t: "prompt", d: "<20hp 10mp> " } )
+				expect( two.messages().filter( ( m ) => m.t == "prompt" ) ).toBe( [] )
+			} )
+
+			it( "sends side data only to a client whose hello listed it", function() {
+				var one = connect( variables.mud, "c1" )
+				var two = connect( variables.mud, "c2" )
+				variables.mud.enqueue( { type: "input", connectionId: "c1", frame: '[{"t":"hello","d":{"client":"t","version":"1","supports":["Room.Info"]}}]' } )
+				variables.mud.tick()
+				expect( variables.mud.sessionFor( "c1" ).supports ).toBe( [ "Room.Info" ] )
+				variables.mud.sessionFor( "c1" ).sendData( "Room.Info", { id: "a" } )
+				variables.mud.sessionFor( "c2" ).sendData( "Room.Info", { id: "a" } )
+				variables.mud.tick()
+				expect( one.messages().filter( ( m ) => m.t == "Room.Info" ).len() ).toBe( 1 )
+				expect( two.sent ).toBe( [] )
+			} )
+
+			it( "tells the player and carries on when a command throws", function() {
+				var one = connect( variables.mud, "c1" )
+				var two = connect( variables.mud, "c2" )
+				variables.mud.tick()
+				variables.mud.setLineHandler( ( g, sess, line ) => {
+					if ( line == "boom" ) {
+						throw( type = "Test.Boom", message = "boom" )
+					}
+					sess.send( "ok " & line )
+				} )
+				type( variables.mud, one, [ "boom", "after" ] )
+				type( variables.mud, two, "fine" )
+				variables.mud.tick()
+				expect( one.texts() ).toBe( [ "Something went wrong." ] )
+				expect( two.texts() ).toBe( [ "ok fine" ] )
+				variables.mud.tick()
+				expect( one.texts().last() ).toBe( "ok after" )
+			} )
+
+			it( "removes a session on disconnect, and ignores a second disconnect", function() {
+				connect( variables.mud, "c1" )
+				variables.mud.tick()
+				variables.mud.enqueue( { type: "disconnect", connectionId: "c1" } )
+				variables.mud.enqueue( { type: "disconnect", connectionId: "c1" } )
+				variables.mud.tick()
+				expect( variables.mud.sessions().len() ).toBe( 0 )
+			} )
+
+			it( "ignores input and frames it cannot read without stopping", function() {
+				var conn = connect( variables.mud, "c1" )
+				variables.mud.tick()
+				variables.mud.enqueue( { type: "input", connectionId: "gone", frame: '[{"t":"cmd","d":"x"}]' } )
+				variables.mud.enqueue( { type: "input", connectionId: "c1", frame: "garbage" } )
+				type( variables.mud, conn, "look" )
+				variables.mud.tick()
+				expect( variables.seen ).toBe( [ "c1:look" ] )
+			} )
+
+			it( "runs a database callback on the next tick, with the result", function() {
+				var got = []
+				variables.mud.runDb( () => 42, ( result, error ) => got.append( [ result, isSimpleValue( error ) ] ) )
+				expect( got ).toBe( [] )
+				variables.mud.tick()
+				expect( got ).toBe( [ [ 42, true ] ] )
+			} )
+
+			it( "hands a failed database job's error to its callback", function() {
+				var got = []
+				variables.mud.runDb(
+					() => {
+						throw( type = "database", message = "down" )
+					},
+					( result, error ) => got.append( isSimpleValue( error ) ? "" : error.message )
+				)
+				variables.mud.tick()
+				expect( got ).toBe( [ "down" ] )
+			} )
+
+			it( "runs a pulse every so many ticks", function() {
+				var fired = []
+				var counter = { ticks: 0 }
+				variables.mud.onPulse( 3, () => fired.append( counter.ticks ) )
+				for ( var i = 1; i <= 7; i++ ) {
+					counter.ticks = i
+					variables.mud.tick()
+				}
+				expect( fired ).toBe( [ 3, 6 ] )
+			} )
+
+			it( "holds a waiting session's input until it stops waiting", function() {
+				var conn = connect( variables.mud, "c1" )
+				variables.mud.tick()
+				variables.mud.sessionFor( "c1" ).waiting = true
+				type( variables.mud, conn, "look" )
+				variables.mud.tick()
+				expect( variables.seen ).toBe( [] )
+				variables.mud.sessionFor( "c1" ).waiting = false
+				variables.mud.tick()
+				expect( variables.seen ).toBe( [ "c1:look" ] )
+			} )
+
+		} )
+
+		describe( "Game.start() and stop()", function() {
+
+			it( "ticks on its own thread until stopped", function() {
+				var mud = newGame()
+				mud.setLineHandler( ( g, sess, line ) => sess.send( "heard " & line ) )
+				mud.start()
+				var conn = connect( mud, "c1" )
+				type( mud, conn, "look" )
+				var waited = 0
+				while ( !conn.sent.len() && waited < 2000 ) {
+					sleep( 25 )
+					waited += 25
+				}
+				expect( conn.texts() ).toBe( [ "heard look" ] )
+
+				mud.stop()
+				expect( conn.closed ).toBeTrue()
+				var framesAtStop = conn.sent.len()
+				type( mud, conn, "look" )
+				sleep( 300 )
+				expect( conn.sent.len() ).toBe( framesAtStop )
+				expect( conn.texts().last() ).toBe( "The world is shutting down." )
+			} )
+
+		} )
+	}
+
+}

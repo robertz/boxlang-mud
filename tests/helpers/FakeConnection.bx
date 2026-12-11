@@ -1,0 +1,37 @@
+/**
+ * Stands in for a real connection: records every frame it is sent.
+ */
+class {
+
+	function init( id ) {
+		this.id = arguments.id
+		this.sent = []
+		this.closed = false
+		return this
+	}
+
+	function send( text ) {
+		this.sent.append( arguments.text )
+	}
+
+	function close() {
+		this.closed = true
+	}
+
+	function messages() {
+		var all = []
+		for ( var frame in this.sent ) {
+			all.append( jsonDeserialize( frame ), true )
+		}
+		return all
+	}
+
+	function texts() {
+		return messages().filter( ( m ) => m.t == "text" ).map( ( m ) => m.d )
+	}
+
+	function clear() {
+		this.sent = []
+	}
+
+}
