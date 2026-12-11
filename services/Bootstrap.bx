@@ -36,6 +36,9 @@ class {
 		var app = boxExpress()
 		app.set( "env", arguments.settings.env )
 		app.set( "log", false )
+		// A typed line is at most 512 characters; nothing a client sends needs more.
+		app.set( "wsMaxMessageSize", 4096 )
+		app.set( "wsIdleTimeoutMs", 60000 )
 		app.use( boxExpressStatic( arguments.settings.publicDir ) )
 		// This handler and its callbacks run on BoxExpress's threads: they
 		// only enqueue. The game thread does the rest.

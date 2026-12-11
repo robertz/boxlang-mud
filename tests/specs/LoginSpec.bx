@@ -193,6 +193,47 @@ class extends="testbox.system.BaseSpec" {
 				expect( variables.h.mud.sessionFor( "c1" ).state ).toBe( "playing" )
 			} )
 
+
+			it( "uses the character as saved at the moment of the password, not when the name was typed", function() {
+				variables.h.drop( variables.h.create( "c0", "Bob" ) )
+				var waiting = variables.h.connect( "c1" )
+				variables.h.type( waiting, "bob" )
+				variables.h.store.rows.bob.roomId = "town:hall"
+				variables.h.type( waiting, "secret1" )
+				expect( variables.h.names( "town:hall" ) ).toBe( [ "Bob" ] )
+			} )
+
+			it( "tells players at shutdown that they were saved, once they have been", function() {
+				var conn = variables.h.create( "c1", "Bob" )
+				var idle = variables.h.connect( "c2" )
+				variables.h.mud.sessionFor( "c1" ).character.hp = 9
+				variables.h.mud.stop()
+				expect( conn.texts().last() ).toBe( "The world is shutting down. Your character has been saved." )
+				expect( idle.texts().last() ).toBe( "The world is shutting down." )
+				expect( variables.h.store.rows.bob.hp ).toBe( 9 )
+				expect( conn.closed && idle.closed ).toBeTrue()
+				expect( conn.messages().last().t ).toBe( "text" )
+			} )
+
+			it( "does not claim a save that failed at shutdown", function() {
+				var conn = variables.h.create( "c1", "Bob" )
+				variables.h.store.failNext = true
+				variables.h.mud.stop()
+				expect( conn.texts().last() ).toBe( "The world is shutting down. Your character could not be saved." )
+			} )
+
+			it( "still removes a player whose room hook throws as they leave", function() {
+				var witness = variables.h.create( "w", "Ann" )
+				var conn = variables.h.create( "c1", "Bob" )
+				variables.h.room( "town:plaza" ).onLeave = ( sess ) => {
+					throw( type = "Test.Boom", message = "bad hook" )
+				}
+				variables.h.drop( conn )
+				expect( variables.h.mud.playing().len() ).toBe( 1 )
+				expect( variables.h.names( "town:plaza" ) ).toBe( [ "Ann" ] )
+				expect( witness.texts().last() ).toBe( "Bob has left the game." )
+			} )
+
 		} )
 	}
 

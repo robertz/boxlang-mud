@@ -104,6 +104,15 @@ class extends="testbox.system.BaseSpec" {
 				expect( saved ).toBe( "village:inn" )
 			} )
 
+
+			it( "refuses a frame over 4096 bytes", function() {
+				var client = open()
+				readUntil( client, "By what name" )
+				client.sendText( jsonSerialize( [ [ "t": "cmd", "d": repeatString( "a", 5000 ) ] ] ) )
+				expect( client.readTextFrameWithTimeout( 1500 ) ).toInclude( "exceeded max message size" )
+				client.close()
+			} )
+
 		} )
 
 		describe( "shutting down", function() {

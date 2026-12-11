@@ -8,6 +8,7 @@ class {
 	static {
 		TICK_MS = 100
 		MAX_PENDING = 50
+		MAX_FRAMES_PER_TICK = 50
 		STOP_WAIT_SECONDS = 5
 		AUTOSAVE_TICKS = 3000
 		ROOM_TICK_TICKS = 600
@@ -25,6 +26,8 @@ class {
 		variables.tickCount = 0
 		variables.tickExecutor = ""
 		variables.dbExecutor = ""
+		variables.slowExecutor = ""
+		variables.stopping = false
 		variables.lineHandler = ""
 		variables.parser = new CommandParser( CommandParser::defaultVerbs() )
 		var game = this
@@ -111,12 +114,18 @@ class {
 				}
 				break
 			case "db":
-				arguments.event.callback( arguments.event.result, arguments.event.error )
+				if ( !variables.stopping ) {
+					arguments.event.callback( arguments.event.result, arguments.event.error )
+				}
 				break
 		}
 	}
 
 	function receive( sess, frame ) {
+		if ( ++arguments.sess.framesThisTick > static.MAX_FRAMES_PER_TICK ) {
+			disconnect( arguments.sess )
+			return
+		}
 		for ( var message in Protocol::parse( arguments.frame ) ) {
 			if ( message.t == "hello" ) {
 				arguments.sess.supports = message.d.supports
@@ -179,7 +188,7 @@ class {
 
 	function tickRooms() {
 		for ( var room in variables.world.rooms() ) {
-			room.onTick()
+			hook( room, "onTick" )
 		}
 	}
 
@@ -188,14 +197,32 @@ class {
 		var from = variables.world.getRoom( sess.character.roomId )
 		var to = variables.world.getRoom( arguments.roomId )
 		from.occupants.delete( sess )
-		from.onLeave( sess )
+		hook( from, "onLeave", sess )
 		tellRoom( from, "#sess.character.name# leaves #arguments.direction#." )
 		tellRoom( to, "#sess.character.name# has arrived." )
 		to.occupants.append( sess )
 		sess.character.roomId = to.id
 		Commands::look( this, sess )
 		sess.sendData( "Room.Info", roomInfo( to ) )
-		to.onEnter( sess )
+		hook( to, "onEnter", sess )
+	}
+
+	/**
+	 * Room hooks are content code. One that throws is logged and the
+	 * engine carries on, so a bad room cannot strand a player.
+	 */
+	function hook( room, name, sess = "" ) {
+		try {
+			if ( arguments.name == "onTick" ) {
+				arguments.room.onTick()
+			} else if ( arguments.name == "onEnter" ) {
+				arguments.room.onEnter( arguments.sess )
+			} else {
+				arguments.room.onLeave( arguments.sess )
+			}
+		} catch ( any e ) {
+			logError( "#arguments.room.id# #arguments.name#", e )
+		}
 	}
 
 	function roomInfo( room ) {
@@ -222,6 +249,7 @@ class {
 
 	function flush() {
 		for ( var sess in sessions() ) {
+			sess.framesThisTick = 0
 			flushSession( sess )
 		}
 	}
@@ -277,7 +305,7 @@ class {
 		tellRoom( room, "#sess.character.name# has entered the game." )
 		room.occupants.append( sess )
 		afterEnter( sess )
-		room.onEnter( sess )
+		hook( room, "onEnter", sess )
 	}
 
 	function afterEnter( sess ) {
@@ -315,7 +343,7 @@ class {
 		sess.state = "closed"
 		var room = variables.world.getRoom( sess.character.roomId )
 		room.occupants.delete( sess )
-		room.onLeave( sess )
+		hook( room, "onLeave", sess )
 		tellRoom( room, "#sess.character.name# has left the game." )
 	}
 
@@ -340,11 +368,23 @@ class {
 	}
 
 	/**
-	 * work() runs off the game thread and must touch nothing but what it
-	 * was handed; callback( result, error ) runs on the game thread in a
-	 * later tick. error is "" or the exception.
+	 * work() runs on the database thread and must touch nothing but what
+	 * it was handed; callback( result, error ) runs on the game thread in
+	 * a later tick. error is "" or the exception.
 	 */
 	function runDb( work, callback ) {
+		runOn( variables.dbExecutor, arguments.work, arguments.callback )
+	}
+
+	/**
+	 * The same, on a thread of its own, for work that is slow by design
+	 * (password hashing) and must not queue ahead of saves.
+	 */
+	function runSlow( work, callback ) {
+		runOn( variables.slowExecutor, arguments.work, arguments.callback )
+	}
+
+	function runOn( executor, work, callback ) {
 		var game = this
 		var job = arguments.work
 		var done = arguments.callback
@@ -354,14 +394,14 @@ class {
 				event.result = job() ?: ""
 			} catch ( any e ) {
 				event.error = e
-				game.logError( "database", e )
+				game.logError( "background work", e )
 			}
 			game.enqueue( event )
 		}
-		if ( variables.dbInline || isSimpleValue( variables.dbExecutor ) ) {
+		if ( variables.dbInline || isSimpleValue( arguments.executor ) ) {
 			task()
 		} else {
-			variables.dbExecutor.submit( runnable( task ) )
+			arguments.executor.submit( runnable( task ) )
 		}
 	}
 
@@ -373,6 +413,7 @@ class {
 		var game = this
 		var executors = createObject( "java", "java.util.concurrent.Executors" )
 		variables.dbExecutor = executors.newSingleThreadExecutor()
+		variables.slowExecutor = executors.newSingleThreadExecutor()
 		variables.tickExecutor = executors.newSingleThreadScheduledExecutor()
 		variables.tickExecutor.scheduleAtFixedRate(
 			runnable( () => game.tick() ),
@@ -384,8 +425,8 @@ class {
 	}
 
 	/**
-	 * Stops taking input, runs one last pass on the game thread that says
-	 * goodbye and queues every save, waits for the saves, then closes.
+	 * Stops taking input, saves every player, and only then tells them
+	 * so and closes. Sessions are touched on the game thread throughout.
 	 */
 	function stop() {
 		if ( !variables.accepting.compareAndSet( true, false ) ) {
@@ -394,45 +435,86 @@ class {
 		var game = this
 		var seconds = createObject( "java", "java.util.concurrent.TimeUnit" ).SECONDS
 		var wait = javacast( "long", static.STOP_WAIT_SECONDS )
-		if ( isSimpleValue( variables.tickExecutor ) ) {
-			lastPass()
-		} else {
-			try {
-				variables.tickExecutor.submit( runnable( () => game.lastPass() ) ).get( wait, seconds )
-			} catch ( any e ) {
-				logError( "stop", e )
-			}
-			variables.tickExecutor.shutdownNow()
-		}
+		var failed = createObject( "java", "java.util.concurrent.ConcurrentHashMap" ).newKeySet()
+		onGameThread( () => game.queueFinalSaves( failed ) )
+		var finished = true
 		if ( !isSimpleValue( variables.dbExecutor ) ) {
 			variables.dbExecutor.shutdown()
-			variables.dbExecutor.awaitTermination( wait, seconds )
+			finished = variables.dbExecutor.awaitTermination( wait, seconds )
+			variables.slowExecutor.shutdownNow()
 		}
+		onGameThread( () => game.farewell( failed, finished ) )
+		if ( !isSimpleValue( variables.tickExecutor ) ) {
+			variables.tickExecutor.shutdownNow()
+		}
+	}
+
+	function onGameThread( fn ) {
+		if ( isSimpleValue( variables.tickExecutor ) ) {
+			arguments.fn()
+			return
+		}
+		try {
+			variables.tickExecutor.submit( runnable( arguments.fn ) ).get(
+				javacast( "long", static.STOP_WAIT_SECONDS ),
+				createObject( "java", "java.util.concurrent.TimeUnit" ).SECONDS
+			)
+		} catch ( any e ) {
+			logError( "stop", e )
+		}
+	}
+
+	function queueFinalSaves( failed ) {
+		drainEvents()
+		variables.stopping = true
+		var game = this
+		var players = variables.players
+		var failures = arguments.failed
+		for ( var sess in playing() ) {
+			var snapshot = snapshotOf( sess )
+			var task = () => {
+				try {
+					players.save( snapshot )
+				} catch ( any e ) {
+					failures.add( snapshot.id )
+					game.logError( "final save", e )
+				}
+			}
+			if ( variables.dbInline || isSimpleValue( variables.dbExecutor ) ) {
+				task()
+			} else {
+				variables.dbExecutor.submit( runnable( task ) )
+			}
+		}
+	}
+
+	function farewell( failed, finished ) {
 		for ( var sess in sessions() ) {
+			var ending = ""
+			if ( sess.isPlaying() ) {
+				ending = arguments.finished && !arguments.failed.contains( sess.character.id )
+					? " Your character has been saved."
+					: " Your character could not be saved."
+			}
+			sess.send( "The world is shutting down." & ending )
+			sess.needsPrompt = false
+			sess.state = "closed"
+			flushSession( sess )
 			sess.connection.close()
 		}
 		variables.sessionsById = [:]
 	}
 
-	function lastPass() {
-		drainEvents()
-		for ( var sess in sessions() ) {
-			sess.send( "The world is shutting down." & ( sess.isPlaying() ? " Your character has been saved." : "" ) )
-			if ( sess.isPlaying() ) {
-				save( sess )
-			}
-			sess.needsPrompt = false
-			sess.state = "closed"
-		}
-		flush()
+	function snapshotOf( sess ) {
+		var c = arguments.sess.character
+		return { id: c.id, roomId: c.roomId, level: c.level, hp: c.hp, maxHp: c.maxHp, mp: c.mp, maxMp: c.maxMp }
 	}
 
 	function save( sess ) {
 		var sess = arguments.sess
 		var game = this
 		var players = variables.players
-		var c = sess.character
-		var snapshot = { id: c.id, roomId: c.roomId, level: c.level, hp: c.hp, maxHp: c.maxHp, mp: c.mp, maxMp: c.maxMp }
+		var snapshot = snapshotOf( sess )
 		runDb(
 			() => players.save( snapshot ),
 			( result, error ) => {

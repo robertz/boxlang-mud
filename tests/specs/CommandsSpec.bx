@@ -123,6 +123,20 @@ class extends="testbox.system.BaseSpec" {
 				expect( variables.bob.texts() ).toBe( [ "Huh?" ] )
 			} )
 
+
+			it( "still moves a player when a room hook throws", function() {
+				variables.h.room( "town:plaza" ).onLeave = ( sess ) => {
+					throw( type = "Test.Boom", message = "bad hook" )
+				}
+				variables.h.room( "town:hall" ).onEnter = ( sess ) => {
+					throw( type = "Test.Boom", message = "bad hook" )
+				}
+				variables.h.type( variables.bob, "n" )
+				expect( variables.h.names( "town:hall" ) ).toBe( [ "Bob" ] )
+				expect( variables.h.names( "town:plaza" ) ).toBe( [ "Ann" ] )
+				expect( variables.bob.texts() ).notToInclude( "Something went wrong." )
+			} )
+
 		} )
 
 		describe( "pulses", function() {
@@ -132,6 +146,10 @@ class extends="testbox.system.BaseSpec" {
 				var world = new engine.World().load( expandPath( "/tests/fixtures/areas/good" ), "tests.fixtures.areas.good" )
 				var ticked = []
 				world.getRoom( "town:hall" ).onTick = () => ticked.append( "hall" )
+				world.getRoom( "town:plaza" ).onTick = () => {
+					throw( type = "Test.Boom", message = "bad hook" )
+				}
+				world.getRoom( "town:tower" ).onTick = () => ticked.append( "tower" )
 				var h = new tests.helpers.MudHarness()
 				h.store = store
 				h.mud = new engine.Game( { world: world, players: store, startRoomId: "town:plaza", dbInline: true, autosaveTicks: 40, roomTickTicks: 50 } )
@@ -141,7 +159,7 @@ class extends="testbox.system.BaseSpec" {
 					h.mud.tick()
 				}
 				expect( store.rows.bob.hp ).toBe( 3 )
-				expect( ticked.len() ).toBeGTE( 1 )
+				expect( ticked.sort( "text" ) ).withContext( "one bad room does not stop the others" ).toBe( [ "hall", "tower" ] )
 			} )
 
 		} )

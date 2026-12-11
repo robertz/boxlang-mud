@@ -6,12 +6,19 @@ class {
 
 	static {
 		MAX_LINE = 512
+		// Parsing happens on the game thread, so what one frame can cost is bounded.
+		MAX_FRAME = 4096
+		MAX_MESSAGES = 20
+		MAX_SUPPORTS = 20
 		ALWAYS_SENT = [ "text", "prompt", "input" ]
 	}
 
 	static function parse( frameText ) {
 		var messages = []
 		var parsed = ""
+		if ( len( arguments.frameText ) > static.MAX_FRAME ) {
+			return messages
+		}
 		try {
 			parsed = jsonDeserialize( arguments.frameText )
 		} catch ( any e ) {
@@ -20,7 +27,12 @@ class {
 		if ( !isArray( parsed ) ) {
 			return messages
 		}
-		for ( var item in parsed ) {
+		var count = min( parsed.len(), static.MAX_MESSAGES )
+		for ( var i = 1; i <= count; i++ ) {
+			if ( !parsed.isDefined( i ) ) {
+				continue
+			}
+			var item = parsed[ i ]
 			if ( !isStruct( item ) || !isSimpleValue( item.t ?: {} ) ) {
 				continue
 			}
@@ -30,7 +42,13 @@ class {
 				}
 			} else if ( item.t == "hello" ) {
 				var data = isStruct( item.d ?: "" ) ? item.d : {}
-				var supports = isArray( data.supports ?: "" ) ? data.supports.filter( ( s ) => isSimpleValue( s ) ) : []
+				var supports = []
+				var offered = isArray( data.supports ?: "" ) ? data.supports : []
+				for ( var n = 1; n <= offered.len() && supports.len() < static.MAX_SUPPORTS; n++ ) {
+					if ( offered.isDefined( n ) && isSimpleValue( offered[ n ] ) ) {
+						supports.append( toString( offered[ n ] ) )
+					}
+				}
 				messages.append( { "t": "hello", "d": { "client": toString( data.client ?: "" ), "version": toString( data.version ?: "" ), "supports": supports } } )
 			}
 		}

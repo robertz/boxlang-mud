@@ -87,6 +87,7 @@ function connect() {
 		}
 	};
 	socket.onclose = () => {
+		input.value = "";
 		setMask( false );
 		el( "prompt" ).textContent = "";
 		el( "status" ).textContent = "Disconnected";

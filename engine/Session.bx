@@ -13,6 +13,7 @@ class {
 		this.buffer = []
 		this.waiting = false
 		this.needsPrompt = false
+		this.framesThisTick = 0
 		this.scratch = {}
 		this.character = {}
 		return this

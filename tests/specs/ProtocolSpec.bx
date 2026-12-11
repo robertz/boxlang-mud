@@ -50,6 +50,35 @@ class extends="testbox.system.BaseSpec" {
 				expect( Protocol::parse( '[{"t":"hello","d":"hi"}]' )[ 1 ].d.supports ).toBe( [] )
 			} )
 
+
+			it( "ignores a frame longer than 4096 characters", function() {
+				var frame = jsonSerialize( [ { "t": "cmd", "d": "look" }, { "t": "hello", "d": { "client": repeatString( "x", 4100 ) } } ] )
+				expect( Protocol::parse( frame ) ).toBe( [] )
+			} )
+
+			it( "reads at most 20 messages from one frame", function() {
+				var many = []
+				for ( var i = 1; i <= 30; i++ ) {
+					many.append( { "t": "cmd", "d": "c" & i } )
+				}
+				var parsed = Protocol::parse( jsonSerialize( many ) )
+				expect( parsed.len() ).toBe( 20 )
+				expect( parsed.last().d ).toBe( "c20" )
+			} )
+
+			it( "keeps at most 20 supports entries, strings only", function() {
+				var names = []
+				for ( var i = 1; i <= 30; i++ ) {
+					names.append( "Pkg." & i )
+				}
+				expect( Protocol::parse( jsonSerialize( [ { "t": "hello", "d": { "supports": names } } ] ) )[ 1 ].d.supports.len() ).toBe( 20 )
+				expect( Protocol::parse( '[{"t":"hello","d":{"supports":[null,{"a":1},"Char.Vitals"]}}]' )[ 1 ].d.supports ).toBe( [ "Char.Vitals" ] )
+			} )
+
+			it( "skips null entries without dropping the rest of the frame", function() {
+				expect( Protocol::parse( '[null,{"t":"cmd","d":"look"},{"t":"cmd","d":null}]' ) ).toBe( [ { "t": "cmd", "d": "look" } ] )
+			} )
+
 		} )
 
 		describe( "Protocol.serialize()", function() {
