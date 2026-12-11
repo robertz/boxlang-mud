@@ -1,0 +1,80 @@
+/**
+ * The help file: entries of keywords and text. Every command must have
+ * an entry, or the file is refused.
+ */
+class {
+
+	static {
+		NL = char( 10 )
+		PER_ROW = 5
+		WIDTH = 13
+	}
+
+	function load( path, verbs ) {
+		var entries = ""
+		try {
+			entries = jsonDeserialize( fileRead( arguments.path ) )
+		} catch ( any e ) {
+			throw( type = "Mud.BadHelp", message = "The help file #arguments.path# cannot be read: #e.message#" )
+		}
+		if ( !isArray( entries ) ) {
+			throw( type = "Mud.BadHelp", message = "The help file #arguments.path# is not a list of entries" )
+		}
+		for ( var entry in entries ) {
+			if ( !isStruct( entry ) || !isArray( entry.keywords ?: "" ) || !entry.keywords.len() || !isSimpleValue( entry.text ?: {} ) || !len( entry.text ) ) {
+				throw( type = "Mud.BadHelp", message = "Every help entry needs keywords and text" )
+			}
+		}
+		variables.entries = entries
+		variables.commands = arguments.verbs.map( ( verb ) => verb.name )
+		for ( var name in variables.commands ) {
+			if ( isNull( named( name, true ) ) ) {
+				throw( type = "Mud.BadHelp", message = "No help entry for the command #name#" )
+			}
+		}
+		return this
+	}
+
+	function named( word, exactOnly = false ) {
+		var word = lCase( arguments.word )
+		for ( var entry in variables.entries ) {
+			if ( entry.keywords.some( ( keyword ) => compare( lCase( keyword ), word ) == 0 ) ) {
+				return entry
+			}
+		}
+		if ( arguments.exactOnly ) {
+			return javacast( "null", "" )
+		}
+		for ( var entry in variables.entries ) {
+			if ( entry.keywords.some( ( keyword ) => keyword.len() >= word.len() && compare( lCase( keyword ).left( word.len() ), word ) == 0 ) ) {
+				return entry
+			}
+		}
+		return javacast( "null", "" )
+	}
+
+	function show( sess, args ) {
+		var words = arguments.args.listToArray( " " )
+		if ( !words.len() ) {
+			arguments.sess.send( index() )
+			return
+		}
+		var entry = named( words[ 1 ] )
+		arguments.sess.send( isNull( entry ) ? "No help on that word." : entry.text )
+	}
+
+	function index() {
+		var lines = [ "Commands:" ]
+		var row = ""
+		for ( var i = 1; i <= variables.commands.len(); i++ ) {
+			row &= variables.commands[ i ] & repeatString( " ", static.WIDTH - variables.commands[ i ].len() )
+			if ( i % static.PER_ROW == 0 || i == variables.commands.len() ) {
+				lines.append( "  " & rTrim( row ) )
+				row = ""
+			}
+		}
+		lines.append( "Type help <command> to read about one." )
+		return lines.toList( static.NL )
+	}
+
+}

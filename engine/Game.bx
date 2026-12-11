@@ -16,6 +16,8 @@ class {
 		REGEN_TICKS = 300
 		RESPAWN_TICKS = 1800
 		DECAY_TICKS = 100
+		LINK_DEAD_TICKS = 600
+		LINK_CHECK_TICKS = 10
 	}
 
 	function init( options ) {
@@ -40,7 +42,13 @@ class {
 		variables.stopping = false
 		variables.lineHandler = ""
 		variables.parser = new CommandParser( CommandParser::defaultVerbs() )
+		variables.help = new Help().load(
+			arguments.options.helpFile ?: getDirectoryFromPath( getCurrentTemplatePath() ) & "../help/help.json",
+			CommandParser::defaultVerbs()
+		)
+		variables.linkDeadTicks = arguments.options.linkDeadTicks ?: static.LINK_DEAD_TICKS
 		var game = this
+		onPulse( static.LINK_CHECK_TICKS, () => game.reapLinkDead() )
 		onPulse( arguments.options.autosaveTicks ?: static.AUTOSAVE_TICKS, () => game.saveAll() )
 		onPulse( arguments.options.roomTickTicks ?: static.ROOM_TICK_TICKS, () => game.tickRooms() )
 		onPulse( arguments.options.combatTicks ?: static.COMBAT_TICKS, () => game.getCombat().round() )
@@ -80,6 +88,10 @@ class {
 
 	function ticks() {
 		return variables.tickCount
+	}
+
+	function getHelp() {
+		return variables.help
 	}
 
 	function getCombat() {
@@ -140,14 +152,18 @@ class {
 				break
 			case "input":
 				var sess = sessionFor( arguments.event.connectionId )
-				if ( !isNull( sess ) ) {
+				if ( !isNull( sess ) && !sess.linkDead ) {
 					receive( sess, arguments.event.frame )
 				}
 				break
 			case "disconnect":
 				var sess = sessionFor( arguments.event.connectionId )
-				if ( !isNull( sess ) ) {
-					leaveGame( sess )
+				if ( isNull( sess ) || sess.linkDead ) {
+					break
+				}
+				if ( sess.isPlaying() ) {
+					loseLink( sess )
+				} else {
 					variables.sessionsById.delete( sess.id )
 				}
 				break
@@ -161,7 +177,7 @@ class {
 
 	function receive( sess, frame ) {
 		if ( ++arguments.sess.framesThisTick > static.MAX_FRAMES_PER_TICK ) {
-			disconnect( arguments.sess )
+			kick( arguments.sess )
 			return
 		}
 		for ( var message in Protocol::parse( arguments.frame ) ) {
@@ -172,7 +188,46 @@ class {
 			}
 		}
 		if ( arguments.sess.pending.len() > static.MAX_PENDING ) {
+			kick( arguments.sess )
+		}
+	}
+
+	/**
+	 * Closes a connection that is misbehaving. A playing character is
+	 * left link-dead, not removed: flooding is no way out of a fight.
+	 */
+	function kick( sess ) {
+		if ( !arguments.sess.isPlaying() ) {
 			disconnect( arguments.sess )
+			return
+		}
+		loseLink( arguments.sess )
+		arguments.sess.connection.close()
+	}
+
+	/**
+	 * The connection is gone but the character stays where it stands,
+	 * for reapLinkDead() or the next login as it to deal with.
+	 */
+	function loseLink( sess ) {
+		var sess = arguments.sess
+		if ( sess.linkDead ) {
+			return
+		}
+		sess.linkDead = true
+		sess.linkDeadAt = variables.tickCount
+		sess.pending = []
+		sess.buffer = []
+		sess.needsPrompt = false
+		save( sess )
+		tellRoom( variables.world.getRoom( sess.character.roomId ), "#sess.character.name# has lost their link.", sess )
+	}
+
+	function reapLinkDead() {
+		for ( var sess in playing() ) {
+			if ( sess.linkDead && isSimpleValue( sess.fighting ) && variables.tickCount - sess.linkDeadAt >= variables.linkDeadTicks ) {
+				disconnect( sess )
+			}
 		}
 	}
 
@@ -204,7 +259,7 @@ class {
 	}
 
 	function playLine( sess, line ) {
-		var parsed = variables.parser.parse( arguments.line )
+		var parsed = variables.parser.parse( Aliases::expand( arguments.sess.character, arguments.line ) )
 		switch ( parsed.kind ) {
 			case "command":
 				Commands::run( this, arguments.sess, parsed.verb, parsed.args )
@@ -304,6 +359,11 @@ class {
 
 	function flushSession( sess ) {
 		var sess = arguments.sess
+		if ( sess.linkDead ) {
+			sess.buffer = []
+			sess.needsPrompt = false
+			return
+		}
 		if ( !sess.buffer.len() && !sess.needsPrompt ) {
 			return
 		}
@@ -334,7 +394,9 @@ class {
 		arguments.sess.state = "closed"
 		flushSession( arguments.sess )
 		variables.sessionsById.delete( arguments.sess.id )
-		arguments.sess.connection.close()
+		if ( !arguments.sess.linkDead ) {
+			arguments.sess.connection.close()
+		}
 	}
 
 	function onConnect( sess ) {
@@ -345,6 +407,7 @@ class {
 		var sess = arguments.sess
 		sess.character = arguments.character
 		variables.items.equip( sess.character )
+		Aliases::load( sess.character )
 		if ( !variables.world.hasRoom( sess.character.roomId ) ) {
 			sess.character.roomId = variables.startRoomId
 		}
@@ -366,7 +429,8 @@ class {
 
 	/**
 	 * A second login as a character already playing: the character stays
-	 * where it is and changes hands, and the room is told nothing.
+	 * where it is and changes hands. The room is told only if the
+	 * character had lost its link.
 	 */
 	function takeOver( old, fresh ) {
 		var old = arguments.old
@@ -380,6 +444,9 @@ class {
 		old.state = "closed"
 		old.send( "Someone else has taken over this character." )
 		disconnect( old )
+		if ( old.linkDead ) {
+			tellRoom( room, "#fresh.character.name# has reconnected.", fresh )
+		}
 		fresh.sendData( "input", { "mask": false } )
 		fresh.send( "Reconnecting." )
 		afterEnter( fresh )
@@ -552,14 +619,16 @@ class {
 			sess.needsPrompt = false
 			sess.state = "closed"
 			flushSession( sess )
-			sess.connection.close()
+			if ( !sess.linkDead ) {
+				sess.connection.close()
+			}
 		}
 		variables.sessionsById = [:]
 	}
 
 	function snapshotOf( sess ) {
 		var c = arguments.sess.character
-		return { id: c.id, roomId: c.roomId, level: c.level, hp: c.hp, maxHp: c.maxHp, mp: c.mp, maxMp: c.maxMp, xp: c.xp, items: Items::saved( c ) }
+		return { id: c.id, roomId: c.roomId, level: c.level, hp: c.hp, maxHp: c.maxHp, mp: c.mp, maxMp: c.maxMp, xp: c.xp, items: Items::saved( c ), aliases: Aliases::saved( c ) }
 	}
 
 	function save( sess ) {

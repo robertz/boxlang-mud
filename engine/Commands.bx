@@ -44,6 +44,18 @@ class {
 				return Commands::say( game, sess, arguments.args )
 			case "who":
 				return Commands::who( game, sess )
+			case "tell":
+				return Commands::tell( game, sess, arguments.args )
+			case "reply":
+				return Commands::reply( game, sess, arguments.args )
+			case "gossip":
+				return Commands::gossip( game, sess, arguments.args )
+			case "help":
+				return game.getHelp().show( sess, arguments.args )
+			case "alias":
+				return Aliases::alias( game, sess, arguments.args )
+			case "unalias":
+				return Aliases::unalias( game, sess, arguments.args )
 			case "save":
 				game.save( sess )
 				sess.send( "Saved." )
@@ -100,7 +112,11 @@ class {
 		}
 		for ( var occupant in room.occupants ) {
 			if ( occupant.id != sess.id ) {
-				lines.append( occupant.character.name & " is here" & ( isSimpleValue( occupant.fighting ) ? "" : ", fighting " & occupant.fighting.name ) & "." )
+				if ( occupant.linkDead ) {
+					lines.append( occupant.character.name & " is here, staring into space." )
+				} else {
+					lines.append( occupant.character.name & " is here" & ( isSimpleValue( occupant.fighting ) ? "" : ", fighting " & occupant.fighting.name ) & "." )
+				}
 			}
 		}
 		sess.send( lines.toList( static.NL ) )
@@ -120,10 +136,74 @@ class {
 		var lines = [ "Players online:" ]
 		var online = arguments.game.playing()
 		for ( var other in online ) {
-			lines.append( "[" & right( "  " & other.character.level, 2 ) & "] " & other.character.name )
+			lines.append( "[" & right( "  " & other.character.level, 2 ) & "] " & other.character.name & ( other.linkDead ? " (link-dead)" : "" ) )
 		}
 		lines.append( online.len() & " player(s)." )
 		arguments.sess.send( lines.toList( static.NL ) )
+	}
+
+	static function tell( game, sess, args ) {
+		var sess = arguments.sess
+		var spaceAt = reFind( "\s", arguments.args )
+		if ( !spaceAt ) {
+			sess.send( "Tell whom what?" )
+			return
+		}
+		var word = lCase( arguments.args.left( spaceAt - 1 ) )
+		var others = arguments.game.playing().filter( ( other ) => other.id != sess.id )
+		var known = others.filter( ( other ) => compare( lCase( other.character.name ), word ) == 0 )
+		if ( !known.len() ) {
+			known = others.append( sess ).filter( ( other ) => compare( lCase( other.character.name ).left( word.len() ), word ) == 0 )
+		}
+		if ( !known.len() ) {
+			sess.send( "No-one by that name here." )
+		} else if ( known[ 1 ].id == sess.id ) {
+			sess.send( "Talking to yourself again?" )
+		} else {
+			Commands::deliver( sess, known[ 1 ], trim( mid( arguments.args, spaceAt, len( arguments.args ) ) ) )
+		}
+	}
+
+	static function reply( game, sess, text ) {
+		var sess = arguments.sess
+		if ( !sess.character.keyExists( "replyTo" ) ) {
+			sess.send( "You have no-one to reply to." )
+			return
+		}
+		if ( !len( arguments.text ) ) {
+			sess.send( "Reply what?" )
+			return
+		}
+		var known = arguments.game.playing().filter( ( other ) => other.character.id == sess.character.replyTo )
+		if ( !known.len() ) {
+			sess.send( "They are no longer here." )
+			return
+		}
+		Commands::deliver( sess, known[ 1 ], arguments.text )
+	}
+
+	static function deliver( sess, target, text ) {
+		if ( arguments.target.linkDead ) {
+			arguments.sess.send( "#arguments.target.character.name# has lost their link." )
+			return
+		}
+		arguments.sess.send( "You tell #arguments.target.character.name#, '#arguments.text#'" )
+		arguments.target.send( "#arguments.sess.character.name# tells you, '#arguments.text#'" )
+		arguments.target.character.replyTo = arguments.sess.character.id
+	}
+
+	static function gossip( game, sess, text ) {
+		var sess = arguments.sess
+		if ( !len( arguments.text ) ) {
+			sess.send( "Gossip what?" )
+			return
+		}
+		sess.send( "You gossip, '#arguments.text#'" )
+		for ( var other in arguments.game.playing() ) {
+			if ( other.id != sess.id ) {
+				other.send( "#sess.character.name# gossips, '#arguments.text#'" )
+			}
+		}
 	}
 
 }

@@ -303,10 +303,10 @@ class extends="testbox.system.BaseSpec" {
 				expect( variables.h.rolls.queue ).withContext( "the second rat never rolled" ).toBe( [ 20, 3 ] )
 			} )
 
-			it( "ends a fight when the player disconnects", function() {
+			it( "ends a fight when the character is taken out of the game", function() {
 				variables.h.rolls.push( 2 )
 				variables.h.type( variables.bob, "kill rat" )
-				variables.h.drop( variables.bob )
+				variables.h.mud.disconnect( variables.bobSess )
 				expect( isSimpleValue( variables.rat.fighting ) ).toBeTrue()
 				variables.h.combat.round()
 			} )

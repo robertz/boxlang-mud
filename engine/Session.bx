@@ -18,6 +18,8 @@ class {
 		this.character = {}
 		this.isMob = false
 		this.fighting = ""
+		this.linkDead = false
+		this.linkDeadAt = 0
 		return this
 	}
 

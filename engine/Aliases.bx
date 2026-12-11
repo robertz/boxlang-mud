@@ -1,0 +1,100 @@
+/**
+ * A character's own short words for things they type often.
+ */
+class {
+
+	static {
+		NL = char( 10 )
+		MAX = 20
+		MAX_NAME = 12
+		MAX_TEXT = 80
+		RESERVED = [ "alias", "unalias" ]
+	}
+
+	/**
+	 * Turns the saved list on a character into the lookup the game uses.
+	 */
+	static function load( character ) {
+		var byName = [:]
+		for ( var row in arguments.character.aliases ?: [] ) {
+			byName[ row.name ] = row.text
+		}
+		arguments.character.aliases = byName
+	}
+
+	static function saved( character ) {
+		var rows = []
+		for ( var name in arguments.character.aliases ) {
+			rows.append( { name: name, text: arguments.character.aliases[ name ] } )
+		}
+		return rows
+	}
+
+	/**
+	 * If the first word of the line is one of the character's aliases it
+	 * is replaced, once; what an alias expands to is never expanded.
+	 */
+	static function expand( character, line ) {
+		var typed = trim( arguments.line )
+		var spaceAt = reFind( "\s", typed )
+		var word = lCase( spaceAt ? typed.left( spaceAt - 1 ) : typed )
+		if ( !len( word ) || static.RESERVED.find( word ) || !arguments.character.aliases.keyExists( word ) ) {
+			return arguments.line
+		}
+		return arguments.character.aliases[ word ] & ( spaceAt ? mid( typed, spaceAt, len( typed ) ) : "" )
+	}
+
+	static function alias( game, sess, args ) {
+		var sess = arguments.sess
+		var aliases = sess.character.aliases
+		var typed = trim( arguments.args )
+		if ( !len( typed ) ) {
+			if ( aliases.isEmpty() ) {
+				sess.send( "You have no aliases." )
+				return
+			}
+			var lines = [ "Your aliases:" ]
+			for ( var name in aliases ) {
+				lines.append( "  " & name & " = " & aliases[ name ] )
+			}
+			sess.send( lines.toList( static.NL ) )
+			return
+		}
+		var spaceAt = reFind( "\s", typed )
+		var name = lCase( spaceAt ? typed.left( spaceAt - 1 ) : typed )
+		var text = spaceAt ? trim( mid( typed, spaceAt, len( typed ) ) ) : ""
+		if ( !reFind( "^[a-z0-9]{1,#static.MAX_NAME#}$", name ) ) {
+			sess.send( "An alias name is 1 to #static.MAX_NAME# letters or digits." )
+		} else if ( static.RESERVED.find( name ) ) {
+			sess.send( "You can't alias that." )
+		} else if ( !len( text ) ) {
+			sess.send( "Alias '#name#' to what?" )
+		} else if ( len( text ) > static.MAX_TEXT ) {
+			sess.send( "Alias text is at most #static.MAX_TEXT# characters." )
+		} else if ( !aliases.keyExists( name ) && aliases.count() >= static.MAX ) {
+			sess.send( "You can have no more than #static.MAX# aliases." )
+		} else {
+			aliases[ name ] = text
+			arguments.game.save( sess )
+			sess.send( "Alias '#name#' set." )
+		}
+	}
+
+	static function unalias( game, sess, args ) {
+		var sess = arguments.sess
+		var words = arguments.args.listToArray( " " )
+		if ( !words.len() ) {
+			sess.send( "Unalias what?" )
+			return
+		}
+		var name = lCase( words[ 1 ] )
+		if ( !sess.character.aliases.keyExists( name ) ) {
+			sess.send( "No such alias." )
+			return
+		}
+		sess.character.aliases.delete( name )
+		arguments.game.save( sess )
+		sess.send( "Alias '#name#' removed." )
+	}
+
+}

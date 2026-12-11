@@ -12,7 +12,8 @@ class {
 			{ name: "quit", exact: true },
 			{ name: "kill" }, { name: "hit" }, { name: "flee" },
 			{ name: "get" }, { name: "drop" }, { name: "inventory" }, { name: "equipment" },
-			{ name: "wear" }, { name: "wield" }, { name: "remove" }, { name: "score" }, { name: "consider" }
+			{ name: "wear" }, { name: "wield" }, { name: "remove" }, { name: "score" }, { name: "consider" },
+			{ name: "tell" }, { name: "reply" }, { name: "gossip" }, { name: "help" }, { name: "alias" }, { name: "unalias" }
 		]
 	}
 

@@ -18,7 +18,7 @@ class extends="testbox.system.BaseSpec" {
 				var id = variables.store.create( newPlayer( "Bob" ) )
 				expect( id ).toBeGT( 0 )
 				var found = variables.store.findByName( "bOB" )
-				expect( found ).toBe( { id: id, name: "Bob", passwordHash: "hash-for-Bob", roomId: "village:square", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10, xp: 0, items: [] } )
+				expect( found ).toBe( { id: id, name: "Bob", passwordHash: "hash-for-Bob", roomId: "village:square", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10, xp: 0, items: [], aliases: [] } )
 			} )
 
 			it( "returns an empty struct for a name nobody has", function() {
@@ -47,6 +47,19 @@ class extends="testbox.system.BaseSpec" {
 				expect( variables.store.findByName( "Bob" ).items ).toBe( [ { item: "village:cap", slot: "head" } ] )
 				variables.store.save( kit.append( { items: [] } ) )
 				expect( variables.store.findByName( "Bob" ).items ).toBe( [] )
+			} )
+
+			it( "saves aliases in order, replaces them whole, and leaves them alone when a save has none", function() {
+				var id = variables.store.create( newPlayer( "Bob" ) )
+				var other = variables.store.create( newPlayer( "Ann" ) )
+				var sheet = { id: id, roomId: "village:inn", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10 }
+				variables.store.save( sheet.append( { aliases: [ { name: "kr", text: "kill rat" }, { name: "a", text: repeatString( "é", 80 ) } ] } ) )
+				expect( variables.store.findByName( "Bob" ).aliases ).toBe( [ { name: "kr", text: "kill rat" }, { name: "a", text: repeatString( "é", 80 ) } ] )
+				expect( variables.store.findByName( "Ann" ).aliases ).toBe( [] )
+				variables.store.save( { id: id, roomId: "village:inn", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10 } )
+				expect( variables.store.findByName( "Bob" ).aliases.len() ).toBe( 2 )
+				variables.store.save( sheet.append( { aliases: [ { name: "gs", text: "gossip" } ] } ) )
+				expect( variables.store.findByName( "Bob" ).aliases ).toBe( [ { name: "gs", text: "gossip" } ] )
 			} )
 
 			it( "keeps one player's items apart from another's", function() {

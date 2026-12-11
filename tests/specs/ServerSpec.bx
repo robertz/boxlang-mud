@@ -88,6 +88,10 @@ class extends="testbox.system.BaseSpec" {
 				expect( svc.game.getRespawnRoomId() ).toBe( "village:stable" )
 			} )
 
+			it( "refuses to start without a help file", function() {
+				expect( () => Bootstrap::build( Bootstrap::loadSettings( { datasource: TestSupport::datasource(), helpFile: expandPath( "/tests/fixtures/help/short.json" ) } ) ) ).toThrow( "Mud.BadHelp" )
+			} )
+
 			it( "refuses to start with a respawn room that does not exist", function() {
 				expect( () => Bootstrap::build( Bootstrap::loadSettings( { datasource: TestSupport::datasource(), respawnRoomId: "village:crypt" } ) ) ).toThrow( "Mud.BadArea" )
 			} )

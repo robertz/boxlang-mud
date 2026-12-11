@@ -16,6 +16,7 @@ class {
 			areasDir: static.ROOT & "/areas",
 			migrationsDir: static.ROOT & "/migrations",
 			publicDir: static.ROOT & "/public",
+			helpFile: static.ROOT & "/help/help.json",
 			startRoomId: "village:square",
 			respawnRoomId: "village:temple"
 		}
@@ -42,7 +43,8 @@ class {
 			world: loaded,
 			players: players,
 			startRoomId: arguments.settings.startRoomId,
-			respawnRoomId: arguments.settings.respawnRoomId
+			respawnRoomId: arguments.settings.respawnRoomId,
+			helpFile: arguments.settings.helpFile
 		} )
 
 		var app = boxExpress()

@@ -12,7 +12,9 @@ class extends="testbox.system.BaseSpec" {
 			it( "matches the first verb in table order that the word is a prefix of", function() {
 				var expected = [
 					"n": "north", "s": "south", "e": "east", "w": "west", "u": "up", "d": "down",
-					"l": "look", "LOOK": "look", "sa": "say", "sav": "save", "wh": "who", "no": "north"
+					"l": "look", "LOOK": "look", "sa": "say", "sav": "save", "wh": "who", "no": "north",
+					"g": "get", "go": "gossip", "h": "hit", "he": "help", "r": "remove", "re": "remove", "rep": "reply",
+					"t": "tell", "a": "alias", "u": "up", "un": "unalias", "c": "consider", "k": "kill", "sc": "score"
 				]
 				for ( var typed in expected ) {
 					var parsed = variables.parser.parse( typed )

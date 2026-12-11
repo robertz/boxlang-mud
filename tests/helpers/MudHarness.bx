@@ -52,6 +52,10 @@ class {
 		settle()
 	}
 
+	function leave( conn ) {
+		type( arguments.conn, "quit" )
+	}
+
 	function create( id, name, password = "secret1" ) {
 		var conn = connect( arguments.id )
 		type( conn, arguments.name )

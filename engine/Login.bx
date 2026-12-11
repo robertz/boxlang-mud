@@ -160,7 +160,8 @@ class {
 			id: row.id, name: row.name, roomId: row.roomId,
 			level: row.level, hp: row.hp, maxHp: row.maxHp, mp: row.mp, maxMp: row.maxMp,
 			xp: row.xp ?: 0,
-			items: row.items ?: []
+			items: row.items ?: [],
+			aliases: row.aliases ?: []
 		} )
 	}
 

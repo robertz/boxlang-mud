@@ -1,0 +1,294 @@
+class extends="testbox.system.BaseSpec" {
+
+	function says( conn, line ) {
+		arguments.conn.clear()
+		variables.h.type( arguments.conn, arguments.line )
+		return arguments.conn.texts()
+	}
+
+	function hush() {
+		variables.bob.clear()
+		variables.ann.clear()
+		variables.cy.clear()
+	}
+
+	function ticks( count ) {
+		for ( var i = 1; i <= arguments.count; i++ ) {
+			variables.h.mud.tick()
+		}
+	}
+
+	function run() {
+		describe( "player comfort", function() {
+
+			beforeEach( function() {
+				variables.h = new tests.helpers.MudHarness( options = { linkDeadTicks: 50 } )
+				variables.bob = variables.h.create( "b", "Bob" )
+				variables.ann = variables.h.create( "a", "Ann" )
+				variables.cy = variables.h.create( "c", "Cal" )
+				variables.bobSess = variables.h.sess( variables.bob )
+				hush()
+			} )
+
+			describe( "talking", function() {
+
+				it( "tells one player, wherever they are, and nobody else", function() {
+					variables.h.type( variables.ann, "n" )
+					hush()
+					expect( says( variables.bob, "tell ann hello  there" ) ).toBe( [ "You tell Ann, 'hello  there'" ] )
+					expect( variables.ann.texts() ).toBe( [ "Bob tells you, 'hello  there'" ] )
+					expect( variables.cy.texts() ).toBe( [] )
+					expect( says( variables.bob, "t AN hi" ) ).toBe( [ "You tell Ann, 'hi'" ] )
+				} )
+
+				it( "refuses a tell it cannot deliver", function() {
+					var refusals = [
+						"tell": "Tell whom what?", "tell ann": "Tell whom what?", "tell zed hi": "No-one by that name here.",
+						"tell bob hi": "Talking to yourself again?", "tell b hi": "Talking to yourself again?"
+					]
+					for ( var typed in refusals ) {
+						expect( says( variables.bob, typed ) ).withContext( typed ).toBe( [ refusals[ typed ] ] )
+					}
+					expect( variables.ann.texts() ).toBe( [] )
+				} )
+
+				it( "prefers the exact name, then somebody else, over the speaker", function() {
+					var bobby = variables.h.create( "o", "Bobby" )
+					expect( says( bobby, "tell bob hi" ) ).toBe( [ "You tell Bob, 'hi'" ] )
+					expect( says( bobby, "tell b hi" ) ).toBe( [ "You tell Bob, 'hi'" ] )
+					expect( says( variables.bob, "tell bobb hi" ) ).toBe( [ "You tell Bobby, 'hi'" ] )
+				} )
+
+				it( "replies to whoever last told you, and to the person rather than the name", function() {
+					expect( says( variables.ann, "reply hi" ) ).toBe( [ "You have no-one to reply to." ] )
+					variables.h.type( variables.bob, "tell ann hello" )
+					hush()
+					expect( says( variables.ann, "reply hi back" ) ).toBe( [ "You tell Bob, 'hi back'" ] )
+					expect( variables.bob.texts() ).toBe( [ "Ann tells you, 'hi back'" ] )
+					expect( says( variables.ann, "rep" ) ).toBe( [ "Reply what?" ] )
+					variables.h.type( variables.cy, "tell ann me too" )
+					expect( says( variables.ann, "reply you" ) ).toBe( [ "You tell Cal, 'you'" ] )
+					variables.h.leave( variables.cy )
+					expect( says( variables.ann, "reply still there?" ) ).toBe( [ "They are no longer here." ] )
+				} )
+
+				it( "gossips to everyone in the game", function() {
+					variables.h.type( variables.ann, "n" )
+					hush()
+					expect( says( variables.bob, "gossip anyone on?" ) ).toBe( [ "You gossip, 'anyone on?'" ] )
+					expect( variables.ann.texts() ).toBe( [ "Bob gossips, 'anyone on?'" ] )
+					expect( variables.cy.texts() ).toBe( [ "Bob gossips, 'anyone on?'" ] )
+					expect( says( variables.bob, "go" ) ).toBe( [ "Gossip what?" ] )
+				} )
+
+				it( "never passes control or direction-override characters on", function() {
+					var dirty = "he" & char( 8238 ) & "l" & char( 155 ) & "l" & char( 8203 ) & "o" & char( 27 ) & "[31m" & char( 8232 ) & char( 8297 ) & " caf" & char( 233 )
+					variables.h.type( variables.bob, "gossip " & dirty )
+					expect( variables.ann.texts() ).toBe( [ "Bob gossips, 'hello[31m caf" & char( 233 ) & "'" ] )
+				} )
+
+			} )
+
+			describe( "help", function() {
+
+				it( "lists every command", function() {
+					var listed = says( variables.bob, "help" )[ 1 ]
+					for ( var verb in engine.CommandParser::defaultVerbs() ) {
+						expect( listed ).withContext( verb.name ).toInclude( verb.name )
+					}
+				} )
+
+				it( "shows the entry a word names, by prefix, and says so when there is none", function() {
+					var entry = says( variables.bob, "help kill" )
+					expect( entry.len() ).toBe( 1 )
+					expect( entry[ 1 ] ).toInclude( "kill <target>" )
+					expect( says( variables.bob, "he KI" ) ).toBe( entry )
+					expect( says( variables.bob, "help hit" ) ).toBe( entry )
+					expect( says( variables.bob, "help xyzzy" ) ).toBe( [ "No help on that word." ] )
+				} )
+
+				it( "has an entry of its own for every command, with something in it", function() {
+					for ( var verb in engine.CommandParser::defaultVerbs() ) {
+						var entry = says( variables.bob, "help " & verb.name )[ 1 ]
+						expect( entry ).withContext( verb.name ).toInclude( verb.name )
+						expect( len( entry ) ).withContext( verb.name ).toBeGT( 30 )
+					}
+				} )
+
+				it( "refuses a help file that leaves a command out", function() {
+					var thrown = ""
+					try {
+						new engine.Help().load( expandPath( "/tests/fixtures/help/short.json" ), [ { name: "look" }, { name: "dance" } ] )
+					} catch ( "Mud.BadHelp" e ) {
+						thrown = e.message
+					}
+					expect( thrown ).toInclude( "dance" )
+					expect( () => new engine.Help().load( expandPath( "/tests/fixtures/help/missing.json" ), [] ) ).toThrow( "Mud.BadHelp" )
+				} )
+
+			} )
+
+			describe( "aliases", function() {
+
+				it( "sets, lists and removes them", function() {
+					expect( says( variables.bob, "alias" ) ).toBe( [ "You have no aliases." ] )
+					expect( says( variables.bob, "alias KR kill  rat" ) ).toBe( [ "Alias 'kr' set." ] )
+					expect( says( variables.bob, "a gs gossip" ) ).toBe( [ "Alias 'gs' set." ] )
+					expect( says( variables.bob, "alias" ) ).toBe( [ "Your aliases:" & char( 10 ) & "  kr = kill  rat" & char( 10 ) & "  gs = gossip" ] )
+					expect( says( variables.bob, "unalias kr" ) ).toBe( [ "Alias 'kr' removed." ] )
+					expect( says( variables.bob, "unalias kr" ) ).toBe( [ "No such alias." ] )
+					expect( says( variables.bob, "unalias" ) ).toBe( [ "Unalias what?" ] )
+					expect( says( variables.bob, "alias gs" ) ).toBe( [ "Alias 'gs' to what?" ] )
+				} )
+
+				it( "replaces the first word typed and keeps the rest of the line", function() {
+					variables.h.type( variables.bob, "alias gs gossip well," )
+					expect( says( variables.bob, "GS hello all" ) ).toBe( [ "You gossip, 'well, hello all'" ] )
+					expect( says( variables.bob, "gsx hello" ) ).toBe( [ "Huh?" ] )
+				} )
+
+				it( "does not expand what an alias expands to", function() {
+					variables.h.type( variables.bob, "alias one two" )
+					variables.h.type( variables.bob, "alias two look" )
+					expect( says( variables.bob, "one" ) ).toBe( [ "Huh?" ] )
+				} )
+
+				it( "wins over a command of the same name, but never over alias and unalias", function() {
+					variables.h.type( variables.bob, "alias k gossip" )
+					expect( says( variables.bob, "k hi" ) ).toBe( [ "You gossip, 'hi'" ] )
+					expect( says( variables.bob, "alias alias look" ) ).toBe( [ "You can't alias that." ] )
+					expect( says( variables.bob, "alias unalias look" ) ).toBe( [ "You can't alias that." ] )
+					variables.h.type( variables.bob, "alias una look" )
+					expect( says( variables.bob, "unalias k" ) ).toBe( [ "Alias 'k' removed." ] )
+				} )
+
+				it( "keeps names and text within limits, and stops at 20", function() {
+					expect( says( variables.bob, "alias kill-rat kill rat" ) ).toBe( [ "An alias name is 1 to 12 letters or digits." ] )
+					expect( says( variables.bob, "alias abcdefghijklm look" ) ).toBe( [ "An alias name is 1 to 12 letters or digits." ] )
+					expect( says( variables.bob, "alias abcdefghijkl look" ) ).toBe( [ "Alias 'abcdefghijkl' set." ] )
+					expect( says( variables.bob, "alias long " & repeatString( "x", 81 ) ) ).toBe( [ "Alias text is at most 80 characters." ] )
+					expect( says( variables.bob, "alias long " & repeatString( "x", 80 ) ) ).toBe( [ "Alias 'long' set." ] )
+					for ( var i = 3; i <= 20; i++ ) {
+						variables.h.type( variables.bob, "alias n#i# look" )
+					}
+					expect( says( variables.bob, "alias n21 look" ) ).toBe( [ "You can have no more than 20 aliases." ] )
+					expect( says( variables.bob, "alias n20 score" ) ).withContext( "changing one at the limit" ).toBe( [ "Alias 'n20' set." ] )
+				} )
+
+				it( "saves them with the character", function() {
+					variables.h.type( variables.bob, "alias kr kill rat" )
+					variables.h.type( variables.bob, "alias gs gossip" )
+					variables.h.leave( variables.bob )
+					expect( variables.h.store.rows.bob.aliases ).toBe( [ { name: "kr", text: "kill rat" }, { name: "gs", text: "gossip" } ] )
+					var back = variables.h.login( "b2", "Bob" )
+					expect( says( back, "alias" ) ).toBe( [ "Your aliases:" & char( 10 ) & "  kr = kill rat" & char( 10 ) & "  gs = gossip" ] )
+					expect( says( back, "gs hi" ) ).toBe( [ "You gossip, 'hi'" ] )
+				} )
+
+			} )
+
+			describe( "losing the link", function() {
+
+				it( "leaves the character in the room, and says so", function() {
+					var savesBefore = variables.h.store.saves
+					variables.h.drop( variables.bob )
+					expect( variables.ann.texts() ).toBe( [ "Bob has lost their link." ] )
+					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Bob", "Ann", "Cal" ] )
+					expect( variables.h.store.saves ).withContext( "saved when the link goes" ).toBe( savesBefore + 1 )
+					expect( says( variables.ann, "look" )[ 1 ] ).toInclude( "Bob is here, staring into space." )
+					expect( says( variables.ann, "who" )[ 1 ] ).toInclude( "[ 1] Bob (link-dead)" & char( 10 ) & "[ 1] Ann" & char( 10 ) )
+					expect( says( variables.ann, "tell bob you there?" ) ).toBe( [ "Bob has lost their link." ] )
+				} )
+
+				it( "sends nothing more down the dead connection", function() {
+					variables.h.drop( variables.bob )
+					var sentBefore = variables.bob.sent.len()
+					variables.h.type( variables.ann, "say hello?" )
+					variables.h.type( variables.ann, "gossip hello?" )
+					variables.h.mud.enqueue( { type: "input", connectionId: "b", frame: '[{"t":"cmd","d":"gossip boo"}]' } )
+					variables.h.drop( variables.bob )
+					expect( variables.bob.sent.len() ).toBe( sentBefore )
+					expect( variables.bob.closed ).toBeFalse()
+					expect( variables.ann.texts().filter( ( text ) => text.find( "Bob" ) ) ).toBe( [ "Bob has lost their link." ] )
+				} )
+
+				it( "hands the character to whoever logs in as it", function() {
+					variables.h.type( variables.bob, "alias gs gossip" )
+					variables.h.drop( variables.bob )
+					hush()
+					var back = variables.h.login( "b2", "Bob" )
+					expect( back.texts() ).toInclude( "Reconnecting." )
+					expect( variables.ann.texts() ).toBe( [ "Bob has reconnected." ] )
+					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Bob", "Ann", "Cal" ] )
+					expect( variables.h.mud.sessions().len() ).toBe( 3 )
+					expect( variables.h.sess( back ).linkDead ).toBeFalse()
+					expect( says( back, "gs back" ) ).toBe( [ "You gossip, 'back'" ] )
+					expect( says( variables.ann, "who" )[ 1 ] ).notToInclude( "link-dead" )
+					ticks( 80 )
+					expect( variables.h.names( "town:plaza" ) ).withContext( "no longer on the clock" ).toBe( [ "Bob", "Ann", "Cal" ] )
+				} )
+
+				it( "saves the character and takes it out of the game when the grace runs out", function() {
+					variables.h.drop( variables.bob )
+					variables.bobSess.character.hp = 7
+					ticks( 30 )
+					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Bob", "Ann", "Cal" ] )
+					hush()
+					ticks( 40 )
+					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Ann", "Cal" ] )
+					expect( variables.ann.texts() ).toBe( [ "Bob has left the game." ] )
+					expect( variables.h.store.rows.bob.hp ).toBe( 7 )
+					expect( variables.h.mud.sessions().len() ).toBe( 2 )
+					expect( variables.bob.closed ).withContext( "the connection was already gone" ).toBeFalse()
+				} )
+
+				it( "is no way out of a fight", function() {
+					variables.h.type( variables.bob, "n" )
+					var rat = variables.h.mobsIn( "town:hall" )[ 1 ]
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+					variables.h.drop( variables.bob )
+					ticks( 80 )
+					expect( variables.h.names( "town:hall" ) ).toBe( [ "Bob" ] )
+					expect( engine.Combat::same( rat.fighting, variables.bobSess ) ).toBeTrue()
+					variables.h.rolls.push( 2, 20, 3 )
+					variables.h.combat.round()
+					expect( variables.bobSess.character.hp ).withContext( "the rat still bites" ).toBe( 17 )
+					rat.hp = 1
+					variables.h.rolls.push( 20, 4 )
+					variables.h.combat.round()
+					expect( variables.h.mobsIn( "town:hall" ).filter( ( mob ) => mob.id == rat.id ) ).withContext( "and the character still swings" ).toBe( [] )
+					ticks( 20 )
+					expect( variables.h.names( "town:hall" ) ).withContext( "gone once the fight is over" ).toBe( [] )
+				} )
+
+				it( "is where a flooding player ends up, not out of the game", function() {
+					for ( var i = 1; i <= 51; i++ ) {
+						variables.h.mud.enqueue( { type: "input", connectionId: "b", frame: "[]" } )
+					}
+					variables.h.mud.tick()
+					expect( variables.bob.closed ).toBeTrue()
+					expect( variables.bobSess.linkDead ).toBeTrue()
+					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Bob", "Ann", "Cal" ] )
+					variables.h.drop( variables.bob )
+					ticks( 30 )
+					expect( variables.h.names( "town:plaza" ) ).withContext( "the close that follows does not restart the clock" ).toBe( [ "Bob", "Ann", "Cal" ] )
+					ticks( 30 )
+					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Ann", "Cal" ] )
+				} )
+
+				it( "is saved with everyone else at shutdown", function() {
+					variables.h.drop( variables.bob )
+					variables.bobSess.character.hp = 6
+					variables.h.mud.stop()
+					expect( variables.h.store.rows.bob.hp ).toBe( 6 )
+					expect( variables.bob.closed ).toBeFalse()
+					expect( variables.ann.texts().last() ).toBe( "The world is shutting down. Your character has been saved." )
+				} )
+
+			} )
+
+		} )
+	}
+
+}

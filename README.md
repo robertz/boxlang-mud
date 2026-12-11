@@ -64,7 +64,12 @@ anything but local play; the client switches to `wss:` on its own.
 | `north` `east` `south` `west` `up` `down` | Move. `n`, `e`, `s`, `w`, `u`, `d` work too. |
 | `look` | Look at the room. |
 | `say <text>` or `'<text>` | Talk to the room. |
+| `tell <player> <text>` (`t`) | Talk to one player, wherever they are. |
+| `reply <text>` (`rep`) | Answer whoever last told you something. |
+| `gossip <text>` (`go`) | Talk to everyone in the game. |
 | `who` | See who is online. |
+| `help`, `help <word>` | List the commands, or read about one. |
+| `alias <name> <text>`, `alias`, `unalias <name>` | Your own short words for things you type often, saved with your character. |
 | `save` | Save your character. |
 | `kill <target>` or `hit <target>` | Attack a monster in the room, by any word of its name. |
 | `consider <target>` (`con`) | Judge a monster against your level before you fight it. |
@@ -97,6 +102,10 @@ and monsters return a few minutes after they are killed.
 Commands can be shortened to any prefix; the first match in the verb table
 wins, so `l` is `look` and `sa` is `say`.
 
+If your connection drops, your character stands where it was for a
+minute, or until the fight it is in is over, and can still be hurt. Log
+in again and you are back in it.
+
 ## Tests
 
 ```bash
@@ -114,7 +123,7 @@ they create.
   command per player, runs timed pulses, then sends each player's output
   as one frame. Nothing else touches the world, so there are no locks.
 - **The database is not live state.** Players are read at login and
-  written, with what they carry, from snapshots (on `save`, quit, disconnect, a five-minute
+  written, with what they carry, from snapshots (on `save`, quit, a lost connection, a five-minute
   autosave and shutdown), on a separate thread that reports back through
   the same queue.
 - **The world is files.** Each directory under `areas/` has an `area.json`
