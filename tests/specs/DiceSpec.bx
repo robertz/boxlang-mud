@@ -1,0 +1,55 @@
+class extends="testbox.system.BaseSpec" {
+
+	function run() {
+		describe( "Dice", function() {
+
+			it( "parses dice strings", function() {
+				expect( engine.Dice::parse( "1d4" ) ).toBe( { count: 1, sides: 4, bonus: 0 } )
+				expect( engine.Dice::parse( "2d6+1" ) ).toBe( { count: 2, sides: 6, bonus: 1 } )
+				expect( engine.Dice::parse( " 3D8-2 " ) ).toBe( { count: 3, sides: 8, bonus: -2 } )
+			} )
+
+			it( "refuses a string that is not dice", function() {
+				for ( var bad in [ "", "d6", "1d", "0d6", "1d0", "two", "1d4+", "1d4 + 1 + 1", "101d6", "1d1001" ] ) {
+					expect( () => engine.Dice::parse( bad ) ).withContext( bad ).toThrow( "Mud.BadDice" )
+				}
+			} )
+
+			it( "rolls each die through its random source and adds the bonus", function() {
+				var asked = []
+				var scripted = [ 3, 5 ]
+				var dice = new engine.Dice( ( sides ) => {
+					asked.append( sides )
+					var value = scripted[ 1 ]
+					scripted.deleteAt( 1 )
+					return value
+				} )
+				expect( dice.roll( "2d6+1" ) ).toBe( 9 )
+				expect( asked ).toBe( [ 6, 6 ] )
+			} )
+
+			it( "decides a percent chance with a d100", function() {
+				var rolls = new tests.helpers.ScriptedRolls().push( 75, 76 )
+				var dice = new engine.Dice( ( sides ) => rolls.next( sides ) )
+				expect( dice.chance( 75 ) ).toBeTrue()
+				expect( dice.chance( 75 ) ).toBeFalse()
+			} )
+
+			it( "picks from a list", function() {
+				var rolls = new tests.helpers.ScriptedRolls().push( 2 )
+				var dice = new engine.Dice( ( sides ) => rolls.next( sides ) )
+				expect( dice.pick( [ "a", "b", "c" ] ) ).toBe( "b" )
+			} )
+
+			it( "stays in range with its own randomness", function() {
+				var dice = new engine.Dice()
+				for ( var i = 1; i <= 200; i++ ) {
+					var value = dice.d( 6 )
+					expect( value >= 1 && value <= 6 ).toBeTrue()
+				}
+			} )
+
+		} )
+	}
+
+}

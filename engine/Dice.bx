@@ -1,0 +1,56 @@
+/**
+ * Every random number in the game comes through here, so specs can hand
+ * in a random source that returns what they script.
+ */
+class {
+
+	function init( random = "" ) {
+		if ( isSimpleValue( arguments.random ) ) {
+			variables.random = ( sides ) => createObject( "java", "java.util.concurrent.ThreadLocalRandom" ).current().nextInt( javacast( "int", 1 ), javacast( "int", sides + 1 ) )
+		} else {
+			variables.random = arguments.random
+		}
+		return this
+	}
+
+	static function parse( spec ) {
+		var matcher = createObject( "java", "java.util.regex.Pattern" )
+			.compile( "^\s*(\d{1,3})[dD](\d{1,4})([+-]\d{1,4})?\s*$" )
+			.matcher( toString( arguments.spec ) )
+		if ( !matcher.matches() ) {
+			throw( type = "Mud.BadDice", message = "Not a dice string: #arguments.spec#" )
+		}
+		var bonus = matcher.group( javacast( "int", 3 ) )
+		var parsed = {
+			count: val( matcher.group( javacast( "int", 1 ) ) ),
+			sides: val( matcher.group( javacast( "int", 2 ) ) ),
+			bonus: isNull( bonus ) ? 0 : val( replace( bonus, "+", "" ) )
+		}
+		if ( parsed.count < 1 || parsed.count > 100 || parsed.sides < 1 || parsed.sides > 1000 ) {
+			throw( type = "Mud.BadDice", message = "Dice out of range: #arguments.spec#" )
+		}
+		return parsed
+	}
+
+	function d( sides ) {
+		return variables.random( arguments.sides )
+	}
+
+	function roll( spec ) {
+		var parsed = Dice::parse( arguments.spec )
+		var total = parsed.bonus
+		for ( var i = 1; i <= parsed.count; i++ ) {
+			total += d( parsed.sides )
+		}
+		return total
+	}
+
+	function chance( percent ) {
+		return d( 100 ) <= arguments.percent
+	}
+
+	function pick( list ) {
+		return arguments.list[ d( arguments.list.len() ) ]
+	}
+
+}

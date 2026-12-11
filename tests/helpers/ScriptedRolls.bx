@@ -1,0 +1,28 @@
+/**
+ * A random source for Dice that hands back the numbers a spec queued,
+ * and a middling 10 (or the die's top face, if smaller) when none are left.
+ */
+class {
+
+	function init() {
+		this.queue = []
+		return this
+	}
+
+	function next( sides ) {
+		if ( this.queue.len() ) {
+			var value = this.queue[ 1 ]
+			this.queue.deleteAt( 1 )
+			return value
+		}
+		return min( 10, arguments.sides )
+	}
+
+	function push() {
+		for ( var key in arguments ) {
+			this.queue.append( arguments[ key ] )
+		}
+		return this
+	}
+
+}
