@@ -52,5 +52,33 @@
 			"description": "Two heavy timber doors stand in a palisade of sharpened logs, barred from the inside with a beam as thick as your leg. Through the gaps you can see a road winding off into dark hills. Whatever is out there, the gate is shut for now. The lane leads back north.",
 			"exits": { "north": "lane" }
 		}
+	],
+	"mobs": [
+		{
+			"id": "rat",
+			"name": "a large rat",
+			"keywords": [ "rat", "large" ],
+			"long": "A large rat noses through the straw.",
+			"level": 1, "hp": 8, "ac": 8, "damage": "1d3", "aggressive": false
+		},
+		{
+			"id": "dog",
+			"name": "a mangy stray dog",
+			"keywords": [ "dog", "stray", "mangy" ],
+			"long": "A mangy stray dog watches you from the shadows, ribs showing.",
+			"level": 1, "hp": 12, "ac": 9, "damage": "1d4", "aggressive": false
+		},
+		{
+			"id": "spider",
+			"name": "a fat grey spider",
+			"keywords": [ "spider", "fat", "grey" ],
+			"long": "A fat grey spider hangs in the rafters, legs twitching.",
+			"level": 1, "hp": 5, "ac": 9, "damage": "1d2", "aggressive": true
+		}
+	],
+	"resets": [
+		{ "mob": "rat", "room": "stable", "max": 2 },
+		{ "mob": "dog", "room": "lane", "max": 1 },
+		{ "mob": "spider", "room": "loft", "max": 1 }
 	]
 }

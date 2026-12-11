@@ -5,8 +5,8 @@ on [BoxExpress](https://github.com/robertz/boxlang-express). You play it in a
 browser: a terminal-style page talks to the server over a websocket.
 
 This is the MVP. You can create a character, walk around a small village,
-talk to other players, quit, and come back where you left off. There is no
-combat yet.
+talk to other players, fight the local vermin, quit, and come back where
+you left off.
 
 ## Requirements
 
@@ -66,7 +66,15 @@ anything but local play; the client switches to `wss:` on its own.
 | `say <text>` or `'<text>` | Talk to the room. |
 | `who` | See who is online. |
 | `save` | Save your character. |
-| `quit` | Leave. Must be typed in full. |
+| `kill <target>` or `hit <target>` | Attack a monster in the room, by any word of its name. |
+| `flee` | Run from a fight through a random exit. It works three times in four. |
+| `quit` | Leave. Must be typed in full. Not while fighting. |
+
+Fights follow DikuMUD rules: each side rolls a d20 against the other's
+armour class every two seconds, and damage is dice (`1d4` bare-handed).
+You cannot walk out of a fight, only `flee`. Dying sends you to the
+temple with 1 hp; hp and mp come back slowly when you are not fighting,
+and monsters return a few minutes after they are killed.
 
 Commands can be shortened to any prefix; the first match in the verb table
 wins, so `l` is `look` and `sa` is `say`.
@@ -92,7 +100,8 @@ they create.
   autosave and shutdown), on a separate thread that reports back through
   the same queue.
 - **The world is files.** Each directory under `areas/` has an `area.json`
-  listing its rooms. A room can name a BoxLang class in the same directory
+  listing its rooms, its monsters (`mobs`) and where they appear
+  (`resets`). A room can name a BoxLang class in the same directory
   that extends `engine.Room` and overrides `onEnter`, `onLeave` or
   `onTick`; see `areas/village/Fountain.bx`.
 - **The engine does not know about websockets.** It talks to anything with
@@ -101,7 +110,7 @@ they create.
 ```
 server.bxs      boot
 services/       settings, database, migrations, player store, passwords
-engine/         game loop, sessions, login, commands, world, protocol
+engine/         game loop, sessions, login, commands, combat, world, protocol
 areas/          area data and room classes
 public/         the web client
 migrations/     numbered SQL files
@@ -136,5 +145,5 @@ data later. A frame may be at most 4096 bytes.
 
 ## Not built yet
 
-Combat, monsters, items, a telnet listener, hot reload of areas, and
-building tools.
+Items and equipment, experience and levels, spells, a telnet listener,
+hot reload of areas, and building tools.

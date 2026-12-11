@@ -69,6 +69,14 @@ class extends="testbox.system.BaseSpec" {
 	function run() {
 		describe( "the server", function() {
 
+			it( "sends the dead to the temple", function() {
+				expect( variables.svc.game.getRespawnRoomId() ).toBe( "village:temple" )
+			} )
+
+			it( "refuses to start with a respawn room that does not exist", function() {
+				expect( () => Bootstrap::build( Bootstrap::loadSettings( { datasource: TestSupport::datasource(), respawnRoomId: "village:crypt" } ) ) ).toThrow( "Mud.BadArea" )
+			} )
+
 			it( "serves the client page", function() {
 				var result = new tests.helpers.HttpClient().get( "http://localhost:#variables.port#/" )
 				expect( result.statusCode ).toBe( 200 )

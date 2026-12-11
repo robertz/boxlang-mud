@@ -110,6 +110,17 @@ class extends="testbox.system.BaseSpec" {
 				expect( heard ).toBe( [ "The fountain murmurs quietly." ] )
 			} )
 
+			it( "has monsters to fight, and none that attack first where new players stand", function() {
+				expect( variables.world.mobs().len() ).toBeGTE( 3 )
+				for ( var safe in [ "village:square", "village:inn", "village:temple" ] ) {
+					expect( variables.world.getRoom( safe ).mobs.filter( ( mob ) => mob.aggressive ) ).withContext( safe ).toBe( [] )
+				}
+				for ( var mob in variables.world.mobs() ) {
+					expect( mob.level ).withContext( mob.name ).toBe( 1 )
+					expect( mob.hp ).withContext( mob.name ).toBeLTE( 12 )
+				}
+			} )
+
 			it( "has a way up and a way down, and every exit has a way back", function() {
 				var opposite = { north: "south", south: "north", east: "west", west: "east", up: "down", down: "up" }
 				var directions = {}

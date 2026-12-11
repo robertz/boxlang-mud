@@ -16,7 +16,8 @@ class {
 			areasDir: static.ROOT & "/areas",
 			migrationsDir: static.ROOT & "/migrations",
 			publicDir: static.ROOT & "/public",
-			startRoomId: "village:square"
+			startRoomId: "village:square",
+			respawnRoomId: "village:temple"
 		}
 		settings.append( arguments.overrides )
 		return settings
@@ -28,10 +29,17 @@ class {
 		var players = new PlayerStore( db )
 
 		var loaded = new engine.World().load( arguments.settings.areasDir )
-		if ( !loaded.hasRoom( arguments.settings.startRoomId ) ) {
-			throw( type = "Mud.BadArea", message = "The start room #arguments.settings.startRoomId# does not exist" )
+		for ( var setting in [ "startRoomId", "respawnRoomId" ] ) {
+			if ( !loaded.hasRoom( arguments.settings[ setting ] ) ) {
+				throw( type = "Mud.BadArea", message = "The #setting# #arguments.settings[ setting ]# does not exist" )
+			}
 		}
-		var game = new engine.Game( { world: loaded, players: players, startRoomId: arguments.settings.startRoomId } )
+		var game = new engine.Game( {
+			world: loaded,
+			players: players,
+			startRoomId: arguments.settings.startRoomId,
+			respawnRoomId: arguments.settings.respawnRoomId
+		} )
 
 		var app = boxExpress()
 		app.set( "env", arguments.settings.env )
