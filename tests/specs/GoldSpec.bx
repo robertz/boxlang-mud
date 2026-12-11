@@ -20,6 +20,7 @@ class extends="testbox.system.BaseSpec" {
 				id: "smith", name: "the smith", keywords: [ "smith" ], long: "The smith works the bellows here.",
 				level: 10, hp: 100, ac: 0, damage: "1d8", shop: { sells: [ "cap", "stone" ] }
 			} )
+			area.resets = area.resets.filter( ( reset ) => !( [ "cap", "stone" ].find( reset.item ?: "" ) ) )
 			area.resets.append( { mob: "smith", room: "plaza", max: 1 } )
 			if ( !isSimpleValue( extra ) ) {
 				extra( area )
@@ -221,8 +222,8 @@ class extends="testbox.system.BaseSpec" {
 
 					give( "town:stone" )
 					expect( says( "sell stone" ) ).toBe( [ "You sell a smooth stone for 2 gold coins." ] )
-					var cheap = give( "town:stone" )
-					cheap.value = 1
+					give( "town:stone" )
+					variables.h.mud.getWorld().itemTemplate( "town:stone" ).value = 1
 					expect( says( "sell stone" ) ).toBe( [ "You sell a smooth stone for 1 gold coin." ] )
 					expect( variables.c.gold ).toBe( 8 )
 				} )
@@ -235,6 +236,48 @@ class extends="testbox.system.BaseSpec" {
 					expect( says( "sell dagger" ) ).toBe( [ "The smith has no use for that." ] )
 					expect( says( "value dagger" ) ).toBe( [ "The smith has no use for that." ] )
 					expect( variables.c.inventory.len() ).toBe( 1 )
+				} )
+
+				it( "pays what the item is worth now, not when it was picked up", function() {
+					var cap = give( "town:cap" )
+					variables.h.mud.getWorld().itemTemplate( "town:cap" ).value = 2
+					expect( says( "sell cap" ) ).toBe( [ "You sell a leather cap for 1 gold coin." ] )
+					var stone = give( "town:stone" )
+					variables.h.mud.getWorld().itemTemplate( "town:stone" ).value = 0
+					expect( says( "sell stone" ) ).toBe( [ "The smith has no use for that." ] )
+				} )
+
+				it( "passes over a worthless thing to one of the same name it would buy", function() {
+					give( "town:dagger" )
+					var good = give( "town:cap" )
+					good.keywords = [ "dagger" ]
+					expect( says( "sell dagger" ) ).toBe( [ "You sell a leather cap for 5 gold coins." ] )
+					expect( variables.c.inventory.map( ( item ) => item.templateId ) ).toBe( [ "town:dagger" ] )
+				} )
+
+				it( "is closed to someone in a fight", function() {
+					variables.c.gold = 50
+					give( "town:cap" )
+					variables.bobSess.fighting = variables.h.mobsIn( "town:hall" )[ 1 ]
+					for ( var typed in [ "list", "buy cap", "sell cap", "value cap" ] ) {
+						expect( says( typed ) ).withContext( typed ).toBe( [ "No way!  You are fighting for your life!" ] )
+					}
+					expect( [ variables.c.gold, variables.c.inventory.len() ] ).toBe( [ 50, 1 ] )
+				} )
+
+				it( "never lets gold run past what can be saved", function() {
+					variables.c.gold = 999999998
+					give( "town:cap" )
+					expect( says( "sell cap" ) ).toBe( [ "You sell a leather cap for 5 gold coins." ] )
+					expect( variables.c.gold ).toBe( 1000000000 )
+					expect( variables.c.inventory ).toBeEmpty()
+				} )
+
+				it( "shows an admin a monster's gold and shop", function() {
+					variables.c.isAdmin = true
+					expect( says( "stat smith" )[ 1 ] ).toInclude( "shop town:cap, town:stone" )
+					variables.h.type( variables.bob, "n" )
+					expect( says( "stat rat" )[ 1 ] ).toInclude( "gold 1d6" )
 				} )
 
 				it( "does not buy what is being worn", function() {
@@ -294,12 +337,23 @@ class extends="testbox.system.BaseSpec" {
 						"town:anvil": ( area ) => { smith( area ).shop.sells = [ "anvil" ] },
 						"sells": ( area ) => { smith( area ).shop = { sells: "cap" } },
 						"nothing": ( area ) => { smith( area ).shop = { sells: [] } },
-						"aggressive": ( area ) => { smith( area ).aggressive = true }
+						"aggressive": ( area ) => { smith( area ).aggressive = true },
+						"shop": ( area ) => { smith( area ).shop = javacast( "null", "" ) },
+						"gold, none": ( area ) => { area.mobs[ 1 ].gold = javacast( "null", "" ) },
+						"value, none": ( area ) => { area.items[ 2 ].value = javacast( "null", "" ) },
+						"twice": ( area ) => { smith( area ).shop.sells = [ "cap", "cap" ] },
+						"town:stone": ( area ) => { area.items[ 3 ].value = 1 },
+						"reappears": ( area ) => { area.resets.append( { item: "cap", room: "tower", max: 1 } ) },
+						"one shopkeeper": ( area ) => { area.resets[ area.resets.len() ].max = 2 },
+						"town:plaza": ( area ) => {
+							area.mobs.append( { id: "baker", name: "the baker", keywords: [ "baker" ], long: "The baker is here.", level: 5, hp: 50, ac: 5, damage: "1d4", shop: { sells: [ "stone" ] } } )
+							area.resets.append( { mob: "baker", room: "plaza", max: 1 } )
+						}
 					]
 					for ( var name in cases ) {
 						var message = refusal( cases[ name ] )
 						expect( message ).withContext( name ).toInclude( "town:" )
-						expect( message ).withContext( name ).toInclude( name.listFirst( " " ) )
+						expect( message ).withContext( name ).toInclude( name.listFirst( " ," ) )
 					}
 				} )
 
@@ -314,6 +368,18 @@ class extends="testbox.system.BaseSpec" {
 					}
 					for ( var id in [ "village:dagger", "village:boots", "village:lid" ] ) {
 						expect( world.itemTemplate( id ).value ).withContext( id & " reappears on the floor" ).toBe( 0 )
+					}
+					for ( var id in smith[ 1 ].shop.sells ) {
+						expect( id ).withContext( "the smith sells only his own goods, so a drop's worth is not tied to a shop price" ).toInclude( "village:" )
+					}
+					var drops = {}
+					for ( var mob in world.mobs() ) {
+						for ( var entry in mob.loot ) {
+							drops[ entry.item ] = true
+						}
+					}
+					for ( var id in smith[ 1 ].shop.sells ) {
+						expect( drops.keyExists( id ) ).withContext( id & " is sold, so is not also dropped" ).toBeFalse()
 					}
 				} )
 

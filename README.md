@@ -104,7 +104,7 @@ client is usually given a whole network to pick addresses from.
 | `flee` | Run from a fight. It works three times in four, and avoids rooms with aggressive monsters when it can. |
 | `get <item>`, `get all` | Pick something up. `get <item> corpse` and `get all corpse` loot a corpse. |
 | `drop <item>`, `drop all` | Put something down. |
-| `inventory` (`i`) | What you are carrying, up to 20 things. |
+| `inventory` (`i`) | What you are carrying, up to 20 things, and your gold. |
 | `equipment` (`eq`) | What you are wearing and wielding. |
 | `wield <item>` | Fight with a weapon you are carrying. |
 | `wear <item>` | Put on a piece of armour. |
@@ -167,10 +167,15 @@ the running world is left as it was. When it succeeds, monsters and
 the ground are reset, fights end, and players stay where they stand, or
 move to the start room if theirs is gone. What they carry is untouched.
 
-In an area file an item may have a `value` in gold; without one no shop
-will buy it. A monster may carry `"gold": "2d6"`, and one with
-`"shop": { "sells": [ "cap", "greywood:jerkin" ] }` keeps a shop and
-cannot be attacked.
+In an area file an item may have a `value` in gold, a whole number;
+without one no shop will buy it. An item with a value cannot also
+reappear on the floor through a reset, since that would be gold for
+nothing. A monster may carry `"gold": "2d6"`. One with
+`"shop": { "sells": [ "cap", "greywood:jerkin" ] }` keeps a shop: it
+cannot be attacked or be aggressive, a room holds only one, and
+everything it sells needs a value of 2 or more. It pays half an item's
+value for anything a player brings, so price what monsters drop with
+that in mind.
 
 `reload` reads `area.json` and `help.json` again, and builds every room
 afresh. With BoxLang's default settings (`trustedCache` off) that also

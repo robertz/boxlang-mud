@@ -8,6 +8,8 @@ class {
 	static {
 		NL = char( 10 )
 		NO_SHOP = "There is no shop here."
+		NO_WAY = "No way!  You are fighting for your life!"
+		MOST_GOLD = 1000000000
 	}
 
 	function init( game, dice ) {
@@ -24,8 +26,18 @@ class {
 		return arguments.character.gold ? "You have #Shops::coins( arguments.character.gold )#." : "You have no gold."
 	}
 
-	static function offer( item ) {
-		return javacast( "int", max( 1, int( arguments.item.value / 2 ) ) )
+	static function more( gold, amount ) {
+		return javacast( "int", min( static.MOST_GOLD, arguments.gold + arguments.amount ) )
+	}
+
+	/**
+	 * What a shop pays: half what the thing is worth today, which a
+	 * reload may have changed since it was picked up. Nothing for a
+	 * thing that is worth nothing.
+	 */
+	function offer( item ) {
+		var worth = variables.game.getWorld().itemValue( arguments.item.templateId )
+		return worth < 1 ? 0 : javacast( "int", max( 1, int( worth / 2 ) ) )
 	}
 
 	/**
@@ -40,7 +52,7 @@ class {
 			return
 		}
 		for ( var sess in arguments.killers ) {
-			sess.character.gold = javacast( "int", sess.character.gold + share )
+			sess.character.gold = Shops::more( sess.character.gold, share )
 			sess.send( "You find #Shops::coins( share )#." )
 		}
 	}
@@ -50,6 +62,10 @@ class {
 	 * and returns null.
 	 */
 	function keeperFor( sess ) {
+		if ( !isSimpleValue( arguments.sess.fighting ) ) {
+			arguments.sess.send( static.NO_WAY )
+			return javacast( "null", "" )
+		}
 		var room = variables.game.getWorld().getRoom( arguments.sess.character.roomId )
 		for ( var mob in room.mobs ) {
 			if ( !isSimpleValue( mob.shop ) ) {
@@ -124,17 +140,19 @@ class {
 			sess.send( arguments.askWhat )
 			return javacast( "null", "" )
 		}
-		var at = Items::indexOf( sess.character.inventory, words[ 1 ] )
-		if ( !at ) {
+		var carried = sess.character.inventory
+		if ( !Items::indexOf( carried, words[ 1 ] ) ) {
 			sess.send( "You don't have that." )
 			return javacast( "null", "" )
 		}
-		var item = sess.character.inventory[ at ]
-		if ( item.value < 1 ) {
+		var shops = this
+		var sellable = carried.filter( ( item ) => shops.offer( item ) > 0 )
+		var at = Items::indexOf( sellable, words[ 1 ] )
+		if ( !at ) {
 			sess.send( "#Combat::cap( arguments.keeper.name )# has no use for that." )
 			return javacast( "null", "" )
 		}
-		return item
+		return sellable[ at ]
 	}
 
 	function sell( sess, args ) {
@@ -148,9 +166,9 @@ class {
 			return
 		}
 		var c = sess.character
-		var price = Shops::offer( item )
+		var price = offer( item )
 		c.inventory = variables.game.getItems().without( c.inventory, item )
-		c.gold = javacast( "int", c.gold + price )
+		c.gold = Shops::more( c.gold, price )
 		sess.send( "You sell #item.name# for #Shops::coins( price )#." )
 		variables.game.tellRoom( variables.game.getWorld().getRoom( c.roomId ), "#c.name# sells #item.name#.", sess )
 	}
@@ -162,7 +180,7 @@ class {
 		}
 		var item = wanted( arguments.sess, keeper, arguments.args, "Value what?" )
 		if ( !isNull( item ) ) {
-			arguments.sess.send( "#Combat::cap( keeper.name )# would give you #Shops::coins( Shops::offer( item ) )# for #item.name#." )
+			arguments.sess.send( "#Combat::cap( keeper.name )# would give you #Shops::coins( offer( item ) )# for #item.name#." )
 		}
 	}
 

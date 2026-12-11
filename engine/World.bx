@@ -38,12 +38,23 @@ class {
 				}
 			}
 		}
+		var keepers = {}
 		for ( var reset in variables.resets ) {
 			if ( !variables.mobTemplates.keyExists( reset.mob ) ) {
 				bad( "a reset names mob #reset.mob#, which does not exist" )
 			}
 			if ( !variables.roomsById.keyExists( reset.room ) ) {
 				bad( "a reset puts #reset.mob# in room #reset.room#, which does not exist" )
+			}
+			if ( !isSimpleValue( variables.mobTemplates[ reset.mob ].shop ) && reset.max > 0 ) {
+				// Shop commands go to the room's shopkeeper, so a room has one.
+				if ( reset.max > 1 ) {
+					bad( "the reset of #reset.mob# in #reset.room# has max #reset.max#, and there can be only one shopkeeper in a room" )
+				}
+				if ( keepers.keyExists( reset.room ) ) {
+					bad( "#reset.room# has two shopkeepers, #keepers[ reset.room ]# and #reset.mob#, and there can be only one in a room" )
+				}
+				keepers[ reset.room ] = reset.mob
 			}
 		}
 		for ( var templateId in variables.mobTemplates ) {
@@ -62,11 +73,17 @@ class {
 				if ( variables.itemTemplates[ id ].value < 1 ) {
 					bad( "mob #templateId# sells #id#, which has no value" )
 				}
+				if ( variables.itemTemplates[ id ].value < 2 ) {
+					bad( "mob #templateId# sells #id#, which is worth too little: selling it back must lose gold" )
+				}
 			}
 		}
 		for ( var reset in variables.itemResets ) {
 			if ( !variables.itemTemplates.keyExists( reset.item ) ) {
 				bad( "a reset names item #reset.item#, which does not exist" )
+			}
+			if ( variables.itemTemplates[ reset.item ].value > 0 && reset.max > 0 ) {
+				bad( "#reset.item# has a value and reappears on the floor of #reset.room#, which would be gold for nothing" )
 			}
 			if ( !variables.roomsById.keyExists( reset.room ) ) {
 				bad( "a reset puts #reset.item# in room #reset.room#, which does not exist" )
@@ -136,6 +153,9 @@ class {
 				type: itemData.type,
 				value: itemData.value ?: 0
 			}
+			if ( named( itemData, "value" ) && isNull( itemData.value ) ) {
+				bad( "item #templateId# has value nothing, which is not a whole number of 0 or more" )
+			}
 			if ( !whole( template.value, 0 ) ) {
 				bad( "item #templateId# has value #isSimpleValue( template.value ) ? template.value : 'set to something'#, which is not a whole number of 0 or more" )
 			}
@@ -201,16 +221,16 @@ class {
 					bad( "mob #templateId# carries #entry.item ?: 'something'# with chance #entry.chance ?: 'nothing'#, which is not from 0 to 100" )
 				}
 			}
-			if ( mobData.keyExists( "gold" ) ) {
+			if ( named( mobData, "gold" ) ) {
 				try {
 					Dice::parse( mobData.gold )
 				} catch ( any e ) {
-					bad( "mob #templateId# has gold #isSimpleValue( mobData.gold ) ? mobData.gold : 'set to something'#, which is not a dice string" )
+					bad( "mob #templateId# has gold #isSimpleValue( mobData.gold ?: {} ) ? mobData.gold : 'set to something that is not text'#, which is not a dice string" )
 				}
 			}
 			var shop = ""
-			if ( mobData.keyExists( "shop" ) ) {
-				var sells = isStruct( mobData.shop ) ? ( mobData.shop.sells ?: "" ) : ""
+			if ( named( mobData, "shop" ) ) {
+				var sells = isStruct( mobData.shop ?: "" ) ? ( mobData.shop.sells ?: "" ) : ""
 				if ( !isArray( sells ) || !sells.len() || sells.some( ( id ) => !text( id ) ) ) {
 					bad( "mob #templateId# has a shop that sells nothing: sells must be a list of item ids" )
 				}
@@ -218,6 +238,11 @@ class {
 					bad( "mob #templateId# keeps a shop and is aggressive, and cannot be both" )
 				}
 				shop = { sells: sells.map( ( id ) => scoped( area, id ) ) }
+				for ( var id in shop.sells ) {
+					if ( shop.sells.findAll( id ).len() > 1 ) {
+						bad( "mob #templateId# sells #id# twice" )
+					}
+				}
 			}
 			if ( !isNumeric( mobData.xp ?: 0 ) || ( mobData.xp ?: 0 ) < 0 ) {
 				bad( "mob #templateId# has xp #mobData.xp#, which is not a number from 0 up" )
@@ -275,6 +300,17 @@ class {
 			}
 		}
 		return spawned
+	}
+
+	/**
+	 * Present in the file, even as null: keyExists() says no to a null.
+	 */
+	function named( data, key ) {
+		return arguments.data.keyArray().findNoCase( arguments.key ) > 0
+	}
+
+	function itemValue( templateId ) {
+		return variables.itemTemplates.keyExists( arguments.templateId ) ? variables.itemTemplates[ arguments.templateId ].value : 0
 	}
 
 	function itemTemplate( templateId ) {

@@ -85,7 +85,8 @@ class {
 				sess.send( [
 					mob.name, mob.templateId, "level " & mob.level, "hp #mob.hp#/#mob.maxHp#", "ac " & mob.ac, "damage " & mob.damage,
 					"xp " & mob.xp, "aggressive " & ( mob.aggressive ? "yes" : "no" ), "fighting " & Admin::opponent( mob )
-				].toList( "  " ) )
+				].append( len( mob.gold ) ? [ "gold " & mob.gold ] : [], true )
+					.append( isSimpleValue( mob.shop ) ? [] : [ "shop " & mob.shop.sells.toList( ", " ) ], true ).toList( "  " ) )
 				return
 			}
 		}
