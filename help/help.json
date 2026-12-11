@@ -62,7 +62,7 @@
 		"keywords": [
 			"consider"
 		],
-		"text": "consider <target>\n\nJudge a monster against your level before you fight it. It weighs that one monster against you, and adds a warning when other aggressive monsters in the room would join the fight."
+		"text": "consider <target>\n\nJudge a monster against your level before you fight it. It weighs that one monster against you, and adds a warning when something else is already fighting you, or other aggressive monsters in the room may join in."
 	},
 	{
 		"keywords": [

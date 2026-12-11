@@ -96,10 +96,10 @@ class {
 		var gap = mob.level - sess.character.level
 		var odds = static.ODDS.filter( ( line ) => gap <= line.upTo )
 		sess.send( odds.len() ? odds[ 1 ].text : static.WORST_ODDS )
-		// Aggressive monsters attack whoever is not fighting, so these
-		// are in the fight too, whatever the player chose to hit.
+		// Whatever is already fighting the player is in the fight, and an
+		// idle aggressive monster may pick them next, fighting or not.
 		var joining = roomOf( sess ).mobs.filter( ( other ) => {
-			return !Combat::same( other, mob ) && other.aggressive && ( isSimpleValue( other.fighting ) || Combat::same( other.fighting, sess ) )
+			return !Combat::same( other, mob ) && ( Combat::same( other.fighting, sess ) || ( other.aggressive && isSimpleValue( other.fighting ) ) )
 		} )
 		if ( joining.len() ) {
 			sess.send( "And it is not alone." )

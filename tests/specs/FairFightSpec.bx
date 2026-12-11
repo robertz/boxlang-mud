@@ -97,6 +97,17 @@ class extends="testbox.system.BaseSpec" {
 					expect( verdict() ).toBe( [ "Fairly easy." ] )
 				} )
 
+				it( "counts a peaceful monster that is already fighting you", function() {
+					variables.other.fighting = variables.bobSess
+					expect( verdict() ).toBe( [ "Fairly easy.", "And it is not alone." ] )
+				} )
+
+				it( "says so for an aggressive monster beside another", function() {
+					variables.rat.aggressive = true
+					variables.other.aggressive = true
+					expect( verdict() ).toBe( [ "Fairly easy.", "And it is not alone." ] )
+				} )
+
 				it( "counts one that is already fighting you", function() {
 					variables.other.aggressive = true
 					variables.other.fighting = variables.bobSess
@@ -138,6 +149,27 @@ class extends="testbox.system.BaseSpec" {
 					variables.annSess.character.xp = 1000
 					variables.levels.award( variables.rat, [ variables.bobSess, variables.annSess ] )
 					expect( [ variables.c.xp, variables.annSess.character.xp ] ).toBe( [ 350, 1030 ] )
+				} )
+
+				it( "splits first and scales after", function() {
+					variables.rat.level = 1
+					variables.rat.xp = 5
+					variables.c.level = 2
+					variables.c.xp = 100
+					variables.annSess.character.level = 2
+					variables.annSess.character.xp = 100
+					variables.levels.award( variables.rat, [ variables.bobSess, variables.annSess ] )
+					expect( [ variables.c.xp, variables.annSess.character.xp ] ).toBe( [ 101, 101 ] )
+				} )
+
+				it( "says so through a real kill, and changes nothing", function() {
+					variables.c.level = 6
+					variables.c.xp = 1500
+					variables.rat.hp = 1
+					variables.h.rolls.push( 20, 4 )
+					variables.h.type( variables.bob, "kill rat" )
+					expect( variables.bob.texts().last() ).toBe( "You learn nothing from so easy a kill." )
+					expect( variables.c.xp ).toBe( 1500 )
 				} )
 
 				it( "gives at least 1 while it gives anything", function() {
