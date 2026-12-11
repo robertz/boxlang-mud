@@ -1,0 +1,55 @@
+/**
+ * The wire format: every frame, both ways, is a JSON array of
+ * { "t": type, "d": data }.
+ */
+class {
+
+	static {
+		MAX_LINE = 512
+		ALWAYS_SENT = [ "text", "prompt", "input" ]
+	}
+
+	static function parse( frameText ) {
+		var messages = []
+		var parsed = ""
+		try {
+			parsed = jsonDeserialize( arguments.frameText )
+		} catch ( any e ) {
+			return messages
+		}
+		if ( !isArray( parsed ) ) {
+			return messages
+		}
+		for ( var item in parsed ) {
+			if ( !isStruct( item ) || !isSimpleValue( item.t ?: {} ) ) {
+				continue
+			}
+			if ( item.t == "cmd" ) {
+				if ( isSimpleValue( item.d ?: {} ) ) {
+					messages.append( { "t": "cmd", "d": Protocol::cleanLine( toString( item.d ) ) } )
+				}
+			} else if ( item.t == "hello" ) {
+				var data = isStruct( item.d ?: "" ) ? item.d : {}
+				var supports = isArray( data.supports ?: "" ) ? data.supports.filter( ( s ) => isSimpleValue( s ) ) : []
+				messages.append( { "t": "hello", "d": { "client": toString( data.client ?: "" ), "version": toString( data.version ?: "" ), "supports": supports } } )
+			}
+		}
+		return messages
+	}
+
+	static function cleanLine( line ) {
+		var cleaned = reReplace( arguments.line, "[\x00-\x1f\x7f]", "", "all" )
+		return cleaned.len() > static.MAX_LINE ? cleaned.left( static.MAX_LINE ) : cleaned
+	}
+
+	static function serialize( buffer, supports ) {
+		var out = []
+		for ( var message in arguments.buffer ) {
+			if ( static.ALWAYS_SENT.find( message.t ) || arguments.supports.find( message.t ) ) {
+				out.append( [ "t": message.t, "d": message.d ] )
+			}
+		}
+		return jsonSerialize( out )
+	}
+
+}

@@ -1,0 +1,87 @@
+import engine.Protocol;
+
+class extends="testbox.system.BaseSpec" {
+
+	function types( messages ) {
+		return messages.map( ( m ) => m.t )
+	}
+
+	function run() {
+		describe( "Protocol.parse()", function() {
+
+			it( "returns the cmd messages of a frame, in order", function() {
+				expect( Protocol::parse( '[{"t":"cmd","d":"look"}]' ) ).toBe( [ { "t": "cmd", "d": "look" } ] )
+				var two = Protocol::parse( '[{"t":"cmd","d":"n"},{"t":"cmd","d":"s"}]' )
+				expect( two.map( ( m ) => m.d ) ).toBe( [ "n", "s" ] )
+			} )
+
+			it( "ignores a frame that is not a JSON array", function() {
+				expect( Protocol::parse( "not json" ) ).toBe( [] )
+				expect( Protocol::parse( '{"t":"cmd"}' ) ).toBe( [] )
+				expect( Protocol::parse( '"x"' ) ).toBe( [] )
+				expect( Protocol::parse( "" ) ).toBe( [] )
+			} )
+
+			it( "drops messages with an unknown type, no type, or the wrong shape", function() {
+				expect( Protocol::parse( '[{"t":"nope","d":1}, 7, {"d":"x"}]' ) ).toBe( [] )
+				expect( Protocol::parse( '[{"t":"cmd","d":{"a":1}}]' ) ).toBe( [] )
+				expect( Protocol::parse( '[{"t":"cmd"}]' ) ).toBe( [] )
+			} )
+
+			it( "truncates a cmd to 512 characters", function() {
+				var frame = jsonSerialize( [ { "t": "cmd", "d": repeatString( "a", 600 ) } ] )
+				expect( Protocol::parse( frame )[ 1 ].d.len() ).toBe( 512 )
+			} )
+
+			it( "strips control characters from a cmd", function() {
+				var frame = '[{"t":"cmd","d":"say \u001b[31mhi\u0007\u007f"}]'
+				expect( Protocol::parse( frame )[ 1 ].d ).toBe( "say [31mhi" )
+			} )
+
+			it( "reads hello and its supports list", function() {
+				var hello = Protocol::parse( '[{"t":"hello","d":{"client":"web","version":"1","supports":["Char.Vitals"]}}]' )
+				expect( hello[ 1 ].t ).toBe( "hello" )
+				expect( hello[ 1 ].d.supports ).toBe( [ "Char.Vitals" ] )
+			} )
+
+			it( "gives hello an empty supports list when it is missing or not an array", function() {
+				expect( Protocol::parse( '[{"t":"hello","d":{"client":"web"}}]' )[ 1 ].d.supports ).toBe( [] )
+				expect( Protocol::parse( '[{"t":"hello","d":{"supports":"all"}}]' )[ 1 ].d.supports ).toBe( [] )
+				expect( Protocol::parse( '[{"t":"hello","d":"hi"}]' )[ 1 ].d.supports ).toBe( [] )
+			} )
+
+		} )
+
+		describe( "Protocol.serialize()", function() {
+
+			beforeEach( function() {
+				variables.buffer = [
+					{ t: "text", d: "hi" },
+					{ t: "Char.Vitals", d: { hp: 1 } },
+					{ t: "Room.Info", d: { id: "a" } },
+					{ t: "prompt", d: "> " },
+					{ t: "input", d: { mask: true } }
+				]
+			} )
+
+			it( "keeps text, prompt and input, and only the side data the client supports", function() {
+				var out = jsonDeserialize( Protocol::serialize( variables.buffer, [ "Char.Vitals" ] ) )
+				expect( types( out ) ).toBe( [ "text", "Char.Vitals", "prompt", "input" ] )
+				expect( out[ 2 ].d.hp ).toBe( 1 )
+				expect( out[ 4 ].d.mask ).toBeTrue()
+			} )
+
+			it( "sends no side data to a client that supports none", function() {
+				var out = jsonDeserialize( Protocol::serialize( variables.buffer, [] ) )
+				expect( types( out ) ).toBe( [ "text", "prompt", "input" ] )
+			} )
+
+			it( "writes lower-case t and d keys", function() {
+				var raw = Protocol::serialize( [ { t: "text", d: "hi" } ], [] )
+				expect( raw ).toBe( '[{"t":"text","d":"hi"}]' )
+			} )
+
+		} )
+	}
+
+}
