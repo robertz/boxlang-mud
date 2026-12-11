@@ -298,7 +298,7 @@ class extends="testbox.system.BaseSpec" {
 					expect( world.rooms().filter( ( room ) => room.safe ).map( ( room ) => room.id ).sort( "text" ) ).toBe( [ "greywood:hut", "village:inn", "village:temple" ] )
 				} )
 
-				it( "keeps the wolves to the den and the hollow, and never gains or loses a monster", function() {
+				it( "keeps everything that hunts where it was put, and never gains or loses a monster", function() {
 					var world = new engine.World().load( expandPath( "/areas" ) )
 					var game = new engine.Game( { world: world, players: new tests.helpers.FakePlayerStore(), startRoomId: "village:square", respawnRoomId: "village:temple", dbInline: true } )
 					var count = world.mobs().len()
@@ -314,7 +314,8 @@ class extends="testbox.system.BaseSpec" {
 					}
 					expect( world.mobs().len() ).toBe( count )
 					var wolves = seen.keyArray().filter( ( key ) => key.listFirst( " " ) == "greywood:wolf" ).sort( "text" )
-					expect( wolves ).toBe( [ "greywood:wolf greywood:den", "greywood:wolf greywood:hollow" ] )
+					expect( wolves ).toBe( [ "greywood:wolf greywood:den" ] )
+					expect( world.mobs().filter( ( mob ) => mob.aggressive && mob.wander > 0 ) ).toBeEmpty()
 					var strayed = seen.keyArray().filter( ( key ) => key.listFirst( " " ) == "greywood:fox" ).len()
 					expect( strayed ).withContext( "the fox gets about" ).toBeGT( 2 )
 					for ( var key in seen ) {

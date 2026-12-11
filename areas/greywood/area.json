@@ -382,8 +382,7 @@
 					"item": "shortsword",
 					"chance": 35
 				}
-			],
-			"wander": 1
+			]
 		},
 		{
 			"id": "bandit",
