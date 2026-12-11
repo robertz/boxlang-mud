@@ -289,7 +289,7 @@
 				"boar",
 				"wild"
 			],
-			"long": "A wild boar roots in the torn earth, snorting.",
+			"long": "A wild boar roots about here, snorting.",
 			"level": 2,
 			"hp": 18,
 			"ac": 8,
@@ -310,7 +310,7 @@
 				"fox",
 				"grey"
 			],
-			"long": "A grey fox laps at the brook, one eye on you.",
+			"long": "A grey fox pads by, one eye on you.",
 			"level": 2,
 			"hp": 14,
 			"ac": 7,
@@ -346,7 +346,7 @@
 				"stag",
 				"great"
 			],
-			"long": "A great stag stands in the light, antlers like a winter tree.",
+			"long": "A great stag stands here, antlers like a winter tree.",
 			"level": 3,
 			"hp": 26,
 			"ac": 7,
