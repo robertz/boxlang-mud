@@ -1,0 +1,194 @@
+/**
+ * The conversation before the game: name, then a password for a known
+ * character, or confirmation and a new password for a new one. Password
+ * hashing is slow on purpose, so it runs on the database thread.
+ */
+class {
+
+	static {
+		NAME_QUESTION = "By what name do you wish to be known?"
+		DB_FAILURE = "The world's memory is failing. Try again in a moment."
+		MIN_PASSWORD = 6
+		MAX_TRIES = 3
+	}
+
+	static function greet( game, sess ) {
+		arguments.sess.send( "Welcome to the Village." )
+		arguments.sess.send( static.NAME_QUESTION )
+	}
+
+	static function handle( game, sess, line ) {
+		switch ( arguments.sess.state ) {
+			case "name":
+				return Login::onName( arguments.game, arguments.sess, arguments.line )
+			case "password":
+				return Login::onPassword( arguments.game, arguments.sess, arguments.line )
+			case "confirmName":
+				return Login::onConfirmName( arguments.game, arguments.sess, arguments.line )
+			case "newPassword":
+				return Login::onNewPassword( arguments.game, arguments.sess, arguments.line )
+			case "confirmPassword":
+				return Login::onConfirmPassword( arguments.game, arguments.sess, arguments.line )
+		}
+	}
+
+	static function onName( game, sess, line ) {
+		var sess = arguments.sess
+		var game = arguments.game
+		var typed = trim( arguments.line )
+		if ( !reFind( "^[A-Za-z]{3,12}$", typed ) ) {
+			sess.send( "Names are 3 to 12 letters. " & static.NAME_QUESTION )
+			return
+		}
+		var name = uCase( typed.left( 1 ) ) & lCase( mid( typed, 2, len( typed ) ) )
+		var players = game.getPlayers()
+		sess.waiting = true
+		game.runDb(
+			() => players.findByName( name ),
+			( row, error ) => {
+				if ( !Login::stillHere( game, sess ) ) {
+					return
+				}
+				if ( !isSimpleValue( error ) ) {
+					sess.send( static.DB_FAILURE )
+				} else if ( row.isEmpty() ) {
+					sess.scratch = { name: name }
+					sess.state = "confirmName"
+					sess.send( "Did I get that right, #name# (Y/N)?" )
+				} else {
+					sess.scratch = { row: row, tries: 0 }
+					sess.state = "password"
+					sess.sendData( "input", { "mask": true } )
+					sess.send( "Password:" )
+				}
+			}
+		)
+	}
+
+	static function onPassword( game, sess, line ) {
+		var sess = arguments.sess
+		var game = arguments.game
+		var typed = arguments.line
+		var row = sess.scratch.row
+		sess.waiting = true
+		game.runDb(
+			() => services.Passwords::verify( typed, row.passwordHash ),
+			( matched, error ) => {
+				if ( !Login::stillHere( game, sess ) ) {
+					return
+				}
+				if ( !isSimpleValue( error ) ) {
+					Login::backToName( sess, static.DB_FAILURE )
+				} else if ( matched ) {
+					Login::admit( game, sess, row )
+				} else if ( ++sess.scratch.tries >= static.MAX_TRIES ) {
+					sess.send( "Too many tries." )
+					game.disconnect( sess )
+				} else {
+					sess.send( "Wrong password." )
+					sess.send( "Password:" )
+				}
+			}
+		)
+	}
+
+	static function admit( game, sess, row ) {
+		var sess = arguments.sess
+		var game = arguments.game
+		var row = arguments.row
+		var players = game.getPlayers()
+		sess.scratch = {}
+		game.runDb( () => players.touchLogin( row.id ), ( result, error ) => {
+		} )
+		var current = game.playing().filter( ( other ) => other.character.id == row.id )
+		if ( current.len() ) {
+			game.takeOver( current[ 1 ], sess )
+			return
+		}
+		game.enterGame( sess, {
+			id: row.id, name: row.name, roomId: row.roomId,
+			level: row.level, hp: row.hp, maxHp: row.maxHp, mp: row.mp, maxMp: row.maxMp
+		} )
+	}
+
+	static function onConfirmName( game, sess, line ) {
+		var sess = arguments.sess
+		var answer = lCase( trim( arguments.line ) ).left( 1 )
+		if ( answer == "y" ) {
+			sess.state = "newPassword"
+			sess.sendData( "input", { "mask": true } )
+			sess.send( "Give me a password for #sess.scratch.name#:" )
+		} else if ( answer == "n" ) {
+			sess.scratch = {}
+			sess.state = "name"
+			sess.send( "Ok, what IS it, then?" )
+		} else {
+			sess.send( "Did I get that right, #sess.scratch.name# (Y/N)?" )
+		}
+	}
+
+	static function onNewPassword( game, sess, line ) {
+		var sess = arguments.sess
+		if ( len( arguments.line ) < static.MIN_PASSWORD ) {
+			sess.send( "Passwords are at least #static.MIN_PASSWORD# characters. Give me a password for #sess.scratch.name#:" )
+			return
+		}
+		sess.scratch.password = arguments.line
+		sess.state = "confirmPassword"
+		sess.send( "Please retype password:" )
+	}
+
+	static function onConfirmPassword( game, sess, line ) {
+		var sess = arguments.sess
+		var game = arguments.game
+		var name = sess.scratch.name
+		var password = sess.scratch.password
+		sess.scratch.delete( "password" )
+		if ( compare( arguments.line, password ) != 0 ) {
+			sess.state = "newPassword"
+			sess.send( "Passwords don't match. Give me a password for #name#:" )
+			return
+		}
+		var players = game.getPlayers()
+		var character = { name: name, roomId: game.getStartRoomId(), level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10 }
+		sess.waiting = true
+		game.runDb(
+			() => {
+				var row = structCopy( character )
+				row.passwordHash = services.Passwords::hash( password )
+				return players.create( row )
+			},
+			( id, error ) => {
+				if ( !Login::stillHere( game, sess ) ) {
+					return
+				}
+				if ( !isSimpleValue( error ) ) {
+					Login::backToName( sess, error.type == "Mud.NameTaken" ? "That name was just taken. " & static.NAME_QUESTION : static.DB_FAILURE )
+					return
+				}
+				sess.scratch = {}
+				character.id = id
+				game.enterGame( sess, character )
+			}
+		)
+	}
+
+	static function backToName( sess, message ) {
+		arguments.sess.scratch = {}
+		arguments.sess.state = "name"
+		arguments.sess.sendData( "input", { "mask": false } )
+		arguments.sess.send( arguments.message )
+	}
+
+	/**
+	 * A database answer can arrive after the player has gone.
+	 */
+	static function stillHere( game, sess ) {
+		if ( isNull( arguments.game.sessionFor( arguments.sess.id ) ) ) {
+			return false
+		}
+		arguments.sess.waiting = false
+		return true
+	}
+
+}

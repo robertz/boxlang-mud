@@ -1,0 +1,66 @@
+/**
+ * Drives a Game by hand for specs: fake connections, an in-memory store,
+ * and ticks on demand.
+ */
+class {
+
+	function init( areas = "good", startRoomId = "town:plaza" ) {
+		this.store = new tests.helpers.FakePlayerStore()
+		this.mud = new engine.Game( {
+			world: new engine.World().load( expandPath( "/tests/fixtures/areas/" & arguments.areas ), "tests.fixtures.areas." & arguments.areas ),
+			players: this.store,
+			startRoomId: arguments.startRoomId,
+			dbInline: true
+		} )
+		return this
+	}
+
+	function connect( id ) {
+		var conn = new tests.helpers.FakeConnection( arguments.id )
+		this.mud.enqueue( { type: "connect", connectionId: arguments.id, connection: conn } )
+		this.mud.enqueue( { type: "input", connectionId: arguments.id, frame: '[{"t":"hello","d":{"client":"spec","version":"1","supports":["Char.Vitals","Room.Info"]}}]' } )
+		settle()
+		return conn
+	}
+
+	function type( conn, line ) {
+		this.mud.enqueue( { type: "input", connectionId: arguments.conn.id, frame: jsonSerialize( [ [ "t": "cmd", "d": arguments.line ] ] ) } )
+		settle()
+	}
+
+	function settle() {
+		this.mud.tick()
+		this.mud.tick()
+		this.mud.tick()
+	}
+
+	function drop( conn ) {
+		this.mud.enqueue( { type: "disconnect", connectionId: arguments.conn.id } )
+		settle()
+	}
+
+	function create( id, name, password = "secret1" ) {
+		var conn = connect( arguments.id )
+		type( conn, arguments.name )
+		type( conn, "y" )
+		type( conn, arguments.password )
+		type( conn, arguments.password )
+		return conn
+	}
+
+	function login( id, name, password = "secret1" ) {
+		var conn = connect( arguments.id )
+		type( conn, arguments.name )
+		type( conn, arguments.password )
+		return conn
+	}
+
+	function room( id ) {
+		return this.mud.getWorld().getRoom( arguments.id )
+	}
+
+	function names( roomId ) {
+		return room( arguments.roomId ).occupants.map( ( sess ) => sess.character.name )
+	}
+
+}

@@ -23,8 +23,7 @@ class {
 		variables.tickCount = 0
 		variables.tickExecutor = ""
 		variables.dbExecutor = ""
-		variables.lineHandler = ( game, sess, line ) => {
-		}
+		variables.lineHandler = ""
 		return this
 	}
 
@@ -142,7 +141,16 @@ class {
 	}
 
 	function handleLine( sess, line ) {
-		variables.lineHandler( this, arguments.sess, arguments.line )
+		if ( !isSimpleValue( variables.lineHandler ) ) {
+			variables.lineHandler( this, arguments.sess, arguments.line )
+		} else if ( arguments.sess.isPlaying() ) {
+			playLine( arguments.sess, arguments.line )
+		} else {
+			Login::handle( this, arguments.sess, arguments.line )
+		}
+	}
+
+	function playLine( sess, line ) {
 	}
 
 	function runPulses() {
@@ -200,9 +208,66 @@ class {
 	}
 
 	function onConnect( sess ) {
+		Login::greet( this, arguments.sess )
+	}
+
+	function enterGame( sess, character ) {
+		var sess = arguments.sess
+		sess.character = arguments.character
+		if ( !variables.world.hasRoom( sess.character.roomId ) ) {
+			sess.character.roomId = variables.startRoomId
+		}
+		sess.state = "playing"
+		sess.sendData( "input", { "mask": false } )
+		var room = variables.world.getRoom( sess.character.roomId )
+		tellRoom( room, "#sess.character.name# has entered the game." )
+		room.occupants.append( sess )
+		afterEnter( sess )
+		room.onEnter( sess )
+	}
+
+	function afterEnter( sess ) {
+	}
+
+	/**
+	 * A second login as a character already playing: the character stays
+	 * where it is and changes hands, and the room is told nothing.
+	 */
+	function takeOver( old, fresh ) {
+		var old = arguments.old
+		var fresh = arguments.fresh
+		var room = variables.world.getRoom( old.character.roomId )
+		fresh.character = old.character
+		fresh.state = "playing"
+		room.occupants[ room.occupants.find( old ) ] = fresh
+		old.character = {}
+		old.state = "closed"
+		old.send( "Someone else has taken over this character." )
+		disconnect( old )
+		fresh.sendData( "input", { "mask": false } )
+		fresh.send( "Reconnecting." )
+		afterEnter( fresh )
 	}
 
 	function leaveGame( sess ) {
+		var sess = arguments.sess
+		if ( !sess.isPlaying() ) {
+			return
+		}
+		save( sess )
+		sess.state = "closed"
+		var room = variables.world.getRoom( sess.character.roomId )
+		room.occupants.delete( sess )
+		room.onLeave( sess )
+		tellRoom( room, "#sess.character.name# has left the game." )
+	}
+
+	function tellRoom( room, text, except = "" ) {
+		for ( var occupant in arguments.room.occupants ) {
+			if ( isSimpleValue( arguments.except ) || occupant.id != arguments.except.id ) {
+				occupant.send( arguments.text )
+			}
+		}
 	}
 
 	function sessions() {
@@ -306,6 +371,19 @@ class {
 	}
 
 	function save( sess ) {
+		var sess = arguments.sess
+		var game = this
+		var players = variables.players
+		var c = sess.character
+		var snapshot = { id: c.id, roomId: c.roomId, level: c.level, hp: c.hp, maxHp: c.maxHp, mp: c.mp, maxMp: c.maxMp }
+		runDb(
+			() => players.save( snapshot ),
+			( result, error ) => {
+				if ( !isSimpleValue( error ) && sess.isPlaying() && !isNull( game.sessionFor( sess.id ) ) ) {
+					sess.send( "The world's memory is failing. Try again in a moment." )
+				}
+			}
+		)
 	}
 
 	function logError( where, e ) {

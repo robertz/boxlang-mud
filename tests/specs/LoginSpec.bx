@@ -1,0 +1,199 @@
+class extends="testbox.system.BaseSpec" {
+
+	function masks( conn ) {
+		return conn.messages().filter( ( m ) => m.t == "input" ).map( ( m ) => m.d.mask )
+	}
+
+	function run() {
+		describe( "Login", function() {
+
+			beforeEach( function() {
+				variables.h = new tests.helpers.MudHarness()
+				variables.NAME_QUESTION = "By what name do you wish to be known?"
+			} )
+
+			it( "greets a new connection and asks its name", function() {
+				var conn = variables.h.connect( "c1" )
+				expect( conn.texts() ).toBe( [ "Welcome to the Village.", variables.NAME_QUESTION ] )
+				expect( masks( conn ) ).toBe( [] )
+			} )
+
+			it( "creates a new character and puts it in the start room", function() {
+				var conn = variables.h.connect( "c1" )
+				variables.h.type( conn, "bob" )
+				expect( conn.texts().last() ).toBe( "Did I get that right, Bob (Y/N)?" )
+				variables.h.type( conn, "y" )
+				expect( conn.texts().last() ).toBe( "Give me a password for Bob:" )
+				expect( masks( conn ) ).toBe( [ true ] )
+				variables.h.type( conn, "secret1" )
+				expect( conn.texts().last() ).toBe( "Please retype password:" )
+				variables.h.type( conn, "secret1" )
+
+				expect( masks( conn ) ).toBe( [ true, false ] )
+				var sess = variables.h.mud.sessionFor( "c1" )
+				expect( sess.state ).toBe( "playing" )
+				expect( variables.h.names( "town:plaza" ) ).toBe( [ "Bob" ] )
+				var row = variables.h.store.rows.bob
+				expect( [ row.name, row.roomId, row.level, row.hp, row.maxHp, row.mp, row.maxMp ] ).toBe( [ "Bob", "town:plaza", 1, 20, 20, 10, 10 ] )
+				expect( row.passwordHash ).notToInclude( "secret1" )
+				expect( services.Passwords::verify( "secret1", row.passwordHash ) ).toBeTrue()
+				expect( sess.scratch ).withContext( "the typed password is not kept" ).toBe( {} )
+			} )
+
+			it( "tidies the case and padding of a name", function() {
+				var conn = variables.h.connect( "c1" )
+				variables.h.type( conn, "  bOB " )
+				expect( conn.texts().last() ).toBe( "Did I get that right, Bob (Y/N)?" )
+			} )
+
+			it( "refuses a name that is not 3 to 12 letters", function() {
+				var conn = variables.h.connect( "c1" )
+				for ( var bad in [ "b0b", "ab", "abcdefghijklm", "two words" ] ) {
+					variables.h.type( conn, bad )
+					expect( conn.texts().last() ).withContext( bad ).toBe( "Names are 3 to 12 letters. " & variables.NAME_QUESTION )
+					expect( variables.h.mud.sessionFor( "c1" ).state ).toBe( "name" )
+				}
+			} )
+
+			it( "asks again when the name was not right", function() {
+				var conn = variables.h.connect( "c1" )
+				variables.h.type( conn, "bob" )
+				variables.h.type( conn, "n" )
+				expect( conn.texts().last() ).toBe( "Ok, what IS it, then?" )
+				expect( variables.h.mud.sessionFor( "c1" ).state ).toBe( "name" )
+			} )
+
+			it( "wants a password of at least 6 characters, typed the same twice", function() {
+				var conn = variables.h.connect( "c1" )
+				variables.h.type( conn, "bob" )
+				variables.h.type( conn, "y" )
+				variables.h.type( conn, "short" )
+				expect( conn.texts().last() ).toBe( "Passwords are at least 6 characters. Give me a password for Bob:" )
+				variables.h.type( conn, "secret1" )
+				variables.h.type( conn, "secret2" )
+				expect( conn.texts().last() ).toBe( "Passwords don't match. Give me a password for Bob:" )
+				expect( variables.h.mud.sessionFor( "c1" ).state ).toBe( "newPassword" )
+				expect( variables.h.store.rows ).toBe( [:] )
+			} )
+
+			it( "lets an existing character back in where it was saved", function() {
+				variables.h.drop( variables.h.create( "c1", "Bob" ) )
+				variables.h.store.rows.bob.roomId = "town:hall"
+				var conn = variables.h.connect( "c2" )
+				variables.h.type( conn, "BOB" )
+				expect( conn.texts().last() ).toBe( "Password:" )
+				expect( masks( conn ) ).toBe( [ true ] )
+				variables.h.type( conn, "secret1" )
+				expect( masks( conn ) ).toBe( [ true, false ] )
+				expect( variables.h.names( "town:hall" ) ).toBe( [ "Bob" ] )
+				expect( variables.h.names( "town:plaza" ) ).toBe( [] )
+			} )
+
+			it( "closes the connection after three wrong passwords", function() {
+				variables.h.drop( variables.h.create( "c1", "Bob" ) )
+				var conn = variables.h.connect( "c2" )
+				variables.h.type( conn, "bob" )
+				variables.h.type( conn, "wrong1" )
+				expect( conn.texts().last() ).toBe( "Password:" )
+				expect( conn.texts() ).toInclude( "Wrong password." )
+				variables.h.type( conn, "wrong2" )
+				expect( conn.closed ).toBeFalse()
+				variables.h.type( conn, "wrong3" )
+				expect( conn.texts().last() ).toBe( "Too many tries." )
+				expect( conn.closed ).toBeTrue()
+				expect( variables.h.mud.playing() ).toBe( [] )
+			} )
+
+			it( "starts a character in the start room when its saved room is gone", function() {
+				variables.h.drop( variables.h.create( "c1", "Bob" ) )
+				variables.h.store.rows.bob.roomId = "town:demolished"
+				variables.h.login( "c2", "Bob" )
+				expect( variables.h.names( "town:plaza" ) ).toBe( [ "Bob" ] )
+			} )
+
+			it( "hands a playing character over to a second login", function() {
+				var witness = variables.h.create( "w", "Ann" )
+				var old = variables.h.create( "c1", "Bob" )
+				witness.clear()
+				var fresh = variables.h.login( "c2", "Bob" )
+
+				expect( old.texts().last() ).toBe( "Someone else has taken over this character." )
+				expect( old.closed ).toBeTrue()
+				expect( fresh.texts() ).toInclude( "Reconnecting." )
+				expect( variables.h.names( "town:plaza" ) ).toBe( [ "Ann", "Bob" ] )
+				expect( variables.h.mud.playing().len() ).toBe( 2 )
+				expect( witness.texts() ).withContext( "the room hears nothing" ).toBe( [] )
+
+				variables.h.drop( old )
+				expect( variables.h.names( "town:plaza" ) ).withContext( "the old connection closing changes nothing" ).toBe( [ "Ann", "Bob" ] )
+				expect( witness.texts() ).toBe( [] )
+			} )
+
+			it( "tells the room when a player enters and leaves, and saves on leaving", function() {
+				var witness = variables.h.create( "w", "Ann" )
+				witness.clear()
+				var conn = variables.h.create( "c1", "Bob" )
+				expect( witness.texts() ).toBe( [ "Bob has entered the game." ] )
+				variables.h.mud.sessionFor( "c1" ).character.hp = 5
+				var savesBefore = variables.h.store.saves
+				variables.h.drop( conn )
+				expect( witness.texts() ).toBe( [ "Bob has entered the game.", "Bob has left the game." ] )
+				expect( variables.h.names( "town:plaza" ) ).toBe( [ "Ann" ] )
+				expect( variables.h.store.saves ).toBe( savesBefore + 1 )
+				expect( variables.h.store.rows.bob.hp ).toBe( 5 )
+			} )
+
+			it( "leaves no ghost when the player disconnects while the character is being created", function() {
+				var conn = variables.h.connect( "c1" )
+				variables.h.type( conn, "bob" )
+				variables.h.type( conn, "y" )
+				variables.h.type( conn, "secret1" )
+				variables.h.mud.enqueue( { type: "input", connectionId: "c1", frame: '[{"t":"cmd","d":"secret1"}]' } )
+				variables.h.mud.tick()
+				var framesBefore = conn.sent.len()
+				variables.h.mud.disconnect( variables.h.mud.sessionFor( "c1" ) )
+				variables.h.settle()
+				expect( variables.h.names( "town:plaza" ) ).toBe( [] )
+				expect( variables.h.mud.playing() ).toBe( [] )
+				expect( conn.sent.len() ).toBe( framesBefore )
+			} )
+
+			it( "sends the second of two players creating the same name back to choose another", function() {
+				var one = variables.h.connect( "c1" )
+				var two = variables.h.connect( "c2" )
+				for ( var line in [ "bob", "y", "secret1" ] ) {
+					variables.h.type( one, line )
+					variables.h.type( two, line )
+				}
+				variables.h.type( one, "secret1" )
+				variables.h.type( two, "secret1" )
+				expect( variables.h.mud.sessionFor( "c1" ).state ).toBe( "playing" )
+				expect( two.texts().last() ).toBe( "That name was just taken. " & variables.NAME_QUESTION )
+				expect( variables.h.mud.sessionFor( "c2" ).state ).toBe( "name" )
+				expect( masks( two ).last() ).toBeFalse()
+				expect( variables.h.names( "town:plaza" ) ).toBe( [ "Bob" ] )
+			} )
+
+			it( "says so and lets the player retry when the database fails at login", function() {
+				var conn = variables.h.connect( "c1" )
+				variables.h.store.failNext = true
+				variables.h.type( conn, "bob" )
+				expect( conn.texts().last() ).toBe( "The world's memory is failing. Try again in a moment." )
+				expect( variables.h.mud.sessionFor( "c1" ).state ).toBe( "name" )
+				variables.h.type( conn, "bob" )
+				expect( conn.texts().last() ).toBe( "Did I get that right, Bob (Y/N)?" )
+			} )
+
+			it( "keeps the player in the game when a save fails", function() {
+				var conn = variables.h.create( "c1", "Bob" )
+				variables.h.store.failNext = true
+				variables.h.mud.save( variables.h.mud.sessionFor( "c1" ) )
+				variables.h.settle()
+				expect( conn.texts().last() ).toBe( "The world's memory is failing. Try again in a moment." )
+				expect( variables.h.mud.sessionFor( "c1" ).state ).toBe( "playing" )
+			} )
+
+		} )
+	}
+
+}

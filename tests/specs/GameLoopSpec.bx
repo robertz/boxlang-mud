@@ -124,6 +124,8 @@ class extends="testbox.system.BaseSpec" {
 				variables.mud.enqueue( { type: "input", connectionId: "c1", frame: '[{"t":"hello","d":{"client":"t","version":"1","supports":["Room.Info"]}}]' } )
 				variables.mud.tick()
 				expect( variables.mud.sessionFor( "c1" ).supports ).toBe( [ "Room.Info" ] )
+				one.clear()
+				two.clear()
 				variables.mud.sessionFor( "c1" ).sendData( "Room.Info", { id: "a" } )
 				variables.mud.sessionFor( "c2" ).sendData( "Room.Info", { id: "a" } )
 				variables.mud.tick()
@@ -135,6 +137,8 @@ class extends="testbox.system.BaseSpec" {
 				var one = connect( variables.mud, "c1" )
 				var two = connect( variables.mud, "c2" )
 				variables.mud.tick()
+				one.clear()
+				two.clear()
 				variables.mud.setLineHandler( ( g, sess, line ) => {
 					if ( line == "boom" ) {
 						throw( type = "Test.Boom", message = "boom" )
@@ -227,7 +231,7 @@ class extends="testbox.system.BaseSpec" {
 					sleep( 25 )
 					waited += 25
 				}
-				expect( conn.texts() ).toBe( [ "heard look" ] )
+				expect( conn.texts() ).toInclude( "heard look" )
 
 				mud.stop()
 				expect( conn.closed ).toBeTrue()
