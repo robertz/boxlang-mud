@@ -10,7 +10,7 @@ class extends="testbox.system.BaseSpec" {
 	function beforeAll() {
 		variables.port = 4091
 		TestSupport::resetDatabase()
-		variables.svc = Bootstrap::build( Bootstrap::loadSettings( { port: variables.port, datasource: TestSupport::datasource() } ) )
+		variables.svc = Bootstrap::build( Bootstrap::loadSettings( { port: variables.port, datasource: TestSupport::datasource(), reloadOnChange: false } ) )
 		variables.svc.game.start()
 		variables.svc.app.listen( port = variables.port, options = { block: false } )
 		sleep( 300 )
@@ -76,7 +76,7 @@ class extends="testbox.system.BaseSpec" {
 			it( "refuses to start with something aggressive waiting in the respawn room", function() {
 				var thrown = ""
 				try {
-					Bootstrap::build( Bootstrap::loadSettings( { datasource: TestSupport::datasource(), respawnRoomId: "village:loft" } ) )
+					Bootstrap::build( Bootstrap::loadSettings( { datasource: TestSupport::datasource(), reloadOnChange: false, respawnRoomId: "village:loft" } ) )
 				} catch ( "Mud.BadArea" e ) {
 					thrown = e.message
 				}
@@ -84,16 +84,16 @@ class extends="testbox.system.BaseSpec" {
 			} )
 
 			it( "accepts a respawn room whose monsters leave people alone", function() {
-				var svc = Bootstrap::build( Bootstrap::loadSettings( { datasource: TestSupport::datasource(), respawnRoomId: "village:stable" } ) )
+				var svc = Bootstrap::build( Bootstrap::loadSettings( { datasource: TestSupport::datasource(), reloadOnChange: false, respawnRoomId: "village:stable" } ) )
 				expect( svc.game.getRespawnRoomId() ).toBe( "village:stable" )
 			} )
 
 			it( "refuses to start without a help file", function() {
-				expect( () => Bootstrap::build( Bootstrap::loadSettings( { datasource: TestSupport::datasource(), helpFile: expandPath( "/tests/fixtures/help/short.json" ) } ) ) ).toThrow( "Mud.BadHelp" )
+				expect( () => Bootstrap::build( Bootstrap::loadSettings( { datasource: TestSupport::datasource(), reloadOnChange: false, helpFile: expandPath( "/tests/fixtures/help/short.json" ) } ) ) ).toThrow( "Mud.BadHelp" )
 			} )
 
 			it( "refuses to start with a respawn room that does not exist", function() {
-				expect( () => Bootstrap::build( Bootstrap::loadSettings( { datasource: TestSupport::datasource(), respawnRoomId: "village:crypt" } ) ) ).toThrow( "Mud.BadArea" )
+				expect( () => Bootstrap::build( Bootstrap::loadSettings( { datasource: TestSupport::datasource(), reloadOnChange: false, respawnRoomId: "village:crypt" } ) ) ).toThrow( "Mud.BadArea" )
 			} )
 
 			it( "serves the client page", function() {
@@ -146,7 +146,7 @@ class extends="testbox.system.BaseSpec" {
 
 			it( "tells players, saves them, then closes their connections", function() {
 				var port = 4092
-				var svc = Bootstrap::build( Bootstrap::loadSettings( { port: port, datasource: TestSupport::datasource() } ) )
+				var svc = Bootstrap::build( Bootstrap::loadSettings( { port: port, datasource: TestSupport::datasource(), reloadOnChange: false } ) )
 				svc.game.start()
 				svc.app.listen( port = port, options = { block: false } )
 				sleep( 300 )

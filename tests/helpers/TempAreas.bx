@@ -1,0 +1,23 @@
+/**
+ * A throwaway copy of the "good" fixture areas that a spec can edit.
+ */
+class {
+
+	static function copy() {
+		var dir = getTempDirectory() & "/mudspec-" & createUUID()
+		directoryCopy( expandPath( "/tests/fixtures/areas/good" ), dir, true )
+		return dir
+	}
+
+	static function edit( dir, area, change ) {
+		var path = arguments.dir & "/" & arguments.area & "/area.json"
+		var data = jsonDeserialize( fileRead( path ) )
+		arguments.change( data )
+		fileWrite( path, jsonSerialize( data ) )
+	}
+
+	static function load( dir ) {
+		return new engine.World().load( arguments.dir, "tests.fixtures.areas.good" )
+	}
+
+}

@@ -14,6 +14,7 @@ class {
 		variables.itemTemplates = {}
 		variables.resets = []
 		variables.itemResets = []
+		variables.classFiles = {}
 		return this
 	}
 
@@ -86,6 +87,8 @@ class {
 			var data = { id: roomId, name: roomData.name, area: area.name, description: roomData.description, exits: exits }
 			var className = roomData.class ?: ""
 			if ( len( className ) ) {
+				var classFile = getDirectoryFromPath( arguments.areaFile ) & className & ".bx"
+				variables.classFiles[ classFile ] = createObject( "java", "java.io.File" ).init( classFile ).lastModified()
 				try {
 					variables.roomsById[ roomId ] = createObject( "class", arguments.classPath & "." & className ).init( data )
 				} catch ( any e ) {
@@ -128,6 +131,9 @@ class {
 					if ( !isNumeric( itemData.ac ?: "" ) ) {
 						bad( "item #templateId# is armour with no ac" )
 					}
+					if ( !whole( itemData.ac, -100 ) ) {
+						bad( "item #templateId# has ac #itemData.ac#, which is not a whole number" )
+					}
 					template.slot = lCase( itemData.slot )
 					template.ac = itemData.ac
 					break
@@ -149,9 +155,36 @@ class {
 		for ( var mobData in ( area.mobs ?: [] ) ) {
 			var templateId = area.id & ":" & mobData.id
 			try {
-				Dice::parse( mobData.damage )
+				Dice::parse( mobData.damage ?: "" )
 			} catch ( "Mud.BadDice" e ) {
-				bad( "mob #templateId# has damage #mobData.damage#, which is not a dice string" )
+				bad( "mob #templateId# has damage #mobData.damage ?: ''#, which is not a dice string" )
+			}
+			if ( !whole( mobData.level ?: "", 1, 100 ) ) {
+				bad( "mob #templateId# has level #mobData.level ?: 'nothing'#, which is not a whole number from 1 to 100" )
+			}
+			if ( !whole( mobData.hp ?: "", 1 ) ) {
+				bad( "mob #templateId# has hp #mobData.hp ?: 'nothing'#, which is not a whole number of 1 or more" )
+			}
+			if ( !whole( mobData.ac ?: "", -100 ) ) {
+				bad( "mob #templateId# has ac #mobData.ac ?: 'nothing'#, which is not a whole number" )
+			}
+			if ( !isArray( mobData.keywords ?: "" ) || !mobData.keywords.len() ) {
+				bad( "mob #templateId# has no keywords" )
+			}
+			for ( var keyword in mobData.keywords ) {
+				if ( !isSimpleValue( keyword ) || !reFind( "^[A-Za-z]+$", keyword ) ) {
+					bad( "mob #templateId# has a keyword that is not a plain word: #isSimpleValue( keyword ) ? keyword : 'not text'#" )
+				}
+			}
+			for ( var field in [ "name", "long" ] ) {
+				if ( !isSimpleValue( mobData[ field ] ?: {} ) || !len( trim( mobData[ field ] ) ) ) {
+					bad( "mob #templateId# has no #field#" )
+				}
+			}
+			for ( var entry in ( mobData.loot ?: [] ) ) {
+				if ( !isNumeric( entry.chance ?: "" ) || entry.chance < 0 || entry.chance > 100 ) {
+					bad( "mob #templateId# carries #entry.item ?: 'something'# with chance #entry.chance ?: 'nothing'#, which is not from 0 to 100" )
+				}
 			}
 			if ( !isNumeric( mobData.xp ?: 0 ) || ( mobData.xp ?: 0 ) < 0 ) {
 				bad( "mob #templateId# has xp #mobData.xp#, which is not a number from 0 up" )
@@ -173,6 +206,9 @@ class {
 			}
 		}
 		for ( var reset in ( area.resets ?: [] ) ) {
+			if ( !whole( reset.max ?: "", 0 ) ) {
+				bad( "the reset of #scoped( area, reset.item ?: reset.mob ?: 'nothing' )# in #scoped( area, reset.room ?: 'nowhere' )# has max #reset.max ?: 'nothing'#, which is not a whole number of 0 or more" )
+			}
 			if ( reset.keyExists( "item" ) ) {
 				variables.itemResets.append( { item: scoped( area, reset.item ), room: scoped( area, reset.room ), max: reset.max } )
 			} else {
@@ -225,6 +261,22 @@ class {
 			all.append( variables.roomsById[ roomId ].mobs, true )
 		}
 		return all
+	}
+
+	function whole( value, min, max = 1000000 ) {
+		return isNumeric( arguments.value ) && int( arguments.value ) == arguments.value && arguments.value >= arguments.min && arguments.value <= arguments.max
+	}
+
+	/**
+	 * Room class files this world was built from, with when each was
+	 * last changed on disk.
+	 */
+	function getClassFiles() {
+		return variables.classFiles
+	}
+
+	function summary() {
+		return { rooms: variables.roomsById.count(), mobs: variables.mobTemplates.count(), items: variables.itemTemplates.count() }
 	}
 
 	function bad( message ) {

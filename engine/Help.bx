@@ -1,6 +1,7 @@
 /**
  * The help file: entries of keywords and text. Every command must have
- * an entry, or the file is refused.
+ * an entry, or the file is refused. Entries marked admin, and the admin
+ * commands, are shown only to admins.
  */
 class {
 
@@ -10,7 +11,7 @@ class {
 		WIDTH = 13
 	}
 
-	function load( path, verbs ) {
+	function load( path, verbs, adminVerbs = [] ) {
 		var entries = ""
 		try {
 			entries = jsonDeserialize( fileRead( arguments.path ) )
@@ -27,17 +28,29 @@ class {
 		}
 		variables.entries = entries
 		variables.commands = arguments.verbs.map( ( verb ) => verb.name )
+		variables.adminCommands = arguments.adminVerbs.map( ( verb ) => verb.name )
 		for ( var name in variables.commands ) {
-			if ( isNull( named( name, true ) ) ) {
+			if ( isNull( named( name, false, true ) ) ) {
 				throw( type = "Mud.BadHelp", message = "No help entry for the command #name#" )
+			}
+		}
+		for ( var name in variables.adminCommands ) {
+			var entry = named( name, true, true )
+			if ( isNull( entry ) || !( entry.admin ?: false ) ) {
+				throw( type = "Mud.BadHelp", message = "No admin help entry for the command #name#" )
 			}
 		}
 		return this
 	}
 
-	function named( word, exactOnly = false ) {
+	function count() {
+		return variables.entries.len()
+	}
+
+	function named( word, admin = false, exactOnly = false ) {
 		var word = lCase( arguments.word )
-		for ( var entry in variables.entries ) {
+		var visible = arguments.admin ? variables.entries : variables.entries.filter( ( entry ) => !( entry.admin ?: false ) )
+		for ( var entry in visible ) {
 			if ( entry.keywords.some( ( keyword ) => compare( lCase( keyword ), word ) == 0 ) ) {
 				return entry
 			}
@@ -46,12 +59,13 @@ class {
 			return javacast( "null", "" )
 		}
 		// A short word means the command it would run, as the game reads it.
-		for ( var name in variables.commands ) {
+		var commands = arguments.admin ? variables.commands.merge( variables.adminCommands ) : variables.commands
+		for ( var name in commands ) {
 			if ( name.len() >= word.len() && compare( name.left( word.len() ), word ) == 0 ) {
-				return named( name, true )
+				return named( name, arguments.admin, true )
 			}
 		}
-		for ( var entry in variables.entries ) {
+		for ( var entry in visible ) {
 			if ( entry.keywords.some( ( keyword ) => keyword.len() >= word.len() && compare( lCase( keyword ).left( word.len() ), word ) == 0 ) ) {
 				return entry
 			}
@@ -60,27 +74,36 @@ class {
 	}
 
 	function show( sess, args ) {
+		var admin = arguments.sess.character.isAdmin ?: false
 		var words = arguments.args.listToArray( " " )
 		if ( !words.len() ) {
-			arguments.sess.send( index() )
+			arguments.sess.send( index( admin ) )
 			return
 		}
-		var entry = named( words[ 1 ] )
+		var entry = named( words[ 1 ], admin )
 		arguments.sess.send( isNull( entry ) ? "No help on that word." : entry.text )
 	}
 
-	function index() {
-		var lines = [ "Commands:" ]
+	function index( admin = false ) {
+		var lines = [ "Commands:" ].append( rows( variables.commands ), true )
+		if ( arguments.admin ) {
+			lines.append( "Admin commands:" ).append( rows( variables.adminCommands ), true )
+		}
+		lines.append( "Type help <command> to read about one." )
+		return lines.toList( static.NL )
+	}
+
+	function rows( names ) {
+		var lines = []
 		var row = ""
-		for ( var i = 1; i <= variables.commands.len(); i++ ) {
-			row &= variables.commands[ i ] & repeatString( " ", static.WIDTH - variables.commands[ i ].len() )
-			if ( i % static.PER_ROW == 0 || i == variables.commands.len() ) {
+		for ( var i = 1; i <= arguments.names.len(); i++ ) {
+			row &= arguments.names[ i ] & repeatString( " ", static.WIDTH - arguments.names[ i ].len() )
+			if ( i % static.PER_ROW == 0 || i == arguments.names.len() ) {
 				lines.append( "  " & rTrim( row ) )
 				row = ""
 			}
 		}
-		lines.append( "Type help <command> to read about one." )
-		return lines.toList( static.NL )
+		return lines
 	}
 
 }

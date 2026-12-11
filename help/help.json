@@ -1,94 +1,193 @@
 [
 	{
-		"keywords": [ "north", "east", "south", "west", "up", "down", "movement", "walk" ],
+		"keywords": [
+			"north",
+			"east",
+			"south",
+			"west",
+			"up",
+			"down",
+			"movement",
+			"walk"
+		],
 		"text": "north, east, south, west, up, down\n\nWalk through an exit. One letter is enough: n, e, s, w, u, d. The exits of a room are listed under its description. You cannot walk away from a fight; flee instead."
 	},
 	{
-		"keywords": [ "look" ],
+		"keywords": [
+			"look"
+		],
 		"text": "look\nlook in <corpse>\n\nlook shows the room you are in: what lies there and who stands there. look in corpse shows what a corpse still holds."
 	},
 	{
-		"keywords": [ "say" ],
+		"keywords": [
+			"say"
+		],
 		"text": "say <text>\n'<text>\n\nSpeak to everyone in the room. An apostrophe is short for say."
 	},
 	{
-		"keywords": [ "tell", "reply" ],
+		"keywords": [
+			"tell",
+			"reply"
+		],
 		"text": "tell <player> <text>\nreply <text>\n\ntell speaks to one player, wherever they are; the start of a name is enough. reply answers whoever last told you something."
 	},
 	{
-		"keywords": [ "gossip" ],
+		"keywords": [
+			"gossip"
+		],
 		"text": "gossip <text>\n\nSpeak to everyone in the game."
 	},
 	{
-		"keywords": [ "who" ],
+		"keywords": [
+			"who"
+		],
 		"text": "who\n\nLists everyone in the game and their level. A player marked link-dead has lost their connection and may be back."
 	},
 	{
-		"keywords": [ "score" ],
+		"keywords": [
+			"score"
+		],
 		"text": "score\n\nYour character sheet: level, hit points, mana, armour class, damage, and the experience you need for the next level."
 	},
 	{
-		"keywords": [ "kill", "hit", "fight", "combat" ],
+		"keywords": [
+			"kill",
+			"hit",
+			"fight",
+			"combat"
+		],
 		"text": "kill <target>\nhit <target>\n\nStart a fight. After that you trade blows every couple of seconds until one of you is dead or you flee. Use consider first if you are not sure."
 	},
 	{
-		"keywords": [ "consider" ],
+		"keywords": [
+			"consider"
+		],
 		"text": "consider <target>\n\nJudge a monster against your level before you fight it. It weighs one monster only: two of them are more than twice the trouble."
 	},
 	{
-		"keywords": [ "flee" ],
+		"keywords": [
+			"flee"
+		],
 		"text": "flee\n\nRun from a fight through a random exit. It does not always work, and it does not choose where you end up."
 	},
 	{
-		"keywords": [ "get", "take" ],
+		"keywords": [
+			"get",
+			"take"
+		],
 		"text": "get <item>\nget all\nget <item> <corpse>\nget all <corpse>\n\nPick something up from the ground, or loot a corpse. You can carry 20 things."
 	},
 	{
-		"keywords": [ "drop" ],
+		"keywords": [
+			"drop"
+		],
 		"text": "drop <item>\ndrop all\n\nPut something you carry on the ground."
 	},
 	{
-		"keywords": [ "inventory" ],
+		"keywords": [
+			"inventory"
+		],
 		"text": "inventory\n\nLists what you carry and are not using."
 	},
 	{
-		"keywords": [ "equipment" ],
+		"keywords": [
+			"equipment"
+		],
 		"text": "equipment\n\nLists what you wield and wear."
 	},
 	{
-		"keywords": [ "wear" ],
+		"keywords": [
+			"wear"
+		],
 		"text": "wear <item>\n\nPut on a piece of armour you carry. Each piece lowers your armour class, and lower is better. If you already wear something there, remove it first."
 	},
 	{
-		"keywords": [ "wield" ],
+		"keywords": [
+			"wield"
+		],
 		"text": "wield <item>\n\nTake a weapon you carry in hand. Your damage becomes the weapon's."
 	},
 	{
-		"keywords": [ "remove" ],
+		"keywords": [
+			"remove"
+		],
 		"text": "remove <item>\n\nTake off something you wear or wield."
 	},
 	{
-		"keywords": [ "save" ],
+		"keywords": [
+			"save"
+		],
 		"text": "save\n\nSaves your character now. The game also saves you every few minutes and when you quit."
 	},
 	{
-		"keywords": [ "quit" ],
+		"keywords": [
+			"quit"
+		],
 		"text": "quit\n\nSave and leave the game. It has to be typed in full, and not while you are fighting. If you lose your connection instead, your character stands where it was for a minute and can still be attacked."
 	},
 	{
-		"keywords": [ "alias", "unalias" ],
+		"keywords": [
+			"alias",
+			"unalias"
+		],
 		"text": "alias\nalias <name> <text>\nunalias <name>\n\nAn alias is a short word of your own for something you type often. After 'alias kw kill wolf', typing kw does kill wolf; anything you type after the alias is kept. alias alone lists them. You can have 20, and they are saved with your character."
 	},
 	{
-		"keywords": [ "help", "commands" ],
+		"keywords": [
+			"help",
+			"commands"
+		],
 		"text": "help\nhelp <word>\n\nhelp alone lists every command. help with a word explains it; the start of the word is enough."
 	},
 	{
-		"keywords": [ "death", "dying", "dead" ],
+		"keywords": [
+			"death",
+			"dying",
+			"dead"
+		],
 		"text": "When you die you wake in the temple with one hit point, a tenth of the experience you had earned towards your next level gone. You keep what you carry."
 	},
 	{
-		"keywords": [ "experience", "levels", "xp" ],
+		"keywords": [
+			"experience",
+			"levels",
+			"xp"
+		],
 		"text": "Killing monsters earns experience, shared among everyone fighting. Enough of it raises your level, which gives you more hit points and makes your blows land more often. score shows how far you have to go."
+	},
+	{
+		"keywords": [
+			"reload"
+		],
+		"admin": true,
+		"text": "reload\n\nReads the area files and the help file again and swaps them into the running game. A mistake in a file is reported and nothing changes. Fights end, the ground is reset, and players stay where they stand. It has to be typed in full. Changed room classes (.bx files) are not picked up: those need a restart."
+	},
+	{
+		"keywords": [
+			"goto"
+		],
+		"admin": true,
+		"text": "goto <room id>\ngoto <player>\n\nGo straight to a room, by its full id such as village:square, or to wherever a player is."
+	},
+	{
+		"keywords": [
+			"where"
+		],
+		"admin": true,
+		"text": "where\n\nLists every character in the game and the id of the room it is in."
+	},
+	{
+		"keywords": [
+			"stat"
+		],
+		"admin": true,
+		"text": "stat\nstat <monster or player>\n\nstat alone shows the room you are in: its id, class, exits, and each monster and item with its template id. With a name it shows the numbers of a monster or player in the room."
+	},
+	{
+		"keywords": [
+			"kick"
+		],
+		"admin": true,
+		"text": "kick <player>\n\nSaves a player and closes their connection, whether or not they are fighting."
 	}
 ]

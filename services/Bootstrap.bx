@@ -12,6 +12,7 @@ class {
 		var settings = {
 			env: getSystemSetting( "MUD_ENV", "production" ),
 			port: val( getSystemSetting( "MUD_PORT", "4000" ) ),
+			reloadOnChange: compare( getSystemSetting( "MUD_RELOAD_ON_CHANGE", "false" ), "true" ) == 0,
 			datasource: "mud",
 			areasDir: static.ROOT & "/areas",
 			migrationsDir: static.ROOT & "/migrations",
@@ -29,18 +30,13 @@ class {
 		new Migrator( db, arguments.settings.migrationsDir ).run()
 		var players = new PlayerStore( db )
 
-		var loaded = new engine.World().load( arguments.settings.areasDir )
-		for ( var setting in [ "startRoomId", "respawnRoomId" ] ) {
-			if ( !loaded.hasRoom( arguments.settings[ setting ] ) ) {
-				throw( type = "Mud.BadArea", message = "The #setting# #arguments.settings[ setting ]# does not exist" )
-			}
-		}
-		var waiting = loaded.getRoom( arguments.settings.respawnRoomId ).mobs.filter( ( mob ) => mob.aggressive )
-		if ( waiting.len() ) {
-			throw( type = "Mud.BadArea", message = "The respawn room #arguments.settings.respawnRoomId# holds #waiting[ 1 ].name#, which attacks on sight: the dead would wake to it" )
-		}
+		var areasDir = arguments.settings.areasDir
+		var worldLoader = () => new engine.World().load( areasDir )
+		var loaded = worldLoader()
+		engine.Game::validate( loaded, arguments.settings.startRoomId, arguments.settings.respawnRoomId )
 		var game = new engine.Game( {
 			world: loaded,
+			worldLoader: worldLoader,
 			players: players,
 			startRoomId: arguments.settings.startRoomId,
 			respawnRoomId: arguments.settings.respawnRoomId,
@@ -50,6 +46,9 @@ class {
 		var app = boxExpress()
 		app.set( "env", arguments.settings.env )
 		app.set( "log", false )
+		// Room classes are compiled once per process, so while building,
+		// saving a .bx file restarts the server.
+		app.set( "reloadOnChange", arguments.settings.reloadOnChange )
 		// A typed line is at most 512 characters; nothing a client sends needs more.
 		app.set( "wsMaxMessageSize", 4096 )
 		app.set( "wsIdleTimeoutMs", 60000 )

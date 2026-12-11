@@ -17,6 +17,14 @@ class {
 		]
 	}
 
+	/**
+	 * Tried only for admin characters, and only when no ordinary verb
+	 * matched, so these never change what an abbreviation means.
+	 */
+	static function adminVerbs() {
+		return [ { name: "reload", exact: true }, { name: "goto" }, { name: "where" }, { name: "stat" }, { name: "kick" } ]
+	}
+
 	function init( verbs ) {
 		variables.verbs = arguments.verbs
 		return this

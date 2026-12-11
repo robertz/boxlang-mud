@@ -55,6 +55,43 @@ class extends="testbox.system.BaseSpec" {
 			} )
 
 
+			it( "refuses a monster, reset or loot entry whose numbers make no sense", function() {
+				var rat = ( area ) => area.mobs[ 1 ]
+				var cases = [
+					"level 0": ( area ) => { rat( area ).level = 0 },
+					"level 1.5": ( area ) => { rat( area ).level = 1.5 },
+					"level x": ( area ) => { rat( area ).level = "x" },
+					"level 101": ( area ) => { rat( area ).level = 101 },
+					"level": ( area ) => { rat( area ).delete( "level" ) },
+					"hp 0": ( area ) => { rat( area ).hp = 0 },
+					"hp 2.5": ( area ) => { rat( area ).hp = 2.5 },
+					"ac soft": ( area ) => { rat( area ).ac = "soft" },
+					"ac 1.5": ( area ) => { rat( area ).ac = 1.5 },
+					"keywords": ( area ) => { rat( area ).keywords = [] },
+					"keyword": ( area ) => { rat( area ).keywords = [ "rat", "two words" ] },
+					"name": ( area ) => { rat( area ).name = "" },
+					"long": ( area ) => { rat( area ).delete( "long" ) },
+					"max -1": ( area ) => { area.resets[ 1 ].max = -1 },
+					"max 1.5": ( area ) => { area.resets[ 2 ].max = 1.5 },
+					"chance 101": ( area ) => { rat( area ).loot = [ { item: "dagger", chance: 101 } ] },
+					"chance -1": ( area ) => { rat( area ).loot = [ { item: "dagger", chance: -1 } ] },
+					"ac 0.5": ( area ) => { area.items[ 2 ].ac = 0.5 }
+				]
+				for ( var name in cases ) {
+					var dir = tests.helpers.TempAreas::copy()
+					tests.helpers.TempAreas::edit( dir, "town", cases[ name ] )
+					var thrown = ""
+					try {
+						tests.helpers.TempAreas::load( dir )
+					} catch ( "Mud.BadArea" e ) {
+						thrown = e.message
+					}
+					expect( thrown ).withContext( name ).toInclude( "town:" )
+					expect( thrown ).withContext( name ).toInclude( name.listFirst( " " ) )
+				}
+				expect( tests.helpers.TempAreas::load( tests.helpers.TempAreas::copy() ).rooms().len() ).withContext( "the copy itself is sound" ).toBe( 4 )
+			} )
+
 			it( "spawns each reset's mobs up to its max", function() {
 				var loaded = fixture( "good" )
 				var rats = loaded.getRoom( "town:hall" ).mobs

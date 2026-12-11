@@ -1,0 +1,32 @@
+/**
+ * Who may use the admin commands. Run from the project root:
+ *   boxlang scripts/admin.bxs grant Bob
+ *   boxlang scripts/admin.bxs revoke Bob
+ *   boxlang scripts/admin.bxs list
+ * A change takes effect the next time the character logs in.
+ */
+import services.Bootstrap;
+
+settings = Bootstrap::loadSettings()
+db = new services.Db( settings.datasource )
+new services.Migrator( db, settings.migrationsDir ).run()
+store = new services.PlayerStore( db )
+
+positionals = cliGetArgs().positionals
+action = positionals.len() > 1 ? lCase( positionals[ 2 ] ) : ""
+who = positionals.len() > 2 ? positionals[ 3 ] : ""
+
+if ( action == "list" ) {
+	admins = store.admins()
+	println( admins.len() ? admins.toList( char( 10 ) ) : "There are no admins." )
+} else if ( [ "grant", "revoke" ].find( action ) && len( who ) ) {
+	if ( store.setAdmin( who, action == "grant" ) ) {
+		println( action == "grant" ? "#who# is an admin from their next login." : "#who# is no longer an admin from their next login." )
+	} else {
+		println( "There is no character called #who#." )
+		createObject( "java", "java.lang.System" ).exit( 1 )
+	}
+} else {
+	println( "Usage: boxlang scripts/admin.bxs grant <name> | revoke <name> | list" )
+	createObject( "java", "java.lang.System" ).exit( 1 )
+}

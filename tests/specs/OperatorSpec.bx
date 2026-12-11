@@ -1,0 +1,301 @@
+import tests.helpers.TempAreas;
+import tests.helpers.TestSupport;
+
+class extends="testbox.system.BaseSpec" {
+
+	function says( conn, line ) {
+		arguments.conn.clear()
+		variables.h.type( arguments.conn, arguments.line )
+		return arguments.conn.texts()
+	}
+
+	function hush() {
+		variables.bob.clear()
+		variables.ann.clear()
+	}
+
+	function run() {
+		describe( "builder and operator tools", function() {
+
+			beforeEach( function() {
+				variables.dir = TempAreas::copy()
+				variables.h = new tests.helpers.MudHarness( options = { areasDir: variables.dir } )
+				variables.bob = variables.h.create( "b", "Bob" )
+				variables.ann = variables.h.create( "a", "Ann" )
+				variables.bobSess = variables.h.sess( variables.bob )
+				variables.annSess = variables.h.sess( variables.ann )
+				variables.bobSess.character.isAdmin = true
+				hush()
+			} )
+
+			describe( "admins", function() {
+
+				it( "have commands that do not exist for anyone else", function() {
+					for ( var typed in [ "reload", "goto town:hall", "where", "stat", "kick bob", "got town:hall", "whe", "st", "kic bob" ] ) {
+						expect( says( variables.ann, typed ) ).withContext( typed ).toBe( [ "Huh?" ] )
+					}
+					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Bob", "Ann" ] )
+					expect( says( variables.ann, "help" )[ 1 ] ).notToInclude( "goto" )
+					expect( says( variables.ann, "help goto" ) ).toBe( [ "No help on that word." ] )
+					expect( says( variables.ann, "help rel" ) ).toBe( [ "No help on that word." ] )
+				} )
+
+				it( "leave every ordinary abbreviation meaning what it did", function() {
+					expect( says( variables.bob, "k" ) ).toBe( [ "Kill whom?" ] )
+					expect( says( variables.bob, "go" ) ).toBe( [ "Gossip what?" ] )
+					expect( says( variables.bob, "wh" )[ 1 ] ).toInclude( "Players online:" )
+					variables.h.type( variables.bob, "w" )
+					expect( variables.h.names( "town:plaza" ) ).withContext( "w is still west, and there is no west here" ).toBe( [ "Bob", "Ann" ] )
+					expect( says( variables.bob, "rel" ) ).toBe( [ "You have to type reload - no less, to reload!" ] )
+				} )
+
+				it( "see their commands in help", function() {
+					var listed = says( variables.bob, "help" )[ 1 ]
+					for ( var verb in engine.CommandParser::adminVerbs() ) {
+						expect( listed ).withContext( verb.name ).toInclude( verb.name )
+						expect( len( says( variables.bob, "help " & verb.name )[ 1 ] ) ).withContext( verb.name ).toBeGT( 30 )
+					}
+				} )
+
+				it( "are made by the row in the database, at login", function() {
+					expect( variables.annSess.character.isAdmin ).toBeFalse()
+					variables.h.leave( variables.ann )
+					variables.h.store.rows.ann.isAdmin = true
+					var back = variables.h.login( "a2", "Ann" )
+					expect( says( back, "where" )[ 1 ] ).toInclude( "Ann" )
+				} )
+
+				it( "go to a room or to a player", function() {
+					variables.h.type( variables.ann, "n" )
+					hush()
+					expect( says( variables.bob, "goto town:tower" )[ 1 ] ).toInclude( "The Tower" )
+					expect( variables.h.names( "town:tower" ) ).toBe( [ "Bob" ] )
+					variables.ann.clear()
+					expect( says( variables.bob, "goto an" )[ 1 ] ).toInclude( "The Hall" )
+					expect( variables.ann.texts() ).toBe( [ "Bob appears." ] )
+					variables.h.type( variables.bob, "goto town:plaza" )
+					expect( variables.ann.texts().last() ).toBe( "Bob vanishes." )
+					expect( says( variables.bob, "goto town:plaza" ) ).toBe( [ "You are already there." ] )
+					expect( says( variables.bob, "goto" ) ).toBe( [ "Go to which room or player?" ] )
+					expect( says( variables.bob, "goto town:cellar" ) ).toBe( [ "No such room or player." ] )
+					variables.h.type( variables.bob, "n" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+					expect( says( variables.bob, "goto town:plaza" ) ).toBe( [ "No way!  You are fighting for your life!" ] )
+				} )
+
+				it( "see where everyone is", function() {
+					variables.h.type( variables.ann, "n" )
+					variables.h.drop( variables.ann )
+					expect( says( variables.bob, "where" ) ).toBe( [ "Bob  town:plaza" & char( 10 ) & "Ann  town:hall  (link-dead)" ] )
+				} )
+
+				it( "look inside a room, a monster and a player", function() {
+					variables.h.type( variables.bob, "goto town:hall" )
+					var rat = variables.h.mobsIn( "town:hall" )[ 1 ]
+					rat.hp = 5
+					var room = says( variables.bob, "stat" )[ 1 ]
+					expect( room ).toInclude( "town:hall" )
+					expect( room ).toInclude( "south town:plaza" )
+					expect( room ).toInclude( "town:rat  a large rat  hp 5/8" )
+					variables.h.type( variables.bob, "goto town:tower" )
+					expect( says( variables.bob, "stat" )[ 1 ] ).toInclude( "town:dagger  a rusty dagger" )
+					variables.h.type( variables.bob, "goto town:hall" )
+					var mob = says( variables.bob, "stat rat" )[ 1 ]
+					for ( var part in [ "town:rat", "level 1", "hp 5/8", "ac 8", "damage 1d3", "xp 30" ] ) {
+						expect( mob ).withContext( part ).toInclude( part )
+					}
+					variables.h.type( variables.ann, "n" )
+					var player = says( variables.bob, "stat ann" )[ 1 ]
+					for ( var part in [ "Ann", "level 1", "hp 20/20", "ac 10", "damage 1d4" ] ) {
+						expect( player ).withContext( part ).toInclude( part )
+					}
+					expect( says( variables.bob, "stat dragon" ) ).toBe( [ "Nothing here by that name." ] )
+				} )
+
+				it( "kick a player out, fight or no fight, saving them first", function() {
+					variables.h.type( variables.ann, "n" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.ann, "kill rat" )
+					variables.annSess.character.hp = 11
+					var rat = variables.h.mobsIn( "town:hall" )[ 1 ]
+					expect( says( variables.bob, "kick an" ) ).toBe( [ "Ann has been kicked." ] )
+					expect( variables.ann.texts().last() ).toBe( "You have been kicked." )
+					expect( variables.ann.closed ).toBeTrue()
+					expect( variables.h.names( "town:hall" ) ).toBe( [] )
+					expect( variables.h.store.rows.ann.hp ).toBe( 11 )
+					expect( isSimpleValue( rat.fighting ) ).toBeTrue()
+					expect( says( variables.bob, "kick ann" ) ).toBe( [ "No-one by that name here." ] )
+					expect( says( variables.bob, "kick" ) ).toBe( [ "Kick whom?" ] )
+					expect( says( variables.bob, "kick bob" ) ).toBe( [ "Kick yourself?" ] )
+				} )
+
+			} )
+
+			describe( "reload", function() {
+
+				it( "brings in what changed in the area files", function() {
+					TempAreas::edit( variables.dir, "town", ( area ) => {
+						area.rooms[ 1 ].description = "A plaza, freshly swept."
+						area.rooms[ 1 ].exits.west = "cellar"
+						area.rooms.append( { id: "cellar", name: "The Cellar", description: "Dark and damp.", exits: { east: "plaza" } } )
+						area.mobs[ 1 ].hp = 40
+					} )
+					var heard = says( variables.bob, "reload" )
+					expect( heard[ 1 ] ).toBe( "Reloading..." )
+					expect( heard[ 2 ] ).toBe( "The world shimmers." )
+					expect( heard[ 3 ] ).toInclude( "A plaza, freshly swept." )
+					expect( heard[ 3 ] ).toInclude( "Ann is here." )
+					expect( heard[ 4 ] ).toBe( "Reloaded: 5 rooms, 2 kinds of monster, 3 kinds of item, #variables.h.mud.getHelp().count()# help entries." )
+					expect( variables.ann.texts()[ 1 ] ).toBe( "The world shimmers." )
+					expect( variables.ann.texts()[ 2 ] ).toInclude( "freshly swept" )
+					expect( variables.ann.messages().filter( ( m ) => m.t == "Room.Info" ).last().d.exits.west ).toBe( "town:cellar" )
+					variables.h.type( variables.bob, "w" )
+					expect( variables.h.names( "town:cellar" ) ).toBe( [ "Bob" ] )
+					expect( variables.h.mobsIn( "town:hall" ).map( ( mob ) => mob.hp ) ).toBe( [ 40, 40 ] )
+					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Ann" ] )
+				} )
+
+				it( "changes nothing when a file is broken, and says why", function() {
+					var before = variables.h.room( "town:plaza" )
+					TempAreas::edit( variables.dir, "town", ( area ) => {
+						area.rooms[ 1 ].description = "Never seen."
+						area.rooms[ 1 ].exits.west = "nowhere"
+					} )
+					var heard = says( variables.bob, "reload" )
+					expect( heard.len() ).toBe( 2 )
+					expect( heard[ 2 ] ).toInclude( "Reload failed: " )
+					expect( heard[ 2 ] ).toInclude( "nowhere" )
+					expect( variables.ann.texts() ).toBe( [] )
+					expect( variables.h.room( "town:plaza" ).description ).toBe( "A wide plaza." )
+					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Bob", "Ann" ] )
+					fileWrite( variables.dir & "/town/area.json", "{ not json" )
+					expect( says( variables.bob, "reload" )[ 2 ] ).toInclude( "Reload failed: " )
+					expect( says( variables.bob, "reload" )[ 1 ] ).withContext( "a failure does not jam it" ).toBe( "Reloading..." )
+				} )
+
+				it( "refuses a world without the rooms the game stands on", function() {
+					TempAreas::edit( variables.dir, "town", ( area ) => {
+						area.rooms[ 2 ].exits.delete( "up" )
+						area.rooms.deleteAt( 3 )
+						area.resets = [ area.resets[ 1 ] ]
+					} )
+					var heard = says( variables.bob, "reload" )
+					expect( heard[ 2 ] ).toInclude( "Reload failed: " )
+					expect( heard[ 2 ] ).toInclude( "town:tower" )
+					expect( variables.h.mud.getWorld().hasRoom( "town:tower" ) ).toBeTrue()
+				} )
+
+				it( "moves a player whose room is gone to the start room, link-dead ones too", function() {
+					variables.h.type( variables.bob, "goto woods:edge" )
+					variables.h.type( variables.ann, "e" )
+					variables.h.drop( variables.ann )
+					TempAreas::edit( variables.dir, "town", ( area ) => {
+						area.rooms[ 1 ].exits.delete( "east" )
+					} )
+					directoryDelete( variables.dir & "/woods", true )
+					var heard = says( variables.bob, "reload" )
+					expect( heard.last() ).toInclude( "Reloaded: 3 rooms" )
+					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Bob", "Ann" ] )
+					expect( [ variables.bobSess.character.roomId, variables.annSess.character.roomId ] ).toBe( [ "town:plaza", "town:plaza" ] )
+				} )
+
+				it( "ends every fight cleanly", function() {
+					variables.h.type( variables.bob, "n" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+					variables.h.type( variables.bob, "reload" )
+					expect( isSimpleValue( variables.bobSess.fighting ) ).toBeTrue()
+					expect( variables.h.mobsIn( "town:hall" ).filter( ( mob ) => !isSimpleValue( mob.fighting ) ) ).toBe( [] )
+					variables.h.combat.round()
+					expect( says( variables.bob, "s" )[ 1 ] ).toInclude( "The Plaza" )
+				} )
+
+				it( "leaves what characters carry alone, even when its kind is gone", function() {
+					variables.h.type( variables.bob, "goto town:tower" )
+					variables.h.type( variables.bob, "get dagger" )
+					variables.h.type( variables.bob, "wield dagger" )
+					variables.h.type( variables.bob, "get stone" )
+					variables.h.type( variables.bob, "drop stone" )
+					TempAreas::edit( variables.dir, "town", ( area ) => {
+						area.items.deleteAt( 1 )
+						area.resets = area.resets.filter( ( reset ) => ( reset.item ?: "" ) != "dagger" )
+					} )
+					expect( says( variables.bob, "reload" ).last() ).toInclude( "2 kinds of item" )
+					expect( says( variables.bob, "equipment" )[ 1 ] ).toInclude( "a rusty dagger" )
+					expect( says( variables.bob, "score" )[ 1 ] ).toInclude( "Damage: 1d6" )
+					expect( variables.h.room( "town:tower" ).items.filter( ( item ) => item.templateId == "town:stone" ).len() ).withContext( "the ground is as the files say" ).toBe( 2 )
+				} )
+
+				it( "runs one at a time, off the game thread", function() {
+					var held = []
+					variables.h.mud.runSlow = ( work, callback ) => held.append( { work: work, callback: callback } )
+					expect( says( variables.bob, "reload" ) ).toBe( [ "Reloading..." ] )
+					expect( says( variables.bob, "reload" ) ).toBe( [ "A reload is already running." ] )
+					TempAreas::edit( variables.dir, "town", ( area ) => {
+						area.rooms[ 1 ].description = "Changed while loading."
+					} )
+					var world = variables.h.mud.getWorld()
+					var loaded = held[ 1 ].work()
+					expect( variables.h.mud.getWorld() ).withContext( "loading swaps nothing" ).toBe( world )
+					held[ 1 ].callback( loaded, "" )
+					expect( variables.h.room( "town:plaza" ).description ).toBe( "Changed while loading." )
+					expect( held.len() ).toBe( 1 )
+				} )
+
+				it( "reloads the help file, and keeps the old one if the new is broken", function() {
+					var helpFile = variables.dir & "/help.json"
+					fileCopy( expandPath( "/help/help.json" ), helpFile )
+					var h = new tests.helpers.MudHarness( options = { areasDir: variables.dir, helpFile: helpFile } )
+					var cat = h.create( "c", "Cat" )
+					h.sess( cat ).character.isAdmin = true
+					var entries = jsonDeserialize( fileRead( helpFile ) )
+					entries.append( { keywords: [ "fishing" ], text: "There is no fishing yet." } )
+					fileWrite( helpFile, jsonSerialize( entries ) )
+					h.type( cat, "reload" )
+					cat.clear()
+					h.type( cat, "help fishing" )
+					expect( cat.texts() ).toBe( [ "There is no fishing yet." ] )
+					fileWrite( helpFile, jsonSerialize( [ entries.last() ] ) )
+					cat.clear()
+					h.type( cat, "reload" )
+					expect( cat.texts().last() ).toInclude( "Reload failed: " )
+					cat.clear()
+					h.type( cat, "help look" )
+					expect( cat.texts()[ 1 ] ).toInclude( "look" )
+				} )
+
+				it( "says when a room class changed on disk, since that needs a restart", function() {
+					expect( says( variables.bob, "reload" ).last() ).notToInclude( "restart" )
+					var classFile = variables.dir & "/town/Special.bx"
+					fileSetLastModified( classFile, dateAdd( "n", 5, now() ) )
+					expect( says( variables.bob, "reload" ).last() ).toInclude( "Special.bx changed and needs a restart" )
+				} )
+
+			} )
+
+			describe( "the admin script's store", function() {
+
+				it( "grants, lists and revokes in MySQL", function() {
+					TestSupport::resetDatabase()
+					var store = new services.PlayerStore( TestSupport::db() )
+					store.create( { name: "Bob", passwordHash: "h", roomId: "village:square", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10 } )
+					store.create( { name: "Ann", passwordHash: "h", roomId: "village:square", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10 } )
+					expect( store.findByName( "Bob" ).isAdmin ).toBeFalse()
+					expect( store.setAdmin( "bob", true ) ).toBeTrue()
+					expect( store.setAdmin( "nobody", true ) ).toBeFalse()
+					expect( store.findByName( "Bob" ).isAdmin ).toBeTrue()
+					expect( store.findByName( "Ann" ).isAdmin ).toBeFalse()
+					expect( store.admins() ).toBe( [ "Bob" ] )
+					store.save( { id: store.findByName( "Bob" ).id, roomId: "village:inn", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10 } )
+					expect( store.findByName( "Bob" ).isAdmin ).withContext( "a save does not touch it" ).toBeTrue()
+					expect( store.setAdmin( "Bob", false ) ).toBeTrue()
+					expect( store.admins() ).toBe( [] )
+				} )
+
+			} )
+
+		} )
+	}
+
+}

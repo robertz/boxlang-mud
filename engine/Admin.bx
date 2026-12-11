@@ -1,0 +1,157 @@
+/**
+ * What only an admin character can type. Game.playLine() reaches these
+ * only for admins; to everyone else the words do not exist.
+ */
+class {
+
+	static {
+		NL = char( 10 )
+	}
+
+	static function run( game, sess, verb, args ) {
+		switch ( arguments.verb ) {
+			case "reload":
+				return arguments.game.reload( arguments.sess )
+			case "goto":
+				return Admin::goto( arguments.game, arguments.sess, arguments.args )
+			case "where":
+				return Admin::where( arguments.game, arguments.sess )
+			case "stat":
+				return Admin::stat( arguments.game, arguments.sess, arguments.args )
+			case "kick":
+				return Admin::kick( arguments.game, arguments.sess, arguments.args )
+		}
+	}
+
+	/**
+	 * The playing character a word names: the exact name, else the first
+	 * whose name starts with it. Null if nobody.
+	 */
+	static function playerNamed( game, word ) {
+		var word = lCase( arguments.word )
+		var playing = arguments.game.playing()
+		var known = playing.filter( ( other ) => compare( lCase( other.character.name ), word ) == 0 )
+		if ( !known.len() ) {
+			known = playing.filter( ( other ) => compare( lCase( other.character.name ).left( word.len() ), word ) == 0 )
+		}
+		return known.len() ? known[ 1 ] : javacast( "null", "" )
+	}
+
+	static function goto( game, sess, args ) {
+		var sess = arguments.sess
+		var words = arguments.args.listToArray( " " )
+		if ( !words.len() ) {
+			sess.send( "Go to which room or player?" )
+			return
+		}
+		if ( !isSimpleValue( sess.fighting ) ) {
+			sess.send( "No way!  You are fighting for your life!" )
+			return
+		}
+		var roomId = lCase( words[ 1 ] )
+		if ( !arguments.game.getWorld().hasRoom( roomId ) ) {
+			var target = Admin::playerNamed( arguments.game, words[ 1 ] )
+			if ( isNull( target ) ) {
+				sess.send( "No such room or player." )
+				return
+			}
+			roomId = target.character.roomId
+		}
+		if ( roomId == sess.character.roomId ) {
+			sess.send( "You are already there." )
+			return
+		}
+		arguments.game.relocate( sess, roomId, "#sess.character.name# vanishes.", "#sess.character.name# appears." )
+	}
+
+	static function where( game, sess ) {
+		var lines = arguments.game.playing().map( ( other ) => other.character.name & "  " & other.character.roomId & ( other.linkDead ? "  (link-dead)" : "" ) )
+		arguments.sess.send( lines.toList( static.NL ) )
+	}
+
+	static function stat( game, sess, args ) {
+		var sess = arguments.sess
+		var room = arguments.game.getWorld().getRoom( sess.character.roomId )
+		var words = arguments.args.listToArray( " " )
+		if ( !words.len() ) {
+			sess.send( Admin::roomSheet( room ) )
+			return
+		}
+		var word = lCase( words[ 1 ] )
+		var startsWith = ( text ) => text.len() >= word.len() && compare( lCase( text ).left( word.len() ), word ) == 0
+		for ( var mob in room.mobs ) {
+			if ( mob.keywords.some( startsWith ) ) {
+				sess.send( [
+					mob.name, mob.templateId, "level " & mob.level, "hp #mob.hp#/#mob.maxHp#", "ac " & mob.ac, "damage " & mob.damage,
+					"xp " & mob.xp, "aggressive " & ( mob.aggressive ? "yes" : "no" ), "fighting " & Admin::opponent( mob )
+				].toList( "  " ) )
+				return
+			}
+		}
+		for ( var other in room.occupants ) {
+			if ( startsWith( other.character.name ) ) {
+				var c = other.character
+				var parts = [
+					c.name, "level " & c.level, "hp #c.hp#/#c.maxHp#", "mp #c.mp#/#c.maxMp#", "ac " & Items::armourClass( c ),
+					"damage " & Items::weaponDice( c ), "xp " & c.xp, "fighting " & Admin::opponent( other )
+				]
+				if ( c.isAdmin ) {
+					parts.append( "admin" )
+				}
+				if ( other.linkDead ) {
+					parts.append( "link-dead" )
+				}
+				sess.send( parts.toList( "  " ) )
+				return
+			}
+		}
+		sess.send( "Nothing here by that name." )
+	}
+
+	static function opponent( fighter ) {
+		if ( isSimpleValue( arguments.fighter.fighting ) ) {
+			return "nobody"
+		}
+		return arguments.fighter.fighting.isMob ? arguments.fighter.fighting.name : arguments.fighter.fighting.character.name
+	}
+
+	static function roomSheet( room ) {
+		var room = arguments.room
+		var lines = [ "Room #room.id#  #room.name#  [#getMetadata( room ).name#]" ]
+		lines.append( "Exits: " & ( room.exits.isEmpty() ? "none" : room.exits.keyArray().map( ( direction ) => direction & " " & room.exits[ direction ] ).toList( ", " ) ) )
+		if ( room.mobs.len() ) {
+			lines.append( "Monsters:" )
+			for ( var mob in room.mobs ) {
+				lines.append( "  #mob.templateId#  #mob.name#  hp #mob.hp#/#mob.maxHp#" & ( isSimpleValue( mob.fighting ) ? "" : "  fighting " & Admin::opponent( mob ) ) )
+			}
+		}
+		if ( room.items.len() ) {
+			lines.append( "Items:" )
+			for ( var item in room.items ) {
+				lines.append( "  #item.isCorpse ? 'corpse' : item.templateId#  #item.name#" )
+			}
+		}
+		return lines.toList( static.NL )
+	}
+
+	static function kick( game, sess, args ) {
+		var sess = arguments.sess
+		var words = arguments.args.listToArray( " " )
+		if ( !words.len() ) {
+			sess.send( "Kick whom?" )
+			return
+		}
+		var target = Admin::playerNamed( arguments.game, words[ 1 ] )
+		if ( isNull( target ) ) {
+			sess.send( "No-one by that name here." )
+		} else if ( target.id == sess.id ) {
+			sess.send( "Kick yourself?" )
+		} else {
+			var name = target.character.name
+			target.send( "You have been kicked." )
+			arguments.game.disconnect( target )
+			sess.send( "#name# has been kicked." )
+		}
+	}
+
+}

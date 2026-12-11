@@ -11,7 +11,7 @@ class {
 
 	struct function findByName( required string name ) {
 		var q = variables.db.query(
-			"SELECT id, name, password_hash, room_id, level, xp, hp, max_hp, mp, max_mp FROM players WHERE name = ?",
+			"SELECT id, name, password_hash, room_id, level, xp, hp, max_hp, mp, max_mp, is_admin FROM players WHERE name = ?",
 			[ arguments.name ]
 		)
 		if ( !q.recordCount ) {
@@ -27,7 +27,8 @@ class {
 		}
 		return {
 			id: q.id, name: q.name, passwordHash: q.password_hash, roomId: q.room_id,
-			level: q.level, xp: q.xp, hp: q.hp, maxHp: q.max_hp, mp: q.mp, maxMp: q.max_mp, items: items, aliases: aliases
+			level: q.level, xp: q.xp, hp: q.hp, maxHp: q.max_hp, mp: q.mp, maxMp: q.max_mp, items: items, aliases: aliases,
+			isAdmin: q.is_admin ? true : false
 		}
 	}
 
@@ -80,6 +81,21 @@ class {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Only scripts/admin.bxs calls this: nothing in the game can.
+	 */
+	boolean function setAdmin( required string name, required boolean admin ) {
+		if ( !variables.db.query( "SELECT id FROM players WHERE name = ?", [ arguments.name ] ).recordCount ) {
+			return false
+		}
+		variables.db.execute( "UPDATE players SET is_admin = ? WHERE name = ?", [ arguments.admin ? 1 : 0, arguments.name ] )
+		return true
+	}
+
+	array function admins() {
+		return variables.db.query( "SELECT name FROM players WHERE is_admin = 1 ORDER BY name" ).reduce( ( names, row ) => names.append( row.name ), [] )
 	}
 
 	function touchLogin( required numeric id ) {

@@ -42,10 +42,12 @@ class {
 		variables.stopping = false
 		variables.lineHandler = ""
 		variables.parser = new CommandParser( CommandParser::defaultVerbs() )
-		variables.help = new Help().load(
-			arguments.options.helpFile ?: getDirectoryFromPath( getCurrentTemplatePath() ) & "../help/help.json",
-			CommandParser::defaultVerbs()
-		)
+		variables.adminParser = new CommandParser( CommandParser::adminVerbs() )
+		variables.helpFile = arguments.options.helpFile ?: getDirectoryFromPath( getCurrentTemplatePath() ) & "../help/help.json"
+		variables.help = new Help().load( variables.helpFile, CommandParser::defaultVerbs(), CommandParser::adminVerbs() )
+		variables.worldLoader = arguments.options.worldLoader ?: ""
+		variables.reloading = false
+		variables.classesSeen = structCopy( variables.world.getClassFiles() )
 		variables.linkDeadTicks = arguments.options.linkDeadTicks ?: static.LINK_DEAD_TICKS
 		var game = this
 		onPulse( static.LINK_CHECK_TICKS, () => game.reapLinkDead() )
@@ -88,6 +90,98 @@ class {
 
 	function ticks() {
 		return variables.tickCount
+	}
+
+	/**
+	 * What boot and reload both require of a world before the game will
+	 * stand on it.
+	 */
+	static function validate( world, startRoomId, respawnRoomId ) {
+		var rooms = { startRoomId: arguments.startRoomId, respawnRoomId: arguments.respawnRoomId }
+		for ( var setting in [ "startRoomId", "respawnRoomId" ] ) {
+			if ( !arguments.world.hasRoom( rooms[ setting ] ) ) {
+				throw( type = "Mud.BadArea", message = "The #setting# #rooms[ setting ]# does not exist" )
+			}
+		}
+		var waiting = arguments.world.getRoom( arguments.respawnRoomId ).mobs.filter( ( mob ) => mob.aggressive )
+		if ( waiting.len() ) {
+			throw( type = "Mud.BadArea", message = "The respawn room #arguments.respawnRoomId# holds #waiting[ 1 ].name#, which attacks on sight: the dead would wake to it" )
+		}
+	}
+
+	/**
+	 * Reads the area and help files again, off the game thread, and
+	 * swaps them in only if all of it is sound.
+	 */
+	function reload( sess ) {
+		var sess = arguments.sess
+		if ( variables.reloading ) {
+			sess.send( "A reload is already running." )
+			return
+		}
+		if ( isSimpleValue( variables.worldLoader ) ) {
+			sess.send( "This game was not started with files it can read again." )
+			return
+		}
+		variables.reloading = true
+		sess.send( "Reloading..." )
+		var game = this
+		var loader = variables.worldLoader
+		var helpFile = variables.helpFile
+		var startRoomId = variables.startRoomId
+		var respawnRoomId = variables.respawnRoomId
+		game.runSlow(
+			() => {
+				var fresh = loader()
+				Game::validate( fresh, startRoomId, respawnRoomId )
+				return { world: fresh, help: new Help().load( helpFile, CommandParser::defaultVerbs(), CommandParser::adminVerbs() ) }
+			},
+			( loaded, error ) => game.finishReload( sess, loaded, error )
+		)
+	}
+
+	function finishReload( sess, loaded, error ) {
+		variables.reloading = false
+		if ( !isSimpleValue( arguments.error ) ) {
+			arguments.sess.send( "Reload failed: #arguments.error.message#" )
+			return
+		}
+		swapWorld( arguments.loaded.world, arguments.loaded.help )
+		var counts = variables.world.summary()
+		arguments.sess.send( "Reloaded: #counts.rooms# rooms, #counts.mobs# kinds of monster, #counts.items# kinds of item, #variables.help.count()# help entries." )
+		var files = variables.world.getClassFiles()
+		for ( var path in files ) {
+			if ( !variables.classesSeen.keyExists( path ) ) {
+				variables.classesSeen[ path ] = files[ path ]
+			} else if ( variables.classesSeen[ path ] != files[ path ] ) {
+				arguments.sess.send( "#getFileFromPath( path )# changed and needs a restart to take effect." )
+			}
+		}
+	}
+
+	/**
+	 * Every room, monster and thing on the ground is replaced at once.
+	 * Characters keep what they carry and stand in the room of the same
+	 * id, or the start room if it is gone.
+	 */
+	function swapWorld( fresh, help ) {
+		var everyone = playing()
+		for ( var sess in everyone ) {
+			sess.fighting = ""
+		}
+		variables.world = arguments.fresh
+		variables.help = arguments.help
+		for ( var sess in everyone ) {
+			if ( !variables.world.hasRoom( sess.character.roomId ) ) {
+				sess.character.roomId = variables.startRoomId
+			}
+			variables.world.getRoom( sess.character.roomId ).occupants.append( sess )
+		}
+		for ( var sess in everyone ) {
+			sess.send( "The world shimmers." )
+			Commands::look( this, sess )
+			sess.sendData( "Room.Info", roomInfo( variables.world.getRoom( sess.character.roomId ) ) )
+		}
 	}
 
 	function getHelp() {
@@ -259,7 +353,16 @@ class {
 	}
 
 	function playLine( sess, line ) {
-		var parsed = variables.parser.parse( Aliases::expand( arguments.sess.character, Protocol::visible( arguments.line ) ) )
+		var typed = Aliases::expand( arguments.sess.character, Protocol::visible( arguments.line ) )
+		var parsed = variables.parser.parse( typed )
+		if ( parsed.kind == "unknown" && arguments.sess.character.isAdmin ) {
+			var asAdmin = variables.adminParser.parse( typed )
+			if ( asAdmin.kind == "command" ) {
+				Admin::run( this, arguments.sess, asAdmin.verb, asAdmin.args )
+				return
+			}
+			parsed = asAdmin
+		}
 		switch ( parsed.kind ) {
 			case "command":
 				Commands::run( this, arguments.sess, parsed.verb, parsed.args )
@@ -291,9 +394,9 @@ class {
 
 	/**
 	 * Puts a playing character in another room. departure is what the
-	 * room left behind is told, if anything.
+	 * room left behind is told, if anything; arrival what the new one is.
 	 */
-	function relocate( sess, roomId, departure = "" ) {
+	function relocate( sess, roomId, departure = "", arrival = "" ) {
 		var sess = arguments.sess
 		var from = variables.world.getRoom( sess.character.roomId )
 		var to = variables.world.getRoom( arguments.roomId )
@@ -302,7 +405,7 @@ class {
 		if ( len( arguments.departure ) ) {
 			tellRoom( from, arguments.departure )
 		}
-		tellRoom( to, "#sess.character.name# has arrived." )
+		tellRoom( to, len( arguments.arrival ) ? arguments.arrival : "#sess.character.name# has arrived." )
 		to.occupants.append( sess )
 		sess.character.roomId = to.id
 		Commands::look( this, sess )
@@ -408,6 +511,7 @@ class {
 		sess.character = arguments.character
 		variables.items.equip( sess.character )
 		Aliases::load( sess.character )
+		sess.character.isAdmin = sess.character.isAdmin ?: false
 		if ( !variables.world.hasRoom( sess.character.roomId ) ) {
 			sess.character.roomId = variables.startRoomId
 		}

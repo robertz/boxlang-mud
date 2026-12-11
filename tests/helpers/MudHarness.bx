@@ -16,8 +16,12 @@ class {
 			respawnTicks: 100000000
 		}
 		settings.append( arguments.options )
+		var areasDir = arguments.options.areasDir ?: expandPath( "/tests/fixtures/areas/" & arguments.areas )
+		var classRoot = "tests.fixtures.areas." & arguments.areas
+		var worldLoader = () => new engine.World().load( areasDir, classRoot )
 		settings.append( {
-			world: new engine.World().load( expandPath( "/tests/fixtures/areas/" & arguments.areas ), "tests.fixtures.areas." & arguments.areas ),
+			world: worldLoader(),
+			worldLoader: worldLoader,
 			players: this.store,
 			startRoomId: arguments.startRoomId,
 			dbInline: true

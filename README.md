@@ -39,6 +39,7 @@ Copy `.env.example` to `.env` and fill in the database settings:
 |---|---|---|
 | `MUD_ENV` | `production` | `development` shows error details |
 | `MUD_PORT` | `4000` | HTTP and websocket port |
+| `MUD_RELOAD_ON_CHANGE` | `false` | `true` restarts the server when a `.bx` or `.bxs` file is saved; for building only |
 | `MUD_DB_HOST` | `127.0.0.1` | |
 | `MUD_DB_PORT` | `3306` | |
 | `MUD_DB_NAME` | `boxlang_mud` | |
@@ -105,6 +106,37 @@ wins, so `l` is `look` and `sa` is `say`.
 If your connection drops, your character stands where it was for a
 minute, or until the fight it is in is over, and can still be hurt. Log
 in again and you are back in it.
+
+## Building and running the world
+
+Some characters are admins. Only the command line can make one, and it
+takes effect at the character's next login:
+
+```bash
+boxlang scripts/admin.bxs grant Bob
+```
+
+`revoke Bob` takes it away and `list` shows who has it. Admins have
+five more commands, which do not exist for anyone else:
+
+| Command | |
+|---|---|
+| `reload` | Read the area files and help file again and swap them into the running game. Typed in full. |
+| `goto <room id>`, `goto <player>` | Go straight there. Room ids look like `village:square`. |
+| `where` | Every character and the room it is in. |
+| `stat`, `stat <monster or player>` | The insides of the room, or of something in it. |
+| `kick <player>` | Save a player and close their connection. |
+
+`reload` checks everything first. A mistake in a file is reported and
+the running world is left as it was. When it succeeds, monsters and
+the ground are reset, fights end, and players stay where they stand, or
+move to the start room if theirs is gone. What they carry is untouched.
+
+`reload` reads data: `area.json` and `help.json`. Room classes (`.bx`
+files) are compiled once per process, so a changed one needs a restart,
+and `reload` says so when it sees one. While building, set
+`MUD_RELOAD_ON_CHANGE=true` and the server restarts itself whenever a
+`.bx` file is saved.
 
 ## Tests
 
@@ -174,4 +206,4 @@ data later. A frame may be at most 4096 bytes.
 ## Not built yet
 
 Classes and skills, gold and shops, spells, a telnet listener,
-hot reload of areas, and building tools.
+and editing the world from inside the game.
