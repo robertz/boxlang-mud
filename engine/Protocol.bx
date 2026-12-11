@@ -56,11 +56,17 @@ class {
 		return messages
 	}
 
+	/**
+	 * Takes out what a reader cannot see but a screen obeys: the rest of
+	 * the control characters, direction overrides, zero-width marks. For
+	 * text other players will read, not for passwords.
+	 */
+	static function visible( line ) {
+		return static.UNSEEN.matcher( arguments.line ).replaceAll( "" )
+	}
+
 	static function cleanLine( line ) {
-		// Control characters, and the invisible formatting ones (direction
-		// overrides, zero-width marks) that let one player's text rearrange
-		// what another player sees.
-		var cleaned = static.UNSEEN.matcher( arguments.line ).replaceAll( "" )
+		var cleaned = reReplace( arguments.line, "[\x00-\x1f\x7f]", "", "all" )
 		return cleaned.len() > static.MAX_LINE ? cleaned.left( static.MAX_LINE ) : cleaned
 	}
 

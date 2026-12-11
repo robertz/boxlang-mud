@@ -12,22 +12,20 @@ class {
 	}
 
 	/**
-	 * Turns the saved list on a character into the lookup the game uses.
+	 * Aliases stay a list of { name, text }, as saved: a struct would
+	 * treat the names 7 and 007 as one key.
 	 */
 	static function load( character ) {
-		var byName = [:]
-		for ( var row in arguments.character.aliases ?: [] ) {
-			byName[ row.name ] = row.text
-		}
-		arguments.character.aliases = byName
+		arguments.character.aliases = Aliases::saved( arguments.character )
 	}
 
 	static function saved( character ) {
-		var rows = []
-		for ( var name in arguments.character.aliases ) {
-			rows.append( { name: name, text: arguments.character.aliases[ name ] } )
-		}
-		return rows
+		return ( arguments.character.aliases ?: [] ).map( ( row ) => { name: row.name, text: row.text } )
+	}
+
+	static function indexOf( aliases, name ) {
+		var name = arguments.name
+		return arguments.aliases.find( ( row ) => compare( row.name, name ) == 0 )
 	}
 
 	/**
@@ -38,10 +36,11 @@ class {
 		var typed = trim( arguments.line )
 		var spaceAt = reFind( "\s", typed )
 		var word = lCase( spaceAt ? typed.left( spaceAt - 1 ) : typed )
-		if ( !len( word ) || static.RESERVED.find( word ) || !arguments.character.aliases.keyExists( word ) ) {
+		var at = len( word ) && !static.RESERVED.find( word ) ? Aliases::indexOf( arguments.character.aliases, word ) : 0
+		if ( !at ) {
 			return arguments.line
 		}
-		return arguments.character.aliases[ word ] & ( spaceAt ? mid( typed, spaceAt, len( typed ) ) : "" )
+		return arguments.character.aliases[ at ].text & ( spaceAt ? mid( typed, spaceAt, len( typed ) ) : "" )
 	}
 
 	static function alias( game, sess, args ) {
@@ -54,8 +53,8 @@ class {
 				return
 			}
 			var lines = [ "Your aliases:" ]
-			for ( var name in aliases ) {
-				lines.append( "  " & name & " = " & aliases[ name ] )
+			for ( var row in aliases ) {
+				lines.append( "  " & row.name & " = " & row.text )
 			}
 			sess.send( lines.toList( static.NL ) )
 			return
@@ -63,6 +62,7 @@ class {
 		var spaceAt = reFind( "\s", typed )
 		var name = lCase( spaceAt ? typed.left( spaceAt - 1 ) : typed )
 		var text = spaceAt ? trim( mid( typed, spaceAt, len( typed ) ) ) : ""
+		var at = Aliases::indexOf( aliases, name )
 		if ( !reFind( "^[a-z0-9]{1,#static.MAX_NAME#}$", name ) ) {
 			sess.send( "An alias name is 1 to #static.MAX_NAME# letters or digits." )
 		} else if ( static.RESERVED.find( name ) ) {
@@ -71,10 +71,14 @@ class {
 			sess.send( "Alias '#name#' to what?" )
 		} else if ( len( text ) > static.MAX_TEXT ) {
 			sess.send( "Alias text is at most #static.MAX_TEXT# characters." )
-		} else if ( !aliases.keyExists( name ) && aliases.count() >= static.MAX ) {
+		} else if ( !at && aliases.len() >= static.MAX ) {
 			sess.send( "You can have no more than #static.MAX# aliases." )
 		} else {
-			aliases[ name ] = text
+			if ( at ) {
+				aliases[ at ].text = text
+			} else {
+				aliases.append( { name: name, text: text } )
+			}
 			arguments.game.save( sess )
 			sess.send( "Alias '#name#' set." )
 		}
@@ -88,11 +92,12 @@ class {
 			return
 		}
 		var name = lCase( words[ 1 ] )
-		if ( !sess.character.aliases.keyExists( name ) ) {
+		var at = Aliases::indexOf( sess.character.aliases, name )
+		if ( !at ) {
 			sess.send( "No such alias." )
 			return
 		}
-		sess.character.aliases.delete( name )
+		sess.character.aliases.deleteAt( at )
 		arguments.game.save( sess )
 		sess.send( "Alias '#name#' removed." )
 	}

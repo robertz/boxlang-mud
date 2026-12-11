@@ -57,7 +57,7 @@
 	},
 	{
 		"keywords": [ "wear" ],
-		"text": "wear <item>\n\nPut on a piece of armour you carry. Each piece lowers your armour class, and lower is better. What you wore there before goes back into your inventory."
+		"text": "wear <item>\n\nPut on a piece of armour you carry. Each piece lowers your armour class, and lower is better. If you already wear something there, remove it first."
 	},
 	{
 		"keywords": [ "wield" ],

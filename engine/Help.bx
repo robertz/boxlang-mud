@@ -45,6 +45,12 @@ class {
 		if ( arguments.exactOnly ) {
 			return javacast( "null", "" )
 		}
+		// A short word means the command it would run, as the game reads it.
+		for ( var name in variables.commands ) {
+			if ( name.len() >= word.len() && compare( name.left( word.len() ), word ) == 0 ) {
+				return named( name, true )
+			}
+		}
 		for ( var entry in variables.entries ) {
 			if ( entry.keywords.some( ( keyword ) => keyword.len() >= word.len() && compare( lCase( keyword ).left( word.len() ), word ) == 0 ) ) {
 				return entry

@@ -115,6 +115,14 @@ class extends="testbox.system.BaseSpec" {
 					}
 				} )
 
+				it( "reads a short word the way the game would run it", function() {
+					var same = [ "c": "consider", "co": "consider", "f": "flee", "g": "get", "r": "remove", "re": "remove", "s": "south", "sa": "say", "go": "gossip", "dea": "death" ]
+					for ( var typed in same ) {
+						expect( says( variables.bob, "help " & typed ) ).withContext( typed ).toBe( says( variables.bob, "help " & same[ typed ] ) )
+					}
+					expect( says( variables.bob, "help wear" )[ 1 ] ).notToInclude( "goes back into your inventory" )
+				} )
+
 				it( "refuses a help file that leaves a command out", function() {
 					var thrown = ""
 					try {
@@ -173,6 +181,24 @@ class extends="testbox.system.BaseSpec" {
 					}
 					expect( says( variables.bob, "alias n21 look" ) ).toBe( [ "You can have no more than 20 aliases." ] )
 					expect( says( variables.bob, "alias n20 score" ) ).withContext( "changing one at the limit" ).toBe( [ "Alias 'n20' set." ] )
+				} )
+
+				it( "keeps names that look like the same number apart", function() {
+					variables.h.type( variables.bob, "alias 7 gossip seven" )
+					expect( says( variables.bob, "alias 007 gossip bond" ) ).toBe( [ "Alias '007' set." ] )
+					expect( says( variables.bob, "7" ) ).toBe( [ "You gossip, 'seven'" ] )
+					expect( says( variables.bob, "007" ) ).toBe( [ "You gossip, 'bond'" ] )
+					expect( says( variables.bob, "unalias 7" ) ).toBe( [ "Alias '7' removed." ] )
+					expect( says( variables.bob, "alias" ) ).toBe( [ "Your aliases:" & char( 10 ) & "  007 = gossip bond" ] )
+				} )
+
+				it( "leaves passwords exactly as typed", function() {
+					var odd = "abc" & char( 8205 ) & "de"
+					var zed = variables.h.create( "z", "Zed", odd )
+					expect( variables.h.names( "town:plaza" ) ).toInclude( "Zed" )
+					variables.h.leave( zed )
+					variables.h.login( "z2", "Zed", odd )
+					expect( variables.h.names( "town:plaza" ) ).toInclude( "Zed" )
 				} )
 
 				it( "saves them with the character", function() {
@@ -260,6 +286,32 @@ class extends="testbox.system.BaseSpec" {
 					expect( variables.h.mobsIn( "town:hall" ).filter( ( mob ) => mob.id == rat.id ) ).withContext( "and the character still swings" ).toBe( [] )
 					ticks( 20 )
 					expect( variables.h.names( "town:hall" ) ).withContext( "gone once the fight is over" ).toBe( [] )
+				} )
+
+				it( "can die, and then leaves from where the dead wake", function() {
+					variables.h.type( variables.bob, "n" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+					variables.h.drop( variables.bob )
+					ticks( 60 )
+					variables.bobSess.character.hp = 1
+					variables.bobSess.character.xp = 50
+					variables.h.rolls.push( 2, 20, 3 )
+					variables.h.combat.round()
+					expect( variables.h.names( "town:tower" ) ).toBe( [ "Bob" ] )
+					ticks( 20 )
+					expect( variables.h.names( "town:tower" ) ).toBe( [] )
+					expect( variables.h.store.rows.bob.roomId ).toBe( "town:tower" )
+					expect( [ variables.h.store.rows.bob.hp, variables.h.store.rows.bob.xp ] ).toBe( [ 1, 45 ] )
+				} )
+
+				it( "forgets a connection that closes before it has logged in", function() {
+					var idle = variables.h.connect( "i" )
+					variables.h.type( idle, "Bob" )
+					variables.h.drop( idle )
+					expect( variables.h.mud.sessions().len() ).toBe( 3 )
+					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Bob", "Ann", "Cal" ] )
+					expect( variables.ann.texts() ).toBe( [] )
 				} )
 
 				it( "is where a flooding player ends up, not out of the game", function() {

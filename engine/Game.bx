@@ -259,7 +259,7 @@ class {
 	}
 
 	function playLine( sess, line ) {
-		var parsed = variables.parser.parse( Aliases::expand( arguments.sess.character, arguments.line ) )
+		var parsed = variables.parser.parse( Aliases::expand( arguments.sess.character, Protocol::visible( arguments.line ) ) )
 		switch ( parsed.kind ) {
 			case "command":
 				Commands::run( this, arguments.sess, parsed.verb, parsed.args )
