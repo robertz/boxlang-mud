@@ -70,9 +70,12 @@ class {
 		if ( isNull( keeper ) ) {
 			return
 		}
+		var forSale = stock( keeper )
+		var nameWidth = forSale.reduce( ( widest, template ) => max( widest, len( template.name ) ), 0 )
+		var priceWidth = forSale.reduce( ( widest, template ) => max( widest, len( template.value ) ), 0 )
 		var lines = [ "#Combat::cap( keeper.name )# sells:" ]
-		for ( var template in stock( keeper ) ) {
-			lines.append( "  " & left( template.name & repeatString( " ", 22 ), max( 22, len( template.name ) ) ) & right( repeatString( " ", 4 ) & template.value, 4 ) & " gold" )
+		for ( var template in forSale ) {
+			lines.append( "  " & template.name & repeatString( " ", nameWidth - len( template.name ) + 2 + priceWidth - len( template.value ) ) & template.value & " gold" )
 		}
 		arguments.sess.send( lines.toList( static.NL ) )
 	}

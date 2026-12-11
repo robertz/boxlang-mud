@@ -171,9 +171,19 @@ class extends="testbox.system.BaseSpec" {
 				it( "lists what it sells with prices", function() {
 					expect( says( "list" ) ).toBe( [ [
 						"The smith sells:",
-						"  a leather cap           10 gold",
-						"  a smooth stone           5 gold"
+						"  a leather cap   10 gold",
+						"  a smooth stone   5 gold"
 					].toList( char( 10 ) ) ] )
+				} )
+
+				it( "keeps its prices in a column whatever the names", function() {
+					var world = variables.h.mud.getWorld()
+					world.itemTemplate( "town:cap" ).name = "a very long-winded leather cap"
+					world.itemTemplate( "town:stone" ).value = 120
+					expect( says( "list" )[ 1 ].listToArray( char( 10 ) ).slice( 2 ) ).toBe( [
+						"  a very long-winded leather cap   10 gold",
+						"  a smooth stone                  120 gold"
+					] )
 				} )
 
 				it( "sells an item for its value", function() {
