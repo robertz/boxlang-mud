@@ -1,0 +1,24 @@
+/**
+ * One thing in the world: on the ground, in a corpse, or carried. Every
+ * copy of a template is the same, so an item is saved as its templateId.
+ */
+class {
+
+	function init( template ) {
+		var t = arguments.template
+		this.id = createUUID()
+		this.templateId = t.templateId
+		this.name = t.name
+		this.keywords = t.keywords
+		this.long = t.long
+		this.type = t.type
+		this.damage = t.damage ?: ""
+		this.slot = t.slot ?: ""
+		this.ac = t.ac ?: 0
+		this.isCorpse = false
+		this.contents = []
+		this.decayAt = 0
+		return this
+	}
+
+}

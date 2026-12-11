@@ -1,0 +1,244 @@
+class extends="testbox.system.BaseSpec" {
+
+	function make( templateId ) {
+		return variables.h.mud.getWorld().makeItem( arguments.templateId )
+	}
+
+	function says( conn, typed ) {
+		arguments.conn.clear()
+		variables.h.type( arguments.conn, arguments.typed )
+		return arguments.conn.texts()
+	}
+
+	function run() {
+		describe( "items", function() {
+
+			beforeEach( function() {
+				variables.h = new tests.helpers.MudHarness()
+				variables.bob = variables.h.create( "b", "Bob" )
+				variables.ann = variables.h.create( "a", "Ann" )
+				for ( var step in [ "n", "u" ] ) {
+					variables.h.type( variables.bob, step )
+					variables.h.type( variables.ann, step )
+				}
+				variables.bobSess = variables.h.sess( variables.bob )
+				variables.tower = variables.h.room( "town:tower" )
+				variables.bob.clear()
+				variables.ann.clear()
+			} )
+
+			it( "shows what lies on the ground after the exits", function() {
+				var lines = says( variables.bob, "look" )[ 1 ].listToArray( char( 10 ) )
+				expect( lines.slice( 4 ) ).toBe( [
+					"A rusty dagger lies here.", "A leather cap has been dropped here.",
+					"A smooth stone sits here.", "A smooth stone sits here.", "Ann is here."
+				] )
+			} )
+
+			it( "picks an item up by any keyword prefix", function() {
+				expect( says( variables.bob, "get RUS" ) ).toBe( [ "You get a rusty dagger." ] )
+				expect( variables.ann.texts() ).toBe( [ "Bob gets a rusty dagger." ] )
+				expect( variables.tower.items.len() ).toBe( 3 )
+				expect( says( variables.bob, "inventory" ) ).toBe( [ "You are carrying:" & char( 10 ) & "  a rusty dagger" ] )
+			} )
+
+			it( "refuses a get it cannot make sense of", function() {
+				expect( says( variables.bob, "get" ) ).toBe( [ "Get what?" ] )
+				expect( says( variables.bob, "get sword" ) ).toBe( [ "You don't see that here." ] )
+				expect( says( variables.bob, "get dagger chest" ) ).toBe( [ "You don't see that here." ] )
+				expect( says( variables.bob, "get ann" ) ).toBe( [ "You don't see that here." ] )
+				expect( says( variables.bob, "i" ) ).toBe( [ "You are carrying:" & char( 10 ) & "  Nothing." ] )
+			} )
+
+			it( "takes everything with get all", function() {
+				expect( says( variables.bob, "get all" ) ).toBe( [
+					"You get a rusty dagger.", "You get a leather cap.", "You get a smooth stone.", "You get a smooth stone."
+				] )
+				expect( variables.tower.items ).toBe( [] )
+				expect( says( variables.bob, "get all" ) ).toBe( [ "There is nothing here to take." ] )
+			} )
+
+			it( "stops at 20 items", function() {
+				for ( var i = 1; i <= 19; i++ ) {
+					variables.bobSess.character.inventory.append( make( "town:stone" ) )
+				}
+				expect( says( variables.bob, "get all" ) ).toBe( [ "You get a rusty dagger.", "You can't carry any more." ] )
+				expect( says( variables.bob, "get cap" ) ).toBe( [ "You can't carry any more." ] )
+				expect( variables.tower.items.len() ).toBe( 3 )
+			} )
+
+			it( "drops one item or all of them", function() {
+				variables.h.type( variables.bob, "get all" )
+				variables.ann.clear()
+				expect( says( variables.bob, "drop dag" ) ).toBe( [ "You drop a rusty dagger." ] )
+				expect( variables.ann.texts() ).toBe( [ "Bob drops a rusty dagger." ] )
+				expect( variables.tower.items.map( ( item ) => item.name ) ).toBe( [ "a rusty dagger" ] )
+				expect( says( variables.bob, "drop dagger" ) ).toBe( [ "You don't have that." ] )
+				expect( says( variables.bob, "drop" ) ).toBe( [ "Drop what?" ] )
+				expect( says( variables.bob, "drop all" ) ).toBe( [ "You drop a leather cap.", "You drop a smooth stone.", "You drop a smooth stone." ] )
+				expect( says( variables.bob, "drop all" ) ).toBe( [ "You aren't carrying anything." ] )
+				expect( variables.tower.items.len() ).toBe( 4 )
+			} )
+
+			it( "wields a weapon and nothing else", function() {
+				variables.h.type( variables.bob, "get all" )
+				variables.bobSess.character.inventory.append( make( "town:dagger" ) )
+				variables.ann.clear()
+				expect( says( variables.bob, "wield" ) ).toBe( [ "Wield what?" ] )
+				expect( says( variables.bob, "wield sword" ) ).toBe( [ "You don't have that." ] )
+				expect( says( variables.bob, "wield stone" ) ).toBe( [ "You can't wield that." ] )
+				expect( says( variables.bob, "wi dagger" ) ).toBe( [ "You wield a rusty dagger." ] )
+				expect( variables.ann.texts() ).toBe( [ "Bob wields a rusty dagger." ] )
+				expect( says( variables.bob, "wield dagger" ) ).toBe( [ "You are already wielding something." ] )
+				expect( variables.bobSess.character.inventory.len() ).toBe( 4 )
+				expect( says( variables.bob, "eq" ) ).toBe( [ "You are using:" & char( 10 ) & "<wielded>           a rusty dagger" ] )
+			} )
+
+			it( "wears armour in its slot and nothing else", function() {
+				variables.h.type( variables.bob, "get all" )
+				variables.bobSess.character.inventory.append( make( "town:cap" ) )
+				variables.ann.clear()
+				expect( says( variables.bob, "equipment" ) ).toBe( [ "You are using:" & char( 10 ) & "  Nothing." ] )
+				expect( says( variables.bob, "wear" ) ).toBe( [ "Wear what?" ] )
+				expect( says( variables.bob, "wear helm" ) ).toBe( [ "You don't have that." ] )
+				expect( says( variables.bob, "wear stone" ) ).toBe( [ "You can't wear that." ] )
+				expect( says( variables.bob, "wear dagger" ) ).toBe( [ "You can't wear that." ] )
+				expect( says( variables.bob, "wea cap" ) ).toBe( [ "You wear a leather cap." ] )
+				expect( variables.ann.texts() ).toBe( [ "Bob wears a leather cap." ] )
+				expect( says( variables.bob, "wear cap" ) ).toBe( [ "You are already wearing something there." ] )
+				expect( says( variables.bob, "eq" ) ).toBe( [ "You are using:" & char( 10 ) & "<worn on head>      a leather cap" ] )
+			} )
+
+			it( "takes equipment off again", function() {
+				variables.h.type( variables.bob, "get all" )
+				variables.h.type( variables.bob, "wear cap" )
+				variables.h.type( variables.bob, "wield dagger" )
+				variables.ann.clear()
+				expect( says( variables.bob, "remove" ) ).toBe( [ "Remove what?" ] )
+				expect( says( variables.bob, "remove stone" ) ).toBe( [ "You aren't using that." ] )
+				expect( says( variables.bob, "rem cap" ) ).toBe( [ "You stop using a leather cap." ] )
+				expect( variables.ann.texts() ).toBe( [ "Bob stops using a leather cap." ] )
+				expect( variables.bobSess.character.equipment.keyExists( "head" ) ).toBeFalse()
+				expect( variables.bobSess.character.inventory.len() ).toBe( 3 )
+				for ( var i = 1; i <= 17; i++ ) {
+					variables.bobSess.character.inventory.append( make( "town:stone" ) )
+				}
+				expect( says( variables.bob, "remove dagger" ) ).toBe( [ "You can't carry any more." ] )
+				expect( variables.bobSess.character.equipment.wield.name ).toBe( "a rusty dagger" )
+			} )
+
+			it( "rolls a wielded weapon's dice, and bare hands roll a d4", function() {
+				var rat = variables.h.mobsIn( "town:hall" )[ 1 ]
+				variables.h.rolls.push( 20, 2 )
+				variables.h.combat.attack( variables.bobSess, rat )
+				expect( variables.h.rolls.asked.last() ).toBe( 4 )
+				variables.h.type( variables.bob, "get dagger" )
+				variables.h.type( variables.bob, "wield dagger" )
+				variables.h.rolls.push( 20, 5 )
+				variables.h.combat.attack( variables.bobSess, rat )
+				expect( variables.h.rolls.asked.last() ).toBe( 6 )
+				expect( rat.hp ).toBe( 1 )
+			} )
+
+			it( "is harder to hit in armour", function() {
+				var rat = variables.h.mobsIn( "town:hall" )[ 1 ]
+				variables.h.rolls.push( 9, 1 )
+				variables.h.combat.attack( rat, variables.bobSess )
+				expect( variables.bobSess.character.hp ).withContext( "a 9 hits armour class 10" ).toBe( 19 )
+				variables.h.type( variables.bob, "get cap" )
+				variables.h.type( variables.bob, "wear cap" )
+				variables.h.rolls.push( 9 )
+				variables.h.combat.attack( rat, variables.bobSess )
+				expect( variables.bobSess.character.hp ).withContext( "and misses armour class 9" ).toBe( 19 )
+			} )
+
+			it( "keeps inventory and equipment across quit and login", function() {
+				variables.h.type( variables.bob, "get all" )
+				variables.h.type( variables.bob, "wield dagger" )
+				variables.h.type( variables.bob, "wear cap" )
+				variables.h.type( variables.bob, "quit" )
+				var back = variables.h.login( "b2", "Bob" )
+				var c = variables.h.sess( back ).character
+				expect( c.inventory.map( ( item ) => item.name ) ).toBe( [ "a smooth stone", "a smooth stone" ] )
+				expect( [ c.equipment.wield.name, c.equipment.head.name ] ).toBe( [ "a rusty dagger", "a leather cap" ] )
+				expect( c.equipment.count() ).toBe( 2 )
+			} )
+
+			it( "drops saved items the world no longer has, and unstacks a slot saved twice", function() {
+				variables.h.type( variables.bob, "quit" )
+				variables.h.store.rows.bob.items = [
+					{ item: "town:ghost", slot: "" }, { item: "town:cap", slot: "head" },
+					{ item: "town:cap", slot: "head" }, { item: "town:stone", slot: "tail" }
+				]
+				var back = variables.h.login( "b2", "Bob" )
+				var c = variables.h.sess( back ).character
+				expect( c.equipment.head.name ).toBe( "a leather cap" )
+				expect( c.inventory.map( ( item ) => item.name ) ).toBe( [ "a leather cap", "a smooth stone" ] )
+			} )
+
+		} )
+
+		describe( "corpses", function() {
+
+			beforeEach( function() {
+				variables.h = new tests.helpers.MudHarness()
+				variables.bob = variables.h.create( "b", "Bob" )
+				variables.h.type( variables.bob, "east" )
+				variables.edge = variables.h.room( "woods:edge" )
+				variables.edge.mobs[ 1 ].hp = 1
+				variables.h.rolls.push( 20, 4, 50, 1 )
+				variables.h.type( variables.bob, "kill wolf" )
+			} )
+
+			it( "are left by a dead mob, holding the loot it rolled", function() {
+				expect( variables.edge.items.len() ).toBe( 1 )
+				expect( variables.edge.items[ 1 ].contents.map( ( item ) => item.name ) ).toBe( [ "a leather cap", "a smooth stone" ] )
+				expect( says( variables.bob, "look" )[ 1 ] ).toInclude( "The corpse of a grey wolf is lying here." )
+				expect( says( variables.bob, "look in corpse" ) ).toBe( [ "The corpse of a grey wolf holds:" & char( 10 ) & "  a leather cap" & char( 10 ) & "  a smooth stone" ] )
+			} )
+
+			it( "hold only what the loot rolls allow", function() {
+				var h = new tests.helpers.MudHarness()
+				var bob = h.create( "b", "Bob" )
+				h.type( bob, "east" )
+				h.room( "woods:edge" ).mobs[ 1 ].hp = 1
+				h.rolls.push( 20, 4, 51, 100 )
+				h.type( bob, "kill wolf" )
+				expect( h.room( "woods:edge" ).items[ 1 ].contents.map( ( item ) => item.name ) ).toBe( [ "a smooth stone" ] )
+			} )
+
+			it( "can be looted but not carried", function() {
+				expect( says( variables.bob, "get corpse" ) ).toBe( [ "You can't take that." ] )
+				expect( says( variables.bob, "get all" ) ).toBe( [ "There is nothing here to take." ] )
+				expect( says( variables.bob, "get sword corpse" ) ).toBe( [ "You don't see that in the corpse of a grey wolf." ] )
+				expect( says( variables.bob, "get cap from wolf" ) ).toBe( [ "You get a leather cap from the corpse of a grey wolf." ] )
+				expect( says( variables.bob, "get all corpse" ) ).toBe( [ "You get a smooth stone from the corpse of a grey wolf." ] )
+				expect( says( variables.bob, "get all corpse" ) ).toBe( [ "There is nothing in the corpse of a grey wolf." ] )
+				expect( says( variables.bob, "look in corpse" ) ).toBe( [ "The corpse of a grey wolf holds:" & char( 10 ) & "  Nothing." ] )
+				expect( says( variables.bob, "look in chest" ) ).toBe( [ "You don't see that here." ] )
+			} )
+
+			it( "will not be looked into unless they are corpses", function() {
+				variables.h.type( variables.bob, "get all corpse" )
+				variables.h.type( variables.bob, "drop stone" )
+				expect( says( variables.bob, "look in stone" ) ).toBe( [ "You can't look inside that." ] )
+				expect( says( variables.bob, "get cap stone" ) ).toBe( [ "You don't see that here." ] )
+			} )
+
+			it( "crumble three minutes on, with whatever is left in them", function() {
+				variables.bob.clear()
+				variables.h.items.decay()
+				variables.h.settle()
+				expect( variables.edge.items.len() ).withContext( "not yet" ).toBe( 1 )
+				expect( variables.edge.items[ 1 ].decayAt - variables.h.mud.ticks() ).toBeCloseTo( 1800, 10 )
+				variables.edge.items[ 1 ].decayAt = variables.h.mud.ticks()
+				variables.h.items.decay()
+				variables.h.settle()
+				expect( variables.edge.items ).toBe( [] )
+				expect( variables.bob.texts() ).toBe( [ "The corpse of a grey wolf crumbles to dust." ] )
+			} )
+
+		} )
+	}
+
+}

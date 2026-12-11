@@ -12,6 +12,7 @@ class {
 		this.exits = arguments.data.exits
 		this.occupants = []
 		this.mobs = []
+		this.items = []
 		return this
 	}
 

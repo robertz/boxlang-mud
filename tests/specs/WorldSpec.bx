@@ -94,6 +94,39 @@ class extends="testbox.system.BaseSpec" {
 				}
 			} )
 
+
+			it( "puts reset items on the ground and tops them back up", function() {
+				var loaded = fixture( "good" )
+				var tower = loaded.getRoom( "town:tower" )
+				expect( tower.items.map( ( item ) => item.name ) ).toBe( [ "a rusty dagger", "a leather cap", "a smooth stone", "a smooth stone" ] )
+				expect( [ tower.items[ 1 ].type, tower.items[ 1 ].damage, tower.items[ 2 ].slot, tower.items[ 2 ].ac ] ).toBe( [ "weapon", "1d6", "head", 1 ] )
+				expect( tower.items[ 3 ].id ).notToBe( tower.items[ 4 ].id )
+				tower.items.deleteAt( 1 )
+				loaded.resetAreas()
+				expect( tower.items.len() ).toBe( 4 )
+				expect( loaded.getRoom( "town:hall" ).mobs.len() ).toBe( 2 )
+			} )
+
+			it( "makes items by template id, and nothing for an id it does not know", function() {
+				var loaded = fixture( "good" )
+				expect( loaded.makeItem( "town:cap" ).name ).toBe( "a leather cap" )
+				expect( isNull( loaded.makeItem( "town:ghost" ) ) ).toBeTrue()
+				expect( loaded.getRoom( "woods:edge" ).mobs[ 1 ].loot ).toBe( [ { item: "town:cap", chance: 50 }, { item: "town:stone", chance: 100 } ] )
+			} )
+
+			it( "refuses an item, loot or item reset it cannot make sense of", function() {
+				var cases = [ "baditemtype": "potion", "badslot": "tail", "noac": "ac", "badweapon": "sharp", "badloot": "crown", "baditemreset": "helm" ]
+				for ( var name in cases ) {
+					var thrown = ""
+					try {
+						fixture( name )
+					} catch ( "Mud.BadArea" e ) {
+						thrown = e.message
+					}
+					expect( thrown ).withContext( name ).toInclude( cases[ name ] )
+				}
+			} )
+
 		} )
 
 		describe( "the village", function() {

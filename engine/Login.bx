@@ -125,7 +125,8 @@ class {
 		}
 		game.enterGame( sess, {
 			id: row.id, name: row.name, roomId: row.roomId,
-			level: row.level, hp: row.hp, maxHp: row.maxHp, mp: row.mp, maxMp: row.maxMp
+			level: row.level, hp: row.hp, maxHp: row.maxHp, mp: row.mp, maxMp: row.maxMp,
+			items: row.items ?: []
 		} )
 	}
 

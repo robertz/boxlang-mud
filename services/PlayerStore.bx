@@ -17,9 +17,13 @@ class {
 		if ( !q.recordCount ) {
 			return {}
 		}
+		var items = []
+		for ( var row in variables.db.query( "SELECT item, slot FROM player_items WHERE player_id = ? ORDER BY position", [ q.id ] ) ) {
+			items.append( { item: row.item, slot: row.slot ?: "" } )
+		}
 		return {
 			id: q.id, name: q.name, passwordHash: q.password_hash, roomId: q.room_id,
-			level: q.level, hp: q.hp, maxHp: q.max_hp, mp: q.mp, maxMp: q.max_mp
+			level: q.level, hp: q.hp, maxHp: q.max_hp, mp: q.mp, maxMp: q.max_mp, items: items
 		}
 	}
 
@@ -39,12 +43,28 @@ class {
 		}
 	}
 
+	/**
+	 * The player and everything they carry are saved together or not at
+	 * all. A snapshot without `items` leaves the saved items alone.
+	 */
 	function save( required struct player ) {
 		var p = arguments.player
-		variables.db.execute(
-			"UPDATE players SET room_id = ?, level = ?, hp = ?, max_hp = ?, mp = ?, max_mp = ? WHERE id = ?",
-			[ p.roomId, p.level, p.hp, p.maxHp, p.mp, p.maxMp, p.id ]
-		)
+		transaction {
+			variables.db.execute(
+				"UPDATE players SET room_id = ?, level = ?, hp = ?, max_hp = ?, mp = ?, max_mp = ? WHERE id = ?",
+				[ p.roomId, p.level, p.hp, p.maxHp, p.mp, p.maxMp, p.id ]
+			)
+			if ( p.keyExists( "items" ) ) {
+				variables.db.execute( "DELETE FROM player_items WHERE player_id = ?", [ p.id ] )
+				var position = 0
+				for ( var row in p.items ) {
+					variables.db.execute(
+						"INSERT INTO player_items ( player_id, position, item, slot ) VALUES ( ?, ?, ?, ? )",
+						[ p.id, ++position, row.item, { value: row.slot, null: !len( row.slot ) } ]
+					)
+				}
+			}
+		}
 	}
 
 	function touchLogin( required numeric id ) {

@@ -17,6 +17,7 @@ class {
 		this.ac = t.ac
 		this.damage = t.damage
 		this.aggressive = t.aggressive
+		this.loot = t.loot
 		this.roomId = arguments.roomId
 		this.fighting = ""
 		return this

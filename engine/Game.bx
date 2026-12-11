@@ -15,6 +15,7 @@ class {
 		COMBAT_TICKS = 20
 		REGEN_TICKS = 300
 		RESPAWN_TICKS = 1800
+		DECAY_TICKS = 100
 	}
 
 	function init( options ) {
@@ -22,7 +23,9 @@ class {
 		variables.players = arguments.options.players
 		variables.startRoomId = arguments.options.startRoomId
 		variables.respawnRoomId = arguments.options.respawnRoomId ?: variables.startRoomId
-		variables.combat = new Combat( this, arguments.options.dice ?: new Dice() )
+		var dice = arguments.options.dice ?: new Dice()
+		variables.items = new Items( this, dice )
+		variables.combat = new Combat( this, dice )
 		variables.dbInline = arguments.options.dbInline ?: false
 		variables.queue = createObject( "java", "java.util.concurrent.ConcurrentLinkedQueue" ).init()
 		variables.accepting = createObject( "java", "java.util.concurrent.atomic.AtomicBoolean" ).init( true )
@@ -41,6 +44,7 @@ class {
 		onPulse( arguments.options.combatTicks ?: static.COMBAT_TICKS, () => game.getCombat().round() )
 		onPulse( arguments.options.regenTicks ?: static.REGEN_TICKS, () => game.getCombat().regen() )
 		onPulse( arguments.options.respawnTicks ?: static.RESPAWN_TICKS, () => game.getCombat().respawn() )
+		onPulse( static.DECAY_TICKS, () => game.getItems().decay() )
 		return this
 	}
 
@@ -58,6 +62,14 @@ class {
 
 	function getRespawnRoomId() {
 		return variables.respawnRoomId
+	}
+
+	function getItems() {
+		return variables.items
+	}
+
+	function ticks() {
+		return variables.tickCount
 	}
 
 	function getCombat() {
@@ -322,6 +334,7 @@ class {
 	function enterGame( sess, character ) {
 		var sess = arguments.sess
 		sess.character = arguments.character
+		variables.items.equip( sess.character )
 		if ( !variables.world.hasRoom( sess.character.roomId ) ) {
 			sess.character.roomId = variables.startRoomId
 		}
@@ -535,7 +548,7 @@ class {
 
 	function snapshotOf( sess ) {
 		var c = arguments.sess.character
-		return { id: c.id, roomId: c.roomId, level: c.level, hp: c.hp, maxHp: c.maxHp, mp: c.mp, maxMp: c.maxMp }
+		return { id: c.id, roomId: c.roomId, level: c.level, hp: c.hp, maxHp: c.maxHp, mp: c.mp, maxMp: c.maxMp, items: Items::saved( c ) }
 	}
 
 	function save( sess ) {

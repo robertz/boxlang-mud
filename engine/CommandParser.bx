@@ -10,7 +10,9 @@ class {
 			{ name: "up" }, { name: "down" },
 			{ name: "look" }, { name: "say" }, { name: "save" }, { name: "who" },
 			{ name: "quit", exact: true },
-			{ name: "kill" }, { name: "hit" }, { name: "flee" }
+			{ name: "kill" }, { name: "hit" }, { name: "flee" },
+			{ name: "get" }, { name: "drop" }, { name: "inventory" }, { name: "equipment" },
+			{ name: "wear" }, { name: "wield" }, { name: "remove" }
 		]
 	}
 

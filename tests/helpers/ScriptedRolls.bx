@@ -6,10 +6,12 @@ class {
 
 	function init() {
 		this.queue = []
+		this.asked = []
 		return this
 	}
 
 	function next( sides ) {
+		this.asked.append( arguments.sides )
 		if ( this.queue.len() ) {
 			var value = this.queue[ 1 ]
 			this.queue.deleteAt( 1 )

@@ -18,7 +18,7 @@ class extends="testbox.system.BaseSpec" {
 				var id = variables.store.create( newPlayer( "Bob" ) )
 				expect( id ).toBeGT( 0 )
 				var found = variables.store.findByName( "bOB" )
-				expect( found ).toBe( { id: id, name: "Bob", passwordHash: "hash-for-Bob", roomId: "village:square", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10 } )
+				expect( found ).toBe( { id: id, name: "Bob", passwordHash: "hash-for-Bob", roomId: "village:square", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10, items: [] } )
 			} )
 
 			it( "returns an empty struct for a name nobody has", function() {
@@ -36,6 +36,39 @@ class extends="testbox.system.BaseSpec" {
 				var found = variables.store.findByName( "Bob" )
 				expect( found.roomId ).toBe( "village:inn" )
 				expect( [ found.level, found.hp, found.maxHp, found.mp, found.maxMp ] ).toBe( [ 2, 7, 25, 3, 12 ] )
+			} )
+
+			it( "saves what a player carries and wears, in order, replacing what was there", function() {
+				var id = variables.store.create( newPlayer( "Bob" ) )
+				var kit = { id: id, roomId: "village:inn", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10 }
+				variables.store.save( kit.append( { items: [ { item: "village:dagger", slot: "wield" }, { item: "village:cap", slot: "" }, { item: "village:cap", slot: "" } ] } ) )
+				expect( variables.store.findByName( "Bob" ).items ).toBe( [ { item: "village:dagger", slot: "wield" }, { item: "village:cap", slot: "" }, { item: "village:cap", slot: "" } ] )
+				variables.store.save( kit.append( { items: [ { item: "village:cap", slot: "head" } ] } ) )
+				expect( variables.store.findByName( "Bob" ).items ).toBe( [ { item: "village:cap", slot: "head" } ] )
+				variables.store.save( kit.append( { items: [] } ) )
+				expect( variables.store.findByName( "Bob" ).items ).toBe( [] )
+			} )
+
+			it( "keeps one player's items apart from another's", function() {
+				var bob = variables.store.create( newPlayer( "Bob" ) )
+				var ann = variables.store.create( newPlayer( "Ann" ) )
+				variables.store.save( { id: bob, roomId: "village:inn", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10, items: [ { item: "village:cap", slot: "" } ] } )
+				expect( variables.store.findByName( "Ann" ).items ).toBe( [] )
+			} )
+
+			it( "leaves the last good save whole when a save fails part way", function() {
+				var id = variables.store.create( newPlayer( "Bob" ) )
+				variables.store.save( { id: id, roomId: "village:inn", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10, items: [ { item: "village:cap", slot: "head" } ] } )
+				var thrown = false
+				try {
+					variables.store.save( { id: id, roomId: "village:gate", level: 1, hp: 3, maxHp: 20, mp: 10, maxMp: 10, items: [ { item: "village:dagger", slot: "" }, { item: repeatString( "x", 200 ), slot: "" } ] } )
+				} catch ( any e ) {
+					thrown = true
+				}
+				expect( thrown ).toBeTrue()
+				var found = variables.store.findByName( "Bob" )
+				expect( [ found.roomId, found.hp ] ).toBe( [ "village:inn", 20 ] )
+				expect( found.items ).toBe( [ { item: "village:cap", slot: "head" } ] )
 			} )
 
 			it( "records the last login", function() {

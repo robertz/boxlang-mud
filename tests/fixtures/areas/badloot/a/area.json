@@ -1,0 +1,48 @@
+{
+	"id": "a",
+	"name": "A",
+	"start": "x",
+	"rooms": [
+		{
+			"id": "x",
+			"name": "X",
+			"description": "x",
+			"exits": {}
+		}
+	],
+	"items": [
+		{
+			"id": "cap",
+			"name": "a cap",
+			"keywords": [
+				"cap"
+			],
+			"long": "A cap.",
+			"type": "armour",
+			"slot": "head",
+			"ac": 1
+		}
+	],
+	"mobs": [
+		{
+			"id": "rat",
+			"name": "a rat",
+			"keywords": [
+				"rat"
+			],
+			"long": "A rat.",
+			"level": 1,
+			"hp": 5,
+			"ac": 9,
+			"damage": "1d3",
+			"aggressive": false,
+			"loot": [
+				{
+					"item": "crown",
+					"chance": 10
+				}
+			]
+		}
+	],
+	"resets": []
+}

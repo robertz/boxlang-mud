@@ -1,0 +1,25 @@
+{
+	"id": "a",
+	"name": "A",
+	"start": "x",
+	"rooms": [
+		{
+			"id": "x",
+			"name": "X",
+			"description": "x",
+			"exits": {}
+		}
+	],
+	"items": [
+		{
+			"id": "cap",
+			"name": "a cap",
+			"keywords": [
+				"cap"
+			],
+			"long": "A cap.",
+			"type": "armour",
+			"slot": "head"
+		}
+	]
+}

@@ -52,6 +52,56 @@
 			"mob": "rat",
 			"room": "hall",
 			"max": 2
+		},
+		{
+			"item": "dagger",
+			"room": "tower",
+			"max": 1
+		},
+		{
+			"item": "cap",
+			"room": "tower",
+			"max": 1
+		},
+		{
+			"item": "stone",
+			"room": "tower",
+			"max": 2
+		}
+	],
+	"items": [
+		{
+			"id": "dagger",
+			"name": "a rusty dagger",
+			"keywords": [
+				"dagger",
+				"rusty"
+			],
+			"long": "A rusty dagger lies here.",
+			"type": "weapon",
+			"damage": "1d6"
+		},
+		{
+			"id": "cap",
+			"name": "a leather cap",
+			"keywords": [
+				"cap",
+				"leather"
+			],
+			"long": "A leather cap has been dropped here.",
+			"type": "armour",
+			"slot": "head",
+			"ac": 1
+		},
+		{
+			"id": "stone",
+			"name": "a smooth stone",
+			"keywords": [
+				"stone",
+				"smooth"
+			],
+			"long": "A smooth stone sits here.",
+			"type": "other"
 		}
 	]
 }

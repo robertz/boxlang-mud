@@ -24,6 +24,7 @@ class {
 		} )
 		this.mud = new engine.Game( settings )
 		this.combat = this.mud.getCombat()
+		this.items = this.mud.getItems()
 		return this
 	}
 

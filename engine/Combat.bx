@@ -6,8 +6,6 @@ class {
 
 	static {
 		FLEE_PERCENT = 75
-		PLAYER_AC = 10
-		PLAYER_DAMAGE = "1d4"
 		WORDS = [
 			{ upTo: 0, you: "miss", they: "misses" },
 			{ upTo: 2, you: "scratch", they: "scratches" },
@@ -104,9 +102,9 @@ class {
 			target.fighting = attacker
 		}
 		var damage = 0
-		var targetAc = target.isMob ? target.ac : static.PLAYER_AC
+		var targetAc = target.isMob ? target.ac : Items::armourClass( target.character )
 		if ( Combat::hits( sheet( attacker ).level, targetAc, variables.dice.d( 20 ) ) ) {
-			damage = max( 1, variables.dice.roll( attacker.isMob ? attacker.damage : static.PLAYER_DAMAGE ) )
+			damage = max( 1, variables.dice.roll( attacker.isMob ? attacker.damage : Items::weaponDice( attacker.character ) ) )
 		}
 		announce( attacker, target, damage )
 		if ( !damage ) {
@@ -143,6 +141,7 @@ class {
 	function slay( mob ) {
 		variables.game.tellRoom( roomOf( arguments.mob ), "#Combat::cap( arguments.mob.name )# is dead!  R.I.P." )
 		forget( arguments.mob )
+		variables.game.getItems().leaveCorpse( arguments.mob )
 		variables.game.getWorld().removeMob( arguments.mob )
 	}
 

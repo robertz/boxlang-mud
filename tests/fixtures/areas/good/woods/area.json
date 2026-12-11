@@ -25,7 +25,17 @@
 			"hp": 14,
 			"ac": 7,
 			"damage": "1d6",
-			"aggressive": true
+			"aggressive": true,
+			"loot": [
+				{
+					"item": "town:cap",
+					"chance": 50
+				},
+				{
+					"item": "town:stone",
+					"chance": 100
+				}
+			]
 		}
 	],
 	"resets": [
