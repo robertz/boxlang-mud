@@ -79,7 +79,7 @@ class extends="testbox.system.BaseSpec" {
 				expect( [ variables.c.level, variables.c.xp, variables.c.maxHp, variables.c.hp, variables.c.maxMp, variables.c.mp ] ).toBe( [ 2, 120, 29, 20, 12, 12 ] )
 				expect( variables.h.rolls.asked.slice( variables.h.rolls.asked.len() - 1 ) ).toBe( [ 6, 2 ] )
 				expect( status( variables.bob ).last() ).toBe( { level: 2, xp: 120, tnl: 180, span: 200 } )
-				expect( variables.bob.messages().filter( ( m ) => m.t == "Char.Vitals" ).last().d ).toBe( { hp: 18, maxhp: 27, mp: 12, maxmp: 12 } )
+				expect( variables.bob.messages().filter( ( m ) => m.t == "Char.Vitals" ).last().d ).toBe( { hp: 20, maxhp: 29, mp: 12, maxmp: 12 } )
 				expect( variables.h.store.saves ).toBe( savesBefore + 1 )
 				expect( [ variables.h.store.rows.bob.level, variables.h.store.rows.bob.xp, variables.h.store.rows.bob.maxHp ] ).toBe( [ 2, 120, 29 ] )
 			} )
