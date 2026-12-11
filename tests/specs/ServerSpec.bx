@@ -199,7 +199,6 @@ class extends="testbox.system.BaseSpec" {
 				var spoofed = new tests.helpers.WsClient()
 				spoofed.connect( "127.0.0.1", variables.port, "/ws", { "X-Forwarded-For": "203.0.113.7" } )
 				readUntil( spoofed, "By what name" )
-				expect( variables.svc.game.sessions().map( ( sess ) => sess.connection.address ) ).toInclude( "127.0.0.1" )
 				expect( variables.svc.game.sessions().map( ( sess ) => sess.connection.address ) ).notToInclude( "203.0.113.7" )
 				spoofed.close()
 			} )

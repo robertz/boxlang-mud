@@ -36,6 +36,16 @@ class {
 		entry.seen.get( arguments.address ).append( arguments.now )
 	}
 
+	/**
+	 * Takes back the latest record: a try that turned out not to count.
+	 */
+	function forget( kind, address ) {
+		var seen = variables.kinds[ arguments.kind ].seen
+		if ( seen.containsKey( arguments.address ) && seen.get( arguments.address ).len() ) {
+			seen.get( arguments.address ).deleteAt( seen.get( arguments.address ).len() )
+		}
+	}
+
 	function reached( kind, address, now ) {
 		var entry = variables.kinds[ arguments.kind ]
 		if ( !entry.max || !len( arguments.address ) || !entry.seen.containsKey( arguments.address ) ) {

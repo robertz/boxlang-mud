@@ -1,0 +1,31 @@
+/**
+ * What limits are counted by. An IPv4 address is itself. An IPv6
+ * client is usually given a whole /64 and can use any address in it,
+ * so IPv6 is counted by network.
+ */
+class {
+
+	static function key( address ) {
+		var text = lCase( trim( arguments.address ) )
+		// Only something shaped like an IPv6 literal goes to the parser:
+		// anything else it would look up as a host name.
+		if ( !find( ":", text ) || !reFind( "^[0-9a-f:.]+$", text ) ) {
+			return text
+		}
+		try {
+			var parsed = createObject( "java", "java.net.InetAddress" ).getByName( text )
+		} catch ( any e ) {
+			return text
+		}
+		var bytes = parsed.getAddress()
+		if ( arrayLen( bytes ) == 4 ) {
+			return parsed.getHostAddress()
+		}
+		var groups = []
+		for ( var i = 1; i <= 8; i += 2 ) {
+			groups.append( formatBaseN( bitOr( bitShln( bitAnd( bytes[ i ], 255 ), 8 ), bitAnd( bytes[ i + 1 ], 255 ) ), 16 ) )
+		}
+		return groups.toList( ":" ) & "::/64"
+	}
+
+}

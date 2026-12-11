@@ -78,6 +78,9 @@ class {
 		if ( game.refused( "failedLogins", sess ) ) {
 			return
 		}
+		// Counted as a failure now and taken back if it is right: several
+		// connections guessing at once would otherwise all get past the check.
+		game.count( "failedLogins", sess )
 		sess.waiting = true
 		// Read again now: the row from the name step may be minutes old,
 		// and the character may have played and saved since.
@@ -89,6 +92,7 @@ class {
 				}
 				if ( !isSimpleValue( error ) || row.isEmpty() ) {
 					sess.waiting = false
+					game.uncount( "failedLogins", sess )
 					Login::backToName( sess, static.DB_FAILURE )
 					return
 				}
@@ -100,14 +104,15 @@ class {
 						}
 						sess.waiting = false
 						if ( !isSimpleValue( verifyError ) ) {
+							game.uncount( "failedLogins", sess )
 							Login::backToName( sess, static.DB_FAILURE )
 							return
 						}
 						if ( matched ) {
+							game.uncount( "failedLogins", sess )
 							Login::admitFresh( game, sess, name )
 							return
 						}
-						game.count( "failedLogins", sess )
 						if ( game.refused( "failedLogins", sess ) ) {
 							return
 						}
@@ -224,6 +229,9 @@ class {
 		if ( game.refused( "newCharacters", sess ) ) {
 			return
 		}
+		// Counted here, not when the row is written: a client that hangs
+		// up while its character is being made would never be counted.
+		game.count( "newCharacters", sess )
 		var players = game.getPlayers()
 		var character = { name: name, roomId: game.getStartRoomId(), level: 1, xp: 0, hp: 20, maxHp: 20, mp: 10, maxMp: 10 }
 		sess.waiting = true
@@ -251,7 +259,6 @@ class {
 							Login::backToName( sess, error.type == "Mud.NameTaken" ? "That name was just taken. " & static.NAME_QUESTION : static.DB_FAILURE )
 							return
 						}
-						game.count( "newCharacters", sess )
 						sess.scratch = {}
 						character.id = id
 						game.enterGame( sess, character )

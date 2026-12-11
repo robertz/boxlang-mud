@@ -82,7 +82,11 @@ class {
 		// middleware, so there is always one.
 		var onUpgrade = [ ( req, res, next ) => next() ]
 		if ( arguments.settings.maxConnectsPerMinute ) {
-			onUpgrade.append( boxExpressRateLimit( { windowMs: 60000, max: arguments.settings.maxConnectsPerMinute } ) )
+			onUpgrade.append( boxExpressRateLimit( {
+				windowMs: 60000,
+				max: arguments.settings.maxConnectsPerMinute,
+				keyGenerator: ( req ) => engine.Address::key( req.ip ?: "" )
+			} ) )
 		}
 		app.use( boxExpressStatic( arguments.settings.publicDir ) )
 		// This handler and its callbacks run on BoxExpress's threads: they

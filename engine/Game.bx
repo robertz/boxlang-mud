@@ -198,12 +198,12 @@ class {
 	 * that lost its link has no connection, so it holds no place.
 	 */
 	function tooManyHeld( sess ) {
-		var address = addressOf( arguments.sess )
+		var key = arguments.sess.addressKey
 		var max = variables.throttle.held()
-		if ( !max || !len( address ) ) {
+		if ( !max || !len( key ) ) {
 			return false
 		}
-		return sessions().filter( ( other ) => !other.linkDead && compare( addressOf( other ), address ) == 0 ).len() >= max
+		return sessions().filter( ( other ) => !other.linkDead && compare( other.addressKey, key ) == 0 ).len() >= max
 	}
 
 	/**
@@ -211,7 +211,7 @@ class {
 	 * session's address has used up what it is allowed of a kind.
 	 */
 	function refused( kind, sess ) {
-		if ( !variables.throttle.reached( arguments.kind, addressOf( arguments.sess ), variables.tickCount ) ) {
+		if ( !variables.throttle.reached( arguments.kind, arguments.sess.addressKey, variables.tickCount ) ) {
 			return false
 		}
 		arguments.sess.send( arguments.kind == "failedLogins" ? static.TOO_MANY_FAILED_LOGINS : static.TOO_MANY_NEW_CHARACTERS )
@@ -220,7 +220,11 @@ class {
 	}
 
 	function count( kind, sess ) {
-		variables.throttle.record( arguments.kind, addressOf( arguments.sess ), variables.tickCount )
+		variables.throttle.record( arguments.kind, arguments.sess.addressKey, variables.tickCount )
+	}
+
+	function uncount( kind, sess ) {
+		variables.throttle.forget( arguments.kind, arguments.sess.addressKey )
 	}
 
 	function getHelp() {

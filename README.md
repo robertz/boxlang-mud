@@ -79,6 +79,11 @@ proxies in front) and have the proxy send `X-Forwarded-For`. Without
 it every player appears to come from the proxy's address and they
 share one set of limits: the sixth player could not connect. Leave it
 at `0` when nothing is in front, or a client could claim any address.
+With a proxy in front, let only the proxy reach the game's port: a
+client that connects to it directly can still claim any address.
+
+An IPv6 address is counted by its network (the first 64 bits), since a
+client is usually given a whole network to pick addresses from.
 
 ## Playing
 

@@ -79,6 +79,14 @@ class extends="testbox.system.BaseSpec" {
 					expect( again.texts() ).toInclude( "Reconnecting." )
 				} )
 
+				it( "counts an IPv6 network as one address, however it is written", function() {
+					harness( { held: 2 } )
+					from( "2001:db8:0:1:0:0:0:1" )
+					from( "2001:DB8:0:1::2" )
+					expect( from( "2001:db8:0:1:aaaa:bbbb:cccc:dddd" ).texts() ).toBe( [ "Too many connections from your address." ] )
+					expect( from( "2001:db8:0:2::1" ).texts().last() ).toInclude( "By what name" )
+				} )
+
 				it( "does not limit a connection with no address", function() {
 					harness( { held: 1 } )
 					from( "" )
@@ -115,6 +123,47 @@ class extends="testbox.system.BaseSpec" {
 					expect( sixth.texts().last() ).toBe( "Too many failed logins from your address. Try again in a few minutes." )
 					expect( sixth.texts() ).notToInclude( "Password:" )
 					expect( sixth.closed ).toBeTrue()
+				} )
+
+				it( "gives five guesses, not more, to connections guessing at the same moment", function() {
+					[ 1, 2, 3, 4 ].each( ( n ) => guess( "10.0.0.1" ) )
+					var waiting = [ 1, 2, 3 ].map( ( n ) => {
+						var conn = from( "10.0.0.1" )
+						variables.h.type( conn, "Ann" )
+						conn.clear()
+						return conn
+					} )
+					var passwords = [ "wrong-password", "secret1", "secret1" ]
+					waiting.each( ( conn, i ) => variables.h.mud.enqueue( { type: "input", connectionId: conn.id, frame: jsonSerialize( [ [ "t": "cmd", "d": passwords[ i ] ] ] ) } ) )
+					variables.h.settle()
+					for ( var conn in waiting ) {
+						expect( conn.texts().last() ).toInclude( "Too many failed logins" )
+						expect( conn.closed ).toBeTrue()
+					}
+					expect( variables.h.names( "town:plaza" ) ).toBeEmpty()
+				} )
+
+				it( "lets the fifth try in when it is right", function() {
+					[ 1, 2, 3, 4 ].each( ( n ) => guess( "10.0.0.1" ) )
+					var ann = from( "10.0.0.1" )
+					variables.h.type( ann, "Ann" )
+					variables.h.type( ann, "secret1" )
+					variables.h.leave( ann )
+					var again = from( "10.0.0.1" )
+					variables.h.type( again, "Ann" )
+					expect( again.texts().last() ).toBe( "Password:" )
+				} )
+
+				it( "forgets addresses whose failures have aged out", function() {
+					harness( { failedLoginTicks: 100, newCharacterTicks: 100 } )
+					variables.h.leave( make( "10.0.0.9", "Ann" ) )
+					guess( "10.0.0.1" )
+					guess( "10.0.0.2" )
+					expect( variables.h.mud.getThrottle().tracked() ).toBe( 3 )
+					for ( var n = 1; n <= 700; n++ ) {
+						variables.h.mud.tick()
+					}
+					expect( variables.h.mud.getThrottle().tracked() ).toBe( 0 )
 				} )
 
 				it( "refuses the right password too while locked, and a new character", function() {
@@ -178,6 +227,17 @@ class extends="testbox.system.BaseSpec" {
 					expect( fourth.texts().last() ).toBe( "Too many new characters from your address. Try again later." )
 					expect( fourth.closed ).toBeTrue()
 					expect( variables.h.store.findByName( "Dee" ).isEmpty() ).toBeTrue()
+				} )
+
+				it( "counts a character from the moment its password is confirmed, finished or not", function() {
+					harness( { newCharacters: 1 } )
+					variables.h.mud.runSlow = ( work, callback ) => {
+					}
+					make( "10.0.0.1", "Ann" )
+					var second = from( "10.0.0.1" )
+					variables.h.type( second, "Bob" )
+					variables.h.type( second, "y" )
+					expect( second.texts().last() ).toInclude( "Too many new characters" )
 				} )
 
 				it( "still lets the address log in to a character it has", function() {
