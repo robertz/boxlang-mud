@@ -1,0 +1,55 @@
+import engine.CommandParser;
+
+class extends="testbox.system.BaseSpec" {
+
+	function run() {
+		describe( "CommandParser", function() {
+
+			beforeEach( function() {
+				variables.parser = new CommandParser( CommandParser::defaultVerbs() )
+			} )
+
+			it( "matches the first verb in table order that the word is a prefix of", function() {
+				var expected = [
+					"n": "north", "s": "south", "e": "east", "w": "west", "u": "up", "d": "down",
+					"l": "look", "LOOK": "look", "sa": "say", "sav": "save", "wh": "who", "no": "north"
+				]
+				for ( var typed in expected ) {
+					var parsed = variables.parser.parse( typed )
+					expect( parsed.kind ).withContext( typed ).toBe( "command" )
+					expect( parsed.verb ).withContext( typed ).toBe( expected[ typed ] )
+				}
+			} )
+
+			it( "splits the verb from its arguments", function() {
+				expect( variables.parser.parse( "say hello there" ) ).toBe( { kind: "command", verb: "say", args: "hello there" } )
+				expect( variables.parser.parse( "  look  " ) ).toBe( { kind: "command", verb: "look", args: "" } )
+			} )
+
+			it( "treats a leading apostrophe as say", function() {
+				expect( variables.parser.parse( "'hello there" ) ).toBe( { kind: "command", verb: "say", args: "hello there" } )
+			} )
+
+			it( "reports an empty line", function() {
+				expect( variables.parser.parse( "" ).kind ).toBe( "empty" )
+				expect( variables.parser.parse( "   " ).kind ).toBe( "empty" )
+			} )
+
+			it( "reports an unknown verb", function() {
+				expect( variables.parser.parse( "xyzzy" ).kind ).toBe( "unknown" )
+				expect( variables.parser.parse( "quitx" ).kind ).toBe( "unknown" )
+			} )
+
+			it( "needs quit typed in full", function() {
+				for ( var typed in [ "q", "qu", "qui" ] ) {
+					var parsed = variables.parser.parse( typed )
+					expect( parsed.kind ).withContext( typed ).toBe( "needFull" )
+					expect( parsed.verb ).toBe( "quit" )
+				}
+				expect( variables.parser.parse( "quit" ) ).toBe( { kind: "command", verb: "quit", args: "" } )
+			} )
+
+		} )
+	}
+
+}

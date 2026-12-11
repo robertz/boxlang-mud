@@ -1,0 +1,43 @@
+/**
+ * Diku-style verb lookup: the first verb in table order that the typed
+ * word is a prefix of wins, so table order decides what "s" means.
+ */
+class {
+
+	static function defaultVerbs() {
+		return [
+			{ name: "north" }, { name: "east" }, { name: "south" }, { name: "west" },
+			{ name: "up" }, { name: "down" },
+			{ name: "look" }, { name: "say" }, { name: "save" }, { name: "who" },
+			{ name: "quit", exact: true }
+		]
+	}
+
+	function init( verbs ) {
+		variables.verbs = arguments.verbs
+		return this
+	}
+
+	function parse( line ) {
+		var trimmed = trim( arguments.line )
+		if ( !len( trimmed ) ) {
+			return { kind: "empty", verb: "", args: "" }
+		}
+		if ( trimmed.left( 1 ) == "'" ) {
+			return { kind: "command", verb: "say", args: trim( mid( trimmed, 2, len( trimmed ) ) ) }
+		}
+		var spaceAt = reFind( "\s", trimmed )
+		var word = lCase( spaceAt ? trimmed.left( spaceAt - 1 ) : trimmed )
+		var args = spaceAt ? trim( mid( trimmed, spaceAt, len( trimmed ) ) ) : ""
+		for ( var verb in variables.verbs ) {
+			if ( verb.name.len() >= word.len() && compare( verb.name.left( word.len() ), word ) == 0 ) {
+				if ( ( verb.exact ?: false ) && verb.name.len() != word.len() ) {
+					return { kind: "needFull", verb: verb.name, args: args }
+				}
+				return { kind: "command", verb: verb.name, args: args }
+			}
+		}
+		return { kind: "unknown", verb: "", args: args }
+	}
+
+}
