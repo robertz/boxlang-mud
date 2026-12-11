@@ -244,9 +244,9 @@ class extends="testbox.system.BaseSpec" {
 				]
 			} )
 
-			it( "lies beyond the village gate, a dozen rooms deep", function() {
+			it( "lies beyond the village gate, thirteen rooms deep", function() {
 				var rooms = variables.world.rooms().filter( ( room ) => room.id.left( 9 ) == "greywood:" )
-				expect( rooms.len() ).toBe( 12 )
+				expect( rooms.len() ).toBe( 13 )
 				expect( rooms[ 1 ].area ).toBe( "The Greywood" )
 				expect( variables.world.getRoom( "village:gate" ).exits.south ).toBe( "greywood:road" )
 				expect( variables.world.getRoom( "greywood:road" ).exits.north ).toBe( "village:gate" )

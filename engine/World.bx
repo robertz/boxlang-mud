@@ -6,6 +6,7 @@ class {
 
 	static {
 		DIRECTIONS = [ "north", "east", "south", "west", "up", "down" ]
+		FARTHEST = 10
 	}
 
 	function init() {
@@ -14,6 +15,7 @@ class {
 		variables.itemTemplates = {}
 		variables.resets = []
 		variables.itemResets = []
+		variables.reaches = {}
 		return this
 	}
 
@@ -55,6 +57,9 @@ class {
 					bad( "#reset.room# has two shopkeepers, #keepers[ reset.room ]# and #reset.mob#, and there can be only one in a room" )
 				}
 				keepers[ reset.room ] = reset.mob
+			}
+			if ( variables.mobTemplates[ reset.mob ].aggressive && variables.roomsById[ reset.room ].safe && reset.max > 0 ) {
+				bad( "a reset puts #reset.mob#, which is aggressive, in #reset.room#, which is a safe room" )
 			}
 		}
 		for ( var templateId in variables.mobTemplates ) {
@@ -122,7 +127,10 @@ class {
 					bad( "room #roomId# has no #field#" )
 				}
 			}
-			var data = { id: roomId, name: roomData.name, area: area.name, description: roomData.description, exits: exits }
+			if ( named( roomData, "safe" ) && !isType( roomData.safe ?: "", "Boolean" ) ) {
+				bad( "room #roomId# has safe #isSimpleValue( roomData.safe ?: {} ) ? roomData.safe : 'set to something that is not text'#, which is not true or false" )
+			}
+			var data = { id: roomId, name: roomData.name, area: area.name, description: roomData.description, exits: exits, safe: roomData.safe ?: false }
 			var className = roomData.class ?: ""
 			if ( len( className ) ) {
 				try {
@@ -228,6 +236,9 @@ class {
 					bad( "mob #templateId# has gold #isSimpleValue( mobData.gold ?: {} ) ? mobData.gold : 'set to something that is not text'#, which is not a dice string" )
 				}
 			}
+			if ( named( mobData, "wander" ) && !whole( mobData.wander ?: "", 0, static.FARTHEST ) ) {
+				bad( "mob #templateId# has wander #isSimpleValue( mobData.wander ?: {} ) ? mobData.wander : 'set to something that is not a number'#, which is not a whole number of rooms from 0 to #static.FARTHEST#" )
+			}
 			var shop = ""
 			if ( named( mobData, "shop" ) ) {
 				var sells = isStruct( mobData.shop ?: "" ) ? ( mobData.shop.sells ?: "" ) : ""
@@ -236,6 +247,9 @@ class {
 				}
 				if ( mobData.aggressive ?: false ) {
 					bad( "mob #templateId# keeps a shop and is aggressive, and cannot be both" )
+				}
+				if ( ( mobData.wander ?: 0 ) != 0 ) {
+					bad( "mob #templateId# keeps a shop and cannot wander" )
 				}
 				shop = { sells: sells.map( ( id ) => scoped( area, id ) ) }
 				for ( var id in shop.sells ) {
@@ -257,6 +271,7 @@ class {
 				ac: mobData.ac,
 				damage: mobData.damage,
 				aggressive: mobData.aggressive ?: false,
+				wander: mobData.wander ?: 0,
 				xp: mobData.xp ?: mobData.level * 25,
 				gold: mobData.gold ?: "",
 				shop: shop,
@@ -283,9 +298,11 @@ class {
 	 */
 	function resetAreas() {
 		var spawned = []
+		// A monster counts at its home, wherever it has wandered to.
+		var living = mobs()
 		for ( var reset in variables.resets ) {
 			var room = variables.roomsById[ reset.room ]
-			var alive = room.mobs.filter( ( mob ) => mob.templateId == reset.mob ).len()
+			var alive = living.filter( ( mob ) => mob.templateId == reset.mob && mob.home == reset.room ).len()
 			for ( var i = alive + 1; i <= reset.max; i++ ) {
 				var mob = new Mob( variables.mobTemplates[ reset.mob ], room.id )
 				room.mobs.append( mob )
@@ -328,6 +345,53 @@ class {
 		var room = variables.roomsById[ arguments.mob.roomId ]
 		var target = arguments.mob
 		room.mobs = room.mobs.filter( ( other ) => other.id != target.id )
+	}
+
+	function moveMob( mob, roomId ) {
+		removeMob( arguments.mob )
+		arguments.mob.roomId = arguments.roomId
+		variables.roomsById[ arguments.roomId ].mobs.append( arguments.mob )
+	}
+
+	/**
+	 * The exits a wandering monster may take from where it stands:
+	 * those that keep it within its range of home and in its own area,
+	 * and out of safe rooms if it is aggressive.
+	 */
+	function wanderWays( mob ) {
+		var mob = arguments.mob
+		var exits = variables.roomsById[ mob.roomId ].exits
+		var reach = reachOf( mob.home, mob.wander )
+		var rooms = variables.roomsById
+		return exits.keyArray().filter( ( way ) => reach.keyExists( exits[ way ] ) && !( mob.aggressive && rooms[ exits[ way ] ].safe ) )
+	}
+
+	/**
+	 * Every room of home's own area within so many exits of it.
+	 */
+	function reachOf( home, range ) {
+		var key = arguments.home & " " & arguments.range
+		if ( !variables.reaches.keyExists( key ) ) {
+			var area = arguments.home.listFirst( ":" )
+			var reach = { "#arguments.home#": true }
+			var edge = [ arguments.home ]
+			for ( var step = 1; step <= arguments.range; step++ ) {
+				var next = []
+				for ( var roomId in edge ) {
+					var exits = variables.roomsById[ roomId ].exits
+					for ( var way in exits ) {
+						var target = exits[ way ]
+						if ( !reach.keyExists( target ) && target.listFirst( ":" ) == area ) {
+							reach[ target ] = true
+							next.append( target )
+						}
+					}
+				}
+				edge = next
+			}
+			variables.reaches[ key ] = reach
+		}
+		return variables.reaches[ key ]
 	}
 
 	function mobs() {

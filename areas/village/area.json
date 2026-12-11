@@ -22,7 +22,8 @@
 			"exits": {
 				"south": "square",
 				"up": "loft"
-			}
+			},
+			"safe": true
 		},
 		{
 			"id": "loft",
@@ -46,7 +47,8 @@
 			"description": "Cool, still air and the scent of old incense. Candles gutter before a plain stone altar, and the flagstones in front of it are worn into two shallow hollows by generations of knees. The doors east lead out to the square.",
 			"exits": {
 				"east": "square"
-			}
+			},
+			"safe": true
 		},
 		{
 			"id": "lane",

@@ -121,6 +121,12 @@ or your weapon's. Each piece of armour lowers your armour class from 10.
 A dead monster leaves a corpse with its loot, which crumbles after three
 minutes.
 
+Out of a fight, hit points and mana come back a tenth at a time every
+half minute. In a safe room (the village inn and temple, and the
+woodcutter's hut in the Greywood) they come back twice as fast, nothing
+can be attacked, and aggressive monsters neither attack nor wander in.
+Some monsters roam a few rooms from where they live.
+
 Kills earn experience, shared among everyone fighting the monster. A
 monster below your level is worth a fifth less for each level, and
 nothing at five below. Level 2 takes 100, level 3 takes 300, and so on
@@ -176,6 +182,13 @@ cannot be attacked or be aggressive, a room holds only one, and
 everything it sells needs a value of 2 or more. It pays half an item's
 value for anything a player brings, so price what monsters drop with
 that in mind.
+
+A room with `"safe": true` is a safe room; a reset cannot put an
+aggressive monster in one. A monster with `"wander": 2` may stray up to
+two rooms from the room its reset puts it in (at most 10), one step at
+a time: one chance in four every half minute while it is not fighting.
+It never leaves its own area, respawn counts it at its home wherever it
+has got to, and a shopkeeper cannot wander.
 
 `reload` reads `area.json` and `help.json` again, and builds every room
 afresh. With BoxLang's default settings (`trustedCache` off) that also

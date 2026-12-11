@@ -191,6 +191,17 @@
 	},
 	{
 		"keywords": [
+			"safe",
+			"peace",
+			"healing",
+			"heal",
+			"wandering",
+			"wander"
+		],
+		"text": "Hit points and mana come back a little every half minute while you are not fighting. In a safe room they come back twice as fast, nothing can be attacked, and nothing that hunts will follow you in; look tells you when you are in one. The village inn and temple are safe, and so is the woodcutter's hut west of the thicket in the Greywood.\n\nNot every monster stays where you last saw it. Some roam a few rooms from their lair, so look before you rest."
+	},
+	{
+		"keywords": [
 			"reload"
 		],
 		"admin": true,

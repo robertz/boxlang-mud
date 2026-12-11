@@ -108,6 +108,9 @@ class {
 			room.description,
 			static.ESC & "[32m[Exits: " & ( exits.len() ? exits.toList( " " ) : "none" ) & "]" & static.ESC & "[0m"
 		]
+		if ( room.safe ) {
+			lines.append( "You feel safe here." )
+		}
 		for ( var item in room.items ) {
 			lines.append( item.long )
 		}

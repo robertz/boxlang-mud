@@ -1,0 +1,305 @@
+import tests.helpers.TempAreas;
+
+/**
+ * Monsters that move about, and rooms where nothing is attacked.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	/**
+	 * The fixture town (plaza - hall - tower in a line, with another
+	 * area east of the plaza) where the hall's two rats may stray one
+	 * room from home.
+	 */
+	function town( change = "" ) {
+		var extra = arguments.change
+		variables.dir = TempAreas::copy()
+		TempAreas::edit( variables.dir, "town", ( area ) => {
+			area.mobs[ 1 ].wander = 1
+			if ( !isSimpleValue( extra ) ) {
+				extra( area )
+			}
+		} )
+		variables.h = new tests.helpers.MudHarness( options = { areasDir: variables.dir } )
+		variables.bob = variables.h.create( "b", "Bob" )
+		variables.ann = variables.h.create( "a", "Ann" )
+		variables.bobSess = variables.h.sess( variables.bob )
+		variables.world = variables.h.mud.getWorld()
+		variables.rats = variables.world.mobs().filter( ( mob ) => mob.templateId == "town:rat" )
+		variables.bob.clear()
+		variables.ann.clear()
+	}
+
+	function wander() {
+		variables.h.rolls.push( argumentCollection = arguments )
+		variables.h.combat.wander()
+		variables.h.settle()
+	}
+
+	function says( line ) {
+		variables.bob.clear()
+		variables.h.type( variables.bob, arguments.line )
+		return variables.bob.texts()
+	}
+
+	function refusal( change ) {
+		var dir = TempAreas::copy()
+		TempAreas::edit( dir, "town", arguments.change )
+		try {
+			TempAreas::load( dir )
+		} catch ( "Mud.BadArea" e ) {
+			return e.message
+		} finally {
+			directoryDelete( dir, true )
+		}
+		return ""
+	}
+
+	function run() {
+		describe( "wandering and safe rooms", function() {
+
+			afterEach( function() {
+				if ( directoryExists( variables.dir ?: "" ) ) {
+					directoryDelete( variables.dir, true )
+				}
+			} )
+
+			describe( "a wandering monster", function() {
+
+				it( "moves one time in four, and both rooms are told", function() {
+					town()
+					variables.h.type( variables.ann, "n" )
+					variables.h.type( variables.bob, "n" )
+					variables.h.type( variables.bob, "u" )
+					variables.bob.clear()
+					variables.ann.clear()
+					wander( 25, 2, 26 )
+					expect( variables.rats.map( ( rat ) => rat.roomId ) ).toBe( [ "town:tower", "town:hall" ] )
+					expect( variables.h.mobsIn( "town:tower" ).len() ).toBe( 1 )
+					expect( variables.h.mobsIn( "town:hall" ).len() ).toBe( 1 )
+					expect( variables.ann.texts() ).toBe( [ "A large rat leaves up." ] )
+					expect( variables.bob.texts() ).toBe( [ "A large rat has arrived." ] )
+					expect( variables.rats[ 1 ].home ).toBe( "town:hall" )
+				} )
+
+				it( "never strays past its range from home", function() {
+					town( ( area ) => {
+						area.resets[ 1 ].room = "tower"
+					} )
+					for ( var rat in variables.rats ) {
+						variables.world.moveMob( rat, "town:hall" )
+					}
+					wander( 1, 1, 1, 1 )
+					expect( variables.rats.map( ( rat ) => rat.roomId ) ).withContext( "the plaza is two rooms from the tower" ).toBe( [ "town:tower", "town:tower" ] )
+					expect( variables.h.rolls.asked.slice( variables.h.rolls.asked.len() - 3 ) ).withContext( "one way to choose from" ).toBe( [ 100, 1, 100, 1 ] )
+				} )
+
+				it( "never leaves its own area", function() {
+					town( ( area ) => {
+						area.mobs[ 1 ].wander = 5
+					} )
+					for ( var rat in variables.rats ) {
+						variables.world.moveMob( rat, "town:plaza" )
+					}
+					wander( 1, 1, 1, 1 )
+					expect( variables.rats.map( ( rat ) => rat.roomId ) ).toBe( [ "town:hall", "town:hall" ] )
+				} )
+
+				it( "does not enter a safe room if it is aggressive, and may if it is not", function() {
+					town( ( area ) => {
+						area.rooms[ 3 ].safe = true
+					} )
+					variables.rats[ 1 ].aggressive = true
+					wander( 1, 1, 1, 2 )
+					expect( variables.rats.map( ( rat ) => rat.roomId ) ).toBe( [ "town:plaza", "town:tower" ] )
+				} )
+
+				it( "stays where it is while it is fighting", function() {
+					town()
+					variables.h.type( variables.bob, "n" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+					var asked = variables.h.rolls.asked.len()
+					wander( 1, 1 )
+					expect( variables.rats.map( ( rat ) => rat.roomId ) ).toBe( [ "town:hall", "town:plaza" ] )
+					expect( variables.h.rolls.asked.len() - asked ).withContext( "only the idle rat rolled" ).toBe( 2 )
+				} )
+
+				it( "stays when there is nowhere it may go, and says nothing", function() {
+					town( ( area ) => {
+						area.resets[ 1 ].room = "tower"
+						area.rooms[ 2 ].safe = true
+					} )
+					variables.rats.each( ( rat ) => {
+						rat.aggressive = true
+					} )
+					variables.h.type( variables.bob, "n" )
+					variables.bob.clear()
+					wander( 1, 1 )
+					expect( variables.rats.map( ( rat ) => rat.roomId ) ).toBe( [ "town:tower", "town:tower" ] )
+					expect( variables.bob.texts() ).toBeEmpty()
+				} )
+
+				it( "is not replaced while it is away, and comes back at home when it is dead", function() {
+					town()
+					wander( 1, 2, 99 )
+					expect( variables.rats[ 1 ].roomId ).toBe( "town:tower" )
+					expect( variables.world.resetAreas() ).toBeEmpty()
+					expect( variables.world.mobs().filter( ( mob ) => mob.templateId == "town:rat" ).len() ).toBe( 2 )
+					variables.world.removeMob( variables.rats[ 1 ] )
+					var born = variables.world.resetAreas()
+					expect( born.map( ( mob ) => mob.roomId ) ).toBe( [ "town:hall" ] )
+					expect( variables.h.mobsIn( "town:tower" ) ).toBeEmpty()
+				} )
+
+				it( "never moves, and never rolls, without a range", function() {
+					town( ( area ) => {
+						area.mobs[ 1 ].delete( "wander" )
+					} )
+					var asked = variables.h.rolls.asked.len()
+					wander()
+					expect( variables.h.rolls.asked.len() ).toBe( asked )
+					expect( variables.rats.map( ( rat ) => rat.roomId ) ).toBe( [ "town:hall", "town:hall" ] )
+				} )
+
+				it( "moves on the game's own clock", function() {
+					town()
+					var mud = new engine.Game( { world: variables.world, players: variables.h.store, startRoomId: "town:plaza", dbInline: true, wanderTicks: 5, dice: new engine.Dice( ( sides ) => 1 ) } )
+					for ( var i = 1; i <= 4; i++ ) {
+						mud.tick()
+					}
+					expect( variables.rats.map( ( rat ) => rat.roomId ) ).toBe( [ "town:hall", "town:hall" ] )
+					mud.tick()
+					expect( variables.rats.map( ( rat ) => rat.roomId ) ).toBe( [ "town:plaza", "town:plaza" ] )
+				} )
+
+				it( "shows an admin its home and range", function() {
+					town()
+					variables.bobSess.character.isAdmin = true
+					variables.h.type( variables.bob, "n" )
+					expect( says( "stat rat" )[ 1 ] ).toInclude( "home town:hall  wander 1" )
+				} )
+
+			} )
+
+			describe( "a safe room", function() {
+
+				beforeEach( function() {
+					town( ( area ) => {
+						area.rooms[ 2 ].safe = true
+					} )
+					variables.h.type( variables.bob, "n" )
+				} )
+
+				it( "says so when looked at", function() {
+					var lines = says( "look" )[ 1 ].listToArray( char( 10 ) )
+					expect( lines[ 3 ] ).toInclude( "[Exits: south up]" )
+					expect( lines[ 4 ] ).toBe( "You feel safe here." )
+					variables.h.type( variables.bob, "s" )
+					expect( says( "look" )[ 1 ] ).notToInclude( "You feel safe here." )
+				} )
+
+				it( "lets nothing be attacked", function() {
+					expect( says( "kill rat" ) ).toBe( [ "Not here. This is a place of peace." ] )
+					expect( says( "hit rat" ) ).toBe( [ "Not here. This is a place of peace." ] )
+					expect( isSimpleValue( variables.bobSess.fighting ) ).toBeTrue()
+				} )
+
+				it( "keeps an aggressive monster from attacking", function() {
+					variables.rats[ 1 ].aggressive = true
+					variables.h.combat.round()
+					expect( isSimpleValue( variables.bobSess.fighting ) ).toBeTrue()
+					expect( isSimpleValue( variables.rats[ 1 ].fighting ) ).toBeTrue()
+				} )
+
+				it( "mends hit points and mana twice as fast", function() {
+					var c = variables.bobSess.character
+					c.hp = 1
+					c.mp = 1
+					variables.h.combat.regen()
+					expect( [ c.hp, c.mp ] ).toBe( [ 5, 3 ] )
+					variables.h.type( variables.bob, "s" )
+					c.hp = 1
+					c.mp = 1
+					variables.h.combat.regen()
+					expect( [ c.hp, c.mp ] ).toBe( [ 3, 2 ] )
+					expect( c.hp.getClass().getSimpleName() ).toBe( "Integer" )
+				} )
+
+				it( "is explained in help", function() {
+					expect( says( "help safe" )[ 1 ] ).toInclude( "twice as fast" )
+				} )
+
+			} )
+
+			describe( "the loader", function() {
+
+				it( "refuses wandering and safety that make no sense", function() {
+					var cases = [
+						"wander two": ( area ) => { area.mobs[ 1 ].wander = "two" },
+						"wander -1": ( area ) => { area.mobs[ 1 ].wander = -1 },
+						"wander 1.5": ( area ) => { area.mobs[ 1 ].wander = 1.5 },
+						"wander 11": ( area ) => { area.mobs[ 1 ].wander = 11 },
+						"wander, none": ( area ) => { area.mobs[ 1 ].wander = javacast( "null", "" ) },
+						"safe": ( area ) => { area.rooms[ 2 ].safe = "yes" },
+						"aggressive": ( area ) => {
+							area.rooms[ 2 ].safe = true
+							area.mobs[ 1 ].aggressive = true
+						},
+						"shop": ( area ) => {
+							area.items.append( { id: "bun", name: "a bun", keywords: [ "bun" ], long: "A bun lies here.", type: "other", value: 2 } )
+							area.mobs[ 1 ].shop = { sells: [ "bun" ] }
+							area.mobs[ 1 ].wander = 1
+							area.resets[ 1 ].max = 1
+						}
+					]
+					for ( var name in cases ) {
+						var message = refusal( cases[ name ] )
+						expect( message ).withContext( name ).toInclude( "town:" )
+						expect( message ).withContext( name ).toInclude( name.listFirst( " ," ) )
+					}
+				} )
+
+			} )
+
+			describe( "the shipped world", function() {
+
+				it( "has a safe hut by the thicket, and a safe temple and inn", function() {
+					var world = new engine.World().load( expandPath( "/areas" ) )
+					var hut = world.getRoom( "greywood:hut" )
+					expect( hut.safe ).toBeTrue()
+					expect( hut.exits ).toBe( { east: "greywood:thicket" } )
+					expect( world.getRoom( "greywood:thicket" ).exits.west ).toBe( "greywood:hut" )
+					expect( world.rooms().filter( ( room ) => room.safe ).map( ( room ) => room.id ).sort( "text" ) ).toBe( [ "greywood:hut", "village:inn", "village:temple" ] )
+				} )
+
+				it( "keeps the wolves to the den and the hollow, and never gains or loses a monster", function() {
+					var world = new engine.World().load( expandPath( "/areas" ) )
+					var game = new engine.Game( { world: world, players: new tests.helpers.FakePlayerStore(), startRoomId: "village:square", respawnRoomId: "village:temple", dbInline: true } )
+					var count = world.mobs().len()
+					var seen = {}
+					for ( var pulse = 1; pulse <= 1500; pulse++ ) {
+						game.getCombat().wander()
+						if ( pulse % 6 == 0 ) {
+							game.getCombat().respawn()
+						}
+						for ( var mob in world.mobs() ) {
+							seen[ mob.templateId & " " & mob.roomId ] = true
+						}
+					}
+					expect( world.mobs().len() ).toBe( count )
+					var wolves = seen.keyArray().filter( ( key ) => key.listFirst( " " ) == "greywood:wolf" ).sort( "text" )
+					expect( wolves ).toBe( [ "greywood:wolf greywood:den", "greywood:wolf greywood:hollow" ] )
+					var strayed = seen.keyArray().filter( ( key ) => key.listFirst( " " ) == "greywood:fox" ).len()
+					expect( strayed ).withContext( "the fox gets about" ).toBeGT( 2 )
+					for ( var key in seen ) {
+						expect( key.listLast( " " ).listFirst( ":" ) ).withContext( key ).toBe( key.listFirst( ":" ) )
+						expect( world.getRoom( key.listLast( " " ) ).safe && world.mobs().some( ( mob ) => mob.templateId == key.listFirst( " " ) && mob.aggressive ) ).withContext( key ).toBeFalse()
+					}
+				} )
+
+			} )
+
+		} )
+	}
+
+}

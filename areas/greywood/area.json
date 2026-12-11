@@ -42,12 +42,22 @@
 		{
 			"id": "thicket",
 			"name": "A Dense Thicket",
-			"description": "Bramble and hazel crowd the track until you have to push through sideways, and the light turns green and dim. This is as far as most villagers ever come. The way back to open sky is north; the track goes on south, deeper in.",
+			"description": "Bramble and hazel crowd the track until you have to push through sideways, and the light turns green and dim. This is as far as most villagers ever come. The way back to open sky is north; the track goes on south, deeper in. A trodden path slips west between the hazels to a woodcutter's hut.",
 			"exits": {
 				"north": "edge",
-				"south": "hollow"
+				"south": "hollow",
+				"west": "hut"
 			},
 			"class": "DeepWood"
+		},
+		{
+			"id": "hut",
+			"name": "A Woodcutter's Hut",
+			"description": "One room of split logs under a turf roof, with a cold hearth, a chopping block for a table and a bed of dry bracken. Whoever built it is long gone, but the door still bars from the inside and nothing in the wood has ever got through it. The thicket is back to the east.",
+			"exits": {
+				"east": "thicket"
+			},
+			"safe": true
 		},
 		{
 			"id": "hollow",
@@ -290,7 +300,8 @@
 					"item": "tusk",
 					"chance": 60
 				}
-			]
+			],
+			"wander": 1
 		},
 		{
 			"id": "fox",
@@ -310,7 +321,8 @@
 					"item": "foxfur",
 					"chance": 30
 				}
-			]
+			],
+			"wander": 2
 		},
 		{
 			"id": "adder",
@@ -345,7 +357,8 @@
 					"item": "jerkin",
 					"chance": 40
 				}
-			]
+			],
+			"wander": 2
 		},
 		{
 			"id": "wolf",
@@ -369,7 +382,8 @@
 					"item": "shortsword",
 					"chance": 35
 				}
-			]
+			],
+			"wander": 1
 		},
 		{
 			"id": "bandit",

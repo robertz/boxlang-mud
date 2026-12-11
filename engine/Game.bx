@@ -15,6 +15,7 @@ class {
 		COMBAT_TICKS = 20
 		REGEN_TICKS = 300
 		RESPAWN_TICKS = 1800
+		WANDER_TICKS = 300
 		DECAY_TICKS = 100
 		LINK_DEAD_TICKS = 600
 		LINK_CHECK_TICKS = 10
@@ -62,6 +63,7 @@ class {
 		onPulse( arguments.options.combatTicks ?: static.COMBAT_TICKS, () => game.getCombat().round() )
 		onPulse( arguments.options.regenTicks ?: static.REGEN_TICKS, () => game.getCombat().regen() )
 		onPulse( arguments.options.respawnTicks ?: static.RESPAWN_TICKS, () => game.getCombat().respawn() )
+		onPulse( arguments.options.wanderTicks ?: static.WANDER_TICKS, () => game.getCombat().wander() )
 		onPulse( static.DECAY_TICKS, () => game.getItems().decay() )
 		return this
 	}

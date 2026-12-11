@@ -10,6 +10,7 @@ class {
 		this.area = arguments.data.area
 		this.description = arguments.data.description
 		this.exits = arguments.data.exits
+		this.safe = arguments.data.safe ?: false
 		this.occupants = []
 		this.mobs = []
 		this.items = []

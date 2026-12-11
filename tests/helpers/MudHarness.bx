@@ -13,7 +13,8 @@ class {
 			respawnRoomId: "town:tower",
 			combatTicks: 100000000,
 			regenTicks: 100000000,
-			respawnTicks: 100000000
+			respawnTicks: 100000000,
+			wanderTicks: 100000000
 		}
 		settings.append( arguments.options )
 		var areasDir = arguments.options.areasDir ?: expandPath( "/tests/fixtures/areas/" & arguments.areas )

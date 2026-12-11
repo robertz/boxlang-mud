@@ -60,6 +60,8 @@ class extends="testbox.system.BaseSpec" {
 				it( "flees anyway when no exit is safe", function() {
 					variables.other.aggressive = true
 					moveMob( variables.other, "town:plaza" )
+					// Respawn counts a monster at its home, so the hall is one short only once this one lives elsewhere.
+					variables.other.home = "town:plaza"
 					variables.h.mud.getWorld().resetAreas()
 					var third = variables.h.mobsIn( "town:hall" )[ 2 ]
 					third.aggressive = true

@@ -6,6 +6,8 @@ class {
 
 	static {
 		FLEE_PERCENT = 75
+		WANDER_PERCENT = 25
+		PEACE = "Not here. This is a place of peace."
 		WORDS = [
 			{ upTo: 0, you: "miss", they: "misses" },
 			{ upTo: 2, you: "scratch", they: "scratches" },
@@ -79,6 +81,10 @@ class {
 		var sess = arguments.sess
 		if ( len( trim( arguments.args ) ) && !isSimpleValue( sess.fighting ) ) {
 			sess.send( "You do the best you can!" )
+			return
+		}
+		if ( roomOf( sess ).safe ) {
+			sess.send( static.PEACE )
 			return
 		}
 		var mob = mobNamed( sess, arguments.args, "Kill whom?" )
@@ -283,7 +289,7 @@ class {
 			return false
 		}
 		var target = fighter.fighting
-		var present = target.isMob
+		var present = roomOf( fighter ).safe ? false : target.isMob
 			? roomOf( fighter ).mobs.some( ( mob ) => Combat::same( mob, target ) )
 			: target.isPlaying() && compare( target.character.roomId, sheet( fighter ).roomId ) == 0
 		if ( !present ) {
@@ -301,7 +307,7 @@ class {
 		for ( var mob in variables.game.getWorld().mobs() ) {
 			if ( engaged( mob ) ) {
 				attack( mob, mob.fighting )
-			} else if ( mob.aggressive ) {
+			} else if ( mob.aggressive && !roomOf( mob ).safe ) {
 				var prey = roomOf( mob ).occupants
 				if ( prey.len() ) {
 					attack( mob, variables.dice.pick( prey ) )
@@ -317,8 +323,9 @@ class {
 			}
 			var c = sess.character
 			var before = c.hp & "/" & c.mp
-			c.hp = healed( c.hp, c.maxHp )
-			c.mp = healed( c.mp, c.maxMp )
+			var share = roomOf( sess ).safe ? 5 : 10
+			c.hp = healed( c.hp, c.maxHp, share )
+			c.mp = healed( c.mp, c.maxMp, share )
 			if ( before != c.hp & "/" & c.mp ) {
 				sess.sendData( "Char.Vitals", variables.game.vitals( sess ) )
 			}
@@ -330,8 +337,29 @@ class {
 		}
 	}
 
-	function healed( current, maximum ) {
-		return javacast( "int", max( arguments.current, min( arguments.maximum, arguments.current + max( 1, int( arguments.maximum / 10 ) ) ) ) )
+	function healed( current, maximum, share = 10 ) {
+		return javacast( "int", max( arguments.current, min( arguments.maximum, arguments.current + max( 1, int( arguments.maximum / arguments.share ) ) ) ) )
+	}
+
+	/**
+	 * Each idle wandering monster may take one step.
+	 */
+	function wander() {
+		var world = variables.game.getWorld()
+		for ( var mob in world.mobs() ) {
+			if ( mob.wander < 1 || engaged( mob ) || !variables.dice.chance( static.WANDER_PERCENT ) ) {
+				continue
+			}
+			var ways = world.wanderWays( mob )
+			if ( !ways.len() ) {
+				continue
+			}
+			var from = roomOf( mob )
+			var direction = variables.dice.pick( ways )
+			variables.game.tellRoom( from, "#Combat::cap( mob.name )# leaves #direction#." )
+			world.moveMob( mob, from.exits[ direction ] )
+			variables.game.tellRoom( roomOf( mob ), "#Combat::cap( mob.name )# has arrived." )
+		}
 	}
 
 	function respawn() {
