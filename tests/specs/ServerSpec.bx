@@ -1,0 +1,135 @@
+import tests.helpers.TestSupport;
+import services.Bootstrap;
+
+/**
+ * The whole thing over a real socket: BoxExpress, the websocket, the game
+ * thread, the database worker and MySQL.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function beforeAll() {
+		variables.port = 4091
+		TestSupport::resetDatabase()
+		variables.svc = Bootstrap::build( Bootstrap::loadSettings( { port: variables.port, datasource: TestSupport::datasource() } ) )
+		variables.svc.game.start()
+		variables.svc.app.listen( port = variables.port, options = { block: false } )
+		sleep( 300 )
+	}
+
+	function afterAll() {
+		variables.svc.app.shutdown( { timeoutMs: 0 } )
+	}
+
+	function open() {
+		var client = new tests.helpers.WsClient()
+		client.connect( "localhost", variables.port, "/ws" )
+		client.sendText( '[{"t":"hello","d":{"client":"spec","version":"1","supports":["Char.Vitals","Room.Info"]}}]' )
+		return client
+	}
+
+	function type( client, line ) {
+		client.sendText( jsonSerialize( [ [ "t": "cmd", "d": line ] ] ) )
+	}
+
+	/**
+	 * Reads frames until one holds a text message containing needle; returns
+	 * every message read on the way, or throws after two seconds.
+	 */
+	function readUntil( client, needle ) {
+		var all = []
+		var deadline = getTickCount() + 2000
+		while ( getTickCount() < deadline ) {
+			var frame = client.readTextFrameWithTimeout( 500 )
+			if ( !len( frame ) ) {
+				continue
+			}
+			var messages = jsonDeserialize( frame )
+			expect( isArray( messages ) ).toBeTrue()
+			all.append( messages, true )
+			if ( messages.filter( ( m ) => m.t == "text" && m.d.find( needle ) ).len() ) {
+				return all
+			}
+		}
+		fail( "never received text containing: " & needle )
+	}
+
+	function create( name ) {
+		var client = open()
+		readUntil( client, "By what name" )
+		type( client, name )
+		readUntil( client, "Did I get that right" )
+		type( client, "y" )
+		readUntil( client, "Give me a password" )
+		type( client, "secret1" )
+		readUntil( client, "retype" )
+		type( client, "secret1" )
+		return { client: client, entered: readUntil( client, "Village Square" ) }
+	}
+
+	function run() {
+		describe( "the server", function() {
+
+			it( "serves the client page", function() {
+				var result = new tests.helpers.HttpClient().get( "http://localhost:#variables.port#/" )
+				expect( result.statusCode ).toBe( 200 )
+				expect( result.body ).toInclude( "client.js" )
+			} )
+
+			it( "lets a player create a character, look around, and be heard by another", function() {
+				var bob = create( "Bob" )
+				expect( bob.entered.filter( ( m ) => m.t == "Room.Info" )[ 1 ].d.id ).toBe( "village:square" )
+				expect( bob.entered.filter( ( m ) => m.t == "input" ).last().d.mask ).toBeFalse()
+
+				var ann = create( "Ann" )
+				readUntil( bob.client, "Ann has entered the game." )
+				type( ann.client, "say hello Bob" )
+				readUntil( bob.client, "Ann says, 'hello Bob'" )
+
+				type( bob.client, "north" )
+				var moved = readUntil( bob.client, "The Leaning Stag" )
+				expect( moved.last() ).toBe( { t: "prompt", d: "<20hp 10mp> " } )
+
+				type( bob.client, "quit" )
+				readUntil( bob.client, "Goodbye." )
+				expect( bob.client.readFrame().opcode ).toBe( 8 )
+				bob.client.close()
+				ann.client.close()
+
+				var deadline = getTickCount() + 2000
+				var saved = ""
+				while ( getTickCount() < deadline && saved != "village:inn" ) {
+					sleep( 50 )
+					saved = TestSupport::db().query( "SELECT room_id FROM players WHERE name = ?", [ "Bob" ] ).room_id
+				}
+				expect( saved ).toBe( "village:inn" )
+			} )
+
+		} )
+
+		describe( "shutting down", function() {
+
+			it( "tells players, saves them, then closes their connections", function() {
+				var port = 4092
+				var svc = Bootstrap::build( Bootstrap::loadSettings( { port: port, datasource: TestSupport::datasource() } ) )
+				svc.game.start()
+				svc.app.listen( port = port, options = { block: false } )
+				sleep( 300 )
+				var savedPort = variables.port
+				variables.port = port
+				var cid = create( "Cid" )
+				variables.port = savedPort
+				type( cid.client, "south" )
+				readUntil( cid.client, "Muddy Lane" )
+
+				svc.app.shutdown( { timeoutMs: 0 } )
+
+				readUntil( cid.client, "The world is shutting down. Your character has been saved." )
+				expect( cid.client.readFrame().opcode ).toBe( 8 )
+				cid.client.close()
+				expect( TestSupport::db().query( "SELECT room_id FROM players WHERE name = ?", [ "Cid" ] ).room_id ).toBe( "village:lane" )
+			} )
+
+		} )
+	}
+
+}

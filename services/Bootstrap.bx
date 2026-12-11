@@ -1,0 +1,53 @@
+/**
+ * The composition root: the server, scripts and specs all build the same
+ * object graph from here.
+ */
+class {
+
+	static {
+		ROOT = expandPath( getDirectoryFromPath( getCurrentTemplatePath() ) & ".." )
+	}
+
+	static struct function loadSettings( struct overrides = {} ) {
+		var settings = {
+			env: getSystemSetting( "MUD_ENV", "production" ),
+			port: val( getSystemSetting( "MUD_PORT", "4000" ) ),
+			datasource: "mud",
+			areasDir: static.ROOT & "/areas",
+			migrationsDir: static.ROOT & "/migrations",
+			publicDir: static.ROOT & "/public",
+			startRoomId: "village:square"
+		}
+		settings.append( arguments.overrides )
+		return settings
+	}
+
+	static struct function build( required struct settings ) {
+		var db = new Db( arguments.settings.datasource )
+		new Migrator( db, arguments.settings.migrationsDir ).run()
+		var players = new PlayerStore( db )
+
+		var loaded = new engine.World().load( arguments.settings.areasDir )
+		if ( !loaded.hasRoom( arguments.settings.startRoomId ) ) {
+			throw( type = "Mud.BadArea", message = "The start room #arguments.settings.startRoomId# does not exist" )
+		}
+		var game = new engine.Game( { world: loaded, players: players, startRoomId: arguments.settings.startRoomId } )
+
+		var app = boxExpress()
+		app.set( "env", arguments.settings.env )
+		app.set( "log", false )
+		app.use( boxExpressStatic( arguments.settings.publicDir ) )
+		// This handler and its callbacks run on BoxExpress's threads: they
+		// only enqueue. The game thread does the rest.
+		app.ws( "/ws", ( webSocket ) => {
+			var conn = new engine.WsConnection( webSocket )
+			game.enqueue( { type: "connect", connectionId: conn.id, connection: conn } )
+			webSocket.onMessage( ( text ) => game.enqueue( { type: "input", connectionId: conn.id, frame: text } ) )
+			webSocket.onClose( ( code, reason ) => game.enqueue( { type: "disconnect", connectionId: conn.id } ) )
+		} )
+		app.onShutdown( () => game.stop() )
+
+		return { db: db, players: players, world: loaded, game: game, app: app }
+	}
+
+}

@@ -1,0 +1,6 @@
+import services.Bootstrap;
+
+settings = Bootstrap::loadSettings()
+svc = Bootstrap::build( settings )
+svc.game.start()
+svc.app.listen( settings.port, ( port ) => println( "[mud] listening on #port#" ) )

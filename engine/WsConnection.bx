@@ -1,0 +1,21 @@
+/**
+ * The engine's view of a BoxExpress WebSocket: an id, send and close.
+ * A telnet connection would be another class with the same three.
+ */
+class {
+
+	function init( webSocket ) {
+		variables.webSocket = arguments.webSocket
+		this.id = createUUID()
+		return this
+	}
+
+	function send( text ) {
+		variables.webSocket.send( arguments.text )
+	}
+
+	function close() {
+		variables.webSocket.close()
+	}
+
+}
