@@ -140,10 +140,12 @@ class {
 
 	function slay( mob ) {
 		variables.game.tellRoom( roomOf( arguments.mob ), "#Combat::cap( arguments.mob.name )# is dead!  R.I.P." )
-		variables.game.getLevels().award( arguments.mob, roomOf( arguments.mob ) )
-		forget( arguments.mob )
-		variables.game.getItems().leaveCorpse( arguments.mob )
-		variables.game.getWorld().removeMob( arguments.mob )
+		var mob = arguments.mob
+		var killers = roomOf( mob ).occupants.filter( ( sess ) => Combat::same( sess.fighting, mob ) )
+		forget( mob )
+		variables.game.getItems().leaveCorpse( mob )
+		variables.game.getWorld().removeMob( mob )
+		variables.game.getLevels().award( mob, killers )
 	}
 
 	function die( sess ) {

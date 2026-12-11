@@ -40,17 +40,15 @@ class {
 	}
 
 	/**
-	 * Shares a dead mob's experience among the players fighting it.
-	 * Call before their fights are ended.
+	 * Shares a dead mob's experience among the players who were
+	 * fighting it.
 	 */
-	function award( mob, room ) {
-		var mob = arguments.mob
-		var killers = arguments.room.occupants.filter( ( sess ) => Combat::same( sess.fighting, mob ) )
-		if ( !killers.len() ) {
+	function award( mob, killers ) {
+		if ( !arguments.killers.len() ) {
 			return
 		}
-		var share = max( 1, int( mob.xp / killers.len() ) )
-		for ( var sess in killers ) {
+		var share = javacast( "int", max( 1, int( arguments.mob.xp / arguments.killers.len() ) ) )
+		for ( var sess in arguments.killers ) {
 			gain( sess, share )
 		}
 	}
@@ -93,7 +91,7 @@ class {
 	 */
 	function penalty( sess ) {
 		var c = arguments.sess.character
-		var lost = int( ( c.xp - Levels::needed( c.level ) ) * static.DEATH_COST )
+		var lost = javacast( "int", int( ( c.xp - Levels::needed( c.level ) ) * static.DEATH_COST ) )
 		if ( lost <= 0 ) {
 			return
 		}

@@ -39,8 +39,17 @@ class extends="testbox.system.BaseSpec" {
 				slay( variables.bob )
 				expect( variables.bob.texts() ).toBe( [ "You graze a large rat.", "A large rat is dead!  R.I.P.", "You receive 30 experience points." ] )
 				expect( variables.c.xp ).toBe( 30 )
+				expect( variables.c.xp.getClass().getSimpleName() ).withContext( "experience stays a whole number" ).toBe( "Integer" )
 				expect( status( variables.bob ) ).toBe( [ { level: 1, xp: 30, tnl: 70, span: 100 } ] )
 				expect( variables.ann.texts() ).toBe( [ "Bob grazes a large rat.", "A large rat is dead!  R.I.P." ] )
+			} )
+
+			it( "leave no half-dead mob behind if the award goes wrong", function() {
+				variables.c.delete( "xp" )
+				slay( variables.bob )
+				expect( variables.h.mobsIn( "town:hall" ).len() ).toBe( 1 )
+				expect( variables.h.room( "town:hall" ).items.len() ).withContext( "the corpse" ).toBe( 1 )
+				expect( isSimpleValue( variables.bobSess.fighting ) ).toBeTrue()
 			} )
 
 			it( "share it equally among everyone fighting the mob", function() {
@@ -104,6 +113,7 @@ class extends="testbox.system.BaseSpec" {
 				variables.h.settle()
 				expect( variables.bob.texts().slice( 1, 2 ) ).toBe( [ "You are dead!  R.I.P.", "You lose 15 experience points." ] )
 				expect( [ variables.c.level, variables.c.xp ] ).toBe( [ 2, 235 ] )
+				expect( variables.c.xp.getClass().getSimpleName() ).toBe( "Integer" )
 				expect( status( variables.bob ).last() ).toBe( { level: 2, xp: 235, tnl: 65, span: 200 } )
 
 				variables.c.xp = 104
