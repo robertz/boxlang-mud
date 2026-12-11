@@ -1,0 +1,140 @@
+# boxlang-mud
+
+A classic text MUD in the DikuMUD tradition, written in [BoxLang](https://boxlang.io)
+on [BoxExpress](https://github.com/robertz/boxlang-express). You play it in a
+browser: a terminal-style page talks to the server over a websocket.
+
+This is the MVP. You can create a character, walk around a small village,
+talk to other players, quit, and come back where you left off. There is no
+combat yet.
+
+## Requirements
+
+- BoxLang 1.19 or later
+- BoxExpress 0.2.34 or later, and the `bx-mysql` module
+- MySQL 8
+- [CommandBox](https://www.ortussolutions.com/products/commandbox) (`box`), to install TestBox and modules
+
+## Setup
+
+Install the modules into the project (BoxLang finds them relative to the
+directory it is started from):
+
+```bash
+box install boxlang-express --local
+install-bx-module bx-mysql --local
+box install
+```
+
+Create the database. The tables are created by migrations the first time
+the server starts.
+
+```sql
+CREATE DATABASE boxlang_mud;
+```
+
+Copy `.env.example` to `.env` and fill in the database settings:
+
+| Setting | Default | |
+|---|---|---|
+| `MUD_ENV` | `production` | `development` shows error details |
+| `MUD_PORT` | `4000` | HTTP and websocket port |
+| `MUD_DB_HOST` | `127.0.0.1` | |
+| `MUD_DB_PORT` | `3306` | |
+| `MUD_DB_NAME` | `boxlang_mud` | |
+| `MUD_DB_USER` | `root` | |
+| `MUD_DB_PASSWORD` | | |
+
+## Run
+
+```bash
+./start.sh
+```
+
+Then open http://localhost:4000. Stopping the server (Ctrl-C or `SIGTERM`)
+saves every player before it closes their connections.
+
+The server does not terminate TLS. Put it behind a reverse proxy for
+anything but local play; the client switches to `wss:` on its own.
+
+## Playing
+
+| Command | |
+|---|---|
+| `north` `east` `south` `west` `up` `down` | Move. `n`, `e`, `s`, `w`, `u`, `d` work too. |
+| `look` | Look at the room. |
+| `say <text>` or `'<text>` | Talk to the room. |
+| `who` | See who is online. |
+| `save` | Save your character. |
+| `quit` | Leave. Must be typed in full. |
+
+Commands can be shortened to any prefix; the first match in the verb table
+wins, so `l` is `look` and `sa` is `say`.
+
+## Tests
+
+```bash
+boxlang run-tests.bxs              # everything
+boxlang run-tests.bxs LoginSpec    # one bundle
+```
+
+The specs need MySQL and use their own `boxlang_mud_test` database, which
+they create.
+
+## How it works
+
+- **One game thread.** Websocket callbacks only put events on a queue. A
+  single thread ticks every 100 ms: it drains the queue, runs at most one
+  command per player, runs timed pulses, then sends each player's output
+  as one frame. Nothing else touches the world, so there are no locks.
+- **The database is not live state.** Players are read at login and
+  written from snapshots (on `save`, quit, disconnect, a five-minute
+  autosave and shutdown), on a separate thread that reports back through
+  the same queue.
+- **The world is files.** Each directory under `areas/` has an `area.json`
+  listing its rooms. A room can name a BoxLang class in the same directory
+  that extends `engine.Room` and overrides `onEnter`, `onLeave` or
+  `onTick`; see `areas/village/Fountain.bx`.
+- **The engine does not know about websockets.** It talks to anything with
+  an `id`, `send()` and `close()`, so a telnet listener can be added later.
+
+```
+server.bxs      boot
+services/       settings, database, migrations, player store, passwords
+engine/         game loop, sessions, login, commands, world, protocol
+areas/          area data and room classes
+public/         the web client
+migrations/     numbered SQL files
+tests/          TestBox specs
+```
+
+## Wire protocol
+
+Every websocket frame, in both directions, is a JSON array of
+`{ "t": type, "d": data }`.
+
+Server to client:
+
+| `t` | `d` |
+|---|---|
+| `text` | A string with ANSI colour codes |
+| `prompt` | The prompt string |
+| `input` | `{ "mask": true }` to hide typing (passwords), `false` to show it |
+| `Char.Vitals` | `{ "hp", "maxhp", "mp", "maxmp" }` |
+| `Room.Info` | `{ "id", "name", "area", "exits" }` |
+
+Client to server:
+
+| `t` | `d` |
+|---|---|
+| `hello` | `{ "client", "version", "supports": [ ... ] }`, sent first |
+| `cmd` | One typed line |
+
+`Char.Vitals` and `Room.Info` are sent only to a client that lists them in
+`supports`. Their names follow GMCP so a telnet client can use the same
+data later. A frame may be at most 4096 bytes.
+
+## Not built yet
+
+Combat, monsters, items, a telnet listener, hot reload of areas, and
+building tools.
