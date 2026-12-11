@@ -1,0 +1,17 @@
+/**
+ * boxlang run-tests.bxs            every spec
+ * boxlang run-tests.bxs LoginSpec  one bundle
+ * Run from the project root; needs the MySQL container.
+ */
+positionals = cliGetArgs().positionals
+only = positionals.len() > 1 ? positionals[ 2 ] : ""
+if ( len( only ) ) {
+	tb = new "testbox.system.TestBox"( bundles = "tests.specs." & only, reporter = "text" )
+} else {
+	tb = new "testbox.system.TestBox"( directory = "tests.specs", reporter = "text" )
+}
+println( tb.run() )
+result = tb.getResult()
+if ( result.getTotalFail() > 0 || result.getTotalError() > 0 ) {
+	createObject( "java", "java.lang.System" ).exit( 1 )
+}

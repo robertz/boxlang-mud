@@ -1,0 +1,52 @@
+import tests.helpers.TestSupport;
+
+/**
+ * The game loop and the database worker are plain Java executors. This
+ * proves BoxLang closures and queries run on their threads when wrapped
+ * in BoxExpress's ThreadRunnable.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function runnable( fn ) {
+		return createDynamicProxy( new bxModules.boxexpress.models.ThreadRunnable( fn ), [ "java.lang.Runnable" ] )
+	}
+
+	function run() {
+		describe( "a single-thread executor", function() {
+
+			beforeEach( function() {
+				variables.executor = createObject( "java", "java.util.concurrent.Executors" ).newSingleThreadScheduledExecutor()
+				variables.seconds = createObject( "java", "java.util.concurrent.TimeUnit" ).SECONDS
+			} )
+
+			afterEach( function() {
+				variables.executor.shutdownNow()
+			} )
+
+			it( "runs a closure that changes captured state and queries the database", function() {
+				var seen = []
+				var found = { n: 0 }
+				var db = TestSupport::db()
+				variables.executor.submit( runnable( () => {
+					seen.append( "ran" )
+					found.n = db.query( "select 1 as n" ).n
+				} ) ).get( javacast( "long", 5 ), variables.seconds )
+				expect( seen ).toBe( [ "ran" ] )
+				expect( found.n ).toBe( 1 )
+			} )
+
+			it( "keeps running tasks after one throws", function() {
+				var seen = []
+				variables.executor.submit( runnable( () => {
+					throw( type = "Test.Boom", message = "boom" )
+				} ) )
+				variables.executor.submit( runnable( () => {
+					seen.append( "after" )
+				} ) ).get( javacast( "long", 5 ), variables.seconds )
+				expect( seen ).toBe( [ "after" ] )
+			} )
+
+		} )
+	}
+
+}
