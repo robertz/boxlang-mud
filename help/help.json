@@ -198,7 +198,7 @@
 			"wandering",
 			"wander"
 		],
-		"text": "Hit points and mana come back a little every half minute while you are not fighting. In a safe room they come back twice as fast, nothing can be attacked, and nothing that hunts will follow you in; look tells you when you are in one. The village inn and temple are safe, and so are the woodcutter's hut west of the thicket in the Greywood and the pedlar's camp on the moor beyond it.\n\nNot every monster stays where you last saw it. Some roam a few rooms from their lair, so look before you rest."
+		"text": "Hit points and mana come back a little every half minute while you are not fighting. In a safe room they come back twice as fast, nothing can be attacked, and nothing that hunts will follow you in; look tells you when you are in one. The village inn and temple are safe, and so are the woodcutter's hut west of the thicket in the Greywood and the pedlar's camp on the moor beyond it.\n\nNot every monster stays where you last saw it. Some roam a few rooms from their lair, so look before you rest.\n\nSee rest for mending faster still."
 	},
 	{
 		"keywords": [
@@ -343,5 +343,13 @@
 		],
 		"admin": true,
 		"text": "boot <player>\n\nSaves a player and closes their connection, whether or not they are fighting."
+	},
+	{
+		"keywords": [
+			"rest",
+			"stand",
+			"sit"
+		],
+		"text": "rest\nstand\n\nSit down and rest, and hit points and mana come back twice as fast: a fifth every half minute, a third in a safe room. You cannot rest in a fight. Walking, attacking, casting, using a skill or fleeing stands you up first; talking and looking do not.\n\nResting is a risk anywhere that is not safe. The first blow from anything that finds you sitting lands without fail, and then you are on your feet and fighting."
 	}
 ]

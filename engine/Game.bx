@@ -642,6 +642,7 @@ class {
 		fresh.character = old.character
 		fresh.busyUntil = old.busyUntil
 		fresh.sneaking = old.sneaking
+		fresh.resting = old.resting
 		fresh.state = "playing"
 		variables.combat.transfer( old, fresh )
 		room.occupants[ room.occupants.find( old ) ] = fresh

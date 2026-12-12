@@ -9,11 +9,15 @@ class {
 		NL = char( 10 )
 		DIRECTIONS = [ "north", "east", "south", "west", "up", "down" ]
 		NO_WAY = "No way!  You are fighting for your life!"
+		RISING = [ "kill", "hit", "kick", "bash", "backstab", "circle", "sneak", "cast", "flee" ]
 	}
 
 	static function run( game, sess, verb, args ) {
 		var game = arguments.game
 		var sess = arguments.sess
+		if ( sess.resting && ( static.DIRECTIONS.find( arguments.verb ) || static.RISING.find( arguments.verb ) ) ) {
+			game.getCombat().stand( sess )
+		}
 		if ( static.DIRECTIONS.find( arguments.verb ) ) {
 			return Commands::move( game, sess, arguments.verb )
 		}
@@ -93,6 +97,14 @@ class {
 				return game.getSkills().list( sess )
 			case "flee":
 				return game.getCombat().flee( sess )
+			case "rest":
+				return game.getCombat().rest( sess )
+			case "stand":
+				if ( !sess.resting ) {
+					sess.send( "You are already standing." )
+					return
+				}
+				return game.getCombat().stand( sess )
 			case "quit":
 				if ( !isSimpleValue( sess.fighting ) ) {
 					sess.send( static.NO_WAY )
@@ -144,7 +156,7 @@ class {
 				if ( occupant.linkDead ) {
 					lines.append( occupant.character.name & " is here, staring into space." )
 				} else {
-					lines.append( occupant.character.name & " is here" & ( isSimpleValue( occupant.fighting ) ? "" : ", fighting " & occupant.fighting.name ) & "." )
+					lines.append( occupant.character.name & ( occupant.resting ? " is resting here" : " is here" ) & ( isSimpleValue( occupant.fighting ) ? "" : ", fighting " & occupant.fighting.name ) & "." )
 				}
 			}
 		}

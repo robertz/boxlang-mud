@@ -154,7 +154,9 @@ half minute. In a safe room (the village inn and temple, the
 woodcutter's hut in the Greywood, and the pedlar's camp in the Barrows)
 they come back twice as fast, nothing can be attacked, and aggressive
 monsters neither attack nor wander in.
-Some monsters roam a few rooms from where they live.
+Some monsters roam a few rooms from where they live. `rest` doubles
+the rate again until you `stand`, walk or fight; the first blow against
+someone resting always lands.
 
 Kills earn experience, shared among everyone fighting the monster. A
 monster below your level is worth a fifth less for each level, and

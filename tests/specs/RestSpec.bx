@@ -1,0 +1,120 @@
+import engine.Combat;
+
+/**
+ * Resting and standing.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function says( conn, line ) {
+		arguments.conn.clear()
+		variables.h.type( arguments.conn, arguments.line )
+		return arguments.conn.texts()
+	}
+
+	function run() {
+		describe( "resting", function() {
+
+			beforeEach( function() {
+				variables.h = new tests.helpers.MudHarness()
+				variables.bob = variables.h.create( "b", "Bob" )
+				variables.ann = variables.h.create( "a", "Ann" )
+				variables.bobSess = variables.h.sess( variables.bob )
+				variables.c = variables.bobSess.character
+				variables.rat = variables.h.mobsIn( "town:hall" )[ 1 ]
+				variables.rat.aggressive = false
+			} )
+
+			it( "sits down and stands up, and the room sees both", function() {
+				variables.ann.clear()
+				expect( says( variables.bob, "rest" ) ).toBe( [ "You sit down and rest." ] )
+				expect( says( variables.bob, "rest" ) ).toBe( [ "You are already resting." ] )
+				expect( says( variables.ann, "look" )[ 1 ] ).toInclude( "Bob is resting here." )
+				variables.ann.clear()
+				expect( says( variables.bob, "stand" ) ).toBe( [ "You stand up." ] )
+				expect( variables.ann.texts() ).toBe( [ "Bob stands up." ] )
+				expect( says( variables.bob, "stand" ) ).toBe( [ "You are already standing." ] )
+				expect( says( variables.ann, "look" )[ 1 ] ).toInclude( "Bob is here." )
+			} )
+
+			it( "tells the room when someone sits", function() {
+				variables.ann.clear()
+				variables.h.type( variables.bob, "rest" )
+				expect( variables.ann.texts() ).toBe( [ "Bob sits down and rests." ] )
+			} )
+
+			it( "mends twice as fast: a fifth a pulse, a third in a safe room", function() {
+				variables.h.type( variables.bob, "rest" )
+				variables.c.hp = 1
+				variables.c.mp = 1
+				variables.h.combat.regen()
+				expect( [ variables.c.hp, variables.c.mp ] ).toBe( [ 5, 3 ] )
+				variables.h.room( "town:plaza" ).safe = true
+				variables.c.hp = 1
+				variables.c.mp = 1
+				variables.h.combat.regen()
+				expect( [ variables.c.hp, variables.c.mp ] ).toBe( [ 7, 4 ] )
+				expect( variables.c.hp.getClass().getSimpleName() ).toBe( "Integer" )
+			} )
+
+			it( "is refused in a fight", function() {
+				variables.h.type( variables.bob, "n" )
+				variables.h.rolls.push( 2 )
+				variables.h.type( variables.bob, "kill rat" )
+				expect( says( variables.bob, "rest" ) ).toBe( [ "No way!  You are fighting for your life!" ] )
+				expect( variables.bobSess.resting ).toBeFalse()
+			} )
+
+			it( "ends when the rester walks, fights, casts or uses a skill", function() {
+				variables.h.type( variables.bob, "rest" )
+				variables.ann.clear()
+				expect( says( variables.bob, "n" )[ 1 ] ).toBe( "You stand up." )
+				expect( variables.ann.texts() ).toBe( [ "Bob stands up.", "Bob leaves north." ] )
+				expect( variables.c.roomId ).toBe( "town:hall" )
+				variables.h.type( variables.bob, "rest" )
+				variables.h.rolls.push( 2 )
+				expect( says( variables.bob, "kill rat" ) ).toBe( [ "You stand up.", "You miss a large rat." ] )
+				expect( variables.bobSess.resting ).toBeFalse()
+			} )
+
+			it( "does not end for talk, looking or the score", function() {
+				variables.h.type( variables.bob, "rest" )
+				variables.h.type( variables.bob, "look" )
+				variables.h.type( variables.bob, "score" )
+				variables.h.type( variables.bob, "say hello" )
+				expect( variables.bobSess.resting ).toBeTrue()
+			} )
+
+			it( "leaves the rester open: the first blow lands without a roll, and they scramble up", function() {
+				variables.h.type( variables.bob, "n" )
+				variables.h.type( variables.bob, "rest" )
+				variables.rat.aggressive = true
+				variables.bob.clear()
+				variables.h.rolls.push( 1, 3 )
+				variables.h.combat.round()
+				variables.h.settle()
+				expect( variables.bob.texts() ).toBe( [ "A large rat grazes you.", "You scramble to your feet." ] )
+				expect( variables.bobSess.resting ).toBeFalse()
+				expect( variables.c.hp ).toBe( 17 )
+			} )
+
+			it( "ends with death", function() {
+				variables.h.type( variables.bob, "n" )
+				variables.h.type( variables.bob, "rest" )
+				variables.c.hp = 1
+				variables.rat.aggressive = true
+				variables.h.rolls.push( 1, 3 )
+				variables.h.combat.round()
+				variables.h.settle()
+				expect( variables.c.roomId ).toBe( "town:tower" )
+				expect( variables.bobSess.resting ).toBeFalse()
+			} )
+
+			it( "is explained in help", function() {
+				expect( says( variables.bob, "help rest" )[ 1 ] ).toInclude( "twice as fast" )
+				expect( says( variables.bob, "help stand" )[ 1 ] ).toInclude( "rest" )
+			} )
+
+		} )
+	}
+
+}

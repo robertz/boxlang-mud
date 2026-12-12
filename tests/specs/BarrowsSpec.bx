@@ -39,7 +39,7 @@ class extends="testbox.system.BaseSpec" {
 				variables.tiers = [
 					{ rooms: [ "track", "moor", "camp", "tarn", "stones" ], levels: [ 5, 6 ], aggressive: "some" },
 					{ rooms: [ "ridge", "cairn", "ditch", "field", "mound" ], levels: [ 6, 7 ], aggressive: "all" },
-					{ rooms: [ "passage", "antechamber", "side", "tomb" ], levels: [ 7, 8 ], aggressive: "all" }
+					{ rooms: [ "passage", "antechamber", "side", "tomb" ], levels: [ 7, 10 ], aggressive: "all" }
 				]
 			} )
 
@@ -91,8 +91,8 @@ class extends="testbox.system.BaseSpec" {
 				expect( stock.filter( ( item ) => item.dagger ).len() ).toBe( 1 )
 			} )
 
-			it( "has one boss, the barrow king, who is sure to drop a warrior's sword and the best dagger", function() {
-				var bosses = variables.world.mobs().filter( ( mob ) => mob.level == 8 )
+			it( "has one boss, the barrow king, level 10 so that consider and bash judge him right, who is sure to drop a warrior's sword and the best dagger", function() {
+				var bosses = variables.world.mobs().filter( ( mob ) => mob.level == 10 && isSimpleValue( mob.shop ) )
 				expect( bosses.len() ).toBe( 1 )
 				expect( bosses[ 1 ].roomId ).toBe( "barrows:tomb" )
 				var sure = bosses[ 1 ].loot.filter( ( entry ) => entry.chance == 100 ).map( ( entry ) => variables.world.makeItem( entry.item ) )
@@ -175,7 +175,7 @@ class extends="testbox.system.BaseSpec" {
 				var all = mobsOf( variables.tiers[ 1 ].rooms ).append( mobsOf( variables.tiers[ 2 ].rooms ), true ).append( mobsOf( variables.tiers[ 3 ].rooms ), true )
 				for ( var mob in all ) {
 					expect( mob.xp ).withContext( mob.name ).toBeGT( 0 )
-					expect( mob.xp ).withContext( mob.name ).toBeLTE( mob.level == 8 ? 250 : mob.level * 13 )
+					expect( mob.xp ).withContext( mob.name ).toBeLTE( mob.level == 10 ? 250 : mob.level * 13 )
 				}
 				expect( all.reduce( ( total, mob ) => total + mob.xp, 0 ) ).toBeLT( 1800 )
 			} )

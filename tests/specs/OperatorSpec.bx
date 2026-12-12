@@ -35,7 +35,7 @@ class extends="testbox.system.BaseSpec" {
 			describe( "admins", function() {
 
 				it( "have commands that do not exist for anyone else", function() {
-					for ( var typed in [ "reload", "goto town:hall", "where", "stat", "boot bob", "got town:hall", "whe", "st", "boo bob" ] ) {
+					for ( var typed in [ "reload", "goto town:hall", "where", "stat", "boot bob", "got town:hall", "whe", "boo bob" ] ) {
 						expect( says( variables.ann, typed ) ).withContext( typed ).toBe( [ "Huh?" ] )
 					}
 					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Bob", "Ann" ] )

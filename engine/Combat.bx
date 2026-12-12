@@ -153,6 +153,27 @@ class {
 		return static.PEACE
 	}
 
+	function rest( sess ) {
+		var sess = arguments.sess
+		if ( !isSimpleValue( sess.fighting ) ) {
+			sess.send( "No way!  You are fighting for your life!" )
+			return
+		}
+		if ( sess.resting ) {
+			sess.send( "You are already resting." )
+			return
+		}
+		sess.resting = true
+		sess.send( "You sit down and rest." )
+		variables.game.tellRoom( roomOf( sess ), "#sess.character.name# sits down and rests.", sess )
+	}
+
+	function stand( sess, toYou = "You stand up." ) {
+		arguments.sess.resting = false
+		arguments.sess.send( arguments.toYou )
+		variables.game.tellRoom( roomOf( arguments.sess ), "#arguments.sess.character.name# stands up.", arguments.sess )
+	}
+
 	function engage( attacker, target ) {
 		if ( isSimpleValue( arguments.attacker.fighting ) ) {
 			arguments.attacker.fighting = arguments.target
@@ -223,10 +244,15 @@ class {
 		engage( attacker, target )
 		var damage = 0
 		var targetAc = ( target.isMob ? target.ac : Items::armourClass( target.character ) ) + ( attacker.isMob ? 0 : Affects::total( attacker.character, "hit" ) )
-		if ( Combat::hits( sheet( attacker ).level, targetAc, variables.dice.d( 20 ) ) ) {
+		// Someone sitting down cannot get out of the way.
+		var caughtResting = !target.isMob && target.resting
+		if ( caughtResting || Combat::hits( sheet( attacker ).level, targetAc, variables.dice.d( 20 ) ) ) {
 			damage = max( 1, variables.dice.roll( attacker.isMob ? attacker.damage : Items::weaponDice( attacker.character ) ) )
 		}
 		announce( attacker, target, damage )
+		if ( caughtResting ) {
+			stand( target, "You scramble to your feet." )
+		}
 		if ( damage ) {
 			hurt( target, damage )
 		}
@@ -281,6 +307,7 @@ class {
 		forget( sess )
 		sess.pending = []
 		sess.sneaking = false
+		sess.resting = false
 		sess.character.hp = 1
 		sess.send( "You wake in the temple, weak but alive." )
 		variables.game.relocate( sess, variables.game.getRespawnRoomId() )
@@ -412,7 +439,7 @@ class {
 			}
 			var c = sess.character
 			var before = c.hp & "/" & c.mp
-			var share = roomOf( sess ).safe ? 5 : 10
+			var share = sess.resting ? ( roomOf( sess ).safe ? 3 : 5 ) : ( roomOf( sess ).safe ? 5 : 10 )
 			c.hp = healed( c.hp, c.maxHp, share )
 			c.mp = healed( c.mp, c.maxMp, share )
 			if ( before != c.hp & "/" & c.mp ) {

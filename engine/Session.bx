@@ -22,6 +22,7 @@ class {
 		this.busyUntil = 0
 		this.toldBusy = false
 		this.sneaking = false
+		this.resting = false
 		this.linkDead = false
 		this.linkDeadAt = 0
 		return this

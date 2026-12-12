@@ -541,10 +541,10 @@
 				"barrow"
 			],
 			"long": "The barrow king rises from his bier, crowned, with a great sword across his knees.",
-			"level": 8,
+			"level": 10,
 			"hp": 100,
 			"ac": 2,
-			"damage": "4d8+2",
+			"damage": "3d8+1",
 			"aggressive": true,
 			"loot": [
 				{
