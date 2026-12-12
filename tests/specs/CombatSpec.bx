@@ -353,11 +353,13 @@ class extends="testbox.system.BaseSpec" {
 
 		describe( "the world fights back", function() {
 
-			it( "has an aggressive mob attack a player in its room", function() {
+			it( "has an aggressive mob attack a player it finds in its room when the round comes", function() {
 				var h = new tests.helpers.MudHarness()
 				var bob = h.create( "b", "Bob" )
-				h.type( bob, "east" )
 				var wolf = h.mobsIn( "woods:edge" )[ 1 ]
+				wolf.aggressive = false
+				h.type( bob, "east" )
+				wolf.aggressive = true
 				bob.clear()
 				h.rolls.push( 1, 20, 2 )
 				h.combat.round()

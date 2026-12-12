@@ -115,7 +115,7 @@ client is usually given a whole network to pick addresses from.
 | `sell <item>`, `value <item>` | In a shop: sell something you carry for half its worth, or ask what it would fetch. |
 | `skills` | The skills of your class, and the level each is learned at. |
 | `kick`, `bash` | Warrior, in a fight: an extra attack, or knock your opponent down for two rounds. |
-| `backstab <target>`, `sneak` | Thief: open a fight with a dagger in the back, or move unseen. |
+| `backstab <target>`, `circle`, `sneak` | Thief: open a fight with a dagger in the back, stab again mid-fight, or move unseen. |
 | `quit` | Leave. Must be typed in full. Not while fighting. |
 
 Fights follow DikuMUD rules: each side rolls a d20 against the other's
@@ -125,12 +125,15 @@ A dead monster leaves a corpse with its loot, which crumbles after three
 minutes.
 
 A new character chooses a class, for good. A warrior gains 1d6+6 hit
-points and 1d2 mana a level and may use anything; a thief gains 1d6+3
+points and 1d2 mana a level and may use anything; a thief gains 1d6+4
 and 1d4, and may not use shields or heavy gear. Each skill has a level:
-kick 1 and bash 3 for a warrior, backstab 1 and sneak 2 for a thief.
-After a skill other than sneak your next command waits a few seconds
-(four, or six after a failed bash), and runs when the wait is over; up
-to five commands are kept. Characters made before
+kick 1 and bash 3 for a warrior; backstab 1, sneak 2 and circle 3 for a
+thief. After a skill other than sneak your next command waits (eight
+seconds for circle, six for kick or a failed bash, four for backstab,
+two for a bash that works), and runs when the wait is over; up to five commands
+are kept. An aggressive monster attacks whoever walks into its room at
+once, unless they sneak past it.
+Characters made before
 there were classes are warriors.
 
 Out of a fight, hit points and mana come back a tenth at a time every

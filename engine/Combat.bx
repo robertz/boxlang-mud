@@ -185,6 +185,26 @@ class {
 		return true
 	}
 
+	/**
+	 * What waits in a room goes for whoever walks in, without waiting
+	 * for the round: otherwise a quick walker is never touched.
+	 */
+	function ambush( sess ) {
+		var sess = arguments.sess
+		var room = roomOf( sess )
+		if ( room.safe ) {
+			return
+		}
+		for ( var mob in room.mobs ) {
+			if ( compare( sess.character.roomId, room.id ) != 0 ) {
+				return
+			}
+			if ( mob.aggressive && mob.down < 1 && !engaged( mob ) && notices( mob, sess ) ) {
+				attack( mob, sess )
+			}
+		}
+	}
+
 	function attack( attacker, target ) {
 		var attacker = arguments.attacker
 		var target = arguments.target

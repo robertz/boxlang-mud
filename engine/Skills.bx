@@ -9,12 +9,14 @@ class {
 		NL = char( 10 )
 		UNKNOWN = "You don't know how to do that."
 		NO_FIGHT = "You aren't fighting anyone."
-		KICK_TICKS = 40
-		BASH_TICKS = 40
+		KICK_TICKS = 60
+		BASH_TICKS = 20
 		BASH_FAIL_TICKS = 60
 		BASH_ROUNDS = 2
 		BACKSTAB_TICKS = 40
 		BACKSTAB_EDGE = 4
+		CIRCLE_TICKS = 80
+		CIRCLE_TIMES = 2
 	}
 
 	static function backstabTimes( level ) {
@@ -143,6 +145,28 @@ class {
 		var damage = max( 1, variables.dice.roll( weapon.damage ) ) * Skills::backstabTimes( c.level )
 		tell( sess, "You bury #weapon.name# in #mob.name#'s back.", "#c.name# buries #weapon.name# in #mob.name#'s back." )
 		combat.hurt( mob, damage )
+	}
+
+	function circle( sess ) {
+		var sess = arguments.sess
+		if ( !can( sess, "circle" ) || !fightingSomething( sess ) ) {
+			return
+		}
+		var c = sess.character
+		if ( !c.equipment.keyExists( "wield" ) || !c.equipment.wield.dagger ) {
+			sess.send( "You need a dagger to do that." )
+			return
+		}
+		var mob = sess.fighting
+		var weapon = c.equipment.wield
+		variables.game.busy( sess, static.CIRCLE_TICKS )
+		if ( !Combat::hits( c.level, mob.ac, variables.dice.d( 20 ) ) ) {
+			tell( sess, "You circle round #mob.name# but find no opening.", "#c.name# circles round #mob.name# but finds no opening." )
+			return
+		}
+		var damage = max( 1, variables.dice.roll( weapon.damage ) ) * static.CIRCLE_TIMES
+		tell( sess, "You circle round #mob.name# and drive #weapon.name# home.", "#c.name# circles round #mob.name# and drives #weapon.name# home." )
+		variables.game.getCombat().hurt( mob, damage )
 	}
 
 	function sneak( sess ) {

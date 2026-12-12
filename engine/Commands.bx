@@ -79,6 +79,8 @@ class {
 				return game.getSkills().bash( sess )
 			case "backstab":
 				return game.getSkills().backstab( sess, arguments.args )
+			case "circle":
+				return game.getSkills().circle( sess )
 			case "sneak":
 				return game.getSkills().sneak( sess )
 			case "skills":

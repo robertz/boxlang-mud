@@ -205,8 +205,9 @@ class extends="testbox.system.BaseSpec" {
 			beforeEach( function() {
 				variables.h = new tests.helpers.MudHarness()
 				variables.bob = variables.h.create( "b", "Bob" )
-				variables.h.type( variables.bob, "east" )
 				variables.edge = variables.h.room( "woods:edge" )
+				variables.edge.mobs[ 1 ].aggressive = false
+				variables.h.type( variables.bob, "east" )
 				variables.edge.mobs[ 1 ].hp = 1
 				variables.h.rolls.push( 20, 4, 50, 1 )
 				variables.h.type( variables.bob, "kill wolf" )
@@ -222,6 +223,7 @@ class extends="testbox.system.BaseSpec" {
 			it( "hold only what the loot rolls allow", function() {
 				var h = new tests.helpers.MudHarness()
 				var bob = h.create( "b", "Bob" )
+				h.room( "woods:edge" ).mobs[ 1 ].aggressive = false
 				h.type( bob, "east" )
 				h.room( "woods:edge" ).mobs[ 1 ].hp = 1
 				h.rolls.push( 20, 4, 51, 100 )

@@ -6,7 +6,7 @@ class {
 	static {
 		ALL = [
 			"warrior": { name: "warrior", short: "Wa", hp: "1d6+6", mp: "1d2", skills: [ { name: "kick", level: 1 }, { name: "bash", level: 3 } ] },
-			"thief": { name: "thief", short: "Th", hp: "1d6+3", mp: "1d4", skills: [ { name: "backstab", level: 1 }, { name: "sneak", level: 2 } ] }
+			"thief": { name: "thief", short: "Th", hp: "1d6+4", mp: "1d4", skills: [ { name: "backstab", level: 1 }, { name: "sneak", level: 2 }, { name: "circle", level: 3 } ] }
 		]
 		QUESTION = "Choose a class: warrior or thief."
 	}

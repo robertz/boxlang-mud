@@ -473,6 +473,7 @@ class {
 
 	function moveTo( sess, roomId, direction ) {
 		relocate( arguments.sess, arguments.roomId, "#arguments.sess.character.name# leaves #arguments.direction#.", "", arguments.sess.sneaking )
+		variables.combat.ambush( arguments.sess )
 	}
 
 	/**
