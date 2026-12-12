@@ -88,10 +88,42 @@ class extends="testbox.system.BaseSpec" {
 					expect( variables.tiaSess.character.roomId ).toBe( "town:hall" )
 				} )
 
-				it( "allows no chains", function() {
+				it( "allows no chains: a follower cannot be followed, and a leader who follows loses their followers", function() {
 					variables.h.type( variables.tia, "follow bob" )
 					expect( says( variables.cal, "follow tia" ) ).toBe( [ "Tia is following someone else." ] )
-					expect( says( variables.bob, "follow cal" ) ).toBe( [ "You have followers of your own." ] )
+					variables.tia.clear()
+					expect( says( variables.bob, "follow cal" ) ).toBe( [ "You lose your followers.", "You now follow Cal." ] )
+					expect( variables.tia.texts() ).toBe( [ "You stop following Bob." ] )
+					expect( variables.tiaSess.character.following ).toBe( "" )
+				} )
+
+				it( "lets a leader shake off followers by following themselves", function() {
+					party()
+					variables.tia.clear()
+					expect( says( variables.bob, "follow bob" ) ).toBe( [ "You lose your followers." ] )
+					expect( variables.tia.texts() ).toBe( [ "You stop following Bob." ] )
+					expect( says( variables.tia, "group" ) ).toBe( [ "You are not in a group." ] )
+				} )
+
+				it( "tells the leader when a follower leaves the game", function() {
+					variables.h.type( variables.tia, "follow bob" )
+					variables.bob.clear()
+					variables.h.leave( variables.tia )
+					expect( variables.bob.texts() ).toInclude( "Tia stops following you." )
+				} )
+
+				it( "does not walk a follower who has lost their link", function() {
+					variables.h.type( variables.tia, "follow bob" )
+					variables.h.drop( variables.tia )
+					variables.h.type( variables.bob, "n" )
+					expect( variables.h.names( "town:plaza" ) ).toInclude( "Tia" )
+				} )
+
+				it( "does not carry a place in the group from one following to the next", function() {
+					party()
+					variables.h.type( variables.tia, "follow tia" )
+					variables.h.type( variables.tia, "follow bob" )
+					expect( says( variables.bob, "group" ) ).toBe( [ "You are not in a group." ] )
 				} )
 
 				it( "ends when the leader leaves the game", function() {
@@ -175,6 +207,41 @@ class extends="testbox.system.BaseSpec" {
 					expect( variables.tia.texts() ).toInclude( "You find 3 gold coins." )
 					expect( variables.calSess.character.xp ).toBe( 0 )
 					expect( variables.calSess.character.gold ).toBe( 0 )
+				} )
+
+				it( "does not pay a follower the leader has not taken into the group", function() {
+					variables.h.type( variables.bob, "group tia" )
+					variables.h.rolls.push( 15, 3, 6 )
+					expect( says( variables.bob, "kill rat" ) ).toInclude( "You receive 30 experience points." )
+					expect( variables.tiaSess.character.xp ).toBe( 0 )
+				} )
+
+				it( "does not pay a group-mate who stood by more than three levels below the best of those who fought", function() {
+					variables.rat.level = 8
+					variables.bobSess.character.level = 8
+					variables.tiaSess.character.level = 4
+					variables.tia.clear()
+					variables.h.rolls.push( 15, 3, 6 )
+					var heard = says( variables.bob, "kill rat" )
+					expect( heard ).toInclude( "You receive 30 experience points." )
+					expect( heard ).toInclude( "You find 6 gold coins." )
+					expect( variables.tia.texts() ).toInclude( "You are too far below Bob to share in that kill." )
+					expect( variables.tiaSess.character.gold ).toBe( 0 )
+				} )
+
+				it( "pays one who stood by within three levels, and one of any level who fought", function() {
+					variables.rat.level = 8
+					variables.bobSess.character.level = 8
+					variables.tiaSess.character.level = 5
+					variables.h.rolls.push( 15, 3, 6 )
+					variables.h.type( variables.bob, "kill rat" )
+					expect( variables.tiaSess.character.gold ).toBe( 3 )
+				} )
+
+				it( "gives the odd coins to the first who fought, so a small purse is not lost", function() {
+					variables.h.rolls.push( 15, 3, 5 )
+					variables.h.type( variables.bob, "kill rat" )
+					expect( [ variables.bobSess.character.gold, variables.tiaSess.character.gold ] ).toBe( [ 3, 2 ] )
 				} )
 
 				it( "does not pay a group-mate who is somewhere else", function() {

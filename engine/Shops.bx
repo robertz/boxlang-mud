@@ -47,13 +47,16 @@ class {
 		if ( !len( arguments.mob.gold ) || !arguments.killers.len() ) {
 			return
 		}
-		var share = javacast( "int", int( variables.dice.roll( arguments.mob.gold ) / arguments.killers.len() ) )
-		if ( share < 1 ) {
-			return
-		}
+		var purse = variables.dice.roll( arguments.mob.gold )
+		var share = int( purse / arguments.killers.len() )
+		var odd = purse - share * arguments.killers.len()
 		for ( var sess in arguments.killers ) {
-			sess.character.gold = Shops::more( sess.character.gold, share )
-			sess.send( "You find #Shops::coins( share )#." )
+			var coins = javacast( "int", share + odd )
+			odd = 0
+			if ( coins > 0 ) {
+				sess.character.gold = Shops::more( sess.character.gold, coins )
+				sess.send( "You find #Shops::coins( coins )#." )
+			}
 		}
 	}
 

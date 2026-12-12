@@ -257,21 +257,25 @@ class {
 			damage = max( 1, variables.dice.roll( attacker.isMob ? attacker.damage : Items::weaponDice( attacker.character ) ) )
 		}
 		announce( attacker, target, damage )
-		if ( caughtResting ) {
-			stand( target, "You scramble to your feet." )
-		}
 		if ( damage ) {
 			hurt( target, damage )
 		}
+		if ( caughtResting && target.resting ) {
+			stand( target, "You scramble to your feet." )
+		}
 	}
 
-	function hurt( target, damage ) {
+	/**
+	 * striker is whoever dealt the blow, when that may not be someone
+	 * fighting the target: a fireball burns monsters its caster is not.
+	 */
+	function hurt( target, damage, striker = "" ) {
 		var target = arguments.target
 		var hurt = sheet( target )
 		hurt.hp -= arguments.damage
 		if ( hurt.hp <= 0 ) {
 			if ( target.isMob ) {
-				slay( target )
+				slay( target, arguments.striker )
 			} else {
 				die( target )
 			}
@@ -295,10 +299,12 @@ class {
 		}
 	}
 
-	function slay( mob ) {
+	function slay( mob, striker = "" ) {
 		variables.game.tellRoom( roomOf( arguments.mob ), "#Combat::cap( arguments.mob.name )# is dead!  R.I.P." )
 		var mob = arguments.mob
-		var killers = variables.game.getGroups().sharers( roomOf( mob ).occupants.filter( ( sess ) => Combat::same( sess.fighting, mob ) ), roomOf( mob ) )
+		var striker = arguments.striker
+		var fought = roomOf( mob ).occupants.filter( ( sess ) => Combat::same( sess.fighting, mob ) || Combat::same( sess, striker ) )
+		var killers = variables.game.getGroups().sharers( fought, roomOf( mob ) )
 		forget( mob )
 		variables.game.getItems().leaveCorpse( mob )
 		variables.game.getWorld().removeMob( mob )

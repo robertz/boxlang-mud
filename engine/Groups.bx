@@ -9,6 +9,7 @@ class {
 		NL = char( 10 )
 		NOT_HERE = "They aren't here."
 		NO_GROUP = "You are not in a group."
+		SHARE_WITHIN = 3
 	}
 
 	function init( game ) {
@@ -72,6 +73,9 @@ class {
 			return
 		}
 		if ( target.id == sess.id ) {
+			if ( followersOf( sess ).len() ) {
+				return shake( sess )
+			}
 			if ( !len( c.following ) ) {
 				sess.send( "You aren't following anyone." )
 				return
@@ -87,8 +91,7 @@ class {
 			return
 		}
 		if ( followersOf( sess ).len() ) {
-			sess.send( "You have followers of your own." )
-			return
+			shake( sess )
 		}
 		if ( len( c.following ) ) {
 			stop( sess )
@@ -109,14 +112,28 @@ class {
 		}
 	}
 
-	/**
-	 * A leader leaving the game frees whoever was following.
-	 */
-	function release( sess ) {
+	function shake( sess ) {
+		arguments.sess.send( "You lose your followers." )
+		free( arguments.sess )
+	}
+
+	function free( sess ) {
 		for ( var follower in followersOf( arguments.sess ) ) {
 			follower.character.following = ""
 			follower.character.grouped = false
 			follower.send( "You stop following #arguments.sess.character.name#." )
+		}
+	}
+
+	/**
+	 * Someone leaving the game frees whoever was following them, and
+	 * whoever they were following is told.
+	 */
+	function release( sess ) {
+		free( arguments.sess )
+		var leader = byId( arguments.sess.character.following )
+		if ( !isNull( leader ) ) {
+			leader.send( "#arguments.sess.character.name# stops following you." )
 		}
 		arguments.sess.character.following = ""
 		arguments.sess.character.grouped = false
@@ -131,7 +148,7 @@ class {
 			return
 		}
 		var id = arguments.leader.character.id
-		var coming = arguments.from.occupants.filter( ( other ) => other.character.following == id && isSimpleValue( other.fighting ) )
+		var coming = arguments.from.occupants.filter( ( other ) => other.character.following == id && isSimpleValue( other.fighting ) && !other.linkDead )
 		for ( var follower in coming ) {
 			if ( follower.resting ) {
 				variables.game.getCombat().stand( follower )
@@ -209,13 +226,28 @@ class {
 
 	/**
 	 * Who is paid for a kill: those who fought, and their group-mates
-	 * in the room.
+	 * in the room. One who only stood by must be near the level of the
+	 * best who fought, or a novice could be carried up the levels.
 	 */
 	function sharers( killers, room ) {
+		if ( !arguments.killers.len() ) {
+			return []
+		}
 		var paid = arguments.killers.slice( 1 )
 		var leaders = arguments.killers.map( ( sess ) => leaderId( sess ) )
+		var best = arguments.killers[ 1 ]
+		for ( var sess in arguments.killers ) {
+			if ( sess.character.level > best.character.level ) {
+				best = sess
+			}
+		}
 		for ( var other in arguments.room.occupants ) {
-			if ( !paid.some( ( sess ) => sess.id == other.id ) && leaders.find( leaderId( other ) ) ) {
+			if ( paid.some( ( sess ) => sess.id == other.id ) || !leaders.find( leaderId( other ) ) ) {
+				continue
+			}
+			if ( other.character.level < best.character.level - static.SHARE_WITHIN ) {
+				other.send( "You are too far below #best.character.name# to share in that kill." )
+			} else {
 				paid.append( other )
 			}
 		}

@@ -278,7 +278,7 @@ class {
 			combat.engage( sess, mob )
 			sess.send( "Your fireball engulfs #mob.name#." )
 			variables.game.tellRoom( room, "#sess.character.name#'s fireball engulfs #mob.name#.", sess )
-			combat.hurt( mob, variables.dice.roll( "2d6" ) + int( sess.character.level / 2 ) )
+			combat.hurt( mob, variables.dice.roll( "2d6" ) + int( sess.character.level / 2 ), sess )
 		}
 	}
 

@@ -347,10 +347,9 @@
 	{
 		"keywords": [
 			"rest",
-			"stand",
-			"sit"
+			"stand"
 		],
-		"text": "rest\nstand\n\nSit down and rest, and hit points and mana come back twice as fast: a fifth every half minute, a third in a safe room. You cannot rest in a fight. Walking, attacking, casting, using a skill or fleeing stands you up first; talking and looking do not.\n\nResting is a risk anywhere that is not safe. The first blow from anything that finds you sitting lands without fail, and then you are on your feet and fighting."
+		"text": "rest\nstand\n\nSit down and rest, and hit points and mana come back faster: a fifth every half minute instead of a tenth, or a third instead of a fifth in a safe room. You cannot rest in a fight. Walking, attacking, casting, using a skill or fleeing stands you up first, even if it then comes to nothing, and so does a leader you follow walking on; talking and looking do not.\n\nResting is a risk anywhere that is not safe. The first blow from anything that finds you sitting lands without fail, and then you are on your feet and fighting."
 	},
 	{
 		"keywords": [
@@ -370,7 +369,7 @@
 			"fireball",
 			"fire"
 		],
-		"text": "cast fireball\n\nMage, level 7, 20 mana. Burns every monster in the room for 2d6 hit points, and one more for every two levels you have. It needs no target and may be cast in the middle of a fight. Everything it burns that was not already fighting turns on you, so count them first."
+		"text": "cast fireball\n\nMage, level 7, 20 mana. Burns every monster in the room, shopkeepers aside, for 2d6 hit points, and one more for every two levels you have. It needs no target and may be cast in the middle of a fight. Everything it burns that was not already fighting turns on you, so count them first."
 	},
 	{
 		"keywords": [
@@ -382,14 +381,14 @@
 		"keywords": [
 			"follow"
 		],
-		"text": "follow <player>\nfollow <yourself>\n\nFollow another player in the room: when they walk, you walk after them, unless you are fighting or have been left somewhere else. Following yourself stops it. You cannot follow someone who is already following, or while others follow you. Followers do not go with a leader who flees.\n\nFollowing alone shares nothing. See group."
+		"text": "follow <player>\nfollow <yourself>\n\nFollow another player in the room: when they walk, you walk after them, unless you are fighting, have lost your link or have been left somewhere else. Following yourself stops it. You cannot follow someone who is already following. If others follow you, following yourself shakes them off, and so does following someone else. Followers do not go with a leader who flees.\n\nFollowing alone shares nothing. See group."
 	},
 	{
 		"keywords": [
 			"group",
 			"party"
 		],
-		"text": "group\ngroup <player>\n\nThe one being followed is the leader, and takes a follower into the group, or puts them out again, with group <player>. On its own, group lists the group with everyone's hit points and mana.\n\nWhen a monster dies its experience and gold are split evenly among everyone who was fighting it and every member of their group in the room, whether they struck a blow or not. A monster with more than one player fighting it chooses which to hit each round.\n\nSee follow and gtell."
+		"text": "group\ngroup <player>\n\nThe one being followed is the leader, and takes a follower into the group, or puts them out again, with group <player>. On its own, group lists the group with everyone's hit points and mana.\n\nWhen a monster dies its experience and gold are split among everyone who fought it and every member of their group in the room. Experience is split evenly and then counted at each one's own level; odd coins go to the first who fought. A member who only stood by is paid if they are no more than three levels below the best of those who fought. A monster with more than one player fighting it chooses which to hit each round.\n\nSee follow and gtell."
 	},
 	{
 		"keywords": [

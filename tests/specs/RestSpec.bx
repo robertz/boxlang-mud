@@ -76,6 +76,15 @@ class extends="testbox.system.BaseSpec" {
 				expect( variables.bobSess.resting ).toBeFalse()
 			} )
 
+			it( "ends for every command that fights or moves, even one that comes to nothing", function() {
+				for ( var typed in [ "hit", "kick", "bash", "backstab rat", "circle", "sneak", "cast magic", "flee", "w" ] ) {
+					variables.bobSess.resting = true
+					variables.bobSess.busyUntil = 0
+					expect( says( variables.bob, typed )[ 1 ] ).withContext( typed ).toBe( "You stand up." )
+					expect( variables.bobSess.resting ).withContext( typed ).toBeFalse()
+				}
+			} )
+
 			it( "does not end for talk, looking or the score", function() {
 				variables.h.type( variables.bob, "rest" )
 				variables.h.type( variables.bob, "look" )
@@ -107,10 +116,11 @@ class extends="testbox.system.BaseSpec" {
 				variables.h.settle()
 				expect( variables.c.roomId ).toBe( "town:tower" )
 				expect( variables.bobSess.resting ).toBeFalse()
+				expect( variables.bob.texts() ).notToInclude( "You scramble to your feet." )
 			} )
 
 			it( "is explained in help", function() {
-				expect( says( variables.bob, "help rest" )[ 1 ] ).toInclude( "twice as fast" )
+				expect( says( variables.bob, "help rest" )[ 1 ] ).toInclude( "a fifth every half minute" )
 				expect( says( variables.bob, "help stand" )[ 1 ] ).toInclude( "rest" )
 			} )
 

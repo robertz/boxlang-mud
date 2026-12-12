@@ -46,6 +46,7 @@ class extends="testbox.system.BaseSpec" {
 
 				it( "leave every ordinary abbreviation meaning what it did", function() {
 					expect( says( variables.bob, "k" ) ).toBe( [ "Kill whom?" ] )
+					expect( says( variables.bob, "st" ) ).withContext( "st is stand for an admin too; stat must be typed out" ).toBe( [ "You are already standing." ] )
 					expect( says( variables.bob, "go" ) ).toBe( [ "Gossip what?" ] )
 					expect( says( variables.bob, "wh" )[ 1 ] ).toInclude( "Players online:" )
 					variables.h.type( variables.bob, "w" )

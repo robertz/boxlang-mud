@@ -159,18 +159,19 @@ half minute. In a safe room (the village inn and temple, the
 woodcutter's hut in the Greywood, and the pedlar's camp in the Barrows)
 they come back twice as fast, nothing can be attacked, and aggressive
 monsters neither attack nor wander in.
-Some monsters roam a few rooms from where they live. `rest` doubles
-the rate again until you `stand`, walk or fight; the first blow against
-someone resting always lands.
+Some monsters roam a few rooms from where they live. `rest` speeds it
+up (a fifth, or a third in a safe room) until you `stand`, walk or
+fight; the first blow against someone resting always lands.
 
 Players can travel and fight together. `follow <player>` walks you after
 them; the one followed is the leader and takes followers into the group
 with `group <player>` (`group` alone lists it, `gtell` talks to it). A
-kill's experience and gold are split evenly among everyone who fought
-and their group-mates in the room, and a monster with several players
-on it picks one to hit each round. None of this is saved.
+kill's experience and gold are split among everyone who fought and
+their group-mates in the room (one who only stood by must be within
+three levels of the best who fought), and a monster with several
+players on it picks one to hit each round. None of this is saved.
 
-Kills earn experience, shared among everyone fighting the monster. A
+Kills earn experience, shared as above. A
 monster below your level is worth a fifth less for each level, and
 nothing at five below. Level 2 takes 100, level 3 takes 300, and so on
 up to level 20. Each level improves your aim and adds hit points and
