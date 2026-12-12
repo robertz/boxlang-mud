@@ -198,7 +198,7 @@
 			"wandering",
 			"wander"
 		],
-		"text": "Hit points and mana come back a little every half minute while you are not fighting. In a safe room they come back twice as fast, nothing can be attacked, and nothing that hunts will follow you in; look tells you when you are in one. The village inn and temple are safe, and so are the woodcutter's hut west of the thicket in the Greywood the pedlar's camp on the moor beyond it, and the fowler's hut in the fen.\n\nNot every monster stays where you last saw it. Some roam a few rooms from their lair, so look before you rest.\n\nSee rest for mending faster still."
+		"text": "Hit points and mana come back a little every half minute while you are not fighting. In a safe room they come back twice as fast, nothing can be attacked, and nothing that hunts will follow you in; look tells you when you are in one. The village inn and temple are safe, and so are the woodcutter's hut west of the thicket in the Greywood, the pedlar's camp on the moor beyond it, and the fowler's hut in the fen.\n\nNot every monster stays where you last saw it. Some roam a few rooms from their lair, so look before you rest.\n\nSee rest for mending faster still."
 	},
 	{
 		"keywords": [
