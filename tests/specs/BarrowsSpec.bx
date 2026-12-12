@@ -128,6 +128,49 @@ class extends="testbox.system.BaseSpec" {
 				}
 			} )
 
+			it( "puts two guards, and no more, between the mound and the king", function() {
+				var guards = mobsOf( variables.tiers[ 3 ].rooms ).filter( ( mob ) => mob.keywords.find( "guard" ) > 0 )
+				expect( guards.len() ).toBe( 2 )
+				expect( variables.world.getRoom( "barrows:passage" ).mobs ).toBe( [] )
+			} )
+
+			it( "does not let one kill of the king pay for the pedlar's best", function() {
+				var king = variables.world.getRoom( "barrows:tomb" ).mobs[ 1 ]
+				var sure = king.loot.filter( ( entry ) => entry.chance == 100 ).map( ( entry ) => variables.world.makeItem( entry.item ) )
+				expect( sure.len() ).toBe( 3 )
+				expect( sure.reduce( ( total, item ) => total + item.value, 0 ) ).toBeLTE( 500 )
+				expect( sure.filter( ( item ) => item.type == "other" ).len() ).toBe( 1 )
+			} )
+
+			it( "gives every thing a keyword nothing else in the world answers to", function() {
+				var uses = {}
+				var mine = []
+				for ( var dir in [ "village", "greywood", "barrows" ] ) {
+					var area = jsonDeserialize( fileRead( expandPath( "./areas/#dir#/area.json" ) ) )
+					for ( var item in area.items ) {
+						for ( var word in item.keywords ) {
+							uses[ word ] = ( uses[ word ] ?: 0 ) + 1
+						}
+						if ( dir == "barrows" ) {
+							mine.append( item )
+						}
+					}
+				}
+				for ( var item in mine ) {
+					expect( item.keywords.filter( ( word ) => uses[ word ] == 1 ).len() ).withContext( item.name ).toBeGT( 0 )
+				}
+				var hauberk = mine.filter( ( item ) => item.id == "hauberk" )[ 1 ]
+				expect( hauberk.keywords.find( "ring" ) ).toBe( 0 )
+				var boots = mine.filter( ( item ) => item.id == "boots" )[ 1 ]
+				expect( boots.keywords.find( "hide" ) ).toBe( 0 )
+			} )
+
+			it( "describes its wanderers without saying where they stand", function() {
+				for ( var mob in variables.world.mobs().filter( ( mob ) => mob.roomId.left( 8 ) == "barrows:" && mob.wander > 0 ) ) {
+					expect( reFindNoCase( "shallows|tarn|water|heather|moor\b", mob.long ) ).withContext( mob.long ).toBe( 0 )
+				}
+			} )
+
 			it( "has the dead carry gold", function() {
 				var paying = mobsOf( variables.tiers[ 2 ].rooms ).append( mobsOf( variables.tiers[ 3 ].rooms ), true )
 				expect( paying.len() ).toBeGTE( 8 )

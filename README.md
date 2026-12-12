@@ -150,8 +150,9 @@ run down only while the character is in the game, and are saved with it.
 
 Out of a fight, hit points and mana come back a tenth at a time every
 half minute. In a safe room (the village inn and temple, the
-woodcutter's hut in the Greywood, and the pedlar's camp in the Barrows) they come back twice as fast, nothing
-can be attacked, and aggressive monsters neither attack nor wander in.
+woodcutter's hut in the Greywood, and the pedlar's camp in the Barrows)
+they come back twice as fast, nothing can be attacked, and aggressive
+monsters neither attack nor wander in.
 Some monsters roam a few rooms from where they live.
 
 Kills earn experience, shared among everyone fighting the monster. A

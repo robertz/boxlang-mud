@@ -185,7 +185,7 @@
 			],
 			"long": "A heavy torc of twisted gold gleams here.",
 			"type": "other",
-			"value": 300
+			"value": 60
 		},
 		{
 			"id": "spear",
@@ -223,7 +223,7 @@
 			"type": "weapon",
 			"damage": "1d8+2",
 			"dagger": true,
-			"value": 500
+			"value": 180
 		},
 		{
 			"id": "greatsword",
@@ -239,7 +239,7 @@
 			"classes": [
 				"warrior"
 			],
-			"value": 700
+			"value": 250
 		},
 		{
 			"id": "bracers",
@@ -259,8 +259,7 @@
 			"name": "a pair of barrow-hide boots",
 			"keywords": [
 				"boots",
-				"barrow",
-				"hide"
+				"barrow"
 			],
 			"long": "A pair of stiff grey boots stands here.",
 			"type": "armour",
@@ -273,7 +272,8 @@
 			"name": "a pair of bronze greaves",
 			"keywords": [
 				"greaves",
-				"bronze"
+				"bronze",
+				"shin"
 			],
 			"long": "A pair of bronze greaves lies here.",
 			"type": "armour",
@@ -313,7 +313,6 @@
 			"name": "a ring-mail hauberk",
 			"keywords": [
 				"hauberk",
-				"ring",
 				"mail"
 			],
 			"long": "A ring-mail hauberk lies in a heap.",
@@ -337,7 +336,7 @@
 			"long": "A charm of carved bone lies here on a rotted thong.",
 			"type": "armour",
 			"slot": "shield",
-			"ac": 2,
+			"ac": 3,
 			"classes": [
 				"thief"
 			],
@@ -352,7 +351,7 @@
 				"heron",
 				"marsh"
 			],
-			"long": "A marsh heron stands in the shallows, watching you sidelong.",
+			"long": "A marsh heron stalks past on stilt legs, watching you sidelong.",
 			"level": 5,
 			"hp": 30,
 			"ac": 6,
@@ -404,6 +403,10 @@
 				{
 					"item": "hide",
 					"chance": 60
+				},
+				{
+					"item": "charm",
+					"chance": 25
 				}
 			]
 		},
@@ -493,10 +496,6 @@
 				{
 					"item": "boots",
 					"chance": 30
-				},
-				{
-					"item": "charm",
-					"chance": 25
 				}
 			],
 			"gold": "4d10"
@@ -607,11 +606,6 @@
 		{
 			"mob": "ghoul",
 			"room": "mound",
-			"max": 1
-		},
-		{
-			"mob": "guard",
-			"room": "passage",
 			"max": 1
 		},
 		{
