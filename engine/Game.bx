@@ -39,6 +39,7 @@ class {
 		variables.shops = new Shops( this, dice )
 		variables.skills = new Skills( this, dice )
 		variables.spells = new Spells( this, dice )
+		variables.groups = new Groups( this )
 		variables.dbInline = arguments.options.dbInline ?: false
 		variables.queue = createObject( "java", "java.util.concurrent.ConcurrentLinkedQueue" ).init()
 		variables.accepting = createObject( "java", "java.util.concurrent.atomic.AtomicBoolean" ).init( true )
@@ -87,6 +88,10 @@ class {
 
 	function getRespawnRoomId() {
 		return variables.respawnRoomId
+	}
+
+	function getGroups() {
+		return variables.groups
 	}
 
 	function getSpells() {
@@ -607,6 +612,8 @@ class {
 		Affects::load( sess.character )
 		sess.character.isAdmin = sess.character.isAdmin ?: false
 		sess.character.gold = javacast( "int", sess.character.gold ?: 0 )
+		sess.character.following = ""
+		sess.character.grouped = false
 		sess.character.job = lCase( sess.character.job ?: "" )
 		if ( !Classes::known( sess.character.job ) ) {
 			sess.character.job = "warrior"
@@ -664,6 +671,7 @@ class {
 			return
 		}
 		save( sess )
+		variables.groups.release( sess )
 		variables.combat.forget( sess )
 		sess.state = "closed"
 		var room = variables.world.getRoom( sess.character.roomId )

@@ -97,6 +97,12 @@ class {
 				return game.getSkills().list( sess )
 			case "flee":
 				return game.getCombat().flee( sess )
+			case "follow":
+				return game.getGroups().follow( sess, arguments.args )
+			case "group":
+				return game.getGroups().group( sess, arguments.args )
+			case "gtell":
+				return game.getGroups().gtell( sess, arguments.args )
 			case "rest":
 				return game.getCombat().rest( sess )
 			case "stand":
@@ -126,7 +132,9 @@ class {
 			arguments.sess.send( "Alas, you cannot go that way." )
 			return
 		}
-		arguments.game.moveTo( arguments.sess, room.exits[ arguments.direction ], arguments.direction )
+		var destination = room.exits[ arguments.direction ]
+		arguments.game.moveTo( arguments.sess, destination, arguments.direction )
+		arguments.game.getGroups().bring( arguments.sess, room, arguments.direction, destination )
 	}
 
 	static function look( game, sess ) {

@@ -377,5 +377,25 @@
 			"serious"
 		],
 		"text": "cast cure serious\ncast cure serious <player>\n\nCleric, level 6, 16 mana. Heals 2d8 hit points, and one more for every level you have, for you or another player in the room. cast serious is enough; cast cure means cure light."
+	},
+	{
+		"keywords": [
+			"follow"
+		],
+		"text": "follow <player>\nfollow <yourself>\n\nFollow another player in the room: when they walk, you walk after them, unless you are fighting or have been left somewhere else. Following yourself stops it. You cannot follow someone who is already following, or while others follow you. Followers do not go with a leader who flees.\n\nFollowing alone shares nothing. See group."
+	},
+	{
+		"keywords": [
+			"group",
+			"party"
+		],
+		"text": "group\ngroup <player>\n\nThe one being followed is the leader, and takes a follower into the group, or puts them out again, with group <player>. On its own, group lists the group with everyone's hit points and mana.\n\nWhen a monster dies its experience and gold are split evenly among everyone who was fighting it and every member of their group in the room, whether they struck a blow or not. A monster with more than one player fighting it chooses which to hit each round.\n\nSee follow and gtell."
+	},
+	{
+		"keywords": [
+			"gtell",
+			"gt"
+		],
+		"text": "gtell <message>\n\nSay something to everyone in your group, wherever they are."
 	}
 ]

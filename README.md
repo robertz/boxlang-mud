@@ -119,6 +119,8 @@ client is usually given a whole network to pick addresses from.
 | `cast <spell> [target]` | Mage or cleric: cast a spell. The name may be shortened and needs no quotes. |
 | `spells`, `affects` | The spells of your class with their level and cost; the spells at work on you. |
 | `backstab <target>`, `circle`, `sneak` | Thief: open a fight with a dagger in the back, stab again mid-fight, or move unseen. |
+| `rest`, `stand` | Sit down to mend twice as fast, and get up again. |
+| `follow <player>`, `group [player]`, `gtell <text>` (`gt`) | Walk after another player; as leader, take a follower into your group or list it; talk to the group. |
 | `quit` | Leave. Must be typed in full. Not while fighting. |
 
 Fights follow DikuMUD rules: each side rolls a d20 against the other's
@@ -160,6 +162,13 @@ monsters neither attack nor wander in.
 Some monsters roam a few rooms from where they live. `rest` doubles
 the rate again until you `stand`, walk or fight; the first blow against
 someone resting always lands.
+
+Players can travel and fight together. `follow <player>` walks you after
+them; the one followed is the leader and takes followers into the group
+with `group <player>` (`group` alone lists it, `gtell` talks to it). A
+kill's experience and gold are split evenly among everyone who fought
+and their group-mates in the room, and a monster with several players
+on it picks one to hit each round. None of this is saved.
 
 Kills earn experience, shared among everyone fighting the monster. A
 monster below your level is worth a fifth less for each level, and

@@ -298,7 +298,7 @@ class {
 	function slay( mob ) {
 		variables.game.tellRoom( roomOf( arguments.mob ), "#Combat::cap( arguments.mob.name )# is dead!  R.I.P." )
 		var mob = arguments.mob
-		var killers = roomOf( mob ).occupants.filter( ( sess ) => Combat::same( sess.fighting, mob ) )
+		var killers = variables.game.getGroups().sharers( roomOf( mob ).occupants.filter( ( sess ) => Combat::same( sess.fighting, mob ) ), roomOf( mob ) )
 		forget( mob )
 		variables.game.getItems().leaveCorpse( mob )
 		variables.game.getWorld().removeMob( mob )
@@ -429,6 +429,10 @@ class {
 				continue
 			}
 			if ( engaged( mob ) ) {
+				var foes = roomOf( mob ).occupants.filter( ( sess ) => Combat::same( sess.fighting, mob ) )
+				if ( foes.len() > 1 ) {
+					mob.fighting = variables.dice.pick( foes )
+				}
 				attack( mob, mob.fighting )
 			} else if ( mob.aggressive && !roomOf( mob ).safe ) {
 				var prey = roomOf( mob ).occupants

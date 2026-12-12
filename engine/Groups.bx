@@ -1,0 +1,225 @@
+/**
+ * Following and groups. Everything here runs on the game thread.
+ * Who a character follows lives on the character, by id, so it
+ * survives a reconnect; it is not saved.
+ */
+class {
+
+	static {
+		NL = char( 10 )
+		NOT_HERE = "They aren't here."
+		NO_GROUP = "You are not in a group."
+	}
+
+	function init( game ) {
+		variables.game = arguments.game
+		return this
+	}
+
+	function roomOf( sess ) {
+		return variables.game.getWorld().getRoom( arguments.sess.character.roomId )
+	}
+
+	function inRoom( sess, word ) {
+		var word = lCase( arguments.word.listToArray( " " )[ 1 ] )
+		var here = roomOf( arguments.sess ).occupants
+		var found = here.filter( ( other ) => compare( lCase( other.character.name ), word ) == 0 )
+		if ( !found.len() ) {
+			found = here.filter( ( other ) => compare( lCase( other.character.name ).left( word.len() ), word ) == 0 )
+		}
+		if ( found.len() ) {
+			return found[ 1 ]
+		}
+		arguments.sess.send( static.NOT_HERE )
+		return javacast( "null", "" )
+	}
+
+	function byId( id ) {
+		var wanted = arguments.id
+		var found = variables.game.playing().filter( ( other ) => other.character.id == wanted )
+		return found.len() ? found[ 1 ] : javacast( "null", "" )
+	}
+
+	function followersOf( sess ) {
+		var id = arguments.sess.character.id
+		return variables.game.playing().filter( ( other ) => other.character.following == id )
+	}
+
+	function leaderId( sess ) {
+		var c = arguments.sess.character
+		return c.grouped ? c.following : c.id
+	}
+
+	/**
+	 * The leader first, then the followers the leader has taken in.
+	 */
+	function members( sess ) {
+		var id = leaderId( arguments.sess )
+		var leader = byId( id )
+		var all = isNull( leader ) ? [] : [ leader ]
+		return all.append( variables.game.playing().filter( ( other ) => other.character.grouped && other.character.following == id ), true )
+	}
+
+	function follow( sess, args ) {
+		var sess = arguments.sess
+		var c = sess.character
+		if ( !len( trim( arguments.args ) ) ) {
+			sess.send( "Follow whom?" )
+			return
+		}
+		var target = inRoom( sess, arguments.args )
+		if ( isNull( target ) ) {
+			return
+		}
+		if ( target.id == sess.id ) {
+			if ( !len( c.following ) ) {
+				sess.send( "You aren't following anyone." )
+				return
+			}
+			return stop( sess )
+		}
+		if ( c.following == target.character.id ) {
+			sess.send( "You are already following #target.character.name#." )
+			return
+		}
+		if ( len( target.character.following ) ) {
+			sess.send( "#target.character.name# is following someone else." )
+			return
+		}
+		if ( followersOf( sess ).len() ) {
+			sess.send( "You have followers of your own." )
+			return
+		}
+		if ( len( c.following ) ) {
+			stop( sess )
+		}
+		c.following = target.character.id
+		sess.send( "You now follow #target.character.name#." )
+		target.send( "#c.name# now follows you." )
+	}
+
+	function stop( sess ) {
+		var c = arguments.sess.character
+		var leader = byId( c.following )
+		c.following = ""
+		c.grouped = false
+		if ( !isNull( leader ) ) {
+			arguments.sess.send( "You stop following #leader.character.name#." )
+			leader.send( "#c.name# stops following you." )
+		}
+	}
+
+	/**
+	 * A leader leaving the game frees whoever was following.
+	 */
+	function release( sess ) {
+		for ( var follower in followersOf( arguments.sess ) ) {
+			follower.character.following = ""
+			follower.character.grouped = false
+			follower.send( "You stop following #arguments.sess.character.name#." )
+		}
+		arguments.sess.character.following = ""
+		arguments.sess.character.grouped = false
+	}
+
+	/**
+	 * After the leader has walked: followers who were in the room they
+	 * left, and are free to, walk the same way.
+	 */
+	function bring( leader, from, direction, destination ) {
+		if ( compare( arguments.leader.character.roomId, arguments.destination ) != 0 ) {
+			return
+		}
+		var id = arguments.leader.character.id
+		var coming = arguments.from.occupants.filter( ( other ) => other.character.following == id && isSimpleValue( other.fighting ) )
+		for ( var follower in coming ) {
+			if ( follower.resting ) {
+				variables.game.getCombat().stand( follower )
+			}
+			follower.send( "You follow #arguments.leader.character.name#." )
+			variables.game.moveTo( follower, arguments.destination, arguments.direction )
+		}
+	}
+
+	function group( sess, args ) {
+		var sess = arguments.sess
+		var c = sess.character
+		if ( !len( trim( arguments.args ) ) ) {
+			return list( sess )
+		}
+		if ( len( c.following ) ) {
+			sess.send( "Only the leader can do that." )
+			return
+		}
+		var target = inRoom( sess, arguments.args )
+		if ( isNull( target ) ) {
+			return
+		}
+		var other = target.character
+		if ( other.following != c.id ) {
+			sess.send( "#other.name# isn't following you." )
+			return
+		}
+		other.grouped = !other.grouped
+		if ( other.grouped ) {
+			sess.send( "#other.name# joins your group." )
+			target.send( "You join #c.name#'s group." )
+		} else {
+			sess.send( "#other.name# is no longer in your group." )
+			target.send( "You are no longer in #c.name#'s group." )
+		}
+	}
+
+	function list( sess ) {
+		var all = members( arguments.sess )
+		if ( all.len() < 2 ) {
+			arguments.sess.send( static.NO_GROUP )
+			return
+		}
+		var lines = [ "#all[ 1 ].character.name#'s group:" ]
+		for ( var member in all ) {
+			var c = member.character
+			lines.append(
+				"  [" & right( "  " & c.level, 2 ) & " " & Classes::of( c ).short & "] " & c.name & repeatString( " ", max( 1, 12 - len( c.name ) ) )
+				& right( "    " & c.hp, 4 ) & "/" & c.maxHp & " hp " & right( "    " & c.mp, 4 ) & "/" & c.maxMp & " mana"
+				& ( member.id == all[ 1 ].id ? "  (leader)" : "" )
+			)
+		}
+		arguments.sess.send( lines.toList( static.NL ) )
+	}
+
+	function gtell( sess, text ) {
+		var sess = arguments.sess
+		var all = members( sess )
+		if ( all.len() < 2 ) {
+			sess.send( static.NO_GROUP )
+			return
+		}
+		if ( !len( arguments.text ) ) {
+			sess.send( "Tell the group what?" )
+			return
+		}
+		sess.send( "You tell the group, '#arguments.text#'" )
+		for ( var member in all ) {
+			if ( member.id != sess.id ) {
+				member.send( "#sess.character.name# tells the group, '#arguments.text#'" )
+			}
+		}
+	}
+
+	/**
+	 * Who is paid for a kill: those who fought, and their group-mates
+	 * in the room.
+	 */
+	function sharers( killers, room ) {
+		var paid = arguments.killers.slice( 1 )
+		var leaders = arguments.killers.map( ( sess ) => leaderId( sess ) )
+		for ( var other in arguments.room.occupants ) {
+			if ( !paid.some( ( sess ) => sess.id == other.id ) && leaders.find( leaderId( other ) ) ) {
+				paid.append( other )
+			}
+		}
+		return paid
+	}
+
+}

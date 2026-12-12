@@ -1,0 +1,242 @@
+import engine.Combat;
+
+/**
+ * Following, grouping, shared kills and monsters that choose.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function says( conn, line ) {
+		arguments.conn.clear()
+		variables.h.type( arguments.conn, arguments.line )
+		return arguments.conn.texts()
+	}
+
+	function party() {
+		variables.h.type( variables.tia, "follow bob" )
+		variables.h.type( variables.bob, "group tia" )
+	}
+
+	function run() {
+		describe( "groups", function() {
+
+			beforeEach( function() {
+				variables.h = new tests.helpers.MudHarness()
+				variables.bob = variables.h.create( "b", "Bob" )
+				variables.tia = variables.h.create( "t", "Tia", "secret1", "thief" )
+				variables.cal = variables.h.create( "c", "Cal", "secret1", "cleric" )
+				variables.bobSess = variables.h.sess( variables.bob )
+				variables.tiaSess = variables.h.sess( variables.tia )
+				variables.calSess = variables.h.sess( variables.cal )
+				variables.rat = variables.h.mobsIn( "town:hall" )[ 1 ]
+				variables.rat.aggressive = false
+			} )
+
+			describe( "follow", function() {
+
+				it( "starts and stops, and tells the one followed", function() {
+					expect( says( variables.tia, "follow" ) ).toBe( [ "Follow whom?" ] )
+					expect( says( variables.tia, "follow dragon" ) ).toBe( [ "They aren't here." ] )
+					expect( says( variables.tia, "follow tia" ) ).toBe( [ "You aren't following anyone." ] )
+					variables.bob.clear()
+					expect( says( variables.tia, "fol bob" ) ).toBe( [ "You now follow Bob." ] )
+					expect( variables.bob.texts() ).toBe( [ "Tia now follows you." ] )
+					expect( says( variables.tia, "follow bob" ) ).toBe( [ "You are already following Bob." ] )
+					variables.bob.clear()
+					expect( says( variables.tia, "follow tia" ) ).toBe( [ "You stop following Bob." ] )
+					expect( variables.bob.texts() ).toBe( [ "Tia stops following you." ] )
+				} )
+
+				it( "walks the follower after the leader, and nobody else", function() {
+					variables.h.type( variables.tia, "follow bob" )
+					variables.tia.clear()
+					variables.h.type( variables.bob, "n" )
+					expect( variables.tia.texts()[ 1 ] ).toBe( "Bob leaves north." )
+					expect( variables.tia.texts()[ 2 ] ).toBe( "You follow Bob." )
+					expect( variables.h.names( "town:hall" ) ).toBe( [ "Bob", "Tia" ] )
+					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Cal" ] )
+				} )
+
+				it( "leaves behind a follower who is fighting or somewhere else", function() {
+					variables.h.type( variables.tia, "follow bob" )
+					variables.h.type( variables.bob, "n" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.tia, "kill rat" )
+					variables.h.type( variables.bob, "s" )
+					expect( variables.h.names( "town:hall" ) ).toBe( [ "Tia" ] )
+					variables.h.type( variables.bob, "e" )
+					expect( variables.tiaSess.character.roomId ).toBe( "town:hall" )
+				} )
+
+				it( "gets a resting follower up to come along", function() {
+					variables.h.type( variables.tia, "follow bob" )
+					variables.h.type( variables.tia, "rest" )
+					variables.tia.clear()
+					variables.h.type( variables.bob, "n" )
+					expect( variables.tia.texts() ).toInclude( "You stand up." )
+					expect( variables.tiaSess.resting ).toBeFalse()
+					expect( variables.tiaSess.character.roomId ).toBe( "town:hall" )
+				} )
+
+				it( "does not follow a leader who flees", function() {
+					variables.h.type( variables.tia, "follow bob" )
+					variables.h.type( variables.bob, "n" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+					variables.h.rolls.push( 1, 1 )
+					variables.h.type( variables.bob, "flee" )
+					expect( variables.bobSess.character.roomId ).notToBe( "town:hall" )
+					expect( variables.tiaSess.character.roomId ).toBe( "town:hall" )
+				} )
+
+				it( "allows no chains", function() {
+					variables.h.type( variables.tia, "follow bob" )
+					expect( says( variables.cal, "follow tia" ) ).toBe( [ "Tia is following someone else." ] )
+					expect( says( variables.bob, "follow cal" ) ).toBe( [ "You have followers of your own." ] )
+				} )
+
+				it( "ends when the leader leaves the game", function() {
+					party()
+					variables.tia.clear()
+					variables.h.leave( variables.bob )
+					expect( variables.tia.texts() ).toInclude( "You stop following Bob." )
+					expect( says( variables.tia, "group" ) ).toBe( [ "You are not in a group." ] )
+				} )
+
+			} )
+
+			describe( "group", function() {
+
+				it( "is the leader's to give, only to a follower, and to take away", function() {
+					expect( says( variables.bob, "group tia" ) ).toBe( [ "Tia isn't following you." ] )
+					expect( says( variables.bob, "group dragon" ) ).toBe( [ "They aren't here." ] )
+					variables.h.type( variables.tia, "follow bob" )
+					variables.tia.clear()
+					expect( says( variables.bob, "group tia" ) ).toBe( [ "Tia joins your group." ] )
+					expect( variables.tia.texts() ).toBe( [ "You join Bob's group." ] )
+					expect( says( variables.tia, "group cal" ) ).toBe( [ "Only the leader can do that." ] )
+					variables.tia.clear()
+					expect( says( variables.bob, "group tia" ) ).toBe( [ "Tia is no longer in your group." ] )
+					expect( variables.tia.texts() ).toBe( [ "You are no longer in Bob's group." ] )
+				} )
+
+				it( "lists the group, leader first, to any member", function() {
+					expect( says( variables.bob, "group" ) ).toBe( [ "You are not in a group." ] )
+					party()
+					variables.tiaSess.character.hp = 7
+					var expected = [ [
+						"Bob's group:",
+						"  [ 1 Wa] Bob           20/20 hp   10/10 mana  (leader)",
+						"  [ 1 Th] Tia            7/20 hp   10/10 mana"
+					].toList( char( 10 ) ) ]
+					expect( says( variables.bob, "group" ) ).toBe( expected )
+					expect( says( variables.tia, "gr" ) ).toBe( expected )
+				} )
+
+				it( "is left by a follower who stops following", function() {
+					party()
+					variables.h.type( variables.tia, "follow tia" )
+					expect( says( variables.bob, "group" ) ).toBe( [ "You are not in a group." ] )
+				} )
+
+				it( "talks among itself with gtell, wherever its members are", function() {
+					expect( says( variables.bob, "gtell hello" ) ).toBe( [ "You are not in a group." ] )
+					party()
+					expect( says( variables.bob, "gtell" ) ).toBe( [ "Tell the group what?" ] )
+					variables.h.mud.relocate( variables.tiaSess, "town:tower" )
+					variables.h.settle()
+					variables.tia.clear()
+					variables.cal.clear()
+					expect( says( variables.bob, "gt on my way" ) ).toBe( [ "You tell the group, 'on my way'" ] )
+					expect( variables.tia.texts() ).toBe( [ "Bob tells the group, 'on my way'" ] )
+					expect( variables.cal.texts() ).toBe( [] )
+				} )
+
+			} )
+
+			describe( "a kill", function() {
+
+				beforeEach( function() {
+					party()
+					variables.h.type( variables.bob, "n" )
+					variables.h.type( variables.cal, "n" )
+					variables.rat.hp = 1
+					variables.rat.xp = 30
+					variables.rat.gold = "1d6"
+				} )
+
+				it( "pays a group-mate in the room who never swung, and not a bystander", function() {
+					variables.tia.clear()
+					variables.cal.clear()
+					variables.h.rolls.push( 15, 3, 6 )
+					var heard = says( variables.bob, "kill rat" )
+					expect( heard ).toInclude( "You receive 15 experience points." )
+					expect( heard ).toInclude( "You find 3 gold coins." )
+					expect( variables.tia.texts() ).toInclude( "You receive 15 experience points." )
+					expect( variables.tia.texts() ).toInclude( "You find 3 gold coins." )
+					expect( variables.calSess.character.xp ).toBe( 0 )
+					expect( variables.calSess.character.gold ).toBe( 0 )
+				} )
+
+				it( "does not pay a group-mate who is somewhere else", function() {
+					variables.h.mud.relocate( variables.tiaSess, "town:tower" )
+					variables.h.rolls.push( 15, 3, 6 )
+					expect( says( variables.bob, "kill rat" ) ).toInclude( "You receive 30 experience points." )
+					expect( variables.tiaSess.character.xp ).toBe( 0 )
+				} )
+
+				it( "pays someone who fought without being in the group, as before", function() {
+					variables.rat.hp = 100
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.cal, "kill rat" )
+					variables.rat.hp = 1
+					variables.h.rolls.push( 15, 3, 6 )
+					variables.h.type( variables.bob, "kill rat" )
+					expect( [ variables.bobSess.character.xp, variables.tiaSess.character.xp, variables.calSess.character.xp ] ).toBe( [ 10, 10, 10 ] )
+				} )
+
+			} )
+
+			describe( "a monster with more than one player on it", function() {
+
+				beforeEach( function() {
+					variables.rat.hp = 100
+					variables.h.type( variables.bob, "n" )
+					variables.h.type( variables.tia, "n" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.tia, "kill rat" )
+				} )
+
+				it( "picks which of them to hit each round", function() {
+					variables.h.rolls.push( 2, 2, 2, 15, 3 )
+					variables.h.combat.round()
+					expect( Combat::same( variables.rat.fighting, variables.tiaSess ) ).toBeTrue()
+					expect( variables.tiaSess.character.hp ).toBe( 17 )
+					variables.h.rolls.push( 2, 2, 1, 15, 3 )
+					variables.h.combat.round()
+					expect( Combat::same( variables.rat.fighting, variables.bobSess ) ).toBeTrue()
+					expect( variables.bobSess.character.hp ).toBe( 17 )
+				} )
+
+				it( "does not roll to choose when only one is fighting it", function() {
+					variables.h.rolls.push( 1, 1 )
+					variables.h.type( variables.tia, "flee" )
+					var asked = variables.h.rolls.asked.len()
+					variables.h.rolls.push( 2, 15, 3 )
+					variables.h.combat.round()
+					expect( variables.h.rolls.asked.slice( asked + 1 ) ).toBe( [ 20, 20, 3 ] )
+				} )
+
+			} )
+
+			it( "is explained in help", function() {
+				for ( var word in [ "follow", "group", "gtell" ] ) {
+					expect( says( variables.bob, "help #word#" )[ 1 ] ).withContext( word ).notToBe( "No help on that word." )
+				}
+			} )
+
+		} )
+	}
+
+}
