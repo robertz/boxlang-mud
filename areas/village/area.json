@@ -465,6 +465,30 @@
 			"damage": "1d6+1",
 			"value": 20,
 			"dagger": true
+		},
+		{
+			"id": "redpotion",
+			"name": "a red potion",
+			"keywords": [
+				"red",
+				"potion"
+			],
+			"long": "A small red potion stands here.",
+			"type": "potion",
+			"hp": "2d6+4",
+			"value": 20
+		},
+		{
+			"id": "bluepotion",
+			"name": "a blue potion",
+			"keywords": [
+				"blue",
+				"potion"
+			],
+			"long": "A small blue potion stands here.",
+			"type": "potion",
+			"mp": "2d6+4",
+			"value": 30
 		}
 	],
 	"mobs": [
@@ -689,6 +713,24 @@
 					"chance": 100
 				}
 			]
+		},
+		{
+			"id": "acolyte",
+			"name": "the acolyte",
+			"keywords": [
+				"acolyte"
+			],
+			"long": "An acolyte in a grey robe sets out stoppered bottles on a side table.",
+			"level": 10,
+			"hp": 100,
+			"ac": 0,
+			"damage": "1d8",
+			"shop": {
+				"sells": [
+					"redpotion",
+					"bluepotion"
+				]
+			}
 		}
 	],
 	"resets": [
@@ -765,6 +807,11 @@
 		{
 			"mob": "ratking",
 			"room": "nest",
+			"max": 1
+		},
+		{
+			"mob": "acolyte",
+			"room": "temple",
 			"max": 1
 		}
 	]

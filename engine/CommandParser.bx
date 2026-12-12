@@ -19,7 +19,7 @@ class {
 			{ name: "cast" }, { name: "spells" }, { name: "affects" },
 			{ name: "rest" }, { name: "stand" },
 			{ name: "follow" }, { name: "group" }, { name: "gtell" },
-			{ name: "map" }
+			{ name: "map" }, { name: "quaff" }
 		]
 	}
 

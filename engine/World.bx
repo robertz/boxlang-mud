@@ -209,10 +209,25 @@ class {
 					template.slot = lCase( itemData.slot )
 					template.ac = itemData.ac
 					break
+				case "potion":
+					if ( !named( itemData, "hp" ) && !named( itemData, "mp" ) ) {
+						bad( "item #templateId# is a potion that gives neither hp nor mp" )
+					}
+					for ( var gift in [ "hp", "mp" ] ) {
+						if ( named( itemData, gift ) ) {
+							try {
+								Dice::parse( itemData[ gift ] ?: "" )
+							} catch ( "Mud.BadDice" e ) {
+								bad( "item #templateId# gives #gift# #isSimpleValue( itemData[ gift ] ?: {} ) ? itemData[ gift ] : 'something'#, which is not a dice string" )
+							}
+							template[ gift ] = itemData[ gift ]
+						}
+					}
+					break
 				case "other":
 					break
 				default:
-					bad( "item #templateId# has type #itemData.type#, which is not weapon, armour or other" )
+					bad( "item #templateId# has type #itemData.type#, which is not weapon, armour, potion or other" )
 			}
 			variables.itemTemplates[ templateId ] = template
 		}

@@ -121,6 +121,7 @@ client is usually given a whole network to pick addresses from.
 | `cast <spell> [target]` | Mage or cleric: cast a spell. The name may be shortened and needs no quotes. |
 | `spells`, `affects` | The spells of your class with their level and cost; the spells at work on you. |
 | `backstab <target>`, `circle`, `sneak` | Thief: open a fight with a dagger in the back, stab again mid-fight, or move unseen. |
+| `quaff <potion>` | Drink a potion you carry: red for hit points, blue for mana. Takes as long as a spell. |
 | `rest`, `stand` | Sit down to mend twice as fast, and get up again. |
 | `map` (`m`) | Draw the visited rooms around you, up to three rooms away. |
 | `follow <player>`, `group [player]`, `gtell <text>` (`gt`) | Walk after another player; as leader, take a follower into your group or list it; talk to the group. |
@@ -183,7 +184,8 @@ level.
 
 Some monsters carry gold, and most of what monsters drop can be sold to
 the smith in the village, who also sells arms and armour, or to the
-outfitter, who sells cheap armour for a new character. Dying costs
+outfitter, who sells cheap armour for a new character. The acolyte in
+the temple sells potions. Dying costs
 no gold.
 You cannot walk out of a fight, only `flee`. Dying sends you to the
 temple with 1 hp; hp and mp come back slowly when you are not fighting,

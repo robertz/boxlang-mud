@@ -432,7 +432,9 @@
 					"stiletto",
 					"greaves",
 					"coat",
-					"hauberk"
+					"hauberk",
+					"village:redpotion",
+					"village:bluepotion"
 				]
 			}
 		},

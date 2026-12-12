@@ -8,6 +8,7 @@ class {
 	static {
 		NL = char( 10 )
 		MAX_CARRY = 20
+		QUAFF_TICKS = 40
 		CORPSE_TICKS = 1800
 		BASE_AC = 10
 		BARE_HANDS = "1d4"
@@ -288,6 +289,45 @@ class {
 		c.equipment[ slot ] = item
 		sess.send( "You #arguments.verb# #item.name#." )
 		variables.game.tellRoom( roomOf( sess ), "#c.name# #arguments.verb#s #item.name#.", sess )
+	}
+
+	function quaff( sess, args ) {
+		var sess = arguments.sess
+		var c = sess.character
+		var words = arguments.args.listToArray( " " )
+		if ( !words.len() ) {
+			sess.send( "Quaff what?" )
+			return
+		}
+		var at = Items::indexOf( c.inventory, words[ 1 ] )
+		if ( !at ) {
+			sess.send( "You don't have that." )
+			return
+		}
+		var potion = c.inventory[ at ]
+		if ( potion.type != "potion" ) {
+			sess.send( "You can't drink that." )
+			return
+		}
+		var mends = len( potion.hp ) && c.hp < c.maxHp
+		var clears = len( potion.mp ) && c.mp < c.maxMp
+		if ( !mends && !clears ) {
+			sess.send( "You have no need of it." )
+			return
+		}
+		c.inventory = without( c.inventory, potion )
+		sess.send( "You quaff #potion.name#." )
+		variables.game.tellRoom( roomOf( sess ), "#c.name# quaffs #potion.name#.", sess )
+		if ( mends ) {
+			c.hp = javacast( "int", min( c.maxHp, c.hp + variables.dice.roll( potion.hp ) ) )
+			sess.send( "You feel better." )
+		}
+		if ( clears ) {
+			c.mp = javacast( "int", min( c.maxMp, c.mp + variables.dice.roll( potion.mp ) ) )
+			sess.send( "Your mind clears." )
+		}
+		sess.sendData( "Char.Vitals", variables.game.vitals( sess ) )
+		variables.game.busy( sess, static.QUAFF_TICKS )
 	}
 
 	function remove( sess, args ) {

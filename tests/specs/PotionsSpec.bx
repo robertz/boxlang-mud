@@ -1,0 +1,216 @@
+import tests.helpers.TempAreas;
+
+/**
+ * Potions: a thing to drink that gives back hit points or mana.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function town( change = "" ) {
+		var extra = arguments.change
+		variables.dir = TempAreas::copy()
+		TempAreas::edit( variables.dir, "town", ( area ) => {
+			area.items.append( { id: "red", name: "a red potion", keywords: [ "red", "potion" ], long: "A red potion stands here.", type: "potion", hp: "2d6+4", value: 20 } )
+			area.items.append( { id: "blue", name: "a blue potion", keywords: [ "blue", "potion" ], long: "A blue potion stands here.", type: "potion", mp: "2d6+4", value: 30 } )
+			area.mobs.append( {
+				id: "acolyte", name: "the acolyte", keywords: [ "acolyte" ], long: "An acolyte tends the candles.",
+				level: 10, hp: 100, ac: 0, damage: "1d8", shop: { sells: [ "red", "blue" ] }
+			} )
+			area.resets.append( { mob: "acolyte", room: "plaza", max: 1 } )
+			if ( !isSimpleValue( extra ) ) {
+				extra( area )
+			}
+		} )
+		return variables.dir
+	}
+
+	function refusal( change ) {
+		var dir = town( arguments.change )
+		try {
+			TempAreas::load( dir )
+		} catch ( "Mud.BadArea" e ) {
+			return e.message
+		} finally {
+			directoryDelete( dir, true )
+		}
+		return ""
+	}
+
+	function says( line ) {
+		variables.bob.clear()
+		variables.h.type( variables.bob, arguments.line )
+		return variables.bob.texts()
+	}
+
+	function give( templateId ) {
+		var item = variables.h.mud.getWorld().makeItem( arguments.templateId )
+		variables.c.inventory.append( item )
+		return item
+	}
+
+	function run() {
+		describe( "potions", function() {
+
+			beforeEach( function() {
+				town()
+				variables.h = new tests.helpers.MudHarness( options = { areasDir: variables.dir } )
+				variables.bob = variables.h.create( "b", "Bob" )
+				variables.ann = variables.h.create( "a", "Ann" )
+				variables.bobSess = variables.h.sess( variables.bob )
+				variables.c = variables.bobSess.character
+				for ( var mob in variables.h.mobsIn( "town:hall" ) ) {
+					mob.aggressive = false
+				}
+			} )
+
+			afterEach( function() {
+				directoryDelete( variables.dir, true )
+			} )
+
+			it( "gives back the hit points it rolls, never past the most, and is gone", function() {
+				give( "town:red" )
+				give( "town:red" )
+				variables.c.hp = 5
+				variables.ann.clear()
+				variables.h.rolls.push( 3, 4 )
+				expect( says( "quaff red" ) ).toBe( [ "You quaff a red potion.", "You feel better." ] )
+				expect( variables.c.hp ).toBe( 16 )
+				expect( variables.c.inventory.len() ).toBe( 1 )
+				expect( variables.ann.texts() ).toBe( [ "Bob quaffs a red potion." ] )
+				variables.bobSess.busyUntil = 0
+				says( "quaff potion" )
+				expect( variables.c.hp ).toBe( variables.c.maxHp )
+				expect( variables.c.inventory.len() ).toBe( 0 )
+			} )
+
+			it( "gives back mana", function() {
+				give( "town:blue" )
+				variables.c.mp = 1
+				variables.h.rolls.push( 1, 1 )
+				expect( says( "quaff blue" ) ).toBe( [ "You quaff a blue potion.", "Your mind clears." ] )
+				expect( variables.c.mp ).toBe( 7 )
+			} )
+
+			it( "is refused, and kept, when it would do nothing", function() {
+				give( "town:red" )
+				give( "town:blue" )
+				expect( says( "quaff red" ) ).toBe( [ "You have no need of it." ] )
+				expect( says( "quaff blue" ) ).toBe( [ "You have no need of it." ] )
+				expect( variables.c.inventory.len() ).toBe( 2 )
+				expect( variables.bobSess.busyUntil ).toBe( 0 )
+			} )
+
+			it( "has to be a potion you are carrying", function() {
+				expect( says( "quaff" ) ).toBe( [ "Quaff what?" ] )
+				expect( says( "quaff red" ) ).toBe( [ "You don't have that." ] )
+				give( "town:stone" )
+				expect( says( "quaff stone" ) ).toBe( [ "You can't drink that." ] )
+				expect( says( "wear stone" ) ).notToBe( [ "You quaff a small stone." ] )
+				give( "town:red" )
+				expect( says( "wear red" )[ 1 ] ).notToInclude( "You wear" )
+				expect( says( "wield red" )[ 1 ] ).notToInclude( "You wield" )
+			} )
+
+			it( "takes as long as a spell, so the next command waits", function() {
+				give( "town:red" )
+				variables.c.hp = 1
+				says( "quaff red" )
+				expect( variables.bobSess.busyUntil - variables.h.mud.ticks() ).toBeBetween( 30, 40 )
+			} )
+
+			it( "can be drunk sitting down or sneaking, and leaves you so", function() {
+				give( "town:red" )
+				variables.c.hp = 1
+				variables.bobSess.resting = true
+				variables.bobSess.sneaking = true
+				expect( says( "quaff red" )[ 1 ] ).toBe( "You quaff a red potion." )
+				expect( [ variables.bobSess.resting, variables.bobSess.sneaking ] ).toBe( [ true, true ] )
+			} )
+
+			it( "can be drunk in a fight, which goes on", function() {
+				give( "town:red" )
+				variables.h.type( variables.bob, "n" )
+				variables.h.rolls.push( 2 )
+				variables.h.type( variables.bob, "kill rat" )
+				variables.bobSess.busyUntil = 0
+				variables.c.hp = 3
+				variables.h.rolls.push( 6, 6 )
+				expect( says( "quaff red" )[ 1 ] ).toBe( "You quaff a red potion." )
+				expect( variables.c.hp ).toBe( 19 )
+				expect( isSimpleValue( variables.bobSess.fighting ) ).toBeFalse()
+			} )
+
+			it( "is bought, listed, valued and sold like anything else", function() {
+				variables.c.gold = 50
+				expect( says( "list" )[ 1 ] ).toInclude( "a red potion" )
+				expect( says( "buy red" ) ).toBe( [ "You buy a red potion for 20 gold coins." ] )
+				expect( says( "inventory" )[ 1 ] ).toInclude( "a red potion" )
+				expect( says( "sell red" ) ).toBe( [ "You sell a red potion for 10 gold coins." ] )
+			} )
+
+			it( "is still there when the character comes back", function() {
+				give( "town:blue" )
+				variables.h.leave( variables.bob )
+				var again = variables.h.login( "b2", "Bob" )
+				expect( variables.h.sess( again ).character.inventory.map( ( item ) => item.name ) ).toBe( [ "a blue potion" ] )
+				expect( variables.h.sess( again ).character.inventory[ 1 ].mp ).toBe( "2d6+4" )
+			} )
+
+			it( "is qua for short, and q is still not quit", function() {
+				expect( says( "qua" ) ).toBe( [ "Quaff what?" ] )
+				expect( says( "q" )[ 1 ] ).toInclude( "quit" )
+			} )
+
+		} )
+
+		describe( "a potion in an area file", function() {
+
+			it( "must give hit points or mana, as dice", function() {
+				expect( refusal( ( area ) => { area.items.append( { id: "dud", name: "a dud", keywords: [ "dud" ], long: "A dud.", type: "potion" } ) } ) ).toInclude( "town:dud is a potion that gives neither hp nor mp" )
+				expect( refusal( ( area ) => { area.items.append( { id: "dud", name: "a dud", keywords: [ "dud" ], long: "A dud.", type: "potion", hp: "lots" } ) } ) ).toInclude( "town:dud gives hp lots, which is not a dice string" )
+				expect( refusal( ( area ) => { area.items.append( { id: "dud", name: "a dud", keywords: [ "dud" ], long: "A dud.", type: "potion", mp: "2x" } ) } ) ).toInclude( "town:dud gives mp 2x, which is not a dice string" )
+				expect( refusal( ( area ) => { area.items.append( { id: "both", name: "a tonic", keywords: [ "tonic" ], long: "A tonic.", type: "potion", hp: "1d4", mp: "1d4" } ) } ) ).toBe( "" )
+				expect( refusal( ( area ) => { area.items.append( { id: "odd", name: "an oddity", keywords: [ "odd" ], long: "An oddity.", type: "scroll" } ) } ) ).toInclude( "which is not weapon, armour, potion or other" )
+			} )
+
+		} )
+
+		describe( "potions in the world", function() {
+
+			beforeEach( function() {
+				variables.world = new engine.World().load( expandPath( "/areas" ) )
+			} )
+
+			it( "are sold by an acolyte in the temple and by the pedlar, and dropped by nothing", function() {
+				var temple = variables.world.getRoom( "village:temple" )
+				var keepers = temple.mobs.filter( ( mob ) => !isSimpleValue( mob.shop ) )
+				expect( keepers.len() ).toBe( 1 )
+				expect( keepers[ 1 ].aggressive ).toBeFalse()
+				expect( keepers[ 1 ].shop.sells ).toBe( [ "village:redpotion", "village:bluepotion" ] )
+				var red = variables.world.makeItem( "village:redpotion" )
+				var blue = variables.world.makeItem( "village:bluepotion" )
+				expect( [ red.type, red.hp, red.value, red.keywords[ 1 ] ] ).toBe( [ "potion", "2d6+4", 20, "red" ] )
+				expect( [ blue.type, blue.mp, blue.value, blue.keywords[ 1 ] ] ).toBe( [ "potion", "2d6+4", 30, "blue" ] )
+				var pedlar = variables.world.getRoom( "barrows:camp" ).mobs.filter( ( mob ) => !isSimpleValue( mob.shop ) )[ 1 ]
+				expect( pedlar.shop.sells.filter( ( id ) => id.find( "potion" ) ) ).toBe( [ "village:redpotion", "village:bluepotion" ] )
+				for ( var mob in variables.world.mobs() ) {
+					for ( var entry in mob.loot ) {
+						expect( variables.world.itemTemplate( entry.item ).type ).withContext( mob.name ).notToBe( "potion" )
+					}
+				}
+				for ( var room in variables.world.rooms() ) {
+					expect( room.items.filter( ( item ) => item.type == "potion" ) ).toBe( [] )
+				}
+			} )
+
+			it( "has a help entry", function() {
+				var help = jsonDeserialize( fileRead( expandPath( "/help/help.json" ) ) )
+				var entry = help.filter( ( topic ) => topic.keywords.find( "quaff" ) )
+				expect( entry.len() ).toBe( 1 )
+				expect( entry[ 1 ].keywords ).toInclude( "potion" )
+				expect( entry[ 1 ].text ).toInclude( "no need" )
+			} )
+
+		} )
+	}
+
+}

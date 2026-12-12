@@ -18,6 +18,8 @@ class {
 		this.value = t.value ?: 0
 		this.classes = t.classes ?: []
 		this.dagger = t.dagger ?: false
+		this.hp = t.hp ?: ""
+		this.mp = t.mp ?: ""
 		this.isCorpse = false
 		this.contents = []
 		this.decayAt = 0

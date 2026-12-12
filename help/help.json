@@ -402,5 +402,14 @@
 			"gt"
 		],
 		"text": "gtell <message>\n\nSay something to everyone in your group, wherever they are."
+	},
+	{
+		"keywords": [
+			"quaff",
+			"potion",
+			"potions",
+			"drink"
+		],
+		"text": "quaff <potion>\n\nDrink a potion you are carrying. A red potion gives back hit points and a blue one mana; the potion is used up. It takes as long as casting a spell, in a fight or out of one. If it would do nothing you are told you have no need of it, and you keep it. The acolyte in the village temple sells potions, and so does the pedlar on the moor."
 	}
 ]

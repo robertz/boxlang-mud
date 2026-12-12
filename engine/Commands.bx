@@ -52,6 +52,8 @@ class {
 				return game.getItems().wield( sess, arguments.args )
 			case "remove":
 				return game.getItems().remove( sess, arguments.args )
+			case "quaff":
+				return game.getItems().quaff( sess, arguments.args )
 			case "say":
 				return Commands::say( game, sess, arguments.args )
 			case "who":
