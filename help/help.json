@@ -423,6 +423,6 @@
 			"key",
 			"keys"
 		],
-		"text": "open <door>, close <door>, unlock <door>, lock <door>\n\nSome ways out have a door. Name it by its direction (open north) or by what it is (open door). A closed way shows in brackets in a room's exits, and nothing walks, flees or wanders through it. A locked door needs its key, which you keep; keys are found, usually on something that did not want to give them up. You cannot work a door in a fight. Doors left open close again in time, once nobody is beside them."
+		"text": "open <door>, close <door>, unlock <door>, lock <door>\n\nSome ways out have a door. Name it by its direction (open north) or by what it is (open door). A closed way shows in brackets in a room's exits, and nothing walks, flees or wanders through it. A locked door needs its key, which you keep; keys are found, usually on something that did not want to give them up. From the inside a lock works by a latch and needs no key. Doors left open close again in time, once nobody is beside them."
 	}
 ]

@@ -6,7 +6,6 @@
 class {
 
 	static {
-		NO_WAY = "No way!  You are fighting for your life!"
 		WAYS = [ "north", "east", "south", "west", "up", "down" ]
 	}
 
@@ -37,10 +36,6 @@ class {
 	function work( sess, verb, args ) {
 		var sess = arguments.sess
 		var verb = arguments.verb
-		if ( !isSimpleValue( sess.fighting ) ) {
-			sess.send( static.NO_WAY )
-			return
-		}
 		var words = arguments.args.listToArray( " " )
 		if ( !words.len() ) {
 			sess.send( "#uCase( verb.left( 1 ) )##mid( verb, 2, len( verb ) )# what?" )
@@ -54,7 +49,7 @@ class {
 			return
 		}
 		var door = room.doors[ way ]
-		var refusal = refusalOf( sess, door, verb )
+		var refusal = refusalOf( sess, door, verb, room )
 		if ( len( refusal ) ) {
 			sess.send( refusal )
 			return
@@ -80,7 +75,11 @@ class {
 		}
 	}
 
-	function refusalOf( sess, door, verb ) {
+	/**
+	 * The room a door was not declared in is its inside, where it works
+	 * by a latch: nobody is locked in for want of a key.
+	 */
+	function refusalOf( sess, door, verb, room ) {
 		var door = arguments.door
 		switch ( arguments.verb ) {
 			case "open":
@@ -102,6 +101,9 @@ class {
 		}
 		if ( arguments.verb == "lock" && door.locked ) {
 			return "It is already locked."
+		}
+		if ( arguments.room.id == door.inside ) {
+			return ""
 		}
 		var key = door.key
 		return arguments.sess.character.inventory.some( ( item ) => item.templateId == key ) ? "" : "You don't have the key."

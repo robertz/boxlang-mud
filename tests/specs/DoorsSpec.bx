@@ -10,6 +10,7 @@ class extends="testbox.system.BaseSpec" {
 		variables.dir = TempAreas::copy()
 		TempAreas::edit( variables.dir, "town", ( area ) => {
 			area.items.append( { id: "hallkey", name: "a hall key", keywords: [ "key", "hall" ], long: "A key lies here.", type: "other" } )
+			area.items.append( { id: "oddkey", name: "an odd key", keywords: [ "key", "odd" ], long: "A key lies here.", type: "other" } )
 			var plaza = area.rooms.filter( ( room ) => room.id == "plaza" )[ 1 ]
 			plaza.doors = { north: { name: "the hall door", keywords: [ "door", "hall" ], closed: true, locked: true, key: "hallkey" } }
 			if ( !isSimpleValue( extra ) ) {
@@ -149,14 +150,29 @@ class extends="testbox.system.BaseSpec" {
 				expect( says( "look" )[ 1 ] ).toInclude( "(south)" )
 			} )
 
-			it( "cannot be worked in a fight", function() {
+			it( "can be opened in a fight, so a door someone shut behind you is not the end of you", function() {
 				unbar()
 				says( "north" )
 				variables.h.rolls.push( 2 )
 				says( "kill rat" )
 				variables.bobSess.busyUntil = 0
-				expect( says( "close door" ) ).toBe( [ "No way!  You are fighting for your life!" ] )
+				door().closed = true
+				expect( says( "open door" )[ 1 ] ).toBe( "You open the hall door." )
 				expect( door().closed ).toBeFalse()
+			} )
+
+			it( "has a latch on the inside: the far side from where it was made locks and unlocks without the key", function() {
+				variables.h.mud.relocate( variables.bobSess, "town:hall" )
+				says( "look" )
+				expect( says( "unlock door" ) ).toBe( [ "You unlock the hall door." ] )
+				expect( says( "lock door" ) ).toBe( [ "You lock the hall door." ] )
+				expect( says( "unlock south" ) ).toBe( [ "You unlock the hall door." ] )
+				expect( says( "open south" ) ).toBe( [ "You open the hall door." ] )
+			} )
+
+			it( "is not opened by some other key", function() {
+				variables.c.inventory.append( variables.h.mud.getWorld().makeItem( "town:oddkey" ) )
+				expect( says( "unlock door" ) ).toBe( [ "You don't have the key." ] )
 			} )
 
 			it( "is not a way to flee while it is closed", function() {
@@ -235,6 +251,8 @@ class extends="testbox.system.BaseSpec" {
 				expect( refusal( ( area ) => { plazaOf( area ).doors.north.delete( "name" ) } ) ).toInclude( "town:plaza has a door north with no name" )
 				expect( refusal( ( area ) => { plazaOf( area ).doors.north.keywords = [] } ) ).toInclude( "town:plaza has a door north with no keywords" )
 				expect( refusal( ( area ) => { plazaOf( area ).doors.north.closed = "yes please" } ) ).toInclude( "town:plaza has a door north whose closed is not true or false" )
+				expect( refusal( ( area ) => { plazaOf( area ).doors.north = javacast( "null", "" ) } ) ).toInclude( "town:plaza has a door north with no name" )
+				expect( refusal( ( area ) => { plazaOf( area ).doors.north.keywords = [ "hall door" ] } ) ).toInclude( "town:plaza has a door north with a keyword that is not one word" )
 				expect( refusal( ( area ) => { plazaOf( area ).doors.sideways = { name: "a gate", keywords: [ "gate" ] } } ) ).toInclude( "town:plaza has a door in an unknown direction: sideways" )
 			} )
 

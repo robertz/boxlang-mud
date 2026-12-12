@@ -172,7 +172,7 @@ class extends="testbox.system.BaseSpec" {
 			} )
 
 			it( "refuses an item, loot or item reset it cannot make sense of", function() {
-				var cases = [ "baditemtype": "potion", "badslot": "tail", "noac": "ac", "badweapon": "sharp", "badloot": "crown", "baditemreset": "helm", "longitem": "64 characters", "badxp": "xp" ]
+				var cases = [ "baditemtype": "scroll", "badslot": "tail", "noac": "ac", "badweapon": "sharp", "badloot": "crown", "baditemreset": "helm", "longitem": "64 characters", "badxp": "xp" ]
 				for ( var name in cases ) {
 					var thrown = ""
 					try {

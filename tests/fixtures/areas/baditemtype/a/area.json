@@ -18,7 +18,7 @@
 				"cap"
 			],
 			"long": "A cap.",
-			"type": "potion",
+			"type": "scroll",
 			"slot": "head",
 			"ac": 1
 		}

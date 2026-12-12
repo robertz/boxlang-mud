@@ -223,6 +223,7 @@ five more commands, which do not exist for anyone else:
 the running world is left as it was. When it succeeds, monsters and
 the ground are reset, fights end, and players stay where they stand, or
 move to the start room if theirs is gone. What they carry is untouched.
+Doors go back to how the area file has them.
 
 In an area file an item may have a `value` in gold, a whole number;
 without one no shop will buy it. An item with a value cannot also
@@ -237,6 +238,19 @@ that in mind.
 An item with `"classes": [ "warrior", "cleric" ]` can be worn or wielded
 only by those classes, and a weapon with `"dagger": true` can be used to
 backstab or circle.
+
+An item of type `potion` has `"hp"` or `"mp"` (or both) as dice, which
+`quaff` gives back.
+
+A room may have `"doors": { "west": { "name": "the oak door",
+"keywords": [ "door", "oak" ], "closed": true, "locked": true,
+"key": "tombkey" } }`. Give a door from one side only; the room beyond
+must have the exit straight back, and it shares the door. `locked`
+needs `closed` and a `key`, which is an item. The room the door is
+declared in is its outside, where the key is needed; from the other
+side it locks and unlocks by a latch, so nobody is shut in. Doors
+return to this state when monsters respawn, unless a player is in
+either room.
 
 A room with `"safe": true` is a safe room; a reset cannot put an
 aggressive monster in one. A monster with `"wander": 2` may stray up to
@@ -320,5 +334,5 @@ data later. A frame may be at most 4096 bytes.
 
 ## Not built yet
 
-Scrolls and potions, monsters that cast, a telnet listener,
+Scrolls, monsters that cast, a telnet listener,
 and editing the world from inside the game.

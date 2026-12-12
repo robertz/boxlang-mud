@@ -299,16 +299,13 @@ class {
 			sess.send( "Quaff what?" )
 			return
 		}
-		var at = Items::indexOf( c.inventory, words[ 1 ] )
+		var potions = c.inventory.filter( ( item ) => item.type == "potion" )
+		var at = Items::indexOf( potions, words[ 1 ] )
 		if ( !at ) {
-			sess.send( "You don't have that." )
+			sess.send( Items::indexOf( c.inventory, words[ 1 ] ) ? "You can't drink that." : "You don't have that." )
 			return
 		}
-		var potion = c.inventory[ at ]
-		if ( potion.type != "potion" ) {
-			sess.send( "You can't drink that." )
-			return
-		}
+		var potion = potions[ at ]
 		var mends = len( potion.hp ) && c.hp < c.maxHp
 		var clears = len( potion.mp ) && c.mp < c.maxMp
 		if ( !mends && !clears ) {
@@ -319,11 +316,11 @@ class {
 		sess.send( "You quaff #potion.name#." )
 		variables.game.tellRoom( roomOf( sess ), "#c.name# quaffs #potion.name#.", sess )
 		if ( mends ) {
-			c.hp = javacast( "int", min( c.maxHp, c.hp + variables.dice.roll( potion.hp ) ) )
+			c.hp = javacast( "int", min( c.maxHp, c.hp + max( 0, variables.dice.roll( potion.hp ) ) ) )
 			sess.send( "You feel better." )
 		}
 		if ( clears ) {
-			c.mp = javacast( "int", min( c.maxMp, c.mp + variables.dice.roll( potion.mp ) ) )
+			c.mp = javacast( "int", min( c.maxMp, c.mp + max( 0, variables.dice.roll( potion.mp ) ) ) )
 			sess.send( "Your mind clears." )
 		}
 		sess.sendData( "Char.Vitals", variables.game.vitals( sess ) )

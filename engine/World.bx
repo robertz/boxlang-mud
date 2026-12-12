@@ -134,7 +134,7 @@ class {
 				bad( "room #roomId# has safe #isSimpleValue( roomData.safe ?: {} ) ? roomData.safe : 'set to something that is not text'#, which is not true or false" )
 			}
 			for ( var direction in ( roomData.doors ?: {} ) ) {
-				variables.doorPlans.append( { roomId: roomId, areaId: area.id, direction: lCase( direction ), data: roomData.doors[ direction ] } )
+				variables.doorPlans.append( { roomId: roomId, areaId: area.id, direction: lCase( direction ), data: roomData.doors[ direction ] ?: "" } )
 			}
 			var data = { id: roomId, name: roomData.name, area: area.name, description: roomData.description, exits: exits, safe: roomData.safe ?: false }
 			var className = roomData.class ?: ""
@@ -262,19 +262,22 @@ class {
 			if ( room.doors.keyExists( plan.direction ) ) {
 				bad( "the way between #far.id# and #room.id# is given a door from both sides" )
 			}
-			var data = plan.data
+			var data = plan.data ?: ""
 			if ( !isStruct( data ) || !text( data.name ?: "" ) ) {
 				bad( "#what# with no name" )
 			}
 			if ( !isArray( data.keywords ?: "" ) || !data.keywords.len() || data.keywords.some( ( word ) => !text( word ) ) ) {
 				bad( "#what# with no keywords" )
 			}
+			if ( data.keywords.some( ( word ) => reFind( "\s", trim( word ) ) > 0 ) ) {
+				bad( "#what# with a keyword that is not one word" )
+			}
 			for ( var flag in [ "closed", "locked" ] ) {
 				if ( named( data, flag ) && !isType( data[ flag ] ?: "", "Boolean" ) ) {
 					bad( "#what# whose #flag# is not true or false" )
 				}
 			}
-			var door = { name: data.name, keywords: data.keywords, closed: data.closed ?: false, locked: data.locked ?: false, key: "" }
+			var door = { name: data.name, keywords: data.keywords, closed: data.closed ?: false, locked: data.locked ?: false, key: "", inside: far.id }
 			if ( named( data, "key" ) ) {
 				door.key = text( data.key ?: "" ) ? ( data.key.find( ":" ) ? data.key : plan.areaId & ":" & data.key ) : "nothing"
 				if ( !variables.itemTemplates.keyExists( door.key ) ) {

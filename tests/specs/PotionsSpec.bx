@@ -11,6 +11,8 @@ class extends="testbox.system.BaseSpec" {
 		TempAreas::edit( variables.dir, "town", ( area ) => {
 			area.items.append( { id: "red", name: "a red potion", keywords: [ "red", "potion" ], long: "A red potion stands here.", type: "potion", hp: "2d6+4", value: 20 } )
 			area.items.append( { id: "blue", name: "a blue potion", keywords: [ "blue", "potion" ], long: "A blue potion stands here.", type: "potion", mp: "2d6+4", value: 30 } )
+			area.items.append( { id: "pot", name: "a tin pot", keywords: [ "pot", "tin" ], long: "A pot.", type: "other" } )
+			area.items.append( { id: "sour", name: "a sour potion", keywords: [ "sour" ], long: "A sour potion.", type: "potion", hp: "1d4-4" } )
 			area.mobs.append( {
 				id: "acolyte", name: "the acolyte", keywords: [ "acolyte" ], long: "An acolyte tends the candles.",
 				level: 10, hp: 100, ac: 0, damage: "1d8", shop: { sells: [ "red", "blue" ] }
@@ -80,6 +82,30 @@ class extends="testbox.system.BaseSpec" {
 				says( "quaff potion" )
 				expect( variables.c.hp ).toBe( variables.c.maxHp )
 				expect( variables.c.inventory.len() ).toBe( 0 )
+			} )
+
+			it( "is found among the potions first, whatever else answers to the word", function() {
+				give( "town:pot" )
+				give( "town:red" )
+				variables.c.hp = 1
+				expect( says( "quaff pot" )[ 1 ] ).toBe( "You quaff a red potion." )
+				variables.bobSess.busyUntil = 0
+				expect( says( "quaff pot" ) ).toBe( [ "You can't drink that." ] )
+			} )
+
+			it( "mends only what it is for, and never takes away", function() {
+				give( "town:red" )
+				give( "town:sour" )
+				variables.c.hp = 5
+				variables.c.mp = 1
+				variables.h.rolls.push( 1, 1 )
+				says( "quaff red" )
+				expect( variables.c.mp ).toBe( 1 )
+				variables.bobSess.busyUntil = 0
+				variables.c.hp = 5
+				variables.h.rolls.push( 1 )
+				says( "quaff sour" )
+				expect( variables.c.hp ).toBe( 5 )
 			} )
 
 			it( "gives back mana", function() {
@@ -191,7 +217,7 @@ class extends="testbox.system.BaseSpec" {
 				expect( [ red.type, red.hp, red.value, red.keywords[ 1 ] ] ).toBe( [ "potion", "2d6+4", 20, "red" ] )
 				expect( [ blue.type, blue.mp, blue.value, blue.keywords[ 1 ] ] ).toBe( [ "potion", "2d6+4", 30, "blue" ] )
 				var pedlar = variables.world.getRoom( "barrows:camp" ).mobs.filter( ( mob ) => !isSimpleValue( mob.shop ) )[ 1 ]
-				expect( pedlar.shop.sells.filter( ( id ) => id.find( "potion" ) ) ).toBe( [ "village:redpotion", "village:bluepotion" ] )
+				expect( pedlar.shop.sells.slice( 1, 2 ) ).withContext( "first, so buy p and buy b mean a potion" ).toBe( [ "village:redpotion", "village:bluepotion" ] )
 				for ( var mob in variables.world.mobs() ) {
 					for ( var entry in mob.loot ) {
 						expect( variables.world.itemTemplate( entry.item ).type ).withContext( mob.name ).notToBe( "potion" )

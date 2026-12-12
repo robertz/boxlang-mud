@@ -451,12 +451,12 @@
 			"loot": [],
 			"shop": {
 				"sells": [
+					"village:redpotion",
+					"village:bluepotion",
 					"stiletto",
 					"greaves",
 					"coat",
-					"hauberk",
-					"village:redpotion",
-					"village:bluepotion"
+					"hauberk"
 				]
 			}
 		},
