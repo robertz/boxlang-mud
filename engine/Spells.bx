@@ -164,6 +164,10 @@ class {
 		if ( isNull( target ) ) {
 			return
 		}
+		if ( spell == "cure light" && target.character.hp >= target.character.maxHp ) {
+			sess.send( target.id == sess.id ? "You are already in perfect health." : "#target.character.name# is already in perfect health." )
+			return
+		}
 		if ( c.mp < Spells::cost( spell ) ) {
 			sess.send( "You don't have enough mana." )
 			return
@@ -219,6 +223,9 @@ class {
 
 	function friend( sess, word ) {
 		var word = lCase( arguments.word.listToArray( " " )[ 1 ] )
+		if ( word == "me" || word == "self" ) {
+			return arguments.sess
+		}
 		var here = variables.game.getCombat().roomOf( arguments.sess ).occupants
 		var found = here.filter( ( other ) => compare( lCase( other.character.name ), word ) == 0 )
 		if ( !found.len() ) {

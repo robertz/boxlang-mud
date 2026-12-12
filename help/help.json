@@ -209,7 +209,7 @@
 			"mage",
 			"cleric"
 		],
-		"text": "You choose a class when you make a character, and it cannot be changed.\n\nA warrior gains the most hit points, may use any weapon or armour, and learns kick and bash.\n\nA thief gains fewer hit points and may not use shields or heavy gear, but learns backstab, circle and sneak.\n\nA mage is frail and wears no shield or heavy gear, but starts with the most mana and casts magic missile, armor and lightning bolt.\n\nA cleric is sturdier, may bear a shield and heavy armour though not a warrior's weapons, and casts cure light, bless and word of recall.\n\nSee skills and spells for what your class learns and when."
+		"text": "You choose a class when you make a character, and it cannot be changed.\n\nA warrior gains the most hit points, may use any weapon or armour, and learns kick and bash.\n\nA thief gains fewer hit points and may not use shields or heavy gear, but learns backstab, circle and sneak.\n\nA mage is frail and wears no shield or heavy gear, but starts with the most mana and casts magic missile, armor and lightning bolt.\n\nA cleric is sturdier, may bear a shield and heavy armour though not a warrior's weapons, and casts cure light, bless and word of recall.\n\nA pot lid is nobody's idea of a shield, and anyone may hold one.\n\nSee skills and spells for what your class learns and when."
 	},
 	{
 		"keywords": [
@@ -255,7 +255,7 @@
 			"magic",
 			"mana"
 		],
-		"text": "cast <spell>\ncast <spell> <target>\n\nCast one of your class's spells. The name may be shortened to its start or to the start of any of its words, and needs no quotes: cast magic wolf, cast mis wolf and cast 'magic missile' wolf are the same. A spell always works. Each costs mana, which comes back slowly (faster in a safe room), and four seconds in which your next command waits. In a fight a spell can only be thrown at what you are fighting. A cast that is refused costs nothing.\n\nSee spells for what you can cast."
+		"text": "cast <spell>\ncast <spell> <target>\n\nCast one of your class's spells. The name may be shortened to its start or to the start of any of its words, and needs no quotes: cast magic wolf, cast mis wolf and cast 'magic missile' wolf are the same. A spell always works. Each costs mana, which comes back slowly (faster in a safe room), and four seconds in which your next command waits. In a fight a spell can only be thrown at what you are fighting. A spell that helps someone falls on you unless you name another player; me and self also mean you. A cast that is refused costs nothing.\n\nSee spells for what you can cast."
 	},
 	{
 		"keywords": [
@@ -294,7 +294,7 @@
 			"cure",
 			"light"
 		],
-		"text": "cast cure light\ncast cure light <player>\n\nCleric, level 1, 8 mana. Heals 1d8 hit points, and one more for every two levels you have, for you or another player in the room."
+		"text": "cast cure light\ncast cure light <player>\n\nCleric, level 1, 8 mana. Heals 1d8 hit points, and one more for every two levels you have, for you or another player in the room. Someone already at full health is not healed, and it costs nothing to try."
 	},
 	{
 		"keywords": [

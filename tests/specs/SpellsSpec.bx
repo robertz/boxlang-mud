@@ -171,6 +171,7 @@ class extends="testbox.system.BaseSpec" {
 					variables.h.rolls.push( 1 )
 					expect( says( variables.mia, "cast magic m" ) ).toBe( [ "Your magic missile strikes a large rat." ] )
 					expect( says( variables.cal, "cast cure l" ) ).toBe( [ "They aren't here." ] )
+					variables.b.hp = 3
 					expect( says( variables.cal, "cast cure b" ) ).toBe( [ "You heal Bob." ] )
 				} )
 
@@ -257,6 +258,22 @@ class extends="testbox.system.BaseSpec" {
 					variables.h.rolls.push( 8 )
 					variables.h.type( variables.cal, "cast cure" )
 					expect( variables.c.hp ).toBe( 18 )
+				} )
+
+				it( "is refused, at no cost, on someone already at full health", function() {
+					expect( says( variables.cal, "cast cure" ) ).toBe( [ "You are already in perfect health." ] )
+					expect( says( variables.cal, "cast cure bob" ) ).toBe( [ "Bob is already in perfect health." ] )
+					expect( variables.c.mp ).toBe( 20 )
+					expect( variables.calSess.busyUntil ).toBe( 0 )
+				} )
+
+				it( "takes me or self for the caster", function() {
+					variables.c.hp = 5
+					variables.h.rolls.push( 1 )
+					expect( says( variables.cal, "cast cure me" ) ).toBe( [ "You feel better." ] )
+					ready( variables.calSess )
+					variables.c.level = 2
+					expect( says( variables.cal, "cast bless self" ) ).toBe( [ "You feel righteous." ] )
 				} )
 
 				it( "heals another player in the room", function() {

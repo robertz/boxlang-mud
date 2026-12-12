@@ -129,7 +129,8 @@ minutes.
 
 A new character chooses a class, for good. A warrior gains 1d6+6 hit
 points and 1d2 mana a level and may use anything; a thief gains 1d6+4
-and 1d4, and may not use shields or heavy gear. Each skill has a level:
+and 1d4, and may not use shields or heavy gear (a pot lid is nobody's
+idea of a shield, and anyone may hold one). Each skill has a level:
 kick 1 and bash 3 for a warrior; backstab 1, sneak 1 and circle 3 for a
 thief. After a skill other than sneak your next command waits (eight
 seconds for circle, six for kick or a failed bash, four for backstab,

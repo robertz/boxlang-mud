@@ -64,7 +64,7 @@
 		{
 			"id": "cairn",
 			"name": "A Broken Cairn",
-			"description": "Someone pulled this cairn apart long ago to get at what was under it, and left the stones scattered and the pit open. Something has been living in the pit since. The ridge is back to the south.",
+			"description": "Someone pulled this cairn apart long ago to get at what was under it, and left the stones scattered and the pit open. The pit is trampled and littered with cracked bones, none of them old. The ridge is back to the south.",
 			"exits": {
 				"south": "ridge"
 			}
@@ -117,7 +117,7 @@
 		{
 			"id": "side",
 			"name": "A Robbed Side Chamber",
-			"description": "Grave goods were heaped in this cell once. Thieves have been through it and left smashed jars, a scatter of beads, and one of their own number, who did not stay dead. The antechamber is back to the west.",
+			"description": "Grave goods were heaped in this cell once. Thieves have been through it and left smashed jars, a scatter of beads, and a dark stain where one of their own number fell. The antechamber is back to the west.",
 			"exits": {
 				"west": "antechamber"
 			}
@@ -125,7 +125,7 @@
 		{
 			"id": "tomb",
 			"name": "The King's Chamber",
-			"description": "A round chamber under a corbelled roof, its floor laid with river stones. On a bier of black oak in the middle the barrow king has waited a long time for visitors. The only way out is back east.",
+			"description": "A round chamber under a corbelled roof, its floor laid with river stones. A bier of black oak stands in the middle, carved with spirals and worn smooth where something has lain on it for a very long time. The only way out is back east.",
 			"exits": {
 				"east": "antechamber"
 			}
