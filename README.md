@@ -24,6 +24,7 @@ directory it is started from):
 ```bash
 box install boxlang-express --local
 install-bx-module bx-mysql --local
+git clone --depth 1 --branch v0.6.0 https://github.com/robertz/bx-monitor.git boxlang_modules/bx-monitor
 box install
 ```
 

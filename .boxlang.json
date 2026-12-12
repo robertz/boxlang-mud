@@ -14,5 +14,19 @@
 			"maxConnections": 5,
 			"custom": "connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true"
 		}
+	},
+	"modules": {
+		"bxMonitor": {
+			"settings": {
+				"enabled": "${env.BX_MONITOR_ENABLED:false}",
+				"collectorUrl": "${env.BX_MONITOR_URL}",
+				"apiKey": "${env.BX_MONITOR_KEY}",
+				"serverName": "boxlang-mud",
+				"environment": "${env.MUD_ENV:development}",
+				"tags": [ "boxexpress" ],
+				"datasources": [ "mud" ],
+				"diskPaths": [ "/" ]
+			}
+		}
 	}
 }
