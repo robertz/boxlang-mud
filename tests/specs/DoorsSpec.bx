@@ -104,6 +104,7 @@ class extends="testbox.system.BaseSpec" {
 				expect( says( "close door" ) ).toBe( [ "You close the hall door." ] )
 				expect( says( "lock door" ) ).toBe( [ "You lock the hall door." ] )
 				expect( variables.ann.texts() ).toBe( [ "The hall door closes." ] )
+				expect( variables.ann.messages().filter( ( m ) => m.t == "Room.Map" ).last().d.links.filter( ( link ) => len( link.door ) )[ 1 ].door ).toBe( "closed" )
 				expect( [ door().closed, door().locked ] ).toBe( [ true, true ] )
 			} )
 

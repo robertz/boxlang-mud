@@ -75,6 +75,7 @@ const handlers = {
 	"Room.Info": ( d ) => {
 		el( "room-name" ).textContent = d.name;
 		el( "room-area" ).textContent = d.area;
+		exits = d.exits || {};
 		for ( const button of el( "compass" ).querySelectorAll( "button" ) ) {
 			button.disabled = !( d.exits && button.dataset.dir in d.exits );
 		}
@@ -88,6 +89,8 @@ const CELL = 38;
 const BOX = 20;
 const MAP_MIN_SPAN_X = 4;
 const MAP_MIN_SPAN_Y = 2;
+const AWAY_LABEL_CELLS = 3;
+let exits = {};
 
 function svgNode( tag, attributes, text ) {
 	const node = document.createElementNS( "http://www.w3.org/2000/svg", tag );
@@ -96,7 +99,7 @@ function svgNode( tag, attributes, text ) {
 	return node;
 }
 
-function walk( line ) {
+function act( line ) {
 	if ( !masked ) {
 		submit( line );
 		input.focus();
@@ -117,7 +120,10 @@ function drawMap( map ) {
 		svg.removeAttribute( "viewBox" );
 		return;
 	}
-	const ends = ( map.away || [] ).map( ( exit ) => ( { x: exit.x + STEP[ exit.way ][ 0 ], y: exit.y + STEP[ exit.way ][ 1 ] } ) );
+	const links = ( map.links || [] ).filter( ( link ) => link.way in STEP );
+	const away = ( map.away || [] ).filter( ( exit ) => exit.way in STEP );
+	// An area's name runs sideways, so a way out east or west needs more room than one north or south.
+	const ends = away.map( ( exit ) => ( { x: exit.x + STEP[ exit.way ][ 0 ] * AWAY_LABEL_CELLS, y: exit.y + STEP[ exit.way ][ 1 ] } ) );
 	const xs = rooms.concat( ends ).map( ( spot ) => spot.x );
 	const ys = rooms.concat( ends ).map( ( spot ) => spot.y );
 	const spanX = Math.max( MAP_MIN_SPAN_X, Math.max( ...xs ) - Math.min( ...xs ) ) + 1.6;
@@ -126,14 +132,14 @@ function drawMap( map ) {
 	const midY = ( Math.max( ...ys ) + Math.min( ...ys ) ) / 2;
 	svg.setAttribute( "viewBox", [ ( midX - spanX / 2 ) * CELL, ( midY - spanY / 2 ) * CELL, spanX * CELL, spanY * CELL ].join( " " ) );
 	const stepTo = {};
-	for ( const link of map.links || [] ) {
+	for ( const link of links ) {
 		const [ dx, dy ] = STEP[ link.way ];
 		const farX = link.x + dx;
 		const farY = link.y + dy;
 		const fromHere = link.x === 0 && link.y === 0;
 		const toHere = farX === 0 && farY === 0;
-		if ( fromHere ) { stepTo[ farX + "," + farY ] = link.way; }
-		if ( toHere ) { stepTo[ link.x + "," + link.y ] = BACK[ link.way ]; }
+		if ( fromHere && link.way in exits ) { stepTo[ farX + "," + farY ] = link.way; }
+		if ( toHere && BACK[ link.way ] in exits ) { stepTo[ link.x + "," + link.y ] = BACK[ link.way ]; }
 		svg.append( svgNode( "line", { class: "link" + ( link.fog ? " fog" : "" ), x1: link.x * CELL, y1: link.y * CELL, x2: farX * CELL, y2: farY * CELL } ) );
 		if ( link.door ) {
 			const beside = fromHere || toHere;
@@ -148,12 +154,12 @@ function drawMap( map ) {
 			hint( bar, "A door, " + link.door + ( beside ? ": click to " + ( closed ? "open" : "close" ) + " it" : "" ) );
 			if ( beside ) {
 				const way = fromHere ? link.way : BACK[ link.way ];
-				bar.addEventListener( "click", () => walk( ( closed ? "open " : "close " ) + way ) );
+				bar.addEventListener( "click", () => act( ( closed ? "open " : "close " ) + way ) );
 			}
 			svg.append( bar );
 		}
 	}
-	for ( const exit of map.away || [] ) {
+	for ( const exit of away ) {
 		const [ dx, dy ] = STEP[ exit.way ];
 		svg.append( svgNode( "line", { class: "link fog", x1: exit.x * CELL, y1: exit.y * CELL, x2: ( exit.x + dx * 0.7 ) * CELL, y2: ( exit.y + dy * 0.7 ) * CELL } ) );
 		const label = svgNode( "text", { class: "away", x: ( exit.x + dx * 0.78 ) * CELL + ( dx ? 0 : 6 ), y: ( exit.y + dy * 0.78 ) * CELL + 3 }, exit.area );
@@ -167,7 +173,7 @@ function drawMap( map ) {
 			x: room.x * CELL - BOX / 2, y: room.y * CELL - BOX / 2, width: BOX, height: BOX, rx: 4
 		} );
 		hint( box, ( room.seen ? room.name : "Somewhere you have not been" ) + ( way ? ": click to walk " + way : "" ) );
-		if ( way ) { box.addEventListener( "click", () => walk( way ) ); }
+		if ( way ) { box.addEventListener( "click", () => act( way ) ); }
 		svg.append( box );
 		const mark = room.up && room.down ? "↕" : room.up ? "↑" : room.down ? "↓" : "";
 		if ( mark ) { svg.append( svgNode( "text", { class: "mark" + ( room.here ? " on" : "" ), x: room.x * CELL, y: room.y * CELL + 4 }, mark ) ); }

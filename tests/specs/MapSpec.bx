@@ -196,7 +196,6 @@ class extends="testbox.system.BaseSpec" {
 
 				it( "shows a newcomer the room they stand in and outlines of the rooms beside it, without their names", function() {
 					var chart = Maps::chart( variables.real, seen( [ "village:square" ] ), "village:square" )
-					expect( chart.area ).toBe( "The Village" )
 					expect( chart.rooms.len() ).toBe( 5 )
 					expect( at( chart, 0, 0 )[ 1 ] ).toBe( { x: 0, y: 0, seen: true, here: true, name: "Village Square", up: false, down: false } )
 					expect( at( chart, 0, -1 )[ 1 ] ).toBe( { x: 0, y: -1, seen: false, here: false, name: "", up: false, down: false } )
@@ -251,6 +250,57 @@ class extends="testbox.system.BaseSpec" {
 					var chart = Maps::chart( tangled(), seen( [ "town:plaza", "town:hall", "town:x", "town:y" ] ), "town:plaza" )
 					expect( at( chart, -1, 0 ).len() ).toBe( 1 )
 					expect( chart.rooms.filter( ( room ) => room.name == "X" ).len() ).toBe( 1 )
+				} )
+
+				it( "links only rooms that are where the link says, and never two unseen rooms", function() {
+					var world = tangled()
+					var chart = Maps::chart( world, seen( [ "town:plaza", "town:hall", "town:x", "town:y" ] ), "town:plaza" )
+					for ( var link in chart.links ) {
+						var step = link.way == "east" ? [ 1, 0 ] : [ 0, 1 ]
+						var near = at( chart, link.x, link.y )
+						var far = at( chart, link.x + step[ 1 ], link.y + step[ 2 ] )
+						expect( near.len() + far.len() ).withContext( "#link.x#,#link.y# #link.way#" ).toBe( 2 )
+						expect( near[ 1 ].seen || far[ 1 ].seen ).toBeTrue()
+					}
+					var real = Maps::chart( variables.real, seen( [ "village:square" ] ), "village:square" )
+					expect( real.links.len() ).withContext( "unseen neighbours that join each other show no link" ).toBe( 4 )
+					var village = Maps::chart( variables.real, seen( [ "village:lane" ] ), "village:lane" )
+					expect( village.links.filter( ( link ) => !( ( link.x == 0 && link.y == 0 ) || ( link.x == -1 && link.y == 0 ) || ( link.x == 0 && link.y == -1 ) ) ) ).toBe( [] )
+				} )
+
+				it( "says nothing of a way out of the area from a room not yet seen, and only flat ways", function() {
+					var chart = Maps::chart( variables.real, seen( [ "village:lane" ] ), "village:lane" )
+					expect( at( chart, 0, 1 )[ 1 ].seen ).toBeFalse()
+					expect( chart.away ).toBe( [] )
+					var dir = TempAreas::copy()
+					TempAreas::edit( dir, "town", ( data ) => {
+						data.rooms[ 1 ].exits.down = "woods:edge"
+					} )
+					var odd = Maps::chart( TempAreas::load( dir ), seen( [ "town:plaza" ] ), "town:plaza" )
+					expect( odd.away.map( ( exit ) => exit.way ) ).toBe( [ "east" ] )
+				} )
+
+				it( "finds a room on this level that is reached only by going up and coming down again", function() {
+					var dir = TempAreas::copy()
+					TempAreas::edit( dir, "town", ( data ) => {
+						data.rooms.filter( ( room ) => room.id == "tower" )[ 1 ].exits.east = "roof"
+						data.rooms.append( { "id": "roof", "name": "Roof", "description": "A roof.", "exits": { "west": "tower", "down": "garden" } } )
+						data.rooms.append( { "id": "garden", "name": "Garden", "description": "A garden.", "exits": { "up": "roof" } } )
+					} )
+					var chart = Maps::chart( TempAreas::load( dir ), seen( [ "town:plaza", "town:hall", "town:tower", "town:roof", "town:garden" ] ), "town:plaza" )
+					expect( at( chart, 1, -1 ).map( ( room ) => room.name ) ).toBe( [ "Garden" ] )
+				} )
+
+				it( "links a one-way exit whichever way it points, once", function() {
+					var dir = TempAreas::copy()
+					TempAreas::edit( dir, "town", ( data ) => {
+						data.rooms[ 1 ].exits.west = "pit"
+						data.rooms.append( { "id": "pit", "name": "Pit", "description": "A pit.", "exits": {} } )
+					} )
+					var chart = Maps::chart( TempAreas::load( dir ), seen( [ "town:plaza", "town:pit" ] ), "town:plaza" )
+					expect( chart.links.filter( ( link ) => link.x == -1 && link.y == 0 && link.way == "east" ).len() ).toBe( 1 )
+					var both = Maps::chart( variables.real, seen( [ "village:square", "village:lane" ] ), "village:square" )
+					expect( both.links.filter( ( link ) => link.x == 0 && link.y == 0 && link.way == "south" ).len() ).toBe( 1 )
 				} )
 
 				it( "is sent on entering the game and on every move", function() {

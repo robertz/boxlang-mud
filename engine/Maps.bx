@@ -115,12 +115,15 @@ class {
 				"up": seen && room.exits.keyExists( "up" ),
 				"down": seen && room.exits.keyExists( "down" )
 			} )
-			for ( var way in [ "east", "south" ] ) {
-				if ( !room.exits.keyExists( way ) || !placed.keyExists( room.exits[ way ] ) ) {
+			var back = { east: "west", south: "north" }
+			for ( var way in back ) {
+				var beside = [ spot[ 1 ] + static.MOVES[ way ][ 1 ], spot[ 2 ] + static.MOVES[ way ][ 2 ], 0 ].toList()
+				if ( !cells.keyExists( beside ) ) {
 					continue
 				}
-				var far = room.exits[ way ]
-				if ( placed[ far ].toList() != [ spot[ 1 ] + static.MOVES[ way ][ 1 ], spot[ 2 ] + static.MOVES[ way ][ 2 ], 0 ].toList() || !( seen || known( far ) ) ) {
+				var far = cells[ beside ]
+				var joined = ( room.exits[ way ] ?: "" ) == far || ( world.getRoom( far ).exits[ back[ way ] ] ?: "" ) == id
+				if ( !joined || !( seen || known( far ) ) ) {
 					continue
 				}
 				links.append( {
@@ -136,7 +139,7 @@ class {
 				}
 			}
 		}
-		return { "area": world.getRoom( start ).area, "rooms": rooms, "links": links, "away": away }
+		return { "rooms": rooms, "links": links, "away": away }
 	}
 
 	static function mark( room ) {
