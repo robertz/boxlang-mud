@@ -48,9 +48,32 @@ class extends="testbox.system.BaseSpec" {
 				expect( room( "lane" ).description ).toInclude( "west" )
 			} )
 
+			it( "tells a new arrival in the square where things are", function() {
+				for ( var word in [ "inn", "temple", "smith", "shop" ] ) {
+					expect( room( "square" ).description ).toInclude( word )
+				}
+			} )
+
+			it( "names every way out of a room in its description, and no way that is not there", function() {
+				var closed = { ngate: "north", egate: "east" }
+				for ( var id in duplicate( variables.above ).append( variables.below, true ) ) {
+					var here = room( id )
+					for ( var way in [ "north", "east", "south", "west" ] ) {
+						var named = reFindNoCase( "\b#way#(ward)?\b", here.description ) > 0
+						if ( here.exits.keyExists( way ) ) {
+							expect( named ).withContext( "#id# does not mention its way #way#" ).toBeTrue()
+						} else if ( ( closed[ id ] ?: "" ) != way ) {
+							expect( named ).withContext( "#id# mentions #way#, which is no way out" ).toBeFalse()
+						}
+					}
+				}
+				expect( room( "culvert" ).description & room( "rootcellar" ).description ).withContext( "steps on one level invite up and down" ).notToInclude( "steps" )
+			} )
+
 			it( "has two gates that lead nowhere yet, and say so", function() {
 				expect( room( "ngate" ).exits ).toBe( { south: "village:nstreet" } )
 				expect( room( "ngate" ).description ).toInclude( "washed" )
+				expect( room( "ngate" ).description ).withContext( "an open gate invites north" ).toInclude( "chained" )
 				expect( room( "egate" ).description ).toInclude( "barred" )
 				expect( room( "gate" ).exits.south ).toBe( "greywood:road" )
 			} )
@@ -78,8 +101,7 @@ class extends="testbox.system.BaseSpec" {
 				for ( var item in stock ) {
 					expect( item.type ).toBe( "armour" )
 					expect( item.ac ).withContext( item.name ).toBe( 1 )
-					expect( item.value ).withContext( item.name ).toBeLTE( 25 )
-					expect( item.value ).withContext( item.name ).toBeGTE( 10 )
+					expect( item.value ).withContext( item.name ).toBe( { "a felt cap": 10, "a pair of wool mitts": 12, "a pair of hobnailed shoes": 15, "a padded jack": 25 }[ item.name ] )
 					expect( isSimpleValue( item.classes ?: "" ) || !item.classes.len() ).withContext( "#item.name# is for anyone" ).toBeTrue()
 				}
 				for ( var id in keepers[ 1 ].shop.sells ) {
@@ -105,6 +127,63 @@ class extends="testbox.system.BaseSpec" {
 				expect( fighters( variables.below ).len() ).toBeGTE( 7 )
 				for ( var id in variables.below ) {
 					expect( room( id ).items ).withContext( "nothing lies free in #id#" ).toBe( [] )
+				}
+				for ( var mob in fighters( variables.above ) ) {
+					expect( len( mob.gold ) ).withContext( "#mob.name# above ground carries no coins" ).toBe( 0 )
+				}
+			} )
+
+			it( "puts each undertown monster where the design does, at the strength the simulation settled", function() {
+				var found = []
+				for ( var id in variables.below ) {
+					for ( var mob in fighters( [ id ] ) ) {
+						found.append( "#id#: #mob.name# L#mob.level# hp#mob.hp# ac#mob.ac# #mob.damage# #mob.aggressive ? 'attacks' : 'waits'# gold #mob.gold# xp #mob.xp#" )
+					}
+				}
+				expect( found ).toBe( [
+					"well: a gutter rat L1 hp9 ac8 1d3 waits gold 1d3 xp 25",
+					"well: a gutter rat L1 hp9 ac8 1d3 waits gold 1d3 xp 25",
+					"culvert: a blind eel L2 hp14 ac7 1d4 waits gold 1d4 xp 50",
+					"cistern: a feral cat L3 hp18 ac6 1d6 attacks gold 1d6 xp 75",
+					"nest: the Rat King L3 hp46 ac5 1d8+1 attacks gold 3d6 xp 150",
+					"rootcellar: a pale cellar spider L2 hp12 ac8 1d4 attacks gold 1d4 xp 50",
+					"flooded: a gutter rat L1 hp9 ac8 1d3 waits gold 1d3 xp 25",
+					"flooded: a blind eel L2 hp14 ac7 1d4 waits gold 1d4 xp 50"
+				] )
+				expect( room( "culvert" ).description ).withContext( "the way to the cistern is marked" ).toInclude( "bones" )
+				expect( room( "well" ).exits ).toBe( { up: "village:yard", west: "village:culvert", south: "village:flooded" } )
+				expect( room( "culvert" ).exits ).toBe( { east: "village:well", south: "village:rootcellar", west: "village:cistern" } )
+				expect( room( "cistern" ).exits ).toBe( { east: "village:culvert", south: "village:nest" } )
+				expect( room( "rootcellar" ).exits ).toBe( { north: "village:culvert", east: "village:flooded" } )
+				expect( room( "flooded" ).exits ).toBe( { north: "village:well", west: "village:rootcellar" } )
+			} )
+
+			it( "prices what the undertown gives so that nothing is worth farming for gold", function() {
+				var worth = {}
+				for ( var id in [ "eelskin", "ear", "crown", "hook" ] ) {
+					worth[ id ] = variables.world.itemTemplate( "village:" & id ).value
+				}
+				expect( worth ).toBe( { eelskin: 8, ear: 10, crown: 30, hook: 20 } )
+			} )
+
+			it( "gives its new things words that mean nothing else a player may be carrying", function() {
+				var mine = [ "cap", "mitts", "shoes", "jack", "eelskin", "ear", "crown", "hook" ].map( ( id ) => "village:" & id )
+				var all = []
+				for ( var area in [ "village", "greywood", "barrows" ] ) {
+					for ( var item in jsonDeserialize( fileRead( expandPath( "/areas/#area#/area.json" ) ) ).items ) {
+						all.append( { id: "#area#:#item.id#", keywords: item.keywords } )
+					}
+				}
+				for ( var id in mine ) {
+					var words = all.filter( ( item ) => item.id == id )[ 1 ].keywords.filter( ( word ) => word != "pair" )
+					for ( var other in all.filter( ( item ) => item.id != id ) ) {
+						for ( var word in words ) {
+							for ( var theirs in other.keywords ) {
+								var short = min( len( word ), len( theirs ) )
+								expect( left( word, short ) == left( theirs, short ) ).withContext( "#id# '#word#' and #other.id# '#theirs#'" ).toBeFalse()
+							}
+						}
+					}
 				}
 			} )
 

@@ -6,7 +6,7 @@
 		{
 			"id": "square",
 			"name": "Village Square",
-			"description": "Worn cobbles spread out around an old stone fountain, its basin green with moss. Shuttered houses lean in on every side, and a street leaves the square north, east and west between them. A muddy lane runs south.",
+			"description": "Worn cobbles spread out around an old stone fountain, its basin green with moss. Shuttered houses lean in on every side. A street climbs north past a shop front towards the inn's sign, the temple's roof shows over the houses to the west, and the smith's hammer rings from somewhere east. A muddy lane runs south.",
 			"exits": {
 				"north": "nstreet",
 				"east": "estreet",
@@ -82,7 +82,7 @@
 		{
 			"id": "nstreet",
 			"name": "North Street",
-			"description": "A short street of packed earth climbs gently from the square. The Leaning Stag's sign creaks over a door to the east, and across from it a shop front to the west is hung with caps, shoes and coats on pegs. The street ends at the north gate.",
+			"description": "A short street of packed earth climbs gently from the square, which lies back to the south. The Leaning Stag's sign creaks over a door to the east, and across from it a shop front to the west is hung with caps, shoes and coats on pegs. The street ends at the north gate.",
 			"exits": {
 				"south": "square",
 				"east": "inn",
@@ -101,7 +101,7 @@
 		{
 			"id": "ngate",
 			"name": "The North Gate",
-			"description": "The palisade closes the top of the street with a gate of weathered timber, standing ajar. Beyond it the road north runs a stone's throw and stops: the river took the bridge in the spring, and the far bank is washed away to raw clay. Nobody has gone that way since. The street leads back south.",
+			"description": "The palisade closes the top of the street with a gate of weathered timber, chained shut. Through the gaps you can see the road north run a stone's throw and stop: the river took the bridge in the spring, and the far bank is washed away to raw clay. Nobody has gone that way since. The street leads back south.",
 			"exits": {
 				"south": "nstreet"
 			}
@@ -129,7 +129,7 @@
 		{
 			"id": "estreet",
 			"name": "East Street",
-			"description": "The street east of the square is the widest in the village, rutted by carts. The stable's big doors stand open to the south, and the ring of a hammer carries from somewhere ahead. The square is west, and the east gate stands at the end of the street.",
+			"description": "The street east of the square is the widest in the village, rutted by carts. The stable's big doors stand open to the south, and the ring of a hammer carries from the east, where the street ends at a gate. The square is west.",
 			"exits": {
 				"west": "square",
 				"south": "stable",
@@ -167,7 +167,7 @@
 		{
 			"id": "rootcellar",
 			"name": "A Root Cellar",
-			"description": "Dry, for once, and hung with webs from wall to wall. Empty racks line the sides, and whatever was stored here was carried off or eaten years ago. A doorway leads east into standing water, and broken steps climb north into a tunnel.",
+			"description": "Dry, for once, and hung with webs from wall to wall. Empty racks line the sides, and whatever was stored here was carried off or eaten years ago. A doorway leads east into standing water, and a low arch opens north into a tunnel.",
 			"exits": {
 				"east": "flooded",
 				"north": "culvert"
@@ -176,7 +176,7 @@
 		{
 			"id": "culvert",
 			"name": "The Culvert",
-			"description": "A brick tunnel carries a slow stream westward, the water sliding past your boots without a sound. Roots have come through the roof and hang in pale ropes. The well is back to the east, broken steps lead down south, and the tunnel opens out to the west.",
+			"description": "A brick tunnel carries a slow stream westward, the water sliding past your boots without a sound. Roots have come through the roof and hang in pale ropes. The well is back to the east, and a low arch opens south. To the west the tunnel widens, and there the ledges are littered with small bones, picked clean, and the brick is scored with claw marks.",
 			"exits": {
 				"east": "well",
 				"south": "rootcellar",
@@ -381,14 +381,14 @@
 			"value": 10
 		},
 		{
-			"id": "mittens",
-			"name": "a pair of wool mittens",
+			"id": "mitts",
+			"name": "a pair of wool mitts",
 			"keywords": [
-				"mittens",
+				"mitts",
 				"wool",
 				"pair"
 			],
-			"long": "A pair of wool mittens lies here.",
+			"long": "A pair of wool mitts lies here.",
 			"type": "armour",
 			"slot": "hands",
 			"ac": 1,
@@ -434,13 +434,12 @@
 		},
 		{
 			"id": "ear",
-			"name": "a notched cat's ear",
+			"name": "a torn cat's ear",
 			"keywords": [
 				"ear",
-				"notched",
-				"cat"
+				"torn"
 			],
-			"long": "A notched cat's ear lies here.",
+			"long": "A torn cat's ear lies here.",
 			"type": "other",
 			"value": 10
 		},
@@ -449,8 +448,7 @@
 			"name": "a crown of knotted tails",
 			"keywords": [
 				"crown",
-				"knotted",
-				"tails"
+				"knotted"
 			],
 			"long": "A crown of knotted rat tails lies here, horribly.",
 			"type": "other",
@@ -460,8 +458,7 @@
 			"id": "hook",
 			"name": "a ratcatcher's hook",
 			"keywords": [
-				"hook",
-				"ratcatcher"
+				"hook"
 			],
 			"long": "A ratcatcher's hook lies here, its point still keen.",
 			"type": "weapon",
@@ -576,7 +573,7 @@
 			"shop": {
 				"sells": [
 					"cap",
-					"mittens",
+					"mitts",
 					"shoes",
 					"jack"
 				]
@@ -589,7 +586,7 @@
 				"rat",
 				"gutter"
 			],
-			"long": "A gutter rat sits on a ledge, cleaning its whiskers.",
+			"long": "A gutter rat crouches on a broken brick, cleaning its whiskers.",
 			"level": 1,
 			"hp": 9,
 			"ac": 8,
