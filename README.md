@@ -4,11 +4,12 @@ A classic text MUD in the DikuMUD tradition, written in [BoxLang](https://boxlan
 on [BoxExpress](https://github.com/robertz/boxlang-express). You play it in a
 browser: a terminal-style page talks to the server over a websocket.
 
-You can create a character, learn the ropes in a village with streets,
-two shops and an undertown down its well (levels 1 to 3), talk to
-other players, fight, loot, level up, and then try your luck in the
-Greywood beyond the gate, and in the Barrows beyond that (levels 5 to
-8). Quit, and you come back where you left off.
+You can create a character, learn the ropes in the village of Stagbridge,
+with a smith, an outfitter, a temple that sells potions and an undertown
+down its well (levels 1 to 3), talk to other players, fight, loot, level
+up, and then try your luck in the Greywood beyond the gate, and in the
+Barrows beyond that (levels 5 to 8). Quit, and you come back where you
+left off.
 
 ## Requirements
 

@@ -14,7 +14,7 @@ class extends="testbox.system.BaseSpec" {
 
 			it( "greets a new connection and asks its name", function() {
 				var conn = variables.h.connect( "c1" )
-				expect( conn.texts() ).toBe( [ "Welcome to the Village.", variables.NAME_QUESTION ] )
+				expect( conn.texts() ).toBe( [ "Welcome to Stagbridge.", variables.NAME_QUESTION ] )
 				expect( masks( conn ) ).toBe( [] )
 			} )
 

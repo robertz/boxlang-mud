@@ -1,6 +1,6 @@
 {
 	"id": "village",
-	"name": "The Village",
+	"name": "Stagbridge",
 	"start": "square",
 	"rooms": [
 		{
@@ -44,7 +44,7 @@
 		{
 			"id": "temple",
 			"name": "The Temple",
-			"description": "Cool, still air and the scent of old incense. Candles gutter before a plain stone altar, and the flagstones in front of it are worn into two shallow hollows by generations of knees. The doors east lead out to the street.",
+			"description": "Cool, still air and the scent of old incense. Candles gutter before a plain stone altar, and the flagstones in front of it are worn into two shallow hollows by generations of knees. Above the altar a door is carved into the wall, a door with no handle and no keyhole: the sign of the Keeper. The doors east lead out to the street.",
 			"exits": {
 				"east": "wstreet"
 			},
@@ -101,7 +101,7 @@
 		{
 			"id": "ngate",
 			"name": "The North Gate",
-			"description": "The palisade closes the top of the street with a gate of weathered timber, chained shut. Through the gaps you can see the road north run a stone's throw and stop: the river took the bridge in the spring, and the far bank is washed away to raw clay. Nobody has gone that way since. The street leads back south.",
+			"description": "The palisade closes the top of the street with a gate of weathered timber, chained shut. Through the gaps you can see the road north run a stone's throw and stop: the river took the bridge in the spring, the old stag bridge the village was named for, and the far bank is washed away to raw clay. Nobody has gone that way since. The street leads back south.",
 			"exits": {
 				"south": "nstreet"
 			}
@@ -129,7 +129,7 @@
 		{
 			"id": "estreet",
 			"name": "East Street",
-			"description": "The street east of the square is the widest in the village, rutted by carts. The stable's big doors stand open to the south, and the ring of a hammer carries from the east, where the street ends at a gate. The square is west.",
+			"description": "The street east of the square is the widest in the village, rutted by carts. The stable's big doors stand open to the south, and to the east the street ends in the yard inside a gate, where a hammer is ringing. The square is west.",
 			"exits": {
 				"west": "square",
 				"south": "stable",
@@ -139,7 +139,7 @@
 		{
 			"id": "egate",
 			"name": "The East Gate",
-			"description": "A yard of trampled earth inside the east gate. The gate itself is shut and barred with a beam as thick as a man's leg, and a board nailed across it says only: ROAD CLOSED BY ORDER. The smithy's wide door stands open to the south, and the street runs back west.",
+			"description": "A yard of trampled earth inside the east gate. The gate itself is shut and barred with a beam as thick as a man's leg, and a board nailed across it, sealed with the reeve's mark in red wax, says only: ROAD CLOSED BY ORDER. The smithy's wide door stands open to the south, and the street runs back west.",
 			"exits": {
 				"west": "estreet",
 				"south": "smithy"
@@ -186,7 +186,7 @@
 		{
 			"id": "cistern",
 			"name": "The Old Cistern",
-			"description": "The tunnel empties into a round chamber under a brick dome, half full of still water with a ledge running round it. Every sound comes back twice. The culvert leads east, and on the south side a rusted grate hangs across a hole gnawed through the brickwork, big enough to crawl through.",
+			"description": "The tunnel empties into a round chamber under a brick dome, half full of still water with a ledge running round it. Every sound comes back twice, and some of the bricks are stamped with a small worn crown. The culvert leads east, and on the south side a rusted grate hangs across a hole gnawed through the brickwork, big enough to crawl through.",
 			"exits": {
 				"east": "culvert",
 				"south": "nest"
