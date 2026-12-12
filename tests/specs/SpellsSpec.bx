@@ -93,14 +93,14 @@ class extends="testbox.system.BaseSpec" {
 				it( "sees its spells, with the level and cost of each", function() {
 					expect( says( variables.mia, "spells" ) ).toBe( [ [
 						"Mage spells:",
-						"  magic missile   level 1   4 mana",
+						"  magic missile   level 1   5 mana",
 						"  armor           level 2   6 mana  (not yet)",
-						"  lightning bolt  level 5  10 mana  (not yet)"
+						"  lightning bolt  level 5  15 mana  (not yet)"
 					].toList( char( 10 ) ) ] )
 					variables.c.level = 4
 					expect( says( variables.cal, "spells" ) ).toBe( [ [
 						"Cleric spells:",
-						"  cure light      level 1   5 mana",
+						"  cure light      level 1   8 mana",
 						"  bless           level 2   5 mana",
 						"  word of recall  level 4  10 mana"
 					].toList( char( 10 ) ) ] )
@@ -133,28 +133,29 @@ class extends="testbox.system.BaseSpec" {
 					expect( says( variables.mia, "cast magic missile rat" ) ).toBe( [ "Your magic missile strikes a large rat." ] )
 					expect( variables.bob.texts() ).toBe( [ "Mia utters the words, 'magic missile'.", "Mia's magic missile strikes a large rat." ] )
 					expect( variables.h.rolls.asked.slice( asked + 1 ) ).toBe( [ 4 ] )
-					expect( variables.rat.hp ).toBe( 96 )
-					expect( variables.m.mp ).toBe( 20 )
+					expect( variables.rat.hp ).toBe( 97 )
+					expect( variables.m.mp ).toBe( 19 )
 					expect( variables.miaSess.busyUntil - before ).toBeBetween( 40, 43 )
 					expect( Combat::same( variables.miaSess.fighting, variables.rat ) ).toBeTrue()
 					expect( Combat::same( variables.rat.fighting, variables.miaSess ) ).toBeTrue()
-					expect( variables.mia.messages().filter( ( frame ) => frame.t == "Char.Vitals" ).last().d.mp ).toBe( 20 )
+					expect( variables.mia.messages().filter( ( frame ) => frame.t == "Char.Vitals" ).last().d.mp ).toBe( 19 )
 				} )
 
 				it( "grows with the caster, and needs no target in a fight", function() {
 					variables.m.level = 5
 					variables.h.rolls.push( 3 )
 					variables.h.type( variables.mia, "cast magic missile rat" )
-					expect( variables.rat.hp ).toBe( 94 )
+					expect( variables.rat.hp ).toBe( 95 )
 					ready( variables.miaSess )
 					variables.h.rolls.push( 1 )
 					expect( says( variables.mia, "cast magic" ) ).toBe( [ "Your magic missile strikes a large rat." ] )
-					expect( variables.rat.hp ).toBe( 90 )
+					expect( variables.rat.hp ).toBe( 92 )
 				} )
 
 				it( "takes the spell's name short, by any of its words, or in quotes", function() {
 					for ( var line in [ "cast mis rat", "ca mag rat", "cast 'magic missile' rat", "cast 'mag' rat", "cast magic mis rat", "CAST MAGIC MISSILE RAT" ] ) {
 						variables.rat.hp = 100
+						variables.m.mp = 24
 						ready( variables.miaSess )
 						variables.h.rolls.push( 1 )
 						expect( says( variables.mia, line ).last() ).withContext( line ).toBe( "Your magic missile strikes a large rat." )
@@ -166,7 +167,7 @@ class extends="testbox.system.BaseSpec" {
 				} )
 
 				it( "can kill", function() {
-					variables.rat.hp = 2
+					variables.rat.hp = 1
 					variables.h.rolls.push( 1 )
 					var heard = says( variables.mia, "cast magic rat" )
 					expect( heard ).toInclude( "A large rat is dead!  R.I.P." )
@@ -197,14 +198,14 @@ class extends="testbox.system.BaseSpec" {
 					variables.h.rolls.push( 2, 3, 4 )
 					expect( says( variables.mia, "cast lightning bolt rat" ) ).toBe( [ "Your lightning bolt strikes a large rat." ] )
 					expect( variables.rat.hp ).toBe( 86 )
-					expect( variables.m.mp ).toBe( 14 )
+					expect( variables.m.mp ).toBe( 9 )
 				} )
 
 				it( "waits its turn like any command after a spell", function() {
 					variables.h.rolls.push( 1 )
 					variables.h.type( variables.mia, "cast magic rat" )
 					expect( says( variables.mia, "cast magic" ) ).toBe( [ "You are still recovering." ] )
-					expect( variables.m.mp ).toBe( 20 )
+					expect( variables.m.mp ).toBe( 19 )
 				} )
 
 			} )
@@ -219,7 +220,7 @@ class extends="testbox.system.BaseSpec" {
 					expect( says( variables.cal, "cast cure light" ) ).toBe( [ "You feel better." ] )
 					expect( variables.bob.texts() ).toBe( [ "Cal utters the words, 'cure light'." ] )
 					expect( variables.c.hp ).toBe( 11 )
-					expect( variables.c.mp ).toBe( 15 )
+					expect( variables.c.mp ).toBe( 12 )
 					expect( variables.calSess.busyUntil - before ).toBeBetween( 40, 43 )
 					ready( variables.calSess )
 					variables.c.level = 4

@@ -13,10 +13,10 @@ class {
 		WEAR_SECONDS = 10
 		LASTS = 300
 		ALL = {
-			"magic missile": { mana: 4, aim: "foe" },
-			"lightning bolt": { mana: 10, aim: "foe" },
+			"magic missile": { mana: 5, aim: "foe" },
+			"lightning bolt": { mana: 15, aim: "foe" },
 			"armor": { mana: 6, aim: "friend" },
-			"cure light": { mana: 5, aim: "friend" },
+			"cure light": { mana: 8, aim: "friend" },
 			"bless": { mana: 5, aim: "friend" },
 			"word of recall": { mana: 10, aim: "self" }
 		}
@@ -166,7 +166,7 @@ class {
 		variables.game.tellRoom( combat.roomOf( sess ), "#c.name# utters the words, '#spell#'.", sess )
 		switch ( spell ) {
 			case "magic missile":
-				return strike( sess, target, spell, variables.dice.roll( "1d4" ) + 1 + int( c.level / 2 ) )
+				return strike( sess, target, spell, variables.dice.roll( "1d4" ) + int( c.level / 2 ) )
 			case "lightning bolt":
 				return strike( sess, target, spell, variables.dice.roll( "3d6" ) + c.level )
 			case "cure light":

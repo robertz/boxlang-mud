@@ -273,14 +273,14 @@
 		"keywords": [
 			"missile"
 		],
-		"text": "cast magic missile <monster>\n\nMage, level 1, 4 mana. Does 1d4+1 damage, and one more for every two levels you have. It never misses. It starts a fight; in one, it needs no target."
+		"text": "cast magic missile <monster>\n\nMage, level 1, 5 mana. Does 1d4 damage, and one more for every two levels you have. It never misses. It starts a fight; in one, it needs no target."
 	},
 	{
 		"keywords": [
 			"lightning",
 			"bolt"
 		],
-		"text": "cast lightning bolt <monster>\n\nMage, level 5, 10 mana. Does 3d6 damage plus your level. It never misses. It starts a fight; in one, it needs no target."
+		"text": "cast lightning bolt <monster>\n\nMage, level 5, 15 mana. Does 3d6 damage plus your level. It never misses. It starts a fight; in one, it needs no target."
 	},
 	{
 		"keywords": [
@@ -294,7 +294,7 @@
 			"cure",
 			"light"
 		],
-		"text": "cast cure light\ncast cure light <player>\n\nCleric, level 1, 5 mana. Heals 1d8 hit points, and one more for every two levels you have, for you or another player in the room."
+		"text": "cast cure light\ncast cure light <player>\n\nCleric, level 1, 8 mana. Heals 1d8 hit points, and one more for every two levels you have, for you or another player in the room."
 	},
 	{
 		"keywords": [
