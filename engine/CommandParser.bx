@@ -19,7 +19,8 @@ class {
 			{ name: "cast" }, { name: "spells" }, { name: "affects" },
 			{ name: "rest" }, { name: "stand" },
 			{ name: "follow" }, { name: "group" }, { name: "gtell" },
-			{ name: "map" }, { name: "quaff" }
+			{ name: "map" }, { name: "quaff" },
+			{ name: "open" }, { name: "close" }, { name: "lock" }, { name: "unlock" }
 		]
 	}
 

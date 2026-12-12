@@ -1,0 +1,110 @@
+/**
+ * Opening, closing, locking and unlocking the doors on a room's exits.
+ * A door is one struct held by both rooms it joins. Everything here
+ * runs on the game thread.
+ */
+class {
+
+	static {
+		NO_WAY = "No way!  You are fighting for your life!"
+		WAYS = [ "north", "east", "south", "west", "up", "down" ]
+	}
+
+	function init( game ) {
+		variables.game = arguments.game
+		return this
+	}
+
+	/**
+	 * The direction of the door a word means: a direction or the start
+	 * of one, or the start of one of a door's keywords.
+	 */
+	static function wayOf( room, word ) {
+		var typed = lCase( arguments.word )
+		for ( var way in static.WAYS ) {
+			if ( arguments.room.doors.keyExists( way ) && way.left( typed.len() ) == typed ) {
+				return way
+			}
+		}
+		for ( var way in static.WAYS ) {
+			if ( arguments.room.doors.keyExists( way ) && arguments.room.doors[ way ].keywords.some( ( keyword ) => lCase( keyword ).left( typed.len() ) == typed ) ) {
+				return way
+			}
+		}
+		return ""
+	}
+
+	function work( sess, verb, args ) {
+		var sess = arguments.sess
+		var verb = arguments.verb
+		if ( !isSimpleValue( sess.fighting ) ) {
+			sess.send( static.NO_WAY )
+			return
+		}
+		var words = arguments.args.listToArray( " " )
+		if ( !words.len() ) {
+			sess.send( "#uCase( verb.left( 1 ) )##mid( verb, 2, len( verb ) )# what?" )
+			return
+		}
+		var world = variables.game.getWorld()
+		var room = world.getRoom( sess.character.roomId )
+		var way = Doors::wayOf( room, words[ 1 ] )
+		if ( !len( way ) ) {
+			sess.send( "You see no door there." )
+			return
+		}
+		var door = room.doors[ way ]
+		var refusal = refusalOf( sess, door, verb )
+		if ( len( refusal ) ) {
+			sess.send( refusal )
+			return
+		}
+		switch ( verb ) {
+			case "open":
+				door.closed = false
+				break
+			case "close":
+				door.closed = true
+				break
+			case "lock":
+				door.locked = true
+				break
+			case "unlock":
+				door.locked = false
+				break
+		}
+		sess.send( "You #verb# #door.name#." )
+		variables.game.tellRoom( room, "#sess.character.name# #verb#s #door.name#.", sess )
+		if ( verb == "open" || verb == "close" ) {
+			variables.game.tellRoom( world.getRoom( room.exits[ way ] ), "#Combat::cap( door.name )# #verb#s." )
+		}
+	}
+
+	function refusalOf( sess, door, verb ) {
+		var door = arguments.door
+		switch ( arguments.verb ) {
+			case "open":
+				if ( !door.closed ) {
+					return "It is already open."
+				}
+				return door.locked ? "#Combat::cap( door.name )# is locked." : ""
+			case "close":
+				return door.closed ? "It is already closed." : ""
+		}
+		if ( !len( door.key ) ) {
+			return "It has no lock."
+		}
+		if ( arguments.verb == "unlock" && !door.locked ) {
+			return "It is not locked."
+		}
+		if ( arguments.verb == "lock" && !door.closed ) {
+			return "Close it first."
+		}
+		if ( arguments.verb == "lock" && door.locked ) {
+			return "It is already locked."
+		}
+		var key = door.key
+		return arguments.sess.character.inventory.some( ( item ) => item.templateId == key ) ? "" : "You don't have the key."
+	}
+
+}

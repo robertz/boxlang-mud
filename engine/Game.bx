@@ -40,6 +40,7 @@ class {
 		variables.skills = new Skills( this, dice )
 		variables.spells = new Spells( this, dice )
 		variables.groups = new Groups( this )
+		variables.doors = new Doors( this )
 		variables.dbInline = arguments.options.dbInline ?: false
 		variables.queue = createObject( "java", "java.util.concurrent.ConcurrentLinkedQueue" ).init()
 		variables.accepting = createObject( "java", "java.util.concurrent.atomic.AtomicBoolean" ).init( true )
@@ -111,6 +112,10 @@ class {
 
 	function getLevels() {
 		return variables.levels
+	}
+
+	function getDoors() {
+		return variables.doors
 	}
 
 	function getShops() {

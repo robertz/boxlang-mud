@@ -52,6 +52,11 @@ class {
 				return game.getItems().wield( sess, arguments.args )
 			case "remove":
 				return game.getItems().remove( sess, arguments.args )
+			case "open":
+			case "close":
+			case "lock":
+			case "unlock":
+				return game.getDoors().work( sess, arguments.verb, arguments.args )
 			case "quaff":
 				return game.getItems().quaff( sess, arguments.args )
 			case "say":
@@ -136,6 +141,10 @@ class {
 			arguments.sess.send( "Alas, you cannot go that way." )
 			return
 		}
+		if ( room.shut( arguments.direction ) ) {
+			arguments.sess.send( "#Combat::cap( room.doors[ arguments.direction ].name )# is closed." )
+			return
+		}
 		var destination = room.exits[ arguments.direction ]
 		arguments.game.moveTo( arguments.sess, destination, arguments.direction )
 		arguments.game.getGroups().bring( arguments.sess, room, arguments.direction, destination )
@@ -144,7 +153,7 @@ class {
 	static function look( game, sess ) {
 		var sess = arguments.sess
 		var room = arguments.game.getWorld().getRoom( sess.character.roomId )
-		var exits = room.exits.keyArray()
+		var exits = room.exits.keyArray().map( ( way ) => room.shut( way ) ? "(#way#)" : way )
 		var lines = [
 			static.ESC & "[1;36m" & room.name & static.ESC & "[0m",
 			room.description,

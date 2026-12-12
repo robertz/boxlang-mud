@@ -14,7 +14,12 @@ class {
 		this.occupants = []
 		this.mobs = []
 		this.items = []
+		this.doors = {}
 		return this
+	}
+
+	function shut( direction ) {
+		return this.doors.keyExists( arguments.direction ) && this.doors[ arguments.direction ].closed
 	}
 
 	function onEnter( sess ) {

@@ -122,6 +122,7 @@ client is usually given a whole network to pick addresses from.
 | `spells`, `affects` | The spells of your class with their level and cost; the spells at work on you. |
 | `backstab <target>`, `circle`, `sneak` | Thief: open a fight with a dagger in the back, stab again mid-fight, or move unseen. |
 | `quaff <potion>` | Drink a potion you carry: red for hit points, blue for mana. Takes as long as a spell. |
+| `open`, `close`, `unlock`, `lock <door>` | Work a door, named by its direction or by what it is. Locked doors need their key. |
 | `rest`, `stand` | Sit down to mend twice as fast, and get up again. |
 | `map` (`m`) | Draw the visited rooms around you, up to three rooms away. |
 | `follow <player>`, `group [player]`, `gtell <text>` (`gt`) | Walk after another player; as leader, take a follower into your group or list it; talk to the group. |

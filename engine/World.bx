@@ -15,6 +15,8 @@ class {
 		variables.itemTemplates = {}
 		variables.resets = []
 		variables.itemResets = []
+		variables.doorPlans = []
+		variables.doors = []
 		variables.reaches = {}
 		return this
 	}
@@ -40,6 +42,7 @@ class {
 				}
 			}
 		}
+		hangDoors()
 		var keepers = {}
 		for ( var reset in variables.resets ) {
 			if ( !variables.mobTemplates.keyExists( reset.mob ) ) {
@@ -129,6 +132,9 @@ class {
 			}
 			if ( named( roomData, "safe" ) && !isType( roomData.safe ?: "", "Boolean" ) ) {
 				bad( "room #roomId# has safe #isSimpleValue( roomData.safe ?: {} ) ? roomData.safe : 'set to something that is not text'#, which is not true or false" )
+			}
+			for ( var direction in ( roomData.doors ?: {} ) ) {
+				variables.doorPlans.append( { roomId: roomId, areaId: area.id, direction: lCase( direction ), data: roomData.doors[ direction ] } )
 			}
 			var data = { id: roomId, name: roomData.name, area: area.name, description: roomData.description, exits: exits, safe: roomData.safe ?: false }
 			var className = roomData.class ?: ""
@@ -230,6 +236,60 @@ class {
 					bad( "item #templateId# has type #itemData.type#, which is not weapon, armour, potion or other" )
 			}
 			variables.itemTemplates[ templateId ] = template
+		}
+	}
+
+	/**
+	 * Gives the two rooms a door joins the same door, so that either
+	 * side opening it opens it for both.
+	 */
+	function hangDoors() {
+		var opposite = { north: "south", south: "north", east: "west", west: "east", up: "down", down: "up" }
+		for ( var plan in variables.doorPlans ) {
+			var what = "#plan.roomId# has a door #plan.direction#"
+			if ( !static.DIRECTIONS.find( plan.direction ) ) {
+				bad( "#plan.roomId# has a door in an unknown direction: #plan.direction#" )
+			}
+			var room = variables.roomsById[ plan.roomId ]
+			if ( !room.exits.keyExists( plan.direction ) ) {
+				bad( "#what#, where there is no exit" )
+			}
+			var far = variables.roomsById[ room.exits[ plan.direction ] ]
+			var back = opposite[ plan.direction ]
+			if ( ( far.exits[ back ] ?: "" ) != room.id ) {
+				bad( "#what#, but #far.id# has no exit straight back" )
+			}
+			if ( room.doors.keyExists( plan.direction ) ) {
+				bad( "the way between #far.id# and #room.id# is given a door from both sides" )
+			}
+			var data = plan.data
+			if ( !isStruct( data ) || !text( data.name ?: "" ) ) {
+				bad( "#what# with no name" )
+			}
+			if ( !isArray( data.keywords ?: "" ) || !data.keywords.len() || data.keywords.some( ( word ) => !text( word ) ) ) {
+				bad( "#what# with no keywords" )
+			}
+			for ( var flag in [ "closed", "locked" ] ) {
+				if ( named( data, flag ) && !isType( data[ flag ] ?: "", "Boolean" ) ) {
+					bad( "#what# whose #flag# is not true or false" )
+				}
+			}
+			var door = { name: data.name, keywords: data.keywords, closed: data.closed ?: false, locked: data.locked ?: false, key: "" }
+			if ( named( data, "key" ) ) {
+				door.key = text( data.key ?: "" ) ? ( data.key.find( ":" ) ? data.key : plan.areaId & ":" & data.key ) : "nothing"
+				if ( !variables.itemTemplates.keyExists( door.key ) ) {
+					bad( "#what# whose key #door.key# does not exist" )
+				}
+			}
+			if ( door.locked && !door.closed ) {
+				bad( "#what# that is locked but not closed" )
+			}
+			if ( door.locked && !len( door.key ) ) {
+				bad( "#what# that is locked but has no key" )
+			}
+			room.doors[ plan.direction ] = door
+			far.doors[ back ] = door
+			variables.doors.append( { door: door, rooms: [ room, far ], closed: door.closed, locked: door.locked } )
 		}
 	}
 
@@ -344,6 +404,12 @@ class {
 				spawned.append( mob )
 			}
 		}
+		for ( var hung in variables.doors ) {
+			if ( !hung.rooms.some( ( room ) => room.occupants.len() > 0 ) ) {
+				hung.door.closed = hung.closed
+				hung.door.locked = hung.locked
+			}
+		}
 		for ( var reset in variables.itemResets ) {
 			var room = variables.roomsById[ reset.room ]
 			var lying = room.items.filter( ( item ) => item.templateId == reset.item ).len()
@@ -398,7 +464,8 @@ class {
 		var exits = variables.roomsById[ mob.roomId ].exits
 		var reach = reachOf( mob.home, mob.wander )
 		var rooms = variables.roomsById
-		return exits.keyArray().filter( ( way ) => reach.keyExists( exits[ way ] ) && !( mob.aggressive && rooms[ exits[ way ] ].safe ) )
+		var here = variables.roomsById[ mob.roomId ]
+		return exits.keyArray().filter( ( way ) => !here.shut( way ) && reach.keyExists( exits[ way ] ) && !( mob.aggressive && rooms[ exits[ way ] ].safe ) )
 	}
 
 	/**

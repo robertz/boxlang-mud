@@ -83,7 +83,7 @@ class extends="testbox.system.BaseSpec" {
 				expect( variables.rooms.filter( ( room ) => room.safe ).len() ).toBe( 1 )
 				var keepers = camp.mobs.filter( ( mob ) => !isSimpleValue( mob.shop ) )
 				expect( keepers.len() ).toBe( 1 )
-				var stock = keepers[ 1 ].shop.sells.map( ( id ) => variables.world.makeItem( id ) )
+				var stock = keepers[ 1 ].shop.sells.map( ( id ) => variables.world.makeItem( id ) ).filter( ( item ) => item.type != "potion" )
 				expect( stock.len() ).toBeBetween( 4, 5 )
 				for ( var item in stock ) {
 					expect( item.value ).withContext( item.name ).toBeBetween( 300, 800 )

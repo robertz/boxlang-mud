@@ -107,11 +107,23 @@
 		{
 			"id": "antechamber",
 			"name": "The Antechamber",
-			"description": "The passage widens into a chamber roofed with a single huge capstone. Spears and shields were stacked here for the dead to use, and the dead have taken them up. A side chamber opens east, the passage runs back south, and a doorway hung with rotted cloth leads west.",
+			"description": "The passage widens into a chamber roofed with a single huge capstone. Spears and shields were stacked here for the dead to use, and the dead have taken them up. A side chamber opens east, the passage runs back south, and to the west stands a door of black oak bound in green bronze, with a keyhole the size of a thumb.",
 			"exits": {
 				"south": "passage",
 				"east": "side",
 				"west": "tomb"
+			},
+			"doors": {
+				"west": {
+					"name": "the oak door",
+					"keywords": [
+						"door",
+						"oak"
+					],
+					"closed": true,
+					"locked": true,
+					"key": "tombkey"
+				}
 			}
 		},
 		{
@@ -125,7 +137,7 @@
 		{
 			"id": "tomb",
 			"name": "The King's Chamber",
-			"description": "A round chamber under a corbelled roof, its floor laid with river stones. A bier of black oak stands in the middle, carved with spirals and worn smooth where something has lain on it for a very long time. The only way out is back east.",
+			"description": "A round chamber under a corbelled roof, its floor laid with river stones. A bier of black oak stands in the middle, carved with spirals and worn smooth where something has lain on it for a very long time. The only way out is the oak door back east.",
 			"exits": {
 				"east": "antechamber"
 			}
@@ -341,6 +353,16 @@
 				"thief"
 			],
 			"value": 150
+		},
+		{
+			"id": "tombkey",
+			"name": "a tomb key",
+			"keywords": [
+				"key",
+				"tomb"
+			],
+			"long": "A long key of green bronze lies here.",
+			"type": "other"
 		}
 	],
 	"mobs": [
@@ -509,6 +531,32 @@
 			"xp": 90
 		},
 		{
+			"id": "keyghoul",
+			"name": "the cairn ghoul",
+			"keywords": [
+				"ghoul",
+				"cairn"
+			],
+			"long": "A ghoul squats in the pit, a long bronze key hung round its neck on a thong.",
+			"level": 7,
+			"hp": 55,
+			"ac": 4,
+			"damage": "2d6",
+			"aggressive": true,
+			"loot": [
+				{
+					"item": "boots",
+					"chance": 30
+				},
+				{
+					"item": "tombkey",
+					"chance": 100
+				}
+			],
+			"gold": "4d10",
+			"xp": 90
+		},
+		{
 			"id": "guard",
 			"name": "a barrow guard",
 			"keywords": [
@@ -593,7 +641,7 @@
 			"max": 1
 		},
 		{
-			"mob": "ghoul",
+			"mob": "keyghoul",
 			"room": "cairn",
 			"max": 1
 		},

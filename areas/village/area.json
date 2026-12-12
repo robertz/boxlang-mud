@@ -186,16 +186,26 @@
 		{
 			"id": "cistern",
 			"name": "The Old Cistern",
-			"description": "The tunnel empties into a round chamber under a brick dome, half full of still water with a ledge running round it. Every sound comes back twice. The culvert leads east, and on the south side a hole has been gnawed through the brickwork, big enough to crawl through.",
+			"description": "The tunnel empties into a round chamber under a brick dome, half full of still water with a ledge running round it. Every sound comes back twice. The culvert leads east, and on the south side a rusted grate hangs across a hole gnawed through the brickwork, big enough to crawl through.",
 			"exits": {
 				"east": "culvert",
 				"south": "nest"
+			},
+			"doors": {
+				"south": {
+					"name": "the rusted grate",
+					"keywords": [
+						"grate",
+						"rusted"
+					],
+					"closed": true
+				}
 			}
 		},
 		{
 			"id": "nest",
 			"name": "The Nest",
-			"description": "A chamber packed with rags, straw, bones and the shredded remains of everything the village ever lost down a drain. The stench is solid. The only way out is the gnawed hole to the north.",
+			"description": "A chamber packed with rags, straw, bones and the shredded remains of everything the village ever lost down a drain. The stench is solid. The only way out is the grate over the gnawed hole to the north.",
 			"exits": {
 				"north": "cistern"
 			}

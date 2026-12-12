@@ -334,7 +334,7 @@ class {
 			return
 		}
 		var room = roomOf( sess )
-		var exits = room.exits.keyArray()
+		var exits = room.exits.keyArray().filter( ( way ) => !room.shut( way ) )
 		if ( !exits.len() || !variables.dice.chance( static.FLEE_PERCENT ) ) {
 			sess.send( "PANIC!  You couldn't escape!" )
 			return

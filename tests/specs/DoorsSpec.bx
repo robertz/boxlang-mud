@@ -1,0 +1,281 @@
+import tests.helpers.TempAreas;
+
+/**
+ * Doors on exits, and the keys that lock them.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function town( change = "" ) {
+		var extra = arguments.change
+		variables.dir = TempAreas::copy()
+		TempAreas::edit( variables.dir, "town", ( area ) => {
+			area.items.append( { id: "hallkey", name: "a hall key", keywords: [ "key", "hall" ], long: "A key lies here.", type: "other" } )
+			var plaza = area.rooms.filter( ( room ) => room.id == "plaza" )[ 1 ]
+			plaza.doors = { north: { name: "the hall door", keywords: [ "door", "hall" ], closed: true, locked: true, key: "hallkey" } }
+			if ( !isSimpleValue( extra ) ) {
+				extra( area )
+			}
+		} )
+		return variables.dir
+	}
+
+	function refusal( change ) {
+		var dir = town( arguments.change )
+		try {
+			TempAreas::load( dir )
+		} catch ( "Mud.BadArea" e ) {
+			return e.message
+		} finally {
+			directoryDelete( dir, true )
+		}
+		return ""
+	}
+
+	function says( line ) {
+		variables.bob.clear()
+		variables.h.type( variables.bob, arguments.line )
+		return variables.bob.texts()
+	}
+
+	function door() {
+		return variables.h.room( "town:plaza" ).doors.north
+	}
+
+	function unbar() {
+		door().locked = false
+		door().closed = false
+	}
+
+	function run() {
+		describe( "doors", function() {
+
+			beforeEach( function() {
+				town()
+				variables.h = new tests.helpers.MudHarness( options = { areasDir: variables.dir } )
+				variables.bob = variables.h.create( "b", "Bob" )
+				variables.ann = variables.h.create( "a", "Ann" )
+				variables.bobSess = variables.h.sess( variables.bob )
+				variables.annSess = variables.h.sess( variables.ann )
+				variables.c = variables.bobSess.character
+				for ( var mob in variables.h.mobsIn( "town:hall" ) ) {
+					mob.aggressive = false
+				}
+			} )
+
+			afterEach( function() {
+				directoryDelete( variables.dir, true )
+			} )
+
+			it( "is one door seen from both rooms", function() {
+				var back = variables.h.room( "town:hall" ).doors.south
+				door().closed = false
+				expect( back.closed ).toBeFalse()
+				expect( back.name ).toBe( "the hall door" )
+			} )
+
+			it( "stops you walking through while it is closed, and look shows the way in brackets", function() {
+				expect( says( "north" ) ).toBe( [ "The hall door is closed." ] )
+				expect( variables.c.roomId ).toBe( "town:plaza" )
+				expect( says( "look" )[ 1 ] ).toInclude( "[Exits: (north) east]" )
+				unbar()
+				expect( says( "look" )[ 1 ] ).toInclude( "[Exits: north east]" )
+				says( "north" )
+				expect( variables.c.roomId ).toBe( "town:hall" )
+			} )
+
+			it( "is unlocked with its key, then opened, and both rooms hear it", function() {
+				variables.h.mud.relocate( variables.annSess, "town:hall" )
+				expect( says( "open door" ) ).toBe( [ "The hall door is locked." ] )
+				expect( says( "unlock door" ) ).toBe( [ "You don't have the key." ] )
+				variables.c.inventory.append( variables.h.mud.getWorld().makeItem( "town:hallkey" ) )
+				variables.ann.clear()
+				expect( says( "unlock door" ) ).toBe( [ "You unlock the hall door." ] )
+				expect( says( "open door" ) ).toBe( [ "You open the hall door." ] )
+				expect( variables.ann.texts() ).toBe( [ "The hall door opens." ] )
+				expect( variables.c.inventory.len() ).withContext( "the key is kept" ).toBe( 1 )
+				expect( [ door().closed, door().locked ] ).toBe( [ false, false ] )
+				variables.ann.clear()
+				expect( says( "close door" ) ).toBe( [ "You close the hall door." ] )
+				expect( says( "lock door" ) ).toBe( [ "You lock the hall door." ] )
+				expect( variables.ann.texts() ).toBe( [ "The hall door closes." ] )
+				expect( [ door().closed, door().locked ] ).toBe( [ true, true ] )
+			} )
+
+			it( "tells the others in the room what you did", function() {
+				variables.c.inventory.append( variables.h.mud.getWorld().makeItem( "town:hallkey" ) )
+				variables.ann.clear()
+				says( "unlock door" )
+				says( "open door" )
+				says( "close door" )
+				says( "lock door" )
+				expect( variables.ann.texts() ).toBe( [ "Bob unlocks the hall door.", "Bob opens the hall door.", "Bob closes the hall door.", "Bob locks the hall door." ] )
+			} )
+
+			it( "says so when there is nothing to do", function() {
+				variables.c.inventory.append( variables.h.mud.getWorld().makeItem( "town:hallkey" ) )
+				expect( says( "close door" ) ).toBe( [ "It is already closed." ] )
+				expect( says( "lock door" ) ).toBe( [ "It is already locked." ] )
+				unbar()
+				expect( says( "open door" ) ).toBe( [ "It is already open." ] )
+				expect( says( "unlock door" ) ).toBe( [ "It is not locked." ] )
+				expect( says( "lock door" ) ).toBe( [ "Close it first." ] )
+				door().closed = true
+				variables.c.inventory = []
+				expect( says( "lock door" ) ).toBe( [ "You don't have the key." ] )
+				door().key = ""
+				expect( says( "lock door" ) ).toBe( [ "It has no lock." ] )
+			} )
+
+			it( "is named by its way or by one of its words", function() {
+				unbar()
+				for ( var typed in [ "close north", "close n", "close door", "close hall", "close DOOR" ] ) {
+					door().closed = false
+					expect( says( typed ) ).withContext( typed ).toBe( [ "You close the hall door." ] )
+				}
+				expect( says( "open" ) ).toBe( [ "Open what?" ] )
+				expect( says( "close" ) ).toBe( [ "Close what?" ] )
+				expect( says( "lock" ) ).toBe( [ "Lock what?" ] )
+				expect( says( "unlock" ) ).toBe( [ "Unlock what?" ] )
+				for ( var typed in [ "open east", "open west", "open rat", "open key" ] ) {
+					expect( says( typed ) ).withContext( typed ).toBe( [ "You see no door there." ] )
+				}
+			} )
+
+			it( "works from the far side too", function() {
+				unbar()
+				says( "north" )
+				expect( says( "close south" ) ).toBe( [ "You close the hall door." ] )
+				expect( says( "south" ) ).toBe( [ "The hall door is closed." ] )
+				expect( says( "look" )[ 1 ] ).toInclude( "(south)" )
+			} )
+
+			it( "cannot be worked in a fight", function() {
+				unbar()
+				says( "north" )
+				variables.h.rolls.push( 2 )
+				says( "kill rat" )
+				variables.bobSess.busyUntil = 0
+				expect( says( "close door" ) ).toBe( [ "No way!  You are fighting for your life!" ] )
+				expect( door().closed ).toBeFalse()
+			} )
+
+			it( "is not a way to flee while it is closed", function() {
+				unbar()
+				says( "north" )
+				says( "close door" )
+				variables.h.rolls.push( 2 )
+				says( "kill rat" )
+				variables.bobSess.busyUntil = 0
+				variables.h.rolls.push( 1, 1 )
+				says( "flee" )
+				expect( variables.c.roomId ).toBe( "town:tower" )
+			} )
+
+			it( "leaves a fleer nowhere to go when every way is shut", function() {
+				unbar()
+				says( "north" )
+				says( "close door" )
+				variables.h.room( "town:hall" ).exits.delete( "up" )
+				variables.h.rolls.push( 2 )
+				says( "kill rat" )
+				variables.bobSess.busyUntil = 0
+				variables.h.rolls.push( 1 )
+				expect( says( "flee" ) ).toInclude( "PANIC!  You couldn't escape!" )
+				expect( variables.c.roomId ).toBe( "town:hall" )
+			} )
+
+			it( "stops a wandering monster", function() {
+				var world = variables.h.mud.getWorld()
+				var rat = variables.h.mobsIn( "town:hall" )[ 1 ]
+				rat.wander = 3
+				unbar()
+				expect( world.wanderWays( rat ) ).toInclude( "south" )
+				door().closed = true
+				expect( world.wanderWays( rat ) ).notToInclude( "south" )
+			} )
+
+			it( "goes back to how it was made when the area resets, unless someone is beside it", function() {
+				var world = variables.h.mud.getWorld()
+				unbar()
+				world.resetAreas()
+				expect( [ door().closed, door().locked ] ).withContext( "Bob is in the plaza" ).toBe( [ false, false ] )
+				variables.h.mud.relocate( variables.bobSess, "town:hall" )
+				variables.h.mud.relocate( variables.annSess, "town:hall" )
+				world.resetAreas()
+				expect( [ door().closed, door().locked ] ).withContext( "both are in the hall" ).toBe( [ false, false ] )
+				variables.h.mud.relocate( variables.bobSess, "town:tower" )
+				variables.h.mud.relocate( variables.annSess, "town:tower" )
+				world.resetAreas()
+				expect( [ door().closed, door().locked ] ).toBe( [ true, true ] )
+			} )
+
+			it( "leaves what the short commands meant alone", function() {
+				var parser = new engine.CommandParser( engine.CommandParser::defaultVerbs() )
+				var meant = {}
+				for ( var typed in [ "o", "c", "cl", "l", "lo", "loc", "u", "un", "unl" ] ) {
+					meant[ typed ] = parser.parse( typed ).verb
+				}
+				expect( meant ).toBe( { o: "open", c: "consider", cl: "close", l: "look", lo: "look", loc: "lock", u: "up", un: "unalias", unl: "unlock" } )
+			} )
+
+		} )
+
+		describe( "a door in an area file", function() {
+
+			it( "must make sense", function() {
+				var plazaOf = ( area ) => area.rooms.filter( ( room ) => room.id == "plaza" )[ 1 ]
+				var hallOf = ( area ) => area.rooms.filter( ( room ) => room.id == "hall" )[ 1 ]
+				expect( refusal( "" ) ).toBe( "" )
+				expect( refusal( ( area ) => { plazaOf( area ).doors.west = { name: "a gate", keywords: [ "gate" ], closed: true } } ) ).toInclude( "town:plaza has a door west, where there is no exit" )
+				expect( refusal( ( area ) => { hallOf( area ).exits.delete( "south" ) } ) ).toInclude( "town:plaza has a door north, but town:hall has no exit straight back" )
+				expect( refusal( ( area ) => { hallOf( area ).doors = { south: { name: "the hall door", keywords: [ "door" ], closed: true } } } ) ).toInclude( "is given a door from both sides" )
+				expect( refusal( ( area ) => { plazaOf( area ).doors.north.closed = false } ) ).toInclude( "town:plaza has a door north that is locked but not closed" )
+				expect( refusal( ( area ) => { plazaOf( area ).doors.north.delete( "key" ) } ) ).toInclude( "town:plaza has a door north that is locked but has no key" )
+				expect( refusal( ( area ) => { plazaOf( area ).doors.north.key = "nokey" } ) ).toInclude( "town:plaza has a door north whose key town:nokey does not exist" )
+				expect( refusal( ( area ) => { plazaOf( area ).doors.north.delete( "name" ) } ) ).toInclude( "town:plaza has a door north with no name" )
+				expect( refusal( ( area ) => { plazaOf( area ).doors.north.keywords = [] } ) ).toInclude( "town:plaza has a door north with no keywords" )
+				expect( refusal( ( area ) => { plazaOf( area ).doors.north.closed = "yes please" } ) ).toInclude( "town:plaza has a door north whose closed is not true or false" )
+				expect( refusal( ( area ) => { plazaOf( area ).doors.sideways = { name: "a gate", keywords: [ "gate" ] } } ) ).toInclude( "town:plaza has a door in an unknown direction: sideways" )
+			} )
+
+		} )
+
+		describe( "doors in the world", function() {
+
+			beforeEach( function() {
+				variables.world = new engine.World().load( expandPath( "/areas" ) )
+			} )
+
+			it( "locks the barrow king's tomb, and gives the key to the ghoul in the cairn", function() {
+				var way = variables.world.getRoom( "barrows:antechamber" ).doors.west
+				expect( [ way.closed, way.locked, way.key ] ).toBe( [ true, true, "barrows:tombkey" ] )
+				var ghoul = variables.world.getRoom( "barrows:cairn" ).mobs[ 1 ]
+				expect( ghoul.loot.filter( ( entry ) => entry.item == "barrows:tombkey" && entry.chance == 100 ).len() ).toBe( 1 )
+				var key = variables.world.makeItem( "barrows:tombkey" )
+				expect( [ key.type, key.value, key.keywords[ 1 ] ] ).toBe( [ "other", 0, "key" ] )
+				expect( variables.world.getRoom( "barrows:antechamber" ).description ).toInclude( "door" )
+				expect( variables.world.getRoom( "barrows:tomb" ).description ).toInclude( "door" )
+				var holders = variables.world.mobs().filter( ( mob ) => mob.loot.some( ( entry ) => entry.item == "barrows:tombkey" ) )
+				expect( holders.len() ).toBe( 1 )
+			} )
+
+			it( "puts a grate, closed but not locked, before the rat king", function() {
+				var way = variables.world.getRoom( "village:cistern" ).doors.south
+				expect( [ way.closed, way.locked, way.key, way.keywords[ 1 ] ] ).toBe( [ true, false, "", "grate" ] )
+				expect( variables.world.getRoom( "village:cistern" ).description ).toInclude( "grate" )
+				expect( variables.world.getRoom( "village:nest" ).description ).toInclude( "grate" )
+			} )
+
+			it( "has help for the four commands", function() {
+				var help = jsonDeserialize( fileRead( expandPath( "/help/help.json" ) ) )
+				var entry = help.filter( ( topic ) => topic.keywords.find( "open" ) )
+				expect( entry.len() ).toBe( 1 )
+				for ( var word in [ "close", "lock", "unlock", "door", "key" ] ) {
+					expect( entry[ 1 ].keywords ).toInclude( word )
+				}
+			} )
+
+		} )
+	}
+
+}

@@ -411,5 +411,18 @@
 			"drink"
 		],
 		"text": "quaff <potion>\n\nDrink a potion you are carrying. A red potion gives back hit points and a blue one mana; the potion is used up. It takes as long as casting a spell, in a fight or out of one. If it would do nothing you are told you have no need of it, and you keep it. The acolyte in the village temple sells potions, and so does the pedlar on the moor."
+	},
+	{
+		"keywords": [
+			"open",
+			"close",
+			"lock",
+			"unlock",
+			"door",
+			"doors",
+			"key",
+			"keys"
+		],
+		"text": "open <door>, close <door>, unlock <door>, lock <door>\n\nSome ways out have a door. Name it by its direction (open north) or by what it is (open door). A closed way shows in brackets in a room's exits, and nothing walks, flees or wanders through it. A locked door needs its key, which you keep; keys are found, usually on something that did not want to give them up. You cannot work a door in a fight. Doors left open close again in time, once nobody is beside them."
 	}
 ]
