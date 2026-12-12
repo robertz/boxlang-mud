@@ -82,6 +82,14 @@ class {
 		}
 		var c = sess.character
 		var mob = sess.fighting
+		if ( mob.down > 0 ) {
+			sess.send( "#Combat::cap( mob.name )# is already down." )
+			return
+		}
+		if ( mob.braced > 0 ) {
+			sess.send( "#Combat::cap( mob.name )# is braced for that." )
+			return
+		}
 		var percent = max( 10, min( 90, 50 + 10 * ( c.level - mob.level ) ) )
 		if ( variables.dice.chance( percent ) ) {
 			mob.down = static.BASH_ROUNDS
@@ -120,6 +128,10 @@ class {
 			sess.send( "You can't sneak up on something in a fight." )
 			return
 		}
+		if ( mob.hp < mob.maxHp ) {
+			sess.send( "#Combat::cap( mob.name )# is hurt and wary. You can't get behind it." )
+			return
+		}
 		var weapon = c.equipment.wield
 		combat.unsneak( sess )
 		combat.engage( sess, mob )
@@ -136,6 +148,10 @@ class {
 	function sneak( sess ) {
 		var sess = arguments.sess
 		if ( !can( sess, "sneak" ) ) {
+			return
+		}
+		if ( variables.game.getCombat().engaged( sess ) ) {
+			sess.send( "Not while you are fighting." )
 			return
 		}
 		sess.sneaking = !sess.sneaking

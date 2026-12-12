@@ -20,7 +20,7 @@ class {
 	}
 
 	static function known( id ) {
-		return isSimpleValue( arguments.id ) && static.ALL.keyExists( arguments.id )
+		return isSimpleValue( arguments.id ) && static.ALL.keyExists( arguments.id ) && compare( arguments.id, lCase( arguments.id ) ) == 0
 	}
 
 	/**

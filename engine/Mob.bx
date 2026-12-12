@@ -26,6 +26,7 @@ class {
 		this.roomId = arguments.roomId
 		this.fighting = ""
 		this.down = 0
+		this.braced = 0
 		return this
 	}
 

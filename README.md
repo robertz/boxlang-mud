@@ -128,8 +128,9 @@ A new character chooses a class, for good. A warrior gains 1d6+6 hit
 points and 1d2 mana a level and may use anything; a thief gains 1d6+3
 and 1d4, and may not use shields or heavy gear. Each skill has a level:
 kick 1 and bash 3 for a warrior, backstab 1 and sneak 2 for a thief.
-After a skill your next command waits a few seconds (four, or six after
-a failed bash), and runs when the wait is over. Characters made before
+After a skill other than sneak your next command waits a few seconds
+(four, or six after a failed bash), and runs when the wait is over; up
+to five commands are kept. Characters made before
 there were classes are warriors.
 
 Out of a fight, hit points and mana come back a tenth at a time every

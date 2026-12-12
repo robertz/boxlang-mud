@@ -215,7 +215,7 @@
 			"delay",
 			"recovering"
 		],
-		"text": "skills\n\nLists the skills of your class and the level each is learned at. Every skill but sneak costs a few seconds in which your next command waits; what you type is not lost, and runs when you have recovered. The fight goes on meanwhile."
+		"text": "skills\n\nLists the skills of your class and the level each is learned at. Every skill but sneak costs a few seconds in which your next command waits; what you type is not lost, and runs when you have recovered, but only five commands are kept and they cannot be taken back. The fight goes on meanwhile."
 	},
 	{
 		"keywords": [
@@ -227,19 +227,19 @@
 		"keywords": [
 			"bash"
 		],
-		"text": "bash\n\nWarrior, level 3. Knock down whatever you are fighting, so that it loses its next two rounds. It works about half the time against a monster of your own level, more often against a weaker one. If it fails you are the one on the ground, and wait six seconds rather than four."
+		"text": "bash\n\nWarrior, level 3. Knock down whatever you are fighting, so that it loses its next two rounds. It works about half the time against a monster of your own level, more often against a weaker one. If it fails you wait six seconds rather than four. A monster that has just got up is braced, and cannot be bashed again for two rounds."
 	},
 	{
 		"keywords": [
 			"backstab"
 		],
-		"text": "backstab <target>\n\nThief, level 1. Start a fight by stabbing a monster in the back. You must be wielding a dagger and the monster must not be fighting. It hits more easily than a plain attack and does double damage, triple from level 5 and four times from level 10. You cannot act again for four seconds."
+		"text": "backstab <target>\n\nThief, level 1. Start a fight by stabbing a monster in the back. You must be wielding a dagger, and the monster must be unhurt and not fighting: a wounded one is wary of you. It hits more easily than a plain attack and does double damage, triple from level 5 and four times from level 10. You cannot act again for four seconds."
 	},
 	{
 		"keywords": [
 			"sneak"
 		],
-		"text": "sneak\n\nThief, level 2. Move silently: other players do not see you come and go, and a monster that would attack on sight will usually fail to notice you. Each round it has one chance in four of seeing you, and then you are sneaking no longer. Attacking anything ends it too. Type sneak again to stop."
+		"text": "sneak\n\nThief, level 2. Move silently: other players do not see you come and go, and a monster that would attack on sight will usually fail to notice you. Each such monster has one chance in four of seeing you every round, and then you are sneaking no longer. Attacking anything ends it too. It cannot be started in a fight. Type sneak again to stop. It costs no delay."
 	},
 	{
 		"keywords": [

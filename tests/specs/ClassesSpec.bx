@@ -80,6 +80,15 @@ class extends="testbox.system.BaseSpec" {
 					expect( variables.h.sess( again ).character.job ).toBe( "warrior" )
 				} )
 
+				it( "is warrior when the saved one is not a class, and is read in any case", function() {
+					variables.h.leave( variables.bob )
+					variables.h.leave( variables.tom )
+					variables.h.store.rows.bob.job = "wizard"
+					variables.h.store.rows.tom.job = "Thief"
+					expect( variables.h.sess( variables.h.login( "b2", "Bob" ) ).character.job ).toBe( "warrior" )
+					expect( compare( variables.h.sess( variables.h.login( "t2", "Tom" ) ).character.job, "thief" ) ).toBe( 0 )
+				} )
+
 				it( "decides what a level brings", function() {
 					variables.h.rolls.push( 3, 1, 3, 2 )
 					variables.bob.clear()
@@ -124,6 +133,7 @@ class extends="testbox.system.BaseSpec" {
 				it( "is checked by the loader, with daggers", function() {
 					var cases = [
 						"wizard": ( area ) => { area.items[ 2 ].classes = [ "wizard" ] },
+						"Warrior": ( area ) => { area.items[ 2 ].classes = [ "Warrior" ] },
 						"classes": ( area ) => { area.items[ 2 ].classes = "warrior" },
 						"classes, none": ( area ) => { area.items[ 2 ].classes = javacast( "null", "" ) },
 						"dagger": ( area ) => { area.items[ 1 ].dagger = "yes" },
@@ -220,6 +230,17 @@ class extends="testbox.system.BaseSpec" {
 					expect( variables.bobSess.busyUntil ).toBeGT( variables.h.mud.ticks() )
 				} )
 
+				it( "is not thrown at something that has gone", function() {
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+					variables.h.mud.getWorld().moveMob( variables.rat, "town:tower" )
+					expect( says( variables.bob, "kick" ) ).toBe( [ "You aren't fighting anyone." ] )
+					expect( says( variables.bob, "bash" ) ).toBe( [ "You don't know how to do that." ] )
+					variables.b.level = 3
+					variables.bobSess.fighting = variables.rat
+					expect( says( variables.bob, "bash" ) ).toBe( [ "You aren't fighting anyone." ] )
+				} )
+
 				it( "can kill", function() {
 					variables.h.rolls.push( 2 )
 					variables.h.type( variables.bob, "kill rat" )
@@ -252,6 +273,65 @@ class extends="testbox.system.BaseSpec" {
 					expect( heard[ 1 ] ).toInclude( "You are Bob" )
 					expect( heard[ 2 ] ).toInclude( "You are carrying" )
 					expect( says( variables.bob, "score" )[ 1 ] ).toInclude( "You are Bob" )
+				} )
+
+				it( "says so once however much is typed ahead, and keeps only five commands", function() {
+					variables.h.type( variables.bob, "n" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kick" )
+					variables.bob.clear()
+					for ( var i = 1; i <= 60; i++ ) {
+						variables.h.mud.enqueue( { type: "input", connectionId: "b", frame: jsonSerialize( [ [ "t": "cmd", "d": "score" ] ] ) } )
+						if ( i % 20 == 0 ) {
+							variables.h.mud.tick()
+						}
+					}
+					variables.h.settle()
+					expect( variables.bobSess.linkDead ).toBeFalse()
+					expect( variables.bobSess.pending.len() ).toBe( 5 )
+					expect( variables.bob.texts().filter( ( text ) => text == "You are still recovering." ).len() ).toBe( 1 )
+					expect( variables.bob.texts() ).toInclude( "You can't think that far ahead." )
+				} )
+
+				it( "is told again for the next delay, not for each command of this one", function() {
+					variables.h.type( variables.bob, "n" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+					variables.rat.hp = 100
+					variables.h.rolls.push( 2, 2 )
+					variables.h.type( variables.bob, "kick" )
+					variables.bob.clear()
+					variables.h.type( variables.bob, "kick" )
+					variables.h.type( variables.bob, "score" )
+					wait( 90 )
+					expect( variables.bob.texts().filter( ( text ) => text == "You are still recovering." ).len() ).toBe( 1 )
+					expect( variables.bob.texts().filter( ( text ) => text.find( "You are Bob" ) > 0 ).len() ).toBe( 1 )
+				} )
+
+				it( "forgets what was typed ahead when the player dies", function() {
+					variables.h.type( variables.bob, "n" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kick" )
+					variables.h.type( variables.bob, "down" )
+					variables.h.type( variables.bob, "say still here" )
+					variables.h.combat.die( variables.bobSess )
+					wait( 50 )
+					expect( variables.b.roomId ).toBe( "town:tower" )
+					expect( variables.bob.texts().filter( ( text ) => text.find( "still here" ) > 0 ) ).toBeEmpty()
+				} )
+
+				it( "follows the character to a second login", function() {
+					variables.h.type( variables.bob, "n" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kick" )
+					var again = variables.h.login( "b2", "Bob" )
+					expect( says( again, "score" ) ).toBe( [ "You are still recovering." ] )
 				} )
 
 				it( "does not stop the fight", function() {
@@ -314,6 +394,23 @@ class extends="testbox.system.BaseSpec" {
 					expect( variables.bobSess.busyUntil - before ).toBeBetween( 60, 63 )
 				} )
 
+				it( "cannot be chained: a monster that has just got up is braced for two rounds", function() {
+					variables.h.rolls.push( 70 )
+					variables.h.type( variables.bob, "bash" )
+					ready( variables.bobSess )
+					expect( says( variables.bob, "bash" ) ).toBe( [ "A large rat is already down." ] )
+					expect( variables.bobSess.busyUntil ).toBe( 0 )
+					variables.h.combat.round()
+					variables.h.combat.round()
+					expect( says( variables.bob, "bash" ).last() ).toBe( "A large rat is braced for that." )
+					variables.h.combat.round()
+					expect( says( variables.bob, "bash" ).last() ).toBe( "A large rat is braced for that." )
+					expect( variables.bobSess.busyUntil ).toBe( 0 )
+					variables.h.combat.round()
+					variables.h.rolls.push( 70 )
+					expect( says( variables.bob, "bash" ).last() ).toBe( "You send a large rat sprawling." )
+				} )
+
 				it( "is never surer than 90 in 100 nor worse than 10", function() {
 					variables.rat.level = 20
 					variables.h.rolls.push( 11 )
@@ -324,6 +421,7 @@ class extends="testbox.system.BaseSpec" {
 					ready( variables.bobSess )
 					variables.b.level = 20
 					variables.rat.level = 1
+					variables.rat.down = 0
 					variables.h.rolls.push( 91 )
 					expect( says( variables.bob, "bash" ) ).toBe( [ "You fall flat on your face." ] )
 				} )
@@ -362,6 +460,23 @@ class extends="testbox.system.BaseSpec" {
 					ready( variables.tomSess )
 					variables.h.rolls.push( 7, 1 )
 					expect( says( variables.tom, "backstab rat" ) ).toBe( [ "You bury a rusty dagger in a large rat's back." ] )
+				} )
+
+				it( "does three times the damage at level 5, and ends sneaking", function() {
+					variables.t.level = 5
+					variables.rat.hp = 100
+					variables.h.type( variables.tom, "sneak" )
+					variables.h.rolls.push( 15, 3 )
+					expect( says( variables.tom, "backstab rat" ) ).toBe( [ "You stop sneaking.", "You bury a rusty dagger in a large rat's back." ] )
+					expect( variables.rat.hp ).toBe( 91 )
+					expect( variables.tomSess.sneaking ).toBeFalse()
+				} )
+
+				it( "works once: a wounded monster is wary", function() {
+					variables.rat.hp = 7
+					expect( says( variables.tom, "backstab rat" ) ).toBe( [ "A large rat is hurt and wary. You can't get behind it." ] )
+					expect( variables.tomSess.busyUntil ).toBe( 0 )
+					expect( isSimpleValue( variables.tomSess.fighting ) ).toBeTrue()
 				} )
 
 				it( "does more as the thief rises", function() {
@@ -448,6 +563,23 @@ class extends="testbox.system.BaseSpec" {
 					expect( variables.tom.texts() ).toBe( [ "A large rat notices you!", "A large rat misses you." ] )
 					expect( variables.tomSess.sneaking ).toBeFalse()
 					expect( Combat::same( variables.tomSess.fighting, variables.rats[ 1 ] ) ).toBeTrue()
+				} )
+
+				it( "cannot be started in a fight, and ends with death", function() {
+					variables.h.type( variables.tom, "n" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.tom, "kill rat" )
+					expect( says( variables.tom, "sneak" ) ).toBe( [ "Not while you are fighting." ] )
+					expect( variables.tomSess.sneaking ).toBeFalse()
+					variables.tomSess.sneaking = true
+					variables.h.combat.die( variables.tomSess )
+					expect( variables.tomSess.sneaking ).toBeFalse()
+				} )
+
+				it( "follows the character to a second login", function() {
+					variables.h.type( variables.tom, "sneak" )
+					var again = variables.h.login( "t2", "Tom" )
+					expect( variables.h.sess( again ).sneaking ).toBeTrue()
 				} )
 
 				it( "ends when the thief attacks", function() {

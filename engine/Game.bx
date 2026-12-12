@@ -8,6 +8,7 @@ class {
 	static {
 		TICK_MS = 100
 		MAX_PENDING = 50
+		MAX_AHEAD = 5
 		MAX_FRAMES_PER_TICK = 50
 		STOP_WAIT_SECONDS = 5
 		AUTOSAVE_TICKS = 3000
@@ -345,6 +346,9 @@ class {
 		for ( var message in Protocol::parse( arguments.frame ) ) {
 			if ( message.t == "hello" ) {
 				arguments.sess.supports = message.d.supports
+			} else if ( arguments.sess.busyUntil > variables.tickCount && arguments.sess.pending.len() >= static.MAX_AHEAD ) {
+				// A held queue must not grow into the flood limit below.
+				arguments.sess.send( "You can't think that far ahead." )
 			} else {
 				arguments.sess.pending.append( message.d )
 			}
@@ -395,7 +399,11 @@ class {
 
 	function runCommands() {
 		for ( var sess in sessions() ) {
-			if ( sess.waiting || !sess.pending.len() ) {
+			if ( sess.waiting ) {
+				continue
+			}
+			if ( !sess.pending.len() ) {
+				sess.toldBusy = false
 				continue
 			}
 			if ( sess.busyUntil > variables.tickCount ) {
@@ -405,7 +413,6 @@ class {
 				}
 				continue
 			}
-			sess.toldBusy = false
 			var line = sess.pending[ 1 ]
 			sess.pending.deleteAt( 1 )
 			sess.needsPrompt = true
@@ -591,7 +598,8 @@ class {
 		Aliases::load( sess.character )
 		sess.character.isAdmin = sess.character.isAdmin ?: false
 		sess.character.gold = javacast( "int", sess.character.gold ?: 0 )
-		if ( !Classes::known( sess.character.job ?: "" ) ) {
+		sess.character.job = lCase( sess.character.job ?: "" )
+		if ( !Classes::known( sess.character.job ) ) {
 			sess.character.job = "warrior"
 		}
 		if ( !variables.world.hasRoom( sess.character.roomId ) ) {

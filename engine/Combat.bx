@@ -8,6 +8,7 @@ class {
 		FLEE_PERCENT = 75
 		WANDER_PERCENT = 25
 		SNEAK_PERCENT = 75
+		BRACED_ROUNDS = 2
 		PEACE = "Not here. This is a place of peace."
 		WORDS = [
 			{ upTo: 0, you: "miss", they: "misses" },
@@ -246,6 +247,8 @@ class {
 		variables.game.getLevels().penalty( sess )
 		variables.game.tellRoom( roomOf( sess ), "#sess.character.name# is dead!  R.I.P.", sess )
 		forget( sess )
+		sess.pending = []
+		sess.sneaking = false
 		sess.character.hp = 1
 		sess.send( "You wake in the temple, weak but alive." )
 		variables.game.relocate( sess, variables.game.getRespawnRoomId() )
@@ -345,9 +348,15 @@ class {
 			if ( mob.down > 0 ) {
 				mob.down--
 				if ( !mob.down ) {
+					mob.braced = static.BRACED_ROUNDS
 					variables.game.tellRoom( roomOf( mob ), "#Combat::cap( mob.name )# scrambles back to its feet." )
 				}
-			} else if ( engaged( mob ) ) {
+				continue
+			}
+			if ( mob.braced > 0 ) {
+				mob.braced--
+			}
+			if ( engaged( mob ) ) {
 				attack( mob, mob.fighting )
 			} else if ( mob.aggressive && !roomOf( mob ).safe ) {
 				var prey = roomOf( mob ).occupants
