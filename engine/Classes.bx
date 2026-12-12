@@ -7,19 +7,19 @@ class {
 		ALL = [
 			"warrior": {
 				name: "warrior", short: "Wa", startHp: 20, startMp: 10, hp: "1d6+6", mp: "1d2",
-				skills: [ { name: "kick", level: 1 }, { name: "bash", level: 3 } ], spells: []
+				skills: [ { name: "kick", level: 1 }, { name: "bash", level: 3 }, { name: "second attack", level: 6 } ], spells: []
 			},
 			"thief": {
 				name: "thief", short: "Th", startHp: 20, startMp: 10, hp: "1d6+4", mp: "1d4",
-				skills: [ { name: "backstab", level: 1 }, { name: "sneak", level: 1 }, { name: "circle", level: 3 } ], spells: []
+				skills: [ { name: "backstab", level: 1 }, { name: "sneak", level: 1 }, { name: "circle", level: 3 }, { name: "dodge", level: 7 } ], spells: []
 			},
 			"mage": {
 				name: "mage", short: "Ma", startHp: 16, startMp: 24, hp: "1d4+2", mp: "1d6+3",
-				skills: [], spells: [ { name: "magic missile", level: 1 }, { name: "armor", level: 2 }, { name: "lightning bolt", level: 5 } ]
+				skills: [], spells: [ { name: "magic missile", level: 1 }, { name: "armor", level: 2 }, { name: "lightning bolt", level: 5 }, { name: "fireball", level: 7 } ]
 			},
 			"cleric": {
 				name: "cleric", short: "Cl", startHp: 18, startMp: 20, hp: "1d6+3", mp: "1d4+3",
-				skills: [], spells: [ { name: "cure light", level: 1 }, { name: "bless", level: 2 }, { name: "word of recall", level: 4 } ]
+				skills: [], spells: [ { name: "cure light", level: 1 }, { name: "bless", level: 2 }, { name: "word of recall", level: 4 }, { name: "cure serious", level: 6 } ]
 			}
 		]
 		QUESTION = "Choose a class: warrior, thief, mage or cleric."

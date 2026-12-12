@@ -209,7 +209,7 @@
 			"mage",
 			"cleric"
 		],
-		"text": "You choose a class when you make a character, and it cannot be changed.\n\nA warrior gains the most hit points, may use any weapon or armour, and learns kick and bash.\n\nA thief gains fewer hit points and may not use shields or heavy gear, but learns backstab, circle and sneak.\n\nA mage is frail and wears no shield or heavy gear, but starts with the most mana and casts magic missile, armor and lightning bolt.\n\nA cleric is sturdier, may bear a shield and heavy armour though not a warrior's weapons, and casts cure light, bless and word of recall.\n\nA pot lid is nobody's idea of a shield, and anyone may hold one.\n\nSee skills and spells for what your class learns and when."
+		"text": "You choose a class when you make a character, and it cannot be changed.\n\nA warrior gains the most hit points, may use any weapon or armour, and learns kick, bash and, later, second attack.\n\nA thief gains fewer hit points and may not use shields or heavy gear, but learns backstab, circle and sneak, and later to dodge.\n\nA mage is frail and wears no shield or heavy gear, but starts with the most mana and casts magic missile, armor, lightning bolt and fireball.\n\nA cleric is sturdier, may bear a shield and heavy armour though not a warrior's weapons, and casts cure light, bless, word of recall and cure serious.\n\nA pot lid is nobody's idea of a shield, and anyone may hold one.\n\nSee skills and spells for what your class learns and when."
 	},
 	{
 		"keywords": [
@@ -351,5 +351,31 @@
 			"sit"
 		],
 		"text": "rest\nstand\n\nSit down and rest, and hit points and mana come back twice as fast: a fifth every half minute, a third in a safe room. You cannot rest in a fight. Walking, attacking, casting, using a skill or fleeing stands you up first; talking and looking do not.\n\nResting is a risk anywhere that is not safe. The first blow from anything that finds you sitting lands without fail, and then you are on your feet and fighting."
+	},
+	{
+		"keywords": [
+			"second",
+			"attack"
+		],
+		"text": "second attack\n\nWarrior, level 6. Nothing to type: each round of a fight you have one chance in five of swinging twice."
+	},
+	{
+		"keywords": [
+			"dodge"
+		],
+		"text": "dodge\n\nThief, level 7. Nothing to type: about one blow in seven that would have landed on you misses instead. You cannot dodge while resting."
+	},
+	{
+		"keywords": [
+			"fireball",
+			"fire"
+		],
+		"text": "cast fireball\n\nMage, level 7, 20 mana. Burns every monster in the room for 2d6 hit points, and one more for every two levels you have. It needs no target and may be cast in the middle of a fight. Everything it burns that was not already fighting turns on you, so count them first."
+	},
+	{
+		"keywords": [
+			"serious"
+		],
+		"text": "cast cure serious\ncast cure serious <player>\n\nCleric, level 6, 16 mana. Heals 2d8 hit points, and one more for every level you have, for you or another player in the room. cast serious is enough; cast cure means cure light."
 	}
 ]

@@ -8,6 +8,8 @@ class {
 		FLEE_PERCENT = 75
 		WANDER_PERCENT = 25
 		SNEAK_PERCENT = 75
+		SECOND_PERCENT = 20
+		DODGE_PERCENT = 15
 		BRACED_ROUNDS = 2
 		PEACE = "Not here. This is a place of peace."
 		WORDS = [
@@ -247,6 +249,11 @@ class {
 		// Someone sitting down cannot get out of the way.
 		var caughtResting = !target.isMob && target.resting
 		if ( caughtResting || Combat::hits( sheet( attacker ).level, targetAc, variables.dice.d( 20 ) ) ) {
+			if ( !caughtResting && !target.isMob && Classes::knows( target.character, "dodge" ) && variables.dice.chance( static.DODGE_PERCENT ) ) {
+				target.send( "You dodge #sheet( attacker ).name#'s attack." )
+				variables.game.tellRoom( roomOf( target ), "#target.character.name# dodges #sheet( attacker ).name#'s attack.", target )
+				return
+			}
 			damage = max( 1, variables.dice.roll( attacker.isMob ? attacker.damage : Items::weaponDice( attacker.character ) ) )
 		}
 		announce( attacker, target, damage )
@@ -401,6 +408,9 @@ class {
 		for ( var sess in variables.game.playing() ) {
 			if ( engaged( sess ) ) {
 				attack( sess, sess.fighting )
+				if ( Classes::knows( sess.character, "second attack" ) && engaged( sess ) && variables.dice.chance( static.SECOND_PERCENT ) ) {
+					attack( sess, sess.fighting )
+				}
 			}
 		}
 		for ( var mob in variables.game.getWorld().mobs() ) {

@@ -18,7 +18,9 @@ class {
 			"armor": { mana: 6, aim: "friend" },
 			"cure light": { mana: 8, aim: "friend" },
 			"bless": { mana: 5, aim: "friend" },
-			"word of recall": { mana: 10, aim: "self" }
+			"word of recall": { mana: 10, aim: "self" },
+			"fireball": { mana: 20, aim: "room" },
+			"cure serious": { mana: 16, aim: "friend" }
 		}
 	}
 
@@ -154,6 +156,15 @@ class {
 			target = foe( sess, asked.rest )
 		} else if ( aim == "friend" && len( asked.rest ) ) {
 			target = friend( sess, asked.rest )
+		} else if ( aim == "room" ) {
+			if ( combat.roomOf( sess ).safe ) {
+				sess.send( Combat::peaceful() )
+				return
+			}
+			if ( !burnable( sess ).len() ) {
+				sess.send( "There is nothing here to burn." )
+				return
+			}
 		} else if ( aim == "self" && combat.engaged( sess ) ) {
 			sess.send( "You can't concentrate enough." )
 			return
@@ -164,7 +175,7 @@ class {
 		if ( isNull( target ) ) {
 			return
 		}
-		if ( spell == "cure light" && target.character.hp >= target.character.maxHp ) {
+		if ( aim == "friend" && spell.left( 4 ) == "cure" && target.character.hp >= target.character.maxHp ) {
 			sess.send( target.id == sess.id ? "You are already in perfect health." : "#target.character.name# is already in perfect health." )
 			return
 		}
@@ -182,7 +193,11 @@ class {
 			case "lightning bolt":
 				return strike( sess, target, spell, variables.dice.roll( "2d6" ) + c.level )
 			case "cure light":
-				return cure( sess, target )
+				return cure( sess, target, variables.dice.roll( "1d8" ) + int( c.level / 2 ), "You feel better." )
+			case "cure serious":
+				return cure( sess, target, variables.dice.roll( "2d8" ) + c.level, "You feel much better." )
+			case "fireball":
+				return burn( sess )
 			case "armor":
 				return bestow( sess, target, "armor", "You feel protected.", "You shield #target.character.name#." )
 			case "bless":
@@ -247,10 +262,30 @@ class {
 		combat.hurt( arguments.mob, arguments.damage )
 	}
 
-	function cure( sess, target ) {
+	/**
+	 * What a fireball reaches: every monster here that may be fought.
+	 */
+	function burnable( sess ) {
+		return variables.game.getCombat().roomOf( arguments.sess ).mobs.filter( ( mob ) => isSimpleValue( mob.shop ) )
+	}
+
+	function burn( sess ) {
+		var sess = arguments.sess
+		var combat = variables.game.getCombat()
+		var room = combat.roomOf( sess )
+		combat.unsneak( sess )
+		for ( var mob in burnable( sess ) ) {
+			combat.engage( sess, mob )
+			sess.send( "Your fireball engulfs #mob.name#." )
+			variables.game.tellRoom( room, "#sess.character.name#'s fireball engulfs #mob.name#.", sess )
+			combat.hurt( mob, variables.dice.roll( "2d6" ) + int( sess.character.level / 2 ) )
+		}
+	}
+
+	function cure( sess, target, amount, toTarget ) {
 		var healed = arguments.target.character
-		healed.hp = javacast( "int", min( healed.maxHp, healed.hp + variables.dice.roll( "1d8" ) + int( arguments.sess.character.level / 2 ) ) )
-		told( arguments.sess, arguments.target, "You feel better.", "You heal #healed.name#." )
+		healed.hp = javacast( "int", min( healed.maxHp, healed.hp + arguments.amount ) )
+		told( arguments.sess, arguments.target, arguments.toTarget, "You heal #healed.name#." )
 		arguments.target.sendData( "Char.Vitals", variables.game.vitals( arguments.target ) )
 	}
 

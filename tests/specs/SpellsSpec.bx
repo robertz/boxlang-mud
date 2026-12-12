@@ -95,14 +95,16 @@ class extends="testbox.system.BaseSpec" {
 						"Mage spells:",
 						"  magic missile   level 1   5 mana",
 						"  armor           level 2   6 mana  (not yet)",
-						"  lightning bolt  level 5  15 mana  (not yet)"
+						"  lightning bolt  level 5  15 mana  (not yet)",
+						"  fireball        level 7  20 mana  (not yet)"
 					].toList( char( 10 ) ) ] )
 					variables.c.level = 4
 					expect( says( variables.cal, "spells" ) ).toBe( [ [
 						"Cleric spells:",
 						"  cure light      level 1   8 mana",
 						"  bless           level 2   5 mana",
-						"  word of recall  level 4  10 mana"
+						"  word of recall  level 4  10 mana",
+						"  cure serious    level 6  16 mana  (not yet)"
 					].toList( char( 10 ) ) ] )
 				} )
 

@@ -59,7 +59,7 @@ class {
 		}
 		var lines = [ "#Combat::cap( job.name )# skills:" ]
 		for ( var entry in job.skills ) {
-			lines.append( "  " & entry.name & repeatString( " ", 10 - len( entry.name ) ) & " level " & entry.level & ( c.level >= entry.level ? "" : "  (not yet)" ) )
+			lines.append( "  " & entry.name & repeatString( " ", 15 - len( entry.name ) ) & " level " & entry.level & ( c.level >= entry.level ? "" : "  (not yet)" ) )
 		}
 		arguments.sess.send( lines.toList( static.NL ) )
 	}

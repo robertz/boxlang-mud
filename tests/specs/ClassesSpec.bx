@@ -163,14 +163,16 @@ class extends="testbox.system.BaseSpec" {
 				it( "are listed for your class, marking what you have yet to learn", function() {
 					expect( says( variables.bob, "skills" ) ).toBe( [ [
 						"Warrior skills:",
-						"  kick      " & " level 1",
-						"  bash      " & " level 3  (not yet)"
+						"  kick            level 1",
+						"  bash            level 3  (not yet)",
+						"  second attack   level 6  (not yet)"
 					].toList( char( 10 ) ) ] )
 					expect( says( variables.tom, "skills" ) ).toBe( [ [
 						"Thief skills:",
-						"  backstab  " & " level 1",
-						"  sneak     " & " level 1",
-						"  circle    " & " level 3  (not yet)"
+						"  backstab        level 1",
+						"  sneak           level 1",
+						"  circle          level 3  (not yet)",
+						"  dodge           level 7  (not yet)"
 					].toList( char( 10 ) ) ] )
 				} )
 

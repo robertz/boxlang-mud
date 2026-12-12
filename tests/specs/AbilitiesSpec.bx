@@ -1,0 +1,257 @@
+import engine.Combat;
+
+/**
+ * What each class learns at levels 6 and 7.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function says( conn, line ) {
+		arguments.conn.clear()
+		variables.h.type( arguments.conn, arguments.line )
+		return arguments.conn.texts()
+	}
+
+	function fightRound( conn ) {
+		arguments.conn.clear()
+		variables.h.combat.round()
+		variables.h.settle()
+		return arguments.conn.texts()
+	}
+
+	function run() {
+		describe( "abilities", function() {
+
+			beforeEach( function() {
+				variables.h = new tests.helpers.MudHarness()
+				variables.bob = variables.h.create( "b", "Bob" )
+				variables.tia = variables.h.create( "t", "Tia", "secret1", "thief" )
+				variables.mia = variables.h.create( "m", "Mia", "secret1", "mage" )
+				variables.cal = variables.h.create( "c", "Cal", "secret1", "cleric" )
+				variables.rats = variables.h.mobsIn( "town:hall" )
+				for ( var rat in variables.rats ) {
+					rat.hp = 100
+					rat.maxHp = 100
+					rat.aggressive = false
+				}
+				variables.rat = variables.rats[ 1 ]
+			} )
+
+			describe( "second attack", function() {
+
+				beforeEach( function() {
+					variables.sess = variables.h.sess( variables.bob )
+					variables.sess.character.level = 6
+					variables.h.type( variables.bob, "n" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+				} )
+
+				it( "gives a warrior of level 6 a second swing one round in five", function() {
+					variables.h.rolls.push( 15, 3, 20, 15, 4 )
+					var heard = fightRound( variables.bob )
+					expect( heard.filter( ( line ) => line.left( 4 ) == "You " ).len() ).toBe( 2 )
+					expect( variables.rat.hp ).toBe( 93 )
+					var asked = variables.h.rolls.asked.len()
+					variables.h.rolls.push( 15, 3, 21 )
+					heard = fightRound( variables.bob )
+					expect( heard.filter( ( line ) => line.left( 4 ) == "You " ).len() ).toBe( 1 )
+					expect( variables.rat.hp ).toBe( 90 )
+					expect( variables.h.rolls.asked[ asked + 3 ] ).toBe( 100 )
+				} )
+
+				it( "is not rolled for below level 6, or by another class", function() {
+					variables.sess.character.level = 5
+					var asked = variables.h.rolls.asked.len()
+					fightRound( variables.bob )
+					expect( variables.h.rolls.asked.slice( asked + 1 ).find( 100 ) ).toBe( 0 )
+				} )
+
+				it( "is not swung at something the first blow killed", function() {
+					variables.rat.hp = 1
+					variables.h.rolls.push( 15, 3 )
+					var heard = fightRound( variables.bob )
+					expect( heard.filter( ( line ) => line.left( 4 ) == "You " && line.find( "rat" ) ).len() ).toBe( 1 )
+					expect( isSimpleValue( variables.sess.fighting ) ).toBeTrue()
+				} )
+
+				it( "is listed among a warrior's skills", function() {
+					expect( says( variables.bob, "skills" )[ 1 ] ).toInclude( "second attack   level 6" )
+				} )
+
+			} )
+
+			describe( "dodge", function() {
+
+				beforeEach( function() {
+					variables.sess = variables.h.sess( variables.tia )
+					variables.c = variables.sess.character
+					variables.c.level = 7
+					variables.h.type( variables.tia, "n" )
+					variables.h.type( variables.bob, "n" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.tia, "kill rat" )
+				} )
+
+				it( "lets a thief of level 7 avoid fifteen landing blows in a hundred, and the room sees it", function() {
+					variables.bob.clear()
+					variables.h.rolls.push( 2, 15, 15 )
+					var heard = fightRound( variables.tia )
+					expect( heard ).toBe( [ "You miss a large rat.", "You dodge a large rat's attack." ] )
+					expect( variables.bob.texts() ).toInclude( "Tia dodges a large rat's attack." )
+					expect( variables.c.hp ).toBe( variables.c.maxHp )
+					variables.h.rolls.push( 2, 15, 16, 3 )
+					heard = fightRound( variables.tia )
+					expect( heard ).toBe( [ "You miss a large rat.", "A large rat grazes you." ] )
+					expect( variables.c.hp ).toBe( variables.c.maxHp - 3 )
+				} )
+
+				it( "is not rolled for a blow that misses, below level 7, or while resting", function() {
+					var asked = variables.h.rolls.asked.len()
+					variables.h.rolls.push( 2, 2 )
+					fightRound( variables.tia )
+					expect( variables.h.rolls.asked.slice( asked + 1 ).find( 100 ) ).toBe( 0 )
+					variables.c.level = 6
+					asked = variables.h.rolls.asked.len()
+					variables.h.rolls.push( 2, 15, 3 )
+					fightRound( variables.tia )
+					expect( variables.h.rolls.asked.slice( asked + 1 ).find( 100 ) ).toBe( 0 )
+				} )
+
+				it( "is listed among a thief's skills", function() {
+					expect( says( variables.tia, "skills" )[ 1 ] ).toInclude( "dodge           level 7" )
+				} )
+
+			} )
+
+			describe( "fireball", function() {
+
+				beforeEach( function() {
+					variables.sess = variables.h.sess( variables.mia )
+					variables.m = variables.sess.character
+					variables.m.level = 7
+					variables.m.mp = 30
+					variables.h.type( variables.mia, "n" )
+					variables.h.type( variables.bob, "n" )
+				} )
+
+				it( "burns every monster in the room for 2d6 and half the caster's level, and all of them turn on the caster", function() {
+					variables.bob.clear()
+					var asked = variables.h.rolls.asked.len()
+					for ( var rat in variables.rats ) {
+						variables.h.rolls.push( 1, 2 )
+					}
+					var heard = says( variables.mia, "cast fireball" )
+					expect( heard ).toBe( variables.rats.map( ( rat ) => "Your fireball engulfs a large rat." ) )
+					expect( variables.bob.texts() ).toBe( [ "Mia utters the words, 'fireball'." ].append( variables.rats.map( ( rat ) => "Mia's fireball engulfs a large rat." ), true ) )
+					expect( variables.h.rolls.asked.slice( asked + 1 ) ).toBe( variables.rats.reduce( ( all, rat ) => all.append( [ 6, 6 ], true ), [] ) )
+					expect( variables.rats.len() ).toBeGTE( 2 )
+					for ( var rat in variables.rats ) {
+						expect( rat.hp ).toBe( 94 )
+						expect( Combat::same( rat.fighting, variables.sess ) ).toBeTrue()
+					}
+					expect( Combat::same( variables.sess.fighting, variables.rats[ 1 ] ) ).toBeTrue()
+					expect( variables.m.mp ).toBe( 10 )
+					expect( variables.sess.busyUntil ).toBeGT( variables.h.mud.ticks() )
+				} )
+
+				it( "may be thrown in the middle of a fight, and kills", function() {
+					variables.h.rolls.push( 1 )
+					variables.h.type( variables.mia, "cast magic rat" )
+					variables.sess.busyUntil = 0
+					variables.rats[ 2 ].hp = 1
+					var total = variables.rats.len()
+					var heard = says( variables.mia, "cast fire" )
+					expect( heard ).toInclude( "A large rat is dead!  R.I.P." )
+					expect( variables.h.mobsIn( "town:hall" ).len() ).toBe( total - 1 )
+				} )
+
+				it( "spares shopkeepers, and leaves another player's monster fighting that player", function() {
+					variables.rats[ 1 ].shop = { sells: [] }
+					variables.rats[ 2 ].keywords = [ "vole" ]
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill vole" )
+					var bobs = variables.h.sess( variables.bob ).fighting
+					says( variables.mia, "cast fireball" )
+					expect( variables.rats[ 1 ].hp ).toBe( 100 )
+					expect( isSimpleValue( variables.rats[ 1 ].fighting ) ).toBeTrue()
+					if ( !isSimpleValue( bobs ) ) {
+						expect( Combat::same( bobs.fighting, variables.h.sess( variables.bob ) ) ).toBeTrue()
+						expect( bobs.hp ).toBeLT( 100 )
+					}
+				} )
+
+				it( "is refused, at no cost, where it is safe, where there is nothing to burn, without the mana, or below level 7", function() {
+					variables.h.room( "town:hall" ).safe = true
+					expect( says( variables.mia, "cast fireball" ) ).toBe( [ "Not here. This is a place of peace." ] )
+					variables.h.room( "town:hall" ).safe = false
+					variables.m.mp = 19
+					expect( says( variables.mia, "cast fireball" ) ).toBe( [ "You don't have enough mana." ] )
+					variables.m.mp = 30
+					variables.m.level = 6
+					expect( says( variables.mia, "cast fireball" ) ).toBe( [ "You don't know that spell." ] )
+					variables.m.level = 7
+					variables.h.type( variables.mia, "s" )
+					expect( says( variables.mia, "cast fireball" ) ).toBe( [ "There is nothing here to burn." ] )
+					expect( variables.m.mp ).toBe( 30 )
+					expect( variables.sess.busyUntil ).toBe( 0 )
+				} )
+
+			} )
+
+			describe( "cure serious", function() {
+
+				beforeEach( function() {
+					variables.sess = variables.h.sess( variables.cal )
+					variables.c = variables.sess.character
+					variables.c.level = 6
+					variables.c.maxHp = 60
+					variables.c.hp = 5
+				} )
+
+				it( "heals 2d8 and the caster's level for 16 mana", function() {
+					var asked = variables.h.rolls.asked.len()
+					variables.h.rolls.push( 3, 4 )
+					expect( says( variables.cal, "cast serious" ) ).toBe( [ "You feel much better." ] )
+					expect( variables.h.rolls.asked.slice( asked + 1 ) ).toBe( [ 8, 8 ] )
+					expect( variables.c.hp ).toBe( 18 )
+					expect( variables.c.mp ).toBe( 4 )
+				} )
+
+				it( "heals another, by its full name, and leaves cure meaning cure light", function() {
+					var b = variables.h.sess( variables.bob ).character
+					b.hp = 1
+					variables.h.rolls.push( 3, 4 )
+					expect( says( variables.cal, "cast cure serious bob" ) ).toBe( [ "You heal Bob." ] )
+					expect( b.hp ).toBe( 14 )
+					variables.sess.busyUntil = 0
+					variables.c.mp = 20
+					variables.h.rolls.push( 1 )
+					says( variables.cal, "cast cure" )
+					expect( variables.c.mp ).toBe( 12 )
+				} )
+
+				it( "is refused on the healthy and below level 6", function() {
+					variables.c.hp = 60
+					expect( says( variables.cal, "cast serious" ) ).toBe( [ "You are already in perfect health." ] )
+					variables.c.hp = 5
+					variables.c.level = 5
+					expect( says( variables.cal, "cast serious" ) ).toBe( [ "You don't know that spell." ] )
+					expect( variables.c.mp ).toBe( 20 )
+				} )
+
+			} )
+
+			it( "has a help entry for each, and the classes entry names them", function() {
+				for ( var word in [ "second", "dodge", "fireball", "serious" ] ) {
+					expect( says( variables.bob, "help #word#" )[ 1 ] ).withContext( word ).notToBe( "No help on that word." )
+				}
+				var classes = says( variables.bob, "help classes" )[ 1 ]
+				for ( var word in [ "second attack", "dodge", "fireball", "cure serious" ] ) {
+					expect( classes ).toInclude( word )
+				}
+			} )
+
+		} )
+	}
+
+}

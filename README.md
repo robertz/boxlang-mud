@@ -131,8 +131,10 @@ A new character chooses a class, for good. A warrior gains 1d6+6 hit
 points and 1d2 mana a level and may use anything; a thief gains 1d6+4
 and 1d4, and may not use shields or heavy gear (a pot lid is nobody's
 idea of a shield, and anyone may hold one). Each skill has a level:
-kick 1 and bash 3 for a warrior; backstab 1, sneak 1 and circle 3 for a
-thief. After a skill other than sneak your next command waits (eight
+kick 1, bash 3 and second attack 6 for a warrior; backstab 1, sneak 1,
+circle 3 and dodge 7 for a thief. Second attack and dodge need no
+typing: one round in five a warrior swings twice, and a thief avoids
+fifteen blows in a hundred that would have landed. After a skill other than sneak your next command waits (eight
 seconds for circle, six for kick or a failed bash, four for backstab,
 two for a bash that works), and runs when the wait is over; up to five commands
 are kept. An aggressive monster attacks whoever walks into its room at
@@ -144,8 +146,9 @@ A mage starts with 16 hit points and 24 mana and gains 1d4+2 and 1d6+3
 a level; a cleric starts with 18 and 20 and gains 1d6+3 and 1d4+3
 (warriors and thieves start with 20 and 10). A mage wears no shield or
 heavy gear; a cleric may, but not a warrior's weapons. Spells: magic
-missile 1, armor 2 and lightning bolt 5 for a mage; cure light 1, bless
-2 and word of recall 4 for a cleric. A spell always works, costs mana,
+missile 1, armor 2, lightning bolt 5 and fireball 7 (every monster in
+the room) for a mage; cure light 1, bless 2, word of recall 4 and cure
+serious 6 for a cleric. A spell always works, costs mana,
 and costs four seconds like a skill. Armor and bless last five minutes,
 run down only while the character is in the game, and are saved with it.
 
