@@ -106,15 +106,32 @@ function act( line ) {
 	}
 }
 
-function hint( node, text ) {
-	node.addEventListener( "mouseenter", () => { el( "map-tip" ).textContent = text; } );
-	node.addEventListener( "mouseleave", () => { el( "map-tip" ).textContent = ""; } );
+// The label sits just above what it names, kept inside the card.
+function showTip( node, text ) {
+	const tip = el( "map-tip" );
+	const card = tip.parentElement.getBoundingClientRect();
+	const at = node.getBoundingClientRect();
+	tip.textContent = text;
+	tip.hidden = false;
+	const left = at.left + at.width / 2 - card.left - tip.offsetWidth / 2;
+	tip.style.left = Math.max( 6, Math.min( card.width - tip.offsetWidth - 6, left ) ) + "px";
+	tip.style.top = Math.max( 6, at.top - card.top - tip.offsetHeight - 6 ) + "px";
+}
+
+function hideTip() {
+	el( "map-tip" ).hidden = true;
+}
+
+function hint( node, text, onClick ) {
+	node.addEventListener( "mouseenter", () => showTip( node, text ) );
+	node.addEventListener( "mouseleave", hideTip );
+	node.addEventListener( "click", () => showTip( node, onClick || text ) );
 }
 
 function drawMap( map ) {
 	const svg = el( "map" );
 	svg.replaceChildren();
-	el( "map-tip" ).textContent = "";
+	hideTip();
 	const rooms = ( map && map.rooms ) || [];
 	if ( !rooms.length ) {
 		svg.removeAttribute( "viewBox" );
@@ -151,7 +168,7 @@ function drawMap( map ) {
 				class: "door" + ( closed ? "" : " open" ) + ( beside ? " near" : "" ),
 				x1: x - ( across ? 9 : 0 ), y1: y - ( across ? 0 : 9 ), x2: x + ( across ? 9 : 0 ), y2: y + ( across ? 0 : 9 )
 			} );
-			hint( bar, "A door, " + link.door + ( beside ? ": click to " + ( closed ? "open" : "close" ) + " it" : "" ) );
+			hint( bar, "A door, " + link.door + ( beside ? ": click to " + ( closed ? "open" : "close" ) + " it" : "" ), beside ? "" : "A door, " + link.door + ". You have to be beside it." );
 			if ( beside ) {
 				const way = fromHere ? link.way : BACK[ link.way ];
 				bar.addEventListener( "click", () => act( ( closed ? "open " : "close " ) + way ) );
@@ -172,7 +189,8 @@ function drawMap( map ) {
 			class: "room" + ( room.seen ? "" : " fog" ) + ( room.here ? " here" : "" ) + ( way ? " near" : "" ),
 			x: room.x * CELL - BOX / 2, y: room.y * CELL - BOX / 2, width: BOX, height: BOX, rx: 4
 		} );
-		hint( box, ( room.seen ? room.name : "Somewhere you have not been" ) + ( way ? ": click to walk " + way : "" ) );
+		const title = room.seen ? room.name : "Somewhere you have not been";
+		hint( box, title + ( way ? ": click to walk " + way : "" ), room.here ? title + ". You are here." : way ? "" : title + ". Not next to you: walk there a room at a time." );
 		if ( way ) { box.addEventListener( "click", () => act( way ) ); }
 		svg.append( box );
 		const mark = room.up && room.down ? "↕" : room.up ? "↑" : room.down ? "↓" : "";

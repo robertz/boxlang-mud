@@ -146,7 +146,21 @@ button:focus-visible, #input:focus-visible { outline: 2px solid var(--accent); o
 .map .door.open { stroke: #5a5231; }
 .map .door.near { cursor: pointer; }
 .map .away { fill: var(--dim); font: 10px var(--sans); }
-.map .tip { min-height: 1.5em; margin: 8px 0 0; font: 13px/1.5 var(--sans); }
+.map { position: relative; }
+.map .tip {
+	position: absolute;
+	z-index: 1;
+	max-width: calc( 100% - 12px );
+	margin: 0;
+	padding: 4px 8px;
+	background: #0b0e10;
+	border: 1px solid #4d6a5d;
+	border-radius: 6px;
+	color: #fff;
+	font: 13px/1.4 var(--sans);
+	pointer-events: none;
+}
+.map .tip[hidden] { display: none; }
 
 .entry {
 	display: flex;
