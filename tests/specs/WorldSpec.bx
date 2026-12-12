@@ -333,7 +333,7 @@ class extends="testbox.system.BaseSpec" {
 
 			it( "gives nothing better than 2d4+1 or 2 armour a piece, this side of the Barrows", function() {
 				var things = []
-				for ( var room in variables.world.rooms().filter( ( room ) => room.id.left( 8 ) != "barrows:" ) ) {
+				for ( var room in variables.world.rooms().filter( ( room ) => [ "village", "greywood" ].find( listFirst( room.id, ":" ) ) > 0 ) ) {
 					things.append( room.items, true )
 					for ( var mob in room.mobs ) {
 						things.append( mob.loot.map( ( entry ) => variables.world.makeItem( entry.item ) ), true )

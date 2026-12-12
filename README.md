@@ -7,8 +7,9 @@ browser: a terminal-style page talks to the server over a websocket.
 You can create a character, learn the ropes in a village with streets,
 two shops and an undertown down its well (levels 1 to 3), talk to
 other players, fight, loot, level up, and then try your luck in the
-Greywood beyond the gate, and in the Barrows beyond that (levels 5 to
-8). Quit, and you come back where you left off.
+Greywood beyond the gate, in the Barrows beyond that (levels 5 to
+8), and in the Drowned Fen south of the Barrows' black tarn (levels 9
+to 12, with a locked crypt at the end of it). Quit, and you come back where you left off.
 
 ## Requirements
 
@@ -161,7 +162,8 @@ run down only while the character is in the game, and are saved with it.
 
 Out of a fight, hit points and mana come back a tenth at a time every
 half minute. In a safe room (the village inn and temple, the
-woodcutter's hut in the Greywood, and the pedlar's camp in the Barrows)
+woodcutter's hut in the Greywood, the pedlar's camp in the Barrows, and
+the fowler's hut in the Drowned Fen)
 they come back twice as fast, nothing can be attacked, and aggressive
 monsters neither attack nor wander in.
 Some monsters roam a few rooms from where they live. `rest` speeds it
