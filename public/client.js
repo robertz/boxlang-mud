@@ -1,6 +1,7 @@
 "use strict";
 
 const HISTORY_MAX = 50;
+const SCROLLBACK_MAX = 2000;
 
 function escapeHtml( text ) {
 	return text.replace( /&/g, "&amp;" ).replace( /</g, "&lt;" ).replace( />/g, "&gt;" ).replace( /"/g, "&quot;" );
@@ -40,7 +41,12 @@ let socket = null;
 
 function append( html ) {
 	const pinned = output.scrollHeight - output.scrollTop - output.clientHeight < 40;
-	output.insertAdjacentHTML( "beforeend", html + "\n" );
+	const line = document.createElement( "div" );
+	line.innerHTML = html;
+	output.appendChild( line );
+	while ( output.childElementCount > SCROLLBACK_MAX ) {
+		output.firstElementChild.remove();
+	}
 	if ( pinned ) {
 		output.scrollTop = output.scrollHeight;
 	}
@@ -69,16 +75,37 @@ const handlers = {
 	"Room.Info": ( d ) => {
 		el( "room-name" ).textContent = d.name;
 		el( "room-area" ).textContent = d.area;
-		el( "room-exits" ).textContent = "Exits: " + ( Object.keys( d.exits || {} ).join( " " ) || "none" );
+		for ( const button of el( "compass" ).querySelectorAll( "button" ) ) {
+			button.disabled = !( d.exits && button.dataset.dir in d.exits );
+		}
 	}
 };
 
+function setStatus( state, text ) {
+	el( "status" ).dataset.state = state;
+	el( "status" ).textContent = text;
+	el( "banner" ).hidden = state !== "disconnected";
+}
+
+function submit( line ) {
+	if ( !socket || socket.readyState !== WebSocket.OPEN ) { return; }
+	if ( !masked ) {
+		append( '<span class="echo">' + escapeHtml( el( "prompt" ).textContent + line ) + "</span>" );
+		if ( line.trim() && history[ history.length - 1 ] !== line ) {
+			history.push( line );
+			if ( history.length > HISTORY_MAX ) { history.shift(); }
+		}
+	}
+	historyAt = history.length;
+	output.scrollTop = output.scrollHeight;
+	socket.send( JSON.stringify( [ { t: "cmd", d: line } ] ) );
+}
+
 function connect() {
-	el( "reconnect" ).hidden = true;
-	el( "status" ).textContent = "Connecting…";
+	setStatus( "connecting", "Connecting…" );
 	socket = new WebSocket( ( location.protocol === "https:" ? "wss://" : "ws://" ) + location.host + "/ws" );
 	socket.onopen = () => {
-		el( "status" ).textContent = "Connected";
+		setStatus( "connected", "Connected" );
 		socket.send( JSON.stringify( [ { t: "hello", d: { client: "web", version: "1", supports: [ "Char.Vitals", "Room.Info", "Char.Status" ] } } ] ) );
 		input.focus();
 	};
@@ -95,8 +122,8 @@ function connect() {
 		input.value = "";
 		setMask( false );
 		el( "prompt" ).textContent = "";
-		el( "status" ).textContent = "Disconnected";
-		el( "reconnect" ).hidden = false;
+		setStatus( "disconnected", "Disconnected" );
+		for ( const button of el( "compass" ).querySelectorAll( "button" ) ) { button.disabled = true; }
 		append( '<span class="system">*** Disconnected ***</span>' );
 	};
 }
@@ -105,17 +132,7 @@ input.addEventListener( "keydown", ( event ) => {
 	if ( event.key === "Enter" ) {
 		const line = input.value;
 		input.value = "";
-		if ( !socket || socket.readyState !== WebSocket.OPEN ) { return; }
-		if ( !masked ) {
-			append( '<span class="echo">' + escapeHtml( el( "prompt" ).textContent + line ) + "</span>" );
-			if ( line.trim() && history[ history.length - 1 ] !== line ) {
-				history.push( line );
-				if ( history.length > HISTORY_MAX ) { history.shift(); }
-			}
-		}
-		historyAt = history.length;
-		output.scrollTop = output.scrollHeight;
-		socket.send( JSON.stringify( [ { t: "cmd", d: line } ] ) );
+		submit( line );
 	} else if ( event.key === "ArrowUp" && !masked ) {
 		event.preventDefault();
 		if ( historyAt > 0 ) { input.value = history[ --historyAt ]; }
@@ -127,6 +144,13 @@ input.addEventListener( "keydown", ( event ) => {
 } );
 
 el( "reconnect" ).addEventListener( "click", connect );
+el( "compass" ).addEventListener( "click", ( event ) => {
+	const direction = event.target.dataset && event.target.dataset.dir;
+	if ( direction && !event.target.disabled && !masked ) {
+		submit( direction );
+		input.focus();
+	}
+} );
 document.addEventListener( "click", ( event ) => {
 	if ( !window.getSelection().toString() && event.target.tagName !== "BUTTON" ) { input.focus(); }
 } );
