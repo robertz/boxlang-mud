@@ -217,6 +217,7 @@ class {
 				sess.send( "The world shimmers." )
 				Commands::look( this, sess )
 				sess.sendData( "Room.Info", roomInfo( variables.world.getRoom( sess.character.roomId ) ) )
+				sendMap( sess )
 			} catch ( any e ) {
 				logError( "showing #sess.character.name# the reloaded world", e )
 			}
@@ -515,6 +516,7 @@ class {
 		sess.character.visited[ to.id ] = true
 		Commands::look( this, sess )
 		sess.sendData( "Room.Info", roomInfo( to ) )
+		sendMap( sess )
 		hook( to, "onEnter", sess )
 	}
 
@@ -647,6 +649,13 @@ class {
 		arguments.sess.sendData( "Char.Vitals", vitals( arguments.sess ) )
 		variables.levels.sendStatus( arguments.sess )
 		arguments.sess.sendData( "Room.Info", roomInfo( variables.world.getRoom( arguments.sess.character.roomId ) ) )
+		sendMap( arguments.sess )
+	}
+
+	function sendMap( sess ) {
+		if ( arguments.sess.supports.find( "Room.Map" ) ) {
+			arguments.sess.sendData( "Room.Map", Maps::chart( variables.world, arguments.sess.character.visited, arguments.sess.character.roomId ) )
+		}
 	}
 
 	/**

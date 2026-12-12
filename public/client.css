@@ -131,6 +131,23 @@ button:focus-visible, #input:focus-visible { outline: 2px solid var(--accent); o
 .compass button { padding: 0; font-size: 13px; background: #1f2a26; border-color: #35483f; color: var(--accent); }
 .compass button:disabled { background: transparent; border-color: var(--line); color: #3d4649; cursor: default; }
 
+.map svg { display: block; width: 100%; height: auto; max-height: 260px; }
+.map .link { stroke: #3a444a; stroke-width: 2; }
+.map .link.fog { stroke: #2b3338; stroke-dasharray: 3 4; }
+.map .room { fill: #2b3a34; stroke: #4d6a5d; stroke-width: 1.5; }
+.map .room.fog { fill: transparent; stroke: #39434a; stroke-dasharray: 3 3; }
+.map .room.near { cursor: pointer; }
+.map .room.near:hover { stroke: var(--accent); fill: #33473f; }
+.map .room.fog.near:hover { fill: #1c2326; }
+.map .room.here { fill: var(--accent); stroke: #b9e3cd; }
+.map .mark { fill: var(--fg); font: 700 11px var(--sans); text-anchor: middle; pointer-events: none; }
+.map .mark.on { fill: var(--bg); }
+.map .door { stroke: #c9a227; stroke-width: 3; stroke-linecap: round; }
+.map .door.open { stroke: #5a5231; }
+.map .door.near { cursor: pointer; }
+.map .away { fill: var(--dim); font: 10px var(--sans); }
+.map .tip { min-height: 1.5em; margin: 8px 0 0; font: 13px/1.5 var(--sans); }
+
 .entry {
 	display: flex;
 	align-items: baseline;
@@ -172,7 +189,7 @@ button:focus-visible, #input:focus-visible { outline: 2px solid var(--accent); o
 	.vitals h2 { margin: 0; white-space: nowrap; }
 	.vital { flex: 1; grid-template-columns: auto 1fr; margin-bottom: 0; }
 	.vital .value { display: none; }
-	.place { display: none; }
+	.place, .map { display: none; }
 	.output { padding: 12px; }
 	.entry, .topbar { padding-left: 12px; padding-right: 12px; }
 	#input { font-size: 16px; }

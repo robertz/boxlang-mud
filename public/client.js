@@ -78,8 +78,101 @@ const handlers = {
 		for ( const button of el( "compass" ).querySelectorAll( "button" ) ) {
 			button.disabled = !( d.exits && button.dataset.dir in d.exits );
 		}
-	}
+	},
+	"Room.Map": drawMap
 };
+
+const STEP = { north: [ 0, -1 ], east: [ 1, 0 ], south: [ 0, 1 ], west: [ -1, 0 ] };
+const BACK = { north: "south", east: "west", south: "north", west: "east" };
+const CELL = 38;
+const BOX = 20;
+const MAP_MIN_SPAN_X = 4;
+const MAP_MIN_SPAN_Y = 2;
+
+function svgNode( tag, attributes, text ) {
+	const node = document.createElementNS( "http://www.w3.org/2000/svg", tag );
+	for ( const name in attributes ) { node.setAttribute( name, attributes[ name ] ); }
+	if ( text !== undefined ) { node.textContent = text; }
+	return node;
+}
+
+function walk( line ) {
+	if ( !masked ) {
+		submit( line );
+		input.focus();
+	}
+}
+
+function hint( node, text ) {
+	node.addEventListener( "mouseenter", () => { el( "map-tip" ).textContent = text; } );
+	node.addEventListener( "mouseleave", () => { el( "map-tip" ).textContent = ""; } );
+}
+
+function drawMap( map ) {
+	const svg = el( "map" );
+	svg.replaceChildren();
+	el( "map-tip" ).textContent = "";
+	const rooms = ( map && map.rooms ) || [];
+	if ( !rooms.length ) {
+		svg.removeAttribute( "viewBox" );
+		return;
+	}
+	const ends = ( map.away || [] ).map( ( exit ) => ( { x: exit.x + STEP[ exit.way ][ 0 ], y: exit.y + STEP[ exit.way ][ 1 ] } ) );
+	const xs = rooms.concat( ends ).map( ( spot ) => spot.x );
+	const ys = rooms.concat( ends ).map( ( spot ) => spot.y );
+	const spanX = Math.max( MAP_MIN_SPAN_X, Math.max( ...xs ) - Math.min( ...xs ) ) + 1.6;
+	const spanY = Math.max( MAP_MIN_SPAN_Y, Math.max( ...ys ) - Math.min( ...ys ) ) + 1.6;
+	const midX = ( Math.max( ...xs ) + Math.min( ...xs ) ) / 2;
+	const midY = ( Math.max( ...ys ) + Math.min( ...ys ) ) / 2;
+	svg.setAttribute( "viewBox", [ ( midX - spanX / 2 ) * CELL, ( midY - spanY / 2 ) * CELL, spanX * CELL, spanY * CELL ].join( " " ) );
+	const stepTo = {};
+	for ( const link of map.links || [] ) {
+		const [ dx, dy ] = STEP[ link.way ];
+		const farX = link.x + dx;
+		const farY = link.y + dy;
+		const fromHere = link.x === 0 && link.y === 0;
+		const toHere = farX === 0 && farY === 0;
+		if ( fromHere ) { stepTo[ farX + "," + farY ] = link.way; }
+		if ( toHere ) { stepTo[ link.x + "," + link.y ] = BACK[ link.way ]; }
+		svg.append( svgNode( "line", { class: "link" + ( link.fog ? " fog" : "" ), x1: link.x * CELL, y1: link.y * CELL, x2: farX * CELL, y2: farY * CELL } ) );
+		if ( link.door ) {
+			const beside = fromHere || toHere;
+			const closed = link.door === "closed";
+			const across = link.way === "south";
+			const x = ( link.x + farX ) / 2 * CELL;
+			const y = ( link.y + farY ) / 2 * CELL;
+			const bar = svgNode( "line", {
+				class: "door" + ( closed ? "" : " open" ) + ( beside ? " near" : "" ),
+				x1: x - ( across ? 9 : 0 ), y1: y - ( across ? 0 : 9 ), x2: x + ( across ? 9 : 0 ), y2: y + ( across ? 0 : 9 )
+			} );
+			hint( bar, "A door, " + link.door + ( beside ? ": click to " + ( closed ? "open" : "close" ) + " it" : "" ) );
+			if ( beside ) {
+				const way = fromHere ? link.way : BACK[ link.way ];
+				bar.addEventListener( "click", () => walk( ( closed ? "open " : "close " ) + way ) );
+			}
+			svg.append( bar );
+		}
+	}
+	for ( const exit of map.away || [] ) {
+		const [ dx, dy ] = STEP[ exit.way ];
+		svg.append( svgNode( "line", { class: "link fog", x1: exit.x * CELL, y1: exit.y * CELL, x2: ( exit.x + dx * 0.7 ) * CELL, y2: ( exit.y + dy * 0.7 ) * CELL } ) );
+		const label = svgNode( "text", { class: "away", x: ( exit.x + dx * 0.78 ) * CELL + ( dx ? 0 : 6 ), y: ( exit.y + dy * 0.78 ) * CELL + 3 }, exit.area );
+		if ( dx ) { label.setAttribute( "text-anchor", dx > 0 ? "start" : "end" ); }
+		svg.append( label );
+	}
+	for ( const room of rooms ) {
+		const way = stepTo[ room.x + "," + room.y ];
+		const box = svgNode( "rect", {
+			class: "room" + ( room.seen ? "" : " fog" ) + ( room.here ? " here" : "" ) + ( way ? " near" : "" ),
+			x: room.x * CELL - BOX / 2, y: room.y * CELL - BOX / 2, width: BOX, height: BOX, rx: 4
+		} );
+		hint( box, ( room.seen ? room.name : "Somewhere you have not been" ) + ( way ? ": click to walk " + way : "" ) );
+		if ( way ) { box.addEventListener( "click", () => walk( way ) ); }
+		svg.append( box );
+		const mark = room.up && room.down ? "↕" : room.up ? "↑" : room.down ? "↓" : "";
+		if ( mark ) { svg.append( svgNode( "text", { class: "mark" + ( room.here ? " on" : "" ), x: room.x * CELL, y: room.y * CELL + 4 }, mark ) ); }
+	}
+}
 
 function setStatus( state, text ) {
 	el( "status" ).dataset.state = state;
@@ -106,7 +199,7 @@ function connect() {
 	socket = new WebSocket( ( location.protocol === "https:" ? "wss://" : "ws://" ) + location.host + "/ws" );
 	socket.onopen = () => {
 		setStatus( "connected", "Connected" );
-		socket.send( JSON.stringify( [ { t: "hello", d: { client: "web", version: "1", supports: [ "Char.Vitals", "Room.Info", "Char.Status" ] } } ] ) );
+		socket.send( JSON.stringify( [ { t: "hello", d: { client: "web", version: "1", supports: [ "Char.Vitals", "Room.Info", "Char.Status", "Room.Map" ] } } ] ) );
 		input.focus();
 	};
 	socket.onmessage = ( event ) => {
@@ -124,6 +217,7 @@ function connect() {
 		el( "prompt" ).textContent = "";
 		setStatus( "disconnected", "Disconnected" );
 		for ( const button of el( "compass" ).querySelectorAll( "button" ) ) { button.disabled = true; }
+		drawMap( null );
 		append( '<span class="system">*** Disconnected ***</span>' );
 	};
 }

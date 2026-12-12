@@ -70,8 +70,14 @@ class {
 		}
 		sess.send( "You #verb# #door.name#." )
 		variables.game.tellRoom( room, "#sess.character.name# #verb#s #door.name#.", sess )
+		var beyond = world.getRoom( room.exits[ way ] )
 		if ( verb == "open" || verb == "close" ) {
-			variables.game.tellRoom( world.getRoom( room.exits[ way ] ), "#Combat::cap( door.name )# #verb#s." )
+			variables.game.tellRoom( beyond, "#Combat::cap( door.name )# #verb#s." )
+			for ( var side in [ room, beyond ] ) {
+				for ( var watcher in side.occupants ) {
+					variables.game.sendMap( watcher )
+				}
+			}
 		}
 	}
 

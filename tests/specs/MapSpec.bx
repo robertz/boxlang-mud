@@ -183,6 +183,90 @@ class extends="testbox.system.BaseSpec" {
 				expect( says( variables.bob, "help map" )[ 1 ] ).toInclude( "not yet visited" )
 			} )
 
+
+			describe( "the map sent to a client", function() {
+
+				beforeEach( function() {
+					variables.real = new engine.World().load( expandPath( "/areas" ) )
+				} )
+
+				function at( chart, x, y ) {
+					return arguments.chart.rooms.filter( ( room ) => room.x == x && room.y == y )
+				}
+
+				it( "shows a newcomer the room they stand in and outlines of the rooms beside it, without their names", function() {
+					var chart = Maps::chart( variables.real, seen( [ "village:square" ] ), "village:square" )
+					expect( chart.area ).toBe( "The Village" )
+					expect( chart.rooms.len() ).toBe( 5 )
+					expect( at( chart, 0, 0 )[ 1 ] ).toBe( { x: 0, y: 0, seen: true, here: true, name: "Village Square", up: false, down: false } )
+					expect( at( chart, 0, -1 )[ 1 ] ).toBe( { x: 0, y: -1, seen: false, here: false, name: "", up: false, down: false } )
+					expect( chart.links.len() ).toBe( 4 )
+					expect( chart.links.filter( ( link ) => link.fog ).len() ).toBe( 4 )
+					expect( chart.links.filter( ( link ) => link.x == 0 && link.y == 0 ).map( ( link ) => link.way ).sort( "text" ) ).toBe( [ "east", "south" ] )
+					expect( chart.links.filter( ( link ) => link.x == -1 && link.y == 0 )[ 1 ].way ).toBe( "east" )
+					expect( chart.away ).toBe( [] )
+				} )
+
+				it( "does not reach through a room that has not been visited", function() {
+					var chart = Maps::chart( variables.real, seen( [ "village:square" ] ), "village:square" )
+					expect( at( chart, 0, -2 ) ).toBe( [] )
+				} )
+
+				it( "is one level at a time, and marks the ways up and down", function() {
+					var known = seen( [ "village:square", "village:wstreet", "village:yard", "village:well" ] )
+					var above = Maps::chart( variables.real, known, "village:yard" )
+					expect( above.rooms.filter( ( room ) => room.name == "The Foot of the Well" ) ).toBe( [] )
+					expect( at( above, 0, 0 )[ 1 ].down ).toBeTrue()
+					var below = Maps::chart( variables.real, known, "village:well" )
+					expect( below.rooms.filter( ( room ) => room.seen ).map( ( room ) => room.name ) ).toBe( [ "The Foot of the Well" ] )
+					expect( at( below, 0, 0 )[ 1 ].up ).toBeTrue()
+					expect( below.rooms.len() ).toBe( 3 )
+				} )
+
+				it( "does not say that an unseen room has a way up or down", function() {
+					var chart = Maps::chart( variables.real, seen( [ "village:nstreet" ] ), "village:nstreet" )
+					expect( at( chart, 1, 0 )[ 1 ] ).toBe( { x: 1, y: 0, seen: false, here: false, name: "", up: false, down: false } )
+				} )
+
+				it( "draws a link plain once both ends are known", function() {
+					var chart = Maps::chart( variables.real, seen( [ "village:square", "village:lane" ] ), "village:square" )
+					expect( chart.links.filter( ( link ) => !link.fog ) ).toBe( [ { x: 0, y: 0, way: "south", fog: false, door: "" } ] )
+				} )
+
+				it( "shows a door on its link, and whether it is closed", function() {
+					var known = seen( [ "village:cistern" ] )
+					var chart = Maps::chart( variables.real, known, "village:cistern" )
+					expect( chart.links.filter( ( link ) => link.way == "south" )[ 1 ].door ).toBe( "closed" )
+					variables.real.getRoom( "village:cistern" ).doors.south.closed = false
+					expect( Maps::chart( variables.real, known, "village:cistern" ).links.filter( ( link ) => link.way == "south" )[ 1 ].door ).toBe( "open" )
+				} )
+
+				it( "names the area a way out of this one leads to, and stops there", function() {
+					var chart = Maps::chart( variables.real, seen( [ "village:gate", "greywood:road" ] ), "village:gate" )
+					expect( chart.away ).toBe( [ { x: 0, y: 0, way: "south", area: "The Greywood" } ] )
+					expect( at( chart, 0, 1 ) ).toBe( [] )
+				} )
+
+				it( "leaves out a room that would land where another already is", function() {
+					var chart = Maps::chart( tangled(), seen( [ "town:plaza", "town:hall", "town:x", "town:y" ] ), "town:plaza" )
+					expect( at( chart, -1, 0 ).len() ).toBe( 1 )
+					expect( chart.rooms.filter( ( room ) => room.name == "X" ).len() ).toBe( 1 )
+				} )
+
+				it( "is sent on entering the game and on every move", function() {
+					variables.h = new tests.helpers.MudHarness()
+					var bob = variables.h.create( "b", "Bob" )
+					var first = bob.messages().filter( ( m ) => m.t == "Room.Map" )
+					expect( first.len() ).toBe( 1 )
+					expect( first[ 1 ].d.rooms.filter( ( room ) => room.here )[ 1 ].name ).toBe( variables.h.room( "town:plaza" ).name )
+					bob.clear()
+					variables.h.type( bob, "north" )
+					var next = bob.messages().filter( ( m ) => m.t == "Room.Map" )
+					expect( next.len() ).toBe( 1 )
+					expect( next[ 1 ].d.rooms.filter( ( room ) => room.seen ).len() ).toBe( 2 )
+				} )
+
+			} )
 		} )
 	}
 

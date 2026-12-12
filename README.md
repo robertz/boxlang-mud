@@ -320,6 +320,7 @@ Server to client:
 | `Char.Vitals` | `{ "hp", "maxhp", "mp", "maxmp" }` |
 | `Char.Status` | `{ "level", "xp", "tnl", "span" }`: experience still needed for the next level, and the size of the current level |
 | `Room.Info` | `{ "id", "name", "area", "exits" }` |
+| `Room.Map` | `{ "area", "rooms": [ { "x", "y", "seen", "here", "name", "up", "down" } ], "links": [ { "x", "y", "way", "fog", "door" } ], "away": [ { "x", "y", "way", "area" } ] }`: the character's level of the area, laid out around them at 0,0. An unseen room is an outline with no name. Sent on every move, and when a door beside the character opens or closes. |
 
 Client to server:
 
@@ -328,7 +329,7 @@ Client to server:
 | `hello` | `{ "client", "version", "supports": [ ... ] }`, sent first |
 | `cmd` | One typed line |
 
-`Char.Vitals`, `Char.Status` and `Room.Info` are sent only to a client that lists them in
+`Char.Vitals`, `Char.Status`, `Room.Info` and `Room.Map` are sent only to a client that lists them in
 `supports`. Their names follow GMCP so a telnet client can use the same
 data later. A frame may be at most 4096 bytes.
 

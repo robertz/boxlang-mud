@@ -93,6 +93,11 @@ class extends="testbox.system.BaseSpec" {
 				expect( says( "unlock door" ) ).toBe( [ "You unlock the hall door." ] )
 				expect( says( "open door" ) ).toBe( [ "You open the hall door." ] )
 				expect( variables.ann.texts() ).toBe( [ "The hall door opens." ] )
+				for ( var conn in [ variables.bob, variables.ann ] ) {
+					var maps = conn.messages().filter( ( m ) => m.t == "Room.Map" )
+					expect( maps.len() ).withContext( "a fresh map for both rooms" ).toBeGTE( 1 )
+					expect( maps.last().d.links.filter( ( link ) => len( link.door ) )[ 1 ].door ).toBe( "open" )
+				}
 				expect( variables.c.inventory.len() ).withContext( "the key is kept" ).toBe( 1 )
 				expect( [ door().closed, door().locked ] ).toBe( [ false, false ] )
 				variables.ann.clear()
