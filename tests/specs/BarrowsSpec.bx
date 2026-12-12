@@ -171,6 +171,15 @@ class extends="testbox.system.BaseSpec" {
 				}
 			} )
 
+			it( "pays about half the usual experience, so one clear is not three levels", function() {
+				var all = mobsOf( variables.tiers[ 1 ].rooms ).append( mobsOf( variables.tiers[ 2 ].rooms ), true ).append( mobsOf( variables.tiers[ 3 ].rooms ), true )
+				for ( var mob in all ) {
+					expect( mob.xp ).withContext( mob.name ).toBeGT( 0 )
+					expect( mob.xp ).withContext( mob.name ).toBeLTE( mob.level == 8 ? 250 : mob.level * 13 )
+				}
+				expect( all.reduce( ( total, mob ) => total + mob.xp, 0 ) ).toBeLT( 1800 )
+			} )
+
 			it( "has the dead carry gold", function() {
 				var paying = mobsOf( variables.tiers[ 2 ].rooms ).append( mobsOf( variables.tiers[ 3 ].rooms ), true )
 				expect( paying.len() ).toBeGTE( 8 )

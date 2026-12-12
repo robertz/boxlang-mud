@@ -363,7 +363,8 @@
 					"chance": 60
 				}
 			],
-			"wander": 1
+			"wander": 1,
+			"xp": 60
 		},
 		{
 			"id": "ram",
@@ -384,7 +385,8 @@
 					"chance": 60
 				}
 			],
-			"wander": 1
+			"wander": 1,
+			"xp": 60
 		},
 		{
 			"id": "hound",
@@ -408,7 +410,8 @@
 					"item": "charm",
 					"chance": 25
 				}
-			]
+			],
+			"xp": 75
 		},
 		{
 			"id": "pedlar",
@@ -452,7 +455,8 @@
 					"chance": 40
 				}
 			],
-			"gold": "2d10"
+			"gold": "2d10",
+			"xp": 75
 		},
 		{
 			"id": "skeleton",
@@ -477,7 +481,8 @@
 					"chance": 15
 				}
 			],
-			"gold": "3d10"
+			"gold": "3d10",
+			"xp": 75
 		},
 		{
 			"id": "ghoul",
@@ -498,7 +503,8 @@
 					"chance": 30
 				}
 			],
-			"gold": "4d10"
+			"gold": "4d10",
+			"xp": 90
 		},
 		{
 			"id": "guard",
@@ -510,7 +516,7 @@
 			],
 			"long": "A barrow guard bars the way, shield up, eyes like cold lamps.",
 			"level": 7,
-			"hp": 60,
+			"hp": 45,
 			"ac": 3,
 			"damage": "2d6+1",
 			"aggressive": true,
@@ -524,7 +530,8 @@
 					"chance": 25
 				}
 			],
-			"gold": "5d10"
+			"gold": "5d10",
+			"xp": 90
 		},
 		{
 			"id": "king",
@@ -553,7 +560,7 @@
 					"chance": 100
 				}
 			],
-			"xp": 500,
+			"xp": 250,
 			"gold": "10d10+50"
 		}
 	],
