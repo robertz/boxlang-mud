@@ -5,7 +5,7 @@
 	"rooms": [
 		{
 			"id": "causeway",
-			"name": "The Old Causeway",
+			"name": "The Log Causeway",
 			"description": "A causeway of split logs, black with age, runs out from the peat into standing water and reeds taller than a man. Half the logs have sunk and the rest shift underfoot. Far off over the fen a single bell-tower leans against the sky. The tarn is back to the north; the causeway goes on south.",
 			"exits": {
 				"north": "barrows:tarn",

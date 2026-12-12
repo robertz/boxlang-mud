@@ -138,7 +138,7 @@
 		{
 			"id": "tomb",
 			"name": "The King's Chamber",
-			"description": "A round chamber under a corbelled roof, its floor laid with river stones. A bier of black oak stands in the middle, carved with spirals and worn smooth where something has lain on it for a very long time. The only way out is the oak door back east.",
+			"description": "A round chamber under a corbelled roof, its floor laid with river stones. A bier of black oak stands in the middle, carved with spirals and worn smooth where something has lain on it for a very long time. The spirals on the walls all turn inward, and none turn out. The only way out is the oak door back east.",
 			"exits": {
 				"east": "antechamber"
 			}
@@ -591,7 +591,7 @@
 				"king",
 				"barrow"
 			],
-			"long": "The barrow king rises from his bier, crowned, with a great sword across his knees.",
+			"long": "The barrow king rises from his bier, a gold torc at his throat and a great sword across his knees.",
 			"level": 10,
 			"hp": 104,
 			"ac": 2,

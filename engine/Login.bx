@@ -13,7 +13,7 @@ class {
 	}
 
 	static function greet( game, sess ) {
-		arguments.sess.send( "Welcome to the Village." )
+		arguments.sess.send( "Welcome to Stagbridge." )
 		arguments.sess.send( static.NAME_QUESTION )
 	}
 

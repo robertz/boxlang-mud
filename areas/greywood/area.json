@@ -90,7 +90,7 @@
 		{
 			"id": "causeway",
 			"name": "The Old Causeway",
-			"description": "A raised road of fitted stone runs south through the trees, older than the village and built for heavier traffic than it will ever see again. Someone has dragged a dead tree half across it and left a cold fire beside it. The hollow is north. Broken walls show to the south.",
+			"description": "A raised road of fitted stone runs south through the trees, older than the village and built for heavier traffic than it will ever see again. Here and there a small crown is cut into the kerbstones, worn almost smooth. Someone has dragged a dead tree half across it and left a cold fire beside it. The hollow is north. Broken walls show to the south.",
 			"exits": {
 				"north": "hollow",
 				"south": "courtyard"
@@ -99,7 +99,7 @@
 		{
 			"id": "courtyard",
 			"name": "A Ruined Courtyard",
-			"description": "Roofless walls enclose a yard of cracked flagstones where a garrison once drilled. Now there are bedrolls along the wall, a spit over a fire pit, and the litter of men who do not expect visitors. The causeway is north, and the stump of a watchtower stands to the east.",
+			"description": "Roofless walls enclose a yard of cracked flagstones where a garrison once drilled. Now there are bedrolls along the wall, a spit over a fire pit, and the litter of men who do not expect visitors. A soldier's coat hangs from a peg, every badge cut from it. The causeway is north, and the stump of a watchtower stands to the east.",
 			"exits": {
 				"north": "causeway",
 				"east": "tower"
