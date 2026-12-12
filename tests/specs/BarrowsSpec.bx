@@ -1,0 +1,142 @@
+/**
+ * The third area: what the Barrows design promises about its shape,
+ * its danger and its gear.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function mobsOf( rooms ) {
+		var mobs = []
+		for ( var roomId in arguments.rooms ) {
+			mobs.append( variables.world.getRoom( "barrows:" & roomId ).mobs.filter( ( mob ) => isSimpleValue( mob.shop ) ), true )
+		}
+		return mobs
+	}
+
+	/**
+	 * Everything the Barrows can put in a player's hands: loot, and
+	 * what the pedlar sells.
+	 */
+	function gear() {
+		var things = []
+		for ( var room in variables.rooms ) {
+			things.append( room.items, true )
+			for ( var mob in room.mobs ) {
+				things.append( mob.loot.map( ( entry ) => variables.world.makeItem( entry.item ) ), true )
+				if ( !isSimpleValue( mob.shop ) ) {
+					things.append( mob.shop.sells.map( ( id ) => variables.world.makeItem( id ) ), true )
+				}
+			}
+		}
+		return things
+	}
+
+	function run() {
+		describe( "the Barrows", function() {
+
+			beforeEach( function() {
+				variables.world = new engine.World().load( expandPath( "/areas" ) )
+				variables.rooms = variables.world.rooms().filter( ( room ) => room.id.left( 8 ) == "barrows:" )
+				variables.tiers = [
+					{ rooms: [ "track", "moor", "camp", "tarn", "stones" ], levels: [ 5, 6 ], aggressive: "some" },
+					{ rooms: [ "ridge", "cairn", "ditch", "field", "mound" ], levels: [ 6, 7 ], aggressive: "all" },
+					{ rooms: [ "passage", "antechamber", "side", "tomb" ], levels: [ 7, 8 ], aggressive: "all" }
+				]
+			} )
+
+			it( "lies west of the Greywood's glade, fourteen rooms deep, and warns twice", function() {
+				expect( variables.rooms.len() ).toBe( 14 )
+				expect( variables.rooms[ 1 ].area ).toBe( "The Barrows" )
+				expect( variables.world.getRoom( "greywood:glade" ).exits.west ).toBe( "barrows:track" )
+				expect( variables.world.getRoom( "barrows:track" ).exits.east ).toBe( "greywood:glade" )
+				expect( variables.world.getRoom( "greywood:glade" ).description ).toInclude( "skulls" )
+				expect( isInstanceOf( variables.world.getRoom( "barrows:track" ), "areas.barrows.Moor" ) ).toBeTrue()
+				var heard = []
+				variables.world.getRoom( "barrows:track" ).onEnter( { send: ( text ) => heard.append( text ) } )
+				expect( heard.len() ).toBe( 1 )
+			} )
+
+			it( "gets more dangerous in three tiers", function() {
+				for ( var tier in variables.tiers ) {
+					var mobs = mobsOf( tier.rooms )
+					expect( mobs.len() ).withContext( tier.rooms[ 1 ] ).toBeGTE( 4 )
+					for ( var mob in mobs ) {
+						expect( tier.levels.find( mob.level ) ).withContext( mob.name & " level " & mob.level ).toBeGT( 0 )
+					}
+					var hostile = mobs.filter( ( mob ) => mob.aggressive ).len()
+					if ( tier.aggressive == "all" ) {
+						expect( hostile ).toBe( mobs.len() )
+					} else {
+						expect( hostile > 0 && hostile < mobs.len() ).toBeTrue()
+					}
+				}
+				expect( variables.world.getRoom( "barrows:track" ).mobs ).withContext( "the warning room is a place to turn back" ).toBe( [] )
+				expect( variables.world.getRoom( "barrows:field" ).mobs.len() ).withContext( "the dead stand in pairs" ).toBe( 2 )
+				expect( variables.world.getRoom( "barrows:antechamber" ).mobs.len() ).toBe( 2 )
+				for ( var room in variables.rooms ) {
+					expect( room.items ).withContext( "nothing lies free in #room.id#" ).toBe( [] )
+				}
+			} )
+
+			it( "has a safe camp at its edge where a pedlar sells a step above the smith", function() {
+				var camp = variables.world.getRoom( "barrows:camp" )
+				expect( camp.safe ).toBeTrue()
+				expect( variables.rooms.filter( ( room ) => room.safe ).len() ).toBe( 1 )
+				var keepers = camp.mobs.filter( ( mob ) => !isSimpleValue( mob.shop ) )
+				expect( keepers.len() ).toBe( 1 )
+				var stock = keepers[ 1 ].shop.sells.map( ( id ) => variables.world.makeItem( id ) )
+				expect( stock.len() ).toBeBetween( 4, 5 )
+				for ( var item in stock ) {
+					expect( item.value ).withContext( item.name ).toBeBetween( 300, 800 )
+				}
+				expect( stock.filter( ( item ) => item.dagger ).len() ).toBe( 1 )
+			} )
+
+			it( "has one boss, the barrow king, who is sure to drop a warrior's sword and the best dagger", function() {
+				var bosses = variables.world.mobs().filter( ( mob ) => mob.level == 8 )
+				expect( bosses.len() ).toBe( 1 )
+				expect( bosses[ 1 ].roomId ).toBe( "barrows:tomb" )
+				var sure = bosses[ 1 ].loot.filter( ( entry ) => entry.chance == 100 ).map( ( entry ) => variables.world.makeItem( entry.item ) )
+				expect( sure.filter( ( item ) => item.damage == "2d6" && item.classes == [ "warrior" ] ).len() ).toBe( 1 )
+				expect( sure.filter( ( item ) => item.dagger && item.damage == "1d8+2" ).len() ).toBe( 1 )
+			} )
+
+			it( "keeps its gear within the limits: 2d6 for a warrior, 3 armour a piece and 4 for the body", function() {
+				var things = gear()
+				var weapons = things.filter( ( item ) => item.type == "weapon" )
+				expect( weapons.len() ).toBeGTE( 4 )
+				for ( var item in weapons ) {
+					expect( [ "2d4+1", "1d8+1", "1d8+2", "2d6" ].find( item.damage ) ).withContext( item.name & " " & item.damage ).toBeGT( 0 )
+					if ( item.damage == "2d6" ) {
+						expect( item.classes ).toBe( [ "warrior" ] )
+					}
+					if ( item.dagger ) {
+						expect( item.classes ).withContext( item.name ).toBe( [] )
+					}
+				}
+				var armour = things.filter( ( item ) => item.type == "armour" )
+				for ( var item in armour ) {
+					expect( item.ac ).withContext( item.name ).toBeLTE( item.slot == "body" ? 4 : 3 )
+					if ( item.ac == 4 ) {
+						expect( item.classes ).withContext( item.name ).toBe( [ "warrior", "cleric" ] )
+					}
+					if ( item.slot == "shield" ) {
+						expect( item.classes ).withContext( item.name & " is not for everyone" ).notToBeEmpty()
+					}
+				}
+				for ( var slot in [ "head", "body", "legs", "feet", "hands" ] ) {
+					expect( armour.filter( ( item ) => item.slot == slot && !item.classes.len() && item.ac >= 2 ).len() ).withContext( "something for anyone to wear on the " & slot ).toBeGTE( 1 )
+				}
+			} )
+
+			it( "has the dead carry gold", function() {
+				var paying = mobsOf( variables.tiers[ 2 ].rooms ).append( mobsOf( variables.tiers[ 3 ].rooms ), true )
+				expect( paying.len() ).toBeGTE( 8 )
+				for ( var mob in paying ) {
+					expect( len( mob.gold ) ).withContext( mob.name ).toBeGT( 0 )
+				}
+			} )
+
+		} )
+	}
+
+}

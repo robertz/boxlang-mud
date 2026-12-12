@@ -81,9 +81,10 @@
 		{
 			"id": "glade",
 			"name": "A Sunlit Glade",
-			"description": "The canopy opens and for a moment the wood is almost gentle: tall grass, foxgloves, a shaft of gold light full of drifting seeds. The quiet is the watchful kind. The hollow lies back to the east.",
+			"description": "The canopy opens and for a moment the wood is almost gentle: tall grass, foxgloves, a shaft of gold light full of drifting seeds. The quiet is the watchful kind. The hollow lies back to the east. To the west the trees thin toward open moor, where someone has hung a row of sheep skulls from a thorn: a warning, and not a subtle one.",
 			"exits": {
-				"east": "hollow"
+				"east": "hollow",
+				"west": "barrows:track"
 			}
 		},
 		{

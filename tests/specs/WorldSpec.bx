@@ -282,16 +282,16 @@ class extends="testbox.system.BaseSpec" {
 			} )
 
 			it( "has one boss, at the top of the tower, carrying the best blade for certain", function() {
-				var bosses = variables.world.mobs().filter( ( mob ) => mob.level == 5 )
+				var bosses = variables.world.mobs().filter( ( mob ) => mob.level == 5 && mob.roomId.left( 9 ) == "greywood:" )
 				expect( bosses.len() ).toBe( 1 )
 				expect( bosses[ 1 ].roomId ).toBe( "greywood:top" )
 				var sure = bosses[ 1 ].loot.filter( ( entry ) => entry.chance == 100 ).map( ( entry ) => variables.world.makeItem( entry.item ) )
 				expect( sure.filter( ( item ) => item.type == "weapon" && item.damage == "2d4+1" ).len() ).toBe( 1 )
 			} )
 
-			it( "gives nothing better than 2d4+1 or 2 armour a piece, anywhere", function() {
+			it( "gives nothing better than 2d4+1 or 2 armour a piece, this side of the Barrows", function() {
 				var things = []
-				for ( var room in variables.world.rooms() ) {
+				for ( var room in variables.world.rooms().filter( ( room ) => room.id.left( 8 ) != "barrows:" ) ) {
 					things.append( room.items, true )
 					for ( var mob in room.mobs ) {
 						things.append( mob.loot.map( ( entry ) => variables.world.makeItem( entry.item ) ), true )

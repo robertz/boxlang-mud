@@ -1,0 +1,633 @@
+{
+	"id": "barrows",
+	"name": "The Barrows",
+	"start": "track",
+	"rooms": [
+		{
+			"id": "track",
+			"name": "A Sheep Track",
+			"description": "A narrow track of trodden turf leaves the last trees and climbs onto open moor. A row of sheep skulls hangs from a thorn beside it, turning in the wind. The glade is back to the east; the moor opens to the west.",
+			"exits": {
+				"east": "greywood:glade",
+				"west": "moor"
+			},
+			"class": "Moor"
+		},
+		{
+			"id": "moor",
+			"name": "The Open Moor",
+			"description": "Heather and cotton-grass roll away under a wide grey sky, and the wind never quite drops. Smoke rises from a camp to the north, a dark tarn lies in a fold of ground to the south, and a ring of tall stones stands on the skyline to the west. The sheep track runs back east.",
+			"exits": {
+				"east": "track",
+				"north": "camp",
+				"south": "tarn",
+				"west": "stones"
+			}
+		},
+		{
+			"id": "camp",
+			"name": "A Pedlar's Camp",
+			"description": "A tilt-cart stands with its shafts propped on a stone, beside a fire ringed with charms of rowan and red thread. Whatever walks the moor at night keeps well clear of them. Bundles and bright things are laid out on a blanket. The moor is to the south.",
+			"exits": {
+				"south": "moor"
+			},
+			"safe": true
+		},
+		{
+			"id": "tarn",
+			"name": "A Black Tarn",
+			"description": "Still water lies in a peat hollow, black as a well and ringed with rushes. Nothing ripples it but the wind. The open moor is back to the north.",
+			"exits": {
+				"north": "moor"
+			}
+		},
+		{
+			"id": "stones",
+			"name": "The Standing Stones",
+			"description": "Nine stones lean in a ring, taller than a man and furred with lichen. Bones lie gnawed in the grass between them. The moor is to the east; westward the ground rises to a long ridge humped with mounds.",
+			"exits": {
+				"east": "moor",
+				"west": "ridge"
+			}
+		},
+		{
+			"id": "ridge",
+			"name": "The Barrow Ridge",
+			"description": "Here the mounds begin: long green barrows, each with a dark doorway of stacked stone, and the turf between them is cold underfoot. A broken cairn stands to the north, a ditch runs along the south side, and the barrow field spreads west. The standing stones are back east.",
+			"exits": {
+				"east": "stones",
+				"north": "cairn",
+				"south": "ditch",
+				"west": "field"
+			}
+		},
+		{
+			"id": "cairn",
+			"name": "A Broken Cairn",
+			"description": "Someone pulled this cairn apart long ago to get at what was under it, and left the stones scattered and the pit open. Something has been living in the pit since. The ridge is back to the south.",
+			"exits": {
+				"south": "ridge"
+			}
+		},
+		{
+			"id": "ditch",
+			"name": "The Grave Ditch",
+			"description": "A deep ditch cuts the hillside, its banks slumped and its floor a litter of broken pots and brown bone. The air in it is still and very cold. The ridge is back to the north.",
+			"exits": {
+				"north": "ridge"
+			}
+		},
+		{
+			"id": "field",
+			"name": "The Barrow Field",
+			"description": "Barrows crowd together here like a sleeping herd, and the grass has been trampled by feet that left no proper prints. The ridge lies east. To the west one mound stands over all the rest.",
+			"exits": {
+				"east": "ridge",
+				"west": "mound"
+			}
+		},
+		{
+			"id": "mound",
+			"name": "The Great Mound",
+			"description": "The greatest of the barrows rises like a hill, ringed with kerbstones carved in spirals. Its doorway stands open, a slab thrown down beside it, and worn steps lead down into the dark. The barrow field is back to the east.",
+			"exits": {
+				"east": "field",
+				"down": "passage"
+			}
+		},
+		{
+			"id": "passage",
+			"name": "A Stone Passage",
+			"description": "A passage of great upright slabs runs into the mound, low enough that you stoop. The walls are cut with the same spirals as the stones outside, and they are wet. Steps climb back up to daylight; the passage goes on north.",
+			"exits": {
+				"up": "mound",
+				"north": "antechamber"
+			}
+		},
+		{
+			"id": "antechamber",
+			"name": "The Antechamber",
+			"description": "The passage widens into a chamber roofed with a single huge capstone. Spears and shields were stacked here for the dead to use, and the dead have taken them up. A side chamber opens east, the passage runs back south, and a doorway hung with rotted cloth leads west.",
+			"exits": {
+				"south": "passage",
+				"east": "side",
+				"west": "tomb"
+			}
+		},
+		{
+			"id": "side",
+			"name": "A Robbed Side Chamber",
+			"description": "Grave goods were heaped in this cell once. Thieves have been through it and left smashed jars, a scatter of beads, and one of their own number, who did not stay dead. The antechamber is back to the west.",
+			"exits": {
+				"west": "antechamber"
+			}
+		},
+		{
+			"id": "tomb",
+			"name": "The King's Chamber",
+			"description": "A round chamber under a corbelled roof, its floor laid with river stones. On a bier of black oak in the middle the barrow king has waited a long time for visitors. The only way out is back east.",
+			"exits": {
+				"east": "antechamber"
+			}
+		}
+	],
+	"items": [
+		{
+			"id": "plume",
+			"name": "a heron's plume",
+			"keywords": [
+				"plume",
+				"heron"
+			],
+			"long": "A long grey plume lies here.",
+			"type": "other",
+			"value": 15
+		},
+		{
+			"id": "horn",
+			"name": "a curled ram's horn",
+			"keywords": [
+				"horn",
+				"ram"
+			],
+			"long": "A curled ram's horn lies in the heather.",
+			"type": "other",
+			"value": 25
+		},
+		{
+			"id": "hide",
+			"name": "a hound's hide",
+			"keywords": [
+				"hide",
+				"hound"
+			],
+			"long": "A rank black hide lies in a heap.",
+			"type": "other",
+			"value": 30
+		},
+		{
+			"id": "ring",
+			"name": "a tarnished ring",
+			"keywords": [
+				"ring",
+				"tarnished"
+			],
+			"long": "A tarnished ring lies in the dirt.",
+			"type": "other",
+			"value": 40
+		},
+		{
+			"id": "torc",
+			"name": "a gold torc",
+			"keywords": [
+				"torc",
+				"gold"
+			],
+			"long": "A heavy torc of twisted gold gleams here.",
+			"type": "other",
+			"value": 300
+		},
+		{
+			"id": "spear",
+			"name": "an ancient spear",
+			"keywords": [
+				"spear",
+				"ancient"
+			],
+			"long": "An ancient spear lies here, its bronze head still keen.",
+			"type": "weapon",
+			"damage": "2d4+1",
+			"value": 120
+		},
+		{
+			"id": "stiletto",
+			"name": "a pedlar's stiletto",
+			"keywords": [
+				"stiletto",
+				"pedlar"
+			],
+			"long": "A slim stiletto lies here.",
+			"type": "weapon",
+			"damage": "1d8+1",
+			"dagger": true,
+			"value": 400
+		},
+		{
+			"id": "seax",
+			"name": "the king's seax",
+			"keywords": [
+				"seax",
+				"king"
+			],
+			"long": "A long single-edged knife lies here, its hilt bound in gold wire.",
+			"type": "weapon",
+			"damage": "1d8+2",
+			"dagger": true,
+			"value": 500
+		},
+		{
+			"id": "greatsword",
+			"name": "the barrow king's sword",
+			"keywords": [
+				"sword",
+				"greatsword",
+				"king"
+			],
+			"long": "A great sword lies here, black with age and still sharp.",
+			"type": "weapon",
+			"damage": "2d6",
+			"classes": [
+				"warrior"
+			],
+			"value": 700
+		},
+		{
+			"id": "bracers",
+			"name": "a pair of bronze bracers",
+			"keywords": [
+				"bracers",
+				"bronze"
+			],
+			"long": "A pair of bronze bracers lies here.",
+			"type": "armour",
+			"slot": "hands",
+			"ac": 2,
+			"value": 90
+		},
+		{
+			"id": "boots",
+			"name": "a pair of barrow-hide boots",
+			"keywords": [
+				"boots",
+				"barrow",
+				"hide"
+			],
+			"long": "A pair of stiff grey boots stands here.",
+			"type": "armour",
+			"slot": "feet",
+			"ac": 2,
+			"value": 90
+		},
+		{
+			"id": "greaves",
+			"name": "a pair of bronze greaves",
+			"keywords": [
+				"greaves",
+				"bronze"
+			],
+			"long": "A pair of bronze greaves lies here.",
+			"type": "armour",
+			"slot": "legs",
+			"ac": 2,
+			"value": 300
+		},
+		{
+			"id": "warhelm",
+			"name": "a bronze war-helm",
+			"keywords": [
+				"helm",
+				"war-helm",
+				"bronze"
+			],
+			"long": "A bronze war-helm lies here, crested with horsehair.",
+			"type": "armour",
+			"slot": "head",
+			"ac": 3,
+			"value": 150
+		},
+		{
+			"id": "coat",
+			"name": "a boiled-leather coat",
+			"keywords": [
+				"coat",
+				"leather"
+			],
+			"long": "A coat of boiled leather lies folded here.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 3,
+			"value": 500
+		},
+		{
+			"id": "hauberk",
+			"name": "a ring-mail hauberk",
+			"keywords": [
+				"hauberk",
+				"ring",
+				"mail"
+			],
+			"long": "A ring-mail hauberk lies in a heap.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 4,
+			"classes": [
+				"warrior",
+				"cleric"
+			],
+			"value": 800
+		},
+		{
+			"id": "charm",
+			"name": "a wight-bone charm",
+			"keywords": [
+				"charm",
+				"bone",
+				"wight"
+			],
+			"long": "A charm of carved bone lies here on a rotted thong.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 2,
+			"classes": [
+				"thief"
+			],
+			"value": 150
+		}
+	],
+	"mobs": [
+		{
+			"id": "heron",
+			"name": "a marsh heron",
+			"keywords": [
+				"heron",
+				"marsh"
+			],
+			"long": "A marsh heron stands in the shallows, watching you sidelong.",
+			"level": 5,
+			"hp": 30,
+			"ac": 6,
+			"damage": "1d8",
+			"aggressive": false,
+			"loot": [
+				{
+					"item": "plume",
+					"chance": 60
+				}
+			],
+			"wander": 1
+		},
+		{
+			"id": "ram",
+			"name": "a wild moor ram",
+			"keywords": [
+				"ram",
+				"wild"
+			],
+			"long": "A wild ram lowers its horns and stares.",
+			"level": 5,
+			"hp": 38,
+			"ac": 5,
+			"damage": "1d10",
+			"aggressive": false,
+			"loot": [
+				{
+					"item": "horn",
+					"chance": 60
+				}
+			],
+			"wander": 1
+		},
+		{
+			"id": "hound",
+			"name": "a carrion hound",
+			"keywords": [
+				"hound",
+				"carrion"
+			],
+			"long": "A carrion hound lifts its head from the bones and growls.",
+			"level": 6,
+			"hp": 44,
+			"ac": 5,
+			"damage": "2d5",
+			"aggressive": true,
+			"loot": [
+				{
+					"item": "hide",
+					"chance": 60
+				}
+			]
+		},
+		{
+			"id": "pedlar",
+			"name": "the pedlar",
+			"keywords": [
+				"pedlar",
+				"peddler"
+			],
+			"long": "The pedlar sits by the fire, whittling, and looks you over.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"loot": [],
+			"shop": {
+				"sells": [
+					"stiletto",
+					"greaves",
+					"coat",
+					"hauberk"
+				]
+			}
+		},
+		{
+			"id": "shade",
+			"name": "a restless shade",
+			"keywords": [
+				"shade",
+				"restless"
+			],
+			"long": "A restless shade drifts between the mounds, and turns toward you.",
+			"level": 6,
+			"hp": 36,
+			"ac": 4,
+			"damage": "2d4",
+			"aggressive": true,
+			"loot": [
+				{
+					"item": "ring",
+					"chance": 40
+				}
+			],
+			"gold": "2d10"
+		},
+		{
+			"id": "skeleton",
+			"name": "a barrow skeleton",
+			"keywords": [
+				"skeleton",
+				"barrow"
+			],
+			"long": "A barrow skeleton stands guard in rags of bronze.",
+			"level": 6,
+			"hp": 34,
+			"ac": 4,
+			"damage": "1d8+1",
+			"aggressive": true,
+			"loot": [
+				{
+					"item": "bracers",
+					"chance": 25
+				},
+				{
+					"item": "spear",
+					"chance": 15
+				}
+			],
+			"gold": "3d10"
+		},
+		{
+			"id": "ghoul",
+			"name": "a grave ghoul",
+			"keywords": [
+				"ghoul",
+				"grave"
+			],
+			"long": "A grave ghoul crouches here, licking its fingers.",
+			"level": 7,
+			"hp": 55,
+			"ac": 4,
+			"damage": "2d6",
+			"aggressive": true,
+			"loot": [
+				{
+					"item": "boots",
+					"chance": 30
+				},
+				{
+					"item": "charm",
+					"chance": 25
+				}
+			],
+			"gold": "4d10"
+		},
+		{
+			"id": "guard",
+			"name": "a barrow guard",
+			"keywords": [
+				"guard",
+				"barrow",
+				"wight"
+			],
+			"long": "A barrow guard bars the way, shield up, eyes like cold lamps.",
+			"level": 7,
+			"hp": 60,
+			"ac": 3,
+			"damage": "2d6+1",
+			"aggressive": true,
+			"loot": [
+				{
+					"item": "warhelm",
+					"chance": 30
+				},
+				{
+					"item": "spear",
+					"chance": 25
+				}
+			],
+			"gold": "5d10"
+		},
+		{
+			"id": "king",
+			"name": "the barrow king",
+			"keywords": [
+				"king",
+				"barrow"
+			],
+			"long": "The barrow king rises from his bier, crowned, with a great sword across his knees.",
+			"level": 8,
+			"hp": 100,
+			"ac": 2,
+			"damage": "4d8+2",
+			"aggressive": true,
+			"loot": [
+				{
+					"item": "greatsword",
+					"chance": 100
+				},
+				{
+					"item": "seax",
+					"chance": 100
+				},
+				{
+					"item": "torc",
+					"chance": 100
+				}
+			],
+			"xp": 500,
+			"gold": "10d10+50"
+		}
+	],
+	"resets": [
+		{
+			"mob": "ram",
+			"room": "moor",
+			"max": 2
+		},
+		{
+			"mob": "pedlar",
+			"room": "camp",
+			"max": 1
+		},
+		{
+			"mob": "heron",
+			"room": "tarn",
+			"max": 2
+		},
+		{
+			"mob": "hound",
+			"room": "stones",
+			"max": 1
+		},
+		{
+			"mob": "shade",
+			"room": "ridge",
+			"max": 1
+		},
+		{
+			"mob": "ghoul",
+			"room": "cairn",
+			"max": 1
+		},
+		{
+			"mob": "shade",
+			"room": "ditch",
+			"max": 1
+		},
+		{
+			"mob": "skeleton",
+			"room": "ditch",
+			"max": 1
+		},
+		{
+			"mob": "skeleton",
+			"room": "field",
+			"max": 2
+		},
+		{
+			"mob": "ghoul",
+			"room": "mound",
+			"max": 1
+		},
+		{
+			"mob": "guard",
+			"room": "passage",
+			"max": 1
+		},
+		{
+			"mob": "guard",
+			"room": "antechamber",
+			"max": 2
+		},
+		{
+			"mob": "ghoul",
+			"room": "side",
+			"max": 1
+		},
+		{
+			"mob": "king",
+			"room": "tomb",
+			"max": 1
+		}
+	]
+}
