@@ -185,6 +185,7 @@ class {
 			job: row.job ?: "warrior",
 			items: row.items ?: [],
 			aliases: row.aliases ?: [],
+			rooms: row.rooms ?: [],
 			affects: row.affects ?: [],
 			isAdmin: row.isAdmin ?: false
 		} )

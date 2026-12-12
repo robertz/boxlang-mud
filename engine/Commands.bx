@@ -103,6 +103,8 @@ class {
 				return game.getGroups().group( sess, arguments.args )
 			case "gtell":
 				return game.getGroups().gtell( sess, arguments.args )
+			case "map":
+				return Maps::show( game, sess )
 			case "rest":
 				return game.getCombat().rest( sess )
 			case "stand":

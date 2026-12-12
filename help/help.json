@@ -379,6 +379,12 @@
 	},
 	{
 		"keywords": [
+			"map"
+		],
+		"text": "map\n\nDraws the rooms around you that you have visited, up to three rooms away on your own level. Lines join rooms you can walk between.\n\n[@] is you. [<] is a room with a way up, [>] one with a way down and [=] one with both; the map does not follow them. A ? is a room you can reach but have not yet visited.\n\nThe map is yours: it grows as you explore and is remembered when you leave."
+	},
+	{
+		"keywords": [
 			"follow"
 		],
 		"text": "follow <player>\nfollow <yourself>\n\nFollow another player in the room: when they walk, you walk after them, unless you are fighting, have lost your link or have been left somewhere else. Following yourself stops it. You cannot follow someone who is already following. If others follow you, following yourself shakes them off, and so does following someone else. Followers do not go with a leader who flees.\n\nFollowing alone shares nothing. See group."

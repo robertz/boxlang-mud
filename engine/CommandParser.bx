@@ -18,7 +18,8 @@ class {
 			{ name: "kick" }, { name: "bash" }, { name: "backstab" }, { name: "sneak" }, { name: "skills" }, { name: "circle" },
 			{ name: "cast" }, { name: "spells" }, { name: "affects" },
 			{ name: "rest" }, { name: "stand" },
-			{ name: "follow" }, { name: "group" }, { name: "gtell" }
+			{ name: "follow" }, { name: "group" }, { name: "gtell" },
+			{ name: "map" }
 		]
 	}
 

@@ -29,9 +29,13 @@ class {
 		for ( var row in variables.db.query( "SELECT name, seconds_left FROM player_affects WHERE player_id = ? ORDER BY position", [ q.id ] ) ) {
 			affects.append( { name: row.name, seconds: row.seconds_left } )
 		}
+		var rooms = []
+		for ( var row in variables.db.query( "SELECT room_id FROM player_rooms WHERE player_id = ?", [ q.id ] ) ) {
+			rooms.append( row.room_id )
+		}
 		return {
 			id: q.id, name: q.name, passwordHash: q.password_hash, roomId: q.room_id,
-			level: q.level, xp: q.xp, gold: q.gold, hp: q.hp, maxHp: q.max_hp, mp: q.mp, maxMp: q.max_mp, items: items, aliases: aliases, affects: affects,
+			level: q.level, xp: q.xp, gold: q.gold, hp: q.hp, maxHp: q.max_hp, mp: q.mp, maxMp: q.max_mp, items: items, aliases: aliases, affects: affects, rooms: rooms,
 			isAdmin: q.is_admin ? true : false, job: q.class_name
 		}
 	}
@@ -55,7 +59,7 @@ class {
 	/**
 	 * The player and everything they carry are saved together or not at
 	 * all. A snapshot without `items`, `aliases`, `affects`, `xp` or `gold` leaves the saved
-	 * ones alone.
+	 * ones alone. `rooms` only ever adds: a room once visited stays visited.
 	 */
 	function save( required struct player ) {
 		var p = arguments.player
@@ -83,6 +87,16 @@ class {
 						[ p.id, ++place, row.name, row.seconds ]
 					)
 				}
+			}
+			if ( ( p.rooms ?: [] ).len() ) {
+				var params = []
+				for ( var roomId in p.rooms ) {
+					params.append( p.id ).append( roomId )
+				}
+				variables.db.execute(
+					"INSERT IGNORE INTO player_rooms ( player_id, room_id ) VALUES " & repeatString( ",( ?, ? )", p.rooms.len() ).right( p.rooms.len() * 9 - 1 ),
+					params
+				)
 			}
 			if ( p.keyExists( "aliases" ) ) {
 				variables.db.execute( "DELETE FROM player_aliases WHERE player_id = ?", [ p.id ] )

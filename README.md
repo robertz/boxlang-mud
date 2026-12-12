@@ -121,6 +121,7 @@ client is usually given a whole network to pick addresses from.
 | `spells`, `affects` | The spells of your class with their level and cost; the spells at work on you. |
 | `backstab <target>`, `circle`, `sneak` | Thief: open a fight with a dagger in the back, stab again mid-fight, or move unseen. |
 | `rest`, `stand` | Sit down to mend twice as fast, and get up again. |
+| `map` (`m`) | Draw the visited rooms around you, up to three rooms away. |
 | `follow <player>`, `group [player]`, `gtell <text>` (`gt`) | Walk after another player; as leader, take a follower into your group or list it; talk to the group. |
 | `quit` | Leave. Must be typed in full. Not while fighting. |
 

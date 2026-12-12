@@ -1,0 +1,125 @@
+/**
+ * The map command: the visited rooms around a character, drawn as text.
+ * Rooms have exits, not coordinates, so the layout is found by walking
+ * outward from where the character stands.
+ */
+class {
+
+	static {
+		REACH = 3
+		STEPS = [ north: [ 0, -1 ], east: [ 1, 0 ], south: [ 0, 1 ], west: [ -1, 0 ] ]
+		LEGEND = "[@] you   [<] a way up   [>] a way down   [=] both   ? not yet visited"
+		NL = char( 10 )
+	}
+
+	static function show( game, sess ) {
+		var lines = Maps::lines( arguments.game.getWorld(), arguments.sess.character.visited, arguments.sess.character.roomId )
+		arguments.sess.send( lines.append( "" ).append( static.LEGEND ).toList( static.NL ) )
+	}
+
+	/**
+	 * Each room takes the cell it is first reached at. A room that would
+	 * land on a taken cell, or is met again somewhere else, is left where
+	 * it is and that link is not drawn: exits that do not agree cost a
+	 * line on the map, never an error.
+	 */
+	static function lines( world, visited, roomId ) {
+		var world = arguments.world
+		var visited = arguments.visited
+		var cells = { "0,0": { id: arguments.roomId, mark: "[@]" } }
+		var placed = { "#arguments.roomId#": [ 0, 0 ] }
+		var links = []
+		var queue = [ { id: arguments.roomId, x: 0, y: 0, far: 0 } ]
+		while ( queue.len() ) {
+			var here = queue[ 1 ]
+			queue.deleteAt( 1 )
+			if ( here.far == static.REACH ) {
+				continue
+			}
+			var exits = world.getRoom( here.id ).exits
+			for ( var way in static.STEPS ) {
+				if ( !exits.keyExists( way ) || !world.hasRoom( exits[ way ] ) ) {
+					continue
+				}
+				var id = exits[ way ]
+				var x = here.x + static.STEPS[ way ][ 1 ]
+				var y = here.y + static.STEPS[ way ][ 2 ]
+				var key = "#x#,#y#"
+				if ( !cells.keyExists( key ) && !placed.keyExists( id ) ) {
+					var known = visited.keyExists( id )
+					cells[ key ] = { id: id, mark: known ? Maps::mark( world.getRoom( id ) ) : " ? " }
+					placed[ id ] = [ x, y ]
+					if ( known ) {
+						queue.append( { id: id, x: x, y: y, far: here.far + 1 } )
+					}
+				}
+				if ( cells.keyExists( key ) && cells[ key ].id == id ) {
+					links.append( { x: here.x, y: here.y, way: way } )
+				}
+			}
+		}
+		return Maps::draw( cells, links )
+	}
+
+	static function mark( room ) {
+		var up = arguments.room.exits.keyExists( "up" )
+		var down = arguments.room.exits.keyExists( "down" )
+		return up && down ? "[=]" : ( up ? "[<]" : ( down ? "[>]" : "[ ]" ) )
+	}
+
+	/**
+	 * A cell is three characters wide with one between for a link, and
+	 * every other row is for the links running north and south.
+	 */
+	static function draw( cells, links ) {
+		var size = static.REACH * 2 + 1
+		var rows = []
+		for ( var r = 1; r <= size * 2 - 1; r++ ) {
+			var row = []
+			for ( var c = 1; c <= size * 4 - 1; c++ ) {
+				row.append( " " )
+			}
+			rows.append( row )
+		}
+		for ( var key in arguments.cells ) {
+			var col = ( listFirst( key ) + static.REACH ) * 4 + 1
+			var line = ( listLast( key ) + static.REACH ) * 2 + 1
+			for ( var n = 1; n <= 3; n++ ) {
+				rows[ line ][ col + n - 1 ] = mid( arguments.cells[ key ].mark, n, 1 )
+			}
+		}
+		for ( var link in arguments.links ) {
+			var col = ( link.x + static.REACH ) * 4 + 1
+			var line = ( link.y + static.REACH ) * 2 + 1
+			switch ( link.way ) {
+				case "north":
+					rows[ line - 1 ][ col + 1 ] = "|"
+					break
+				case "south":
+					rows[ line + 1 ][ col + 1 ] = "|"
+					break
+				case "east":
+					rows[ line ][ col + 3 ] = "-"
+					break
+				case "west":
+					rows[ line ][ col - 1 ] = "-"
+					break
+			}
+		}
+		var drawn = rows.map( ( row ) => rTrim( row.toList( "" ) ) )
+		while ( !len( drawn.last() ) ) {
+			drawn.deleteAt( drawn.len() )
+		}
+		while ( !len( drawn.first() ) ) {
+			drawn.deleteAt( 1 )
+		}
+		var indent = 1000
+		for ( var text in drawn ) {
+			if ( len( text ) ) {
+				indent = min( indent, len( text ) - len( lTrim( text ) ) )
+			}
+		}
+		return drawn.map( ( text ) => len( text ) ? mid( text, indent + 1, len( text ) ) : text )
+	}
+
+}

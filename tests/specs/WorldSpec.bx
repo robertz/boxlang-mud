@@ -289,6 +289,37 @@ class extends="testbox.system.BaseSpec" {
 				expect( sure.filter( ( item ) => item.type == "weapon" && item.damage == "2d4+1" ).len() ).toBe( 1 )
 			} )
 
+			it( "lays out on one grid: every exit has its reverse and no two rooms share a place", function() {
+				var back = { north: "south", south: "north", east: "west", west: "east", up: "down", down: "up" }
+				var step = { north: [ 0, -1, 0 ], south: [ 0, 1, 0 ], east: [ 1, 0, 0 ], west: [ -1, 0, 0 ], up: [ 0, 0, 1 ], down: [ 0, 0, -1 ] }
+				var all = variables.world.rooms()
+				var places = { "#all[ 1 ].id#": [ 0, 0, 0 ] }
+				var queue = [ all[ 1 ] ]
+				while ( queue.len() ) {
+					var room = queue[ 1 ]
+					queue.deleteAt( 1 )
+					for ( var way in room.exits ) {
+						var next = variables.world.getRoom( room.exits[ way ] )
+						expect( next.exits[ back[ way ] ] ?: "" ).withContext( "#room.id# #way#" ).toBe( room.id )
+						var at = places[ room.id ]
+						var place = [ at[ 1 ] + step[ way ][ 1 ], at[ 2 ] + step[ way ][ 2 ], at[ 3 ] + step[ way ][ 3 ] ]
+						if ( places.keyExists( next.id ) ) {
+							expect( places[ next.id ] ).withContext( "#room.id# #way# to #next.id#" ).toBe( place )
+						} else {
+							places[ next.id ] = place
+							queue.append( next )
+						}
+					}
+				}
+				expect( places.count() ).toBe( all.len() )
+				var taken = {}
+				for ( var id in places ) {
+					var key = places[ id ].toList()
+					expect( taken[ key ] ?: "" ).withContext( "#id# at #key#" ).toBe( "" )
+					taken[ key ] = id
+				}
+			} )
+
 			it( "never describes a room by a monster that may be dead", function() {
 				for ( var room in variables.world.rooms() ) {
 					for ( var mob in room.mobs ) {

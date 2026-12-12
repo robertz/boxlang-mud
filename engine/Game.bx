@@ -506,6 +506,7 @@ class {
 		}
 		to.occupants.append( sess )
 		sess.character.roomId = to.id
+		sess.character.visited[ to.id ] = true
 		Commands::look( this, sess )
 		sess.sendData( "Room.Info", roomInfo( to ) )
 		hook( to, "onEnter", sess )
@@ -621,6 +622,11 @@ class {
 		if ( !variables.world.hasRoom( sess.character.roomId ) ) {
 			sess.character.roomId = variables.startRoomId
 		}
+		sess.character.visited = {}
+		for ( var id in sess.character.rooms ?: [] ) {
+			sess.character.visited[ id ] = true
+		}
+		sess.character.visited[ sess.character.roomId ] = true
 		sess.state = "playing"
 		sess.sendData( "input", { "mask": false } )
 		var room = variables.world.getRoom( sess.character.roomId )
@@ -842,7 +848,7 @@ class {
 
 	function snapshotOf( sess ) {
 		var c = arguments.sess.character
-		return { id: c.id, roomId: c.roomId, level: c.level, hp: c.hp, maxHp: c.maxHp, mp: c.mp, maxMp: c.maxMp, xp: c.xp, gold: c.gold, items: Items::saved( c ), aliases: Aliases::saved( c ), affects: Affects::saved( c ) }
+		return { id: c.id, roomId: c.roomId, level: c.level, hp: c.hp, maxHp: c.maxHp, mp: c.mp, maxMp: c.maxMp, xp: c.xp, gold: c.gold, items: Items::saved( c ), aliases: Aliases::saved( c ), affects: Affects::saved( c ), rooms: c.visited.keyArray() }
 	}
 
 	function save( sess ) {

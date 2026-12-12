@@ -1,0 +1,145 @@
+import engine.Maps;
+import tests.helpers.TempAreas;
+
+/**
+ * The map command: the rooms around a character that they have visited.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function says( conn, line ) {
+		arguments.conn.clear()
+		variables.h.type( arguments.conn, arguments.line )
+		return arguments.conn.texts()
+	}
+
+	function seen( ids ) {
+		var visited = {}
+		for ( var id in arguments.ids ) {
+			visited[ id ] = true
+		}
+		return visited
+	}
+
+	function corridor() {
+		var dir = TempAreas::copy()
+		TempAreas::edit( dir, "woods", ( data ) => {
+			data.rooms[ 1 ].exits.east = "p1"
+			for ( var n = 1; n <= 4; n++ ) {
+				var exits = { "west": n == 1 ? "edge" : "p#n - 1#" }
+				if ( n < 4 ) {
+					exits[ "east" ] = "p#n + 1#"
+				}
+				data.rooms.append( { "id": "p#n#", "name": "Path #n#", "description": "A path.", "exits": exits } )
+			}
+		} )
+		return TempAreas::load( dir )
+	}
+
+	function run() {
+		describe( "the map", function() {
+
+			beforeEach( function() {
+				variables.h = new tests.helpers.MudHarness()
+				variables.bob = variables.h.create( "b", "Bob" )
+				variables.bobSess = variables.h.sess( variables.bob )
+				variables.world = variables.h.mud.getWorld()
+				for ( var mob in variables.h.mobsIn( "town:hall" ) ) {
+					mob.aggressive = false
+				}
+			} )
+
+			it( "shows a new character where they stand, and the ways on as not yet visited", function() {
+				expect( says( variables.bob, "map" ) ).toBe( [ arrayToList( [
+					" ?",
+					" |",
+					"[@]- ?",
+					"",
+					"[@] you   [<] a way up   [>] a way down   [=] both   ? not yet visited"
+				], char( 10 ) ) ] )
+			} )
+
+			it( "draws a room once it has been visited, and marks a way up", function() {
+				variables.h.type( variables.bob, "n" )
+				expect( Maps::lines( variables.world, variables.bobSess.character.visited, "town:hall" ) ).toBe( [
+					"[@]",
+					" |",
+					"[ ]- ?"
+				] )
+				variables.h.type( variables.bob, "s" )
+				expect( Maps::lines( variables.world, variables.bobSess.character.visited, "town:plaza" ) ).toBe( [
+					"[<]",
+					" |",
+					"[@]- ?"
+				] )
+			} )
+
+			it( "marks a way down, and both, and does not follow either", function() {
+				var all = seen( [ "town:plaza", "town:hall", "town:tower", "woods:edge" ] )
+				expect( Maps::lines( variables.world, all, "town:tower" ) ).toBe( [ "[@]" ] )
+				variables.world.getRoom( "woods:edge" ).exits[ "down" ] = "town:tower"
+				expect( Maps::lines( variables.world, all, "town:plaza" ) ).toBe( [
+					"[<]",
+					" |",
+					"[@]-[>]"
+				] )
+				variables.world.getRoom( "woods:edge" ).exits[ "up" ] = "town:tower"
+				expect( Maps::lines( variables.world, all, "town:plaza" )[ 3 ] ).toBe( "[@]-[=]" )
+			} )
+
+			it( "counts a room as visited however the character came to be in it", function() {
+				variables.h.mud.relocate( variables.bobSess, "woods:edge" )
+				expect( variables.bobSess.character.visited.keyExists( "woods:edge" ) ).toBeTrue()
+				expect( variables.bobSess.character.visited.keyExists( "town:plaza" ) ).toBeTrue()
+				expect( variables.bobSess.character.visited.keyExists( "town:hall" ) ).toBeFalse()
+			} )
+
+			it( "reaches three rooms and no further", function() {
+				var world = corridor()
+				var all = seen( [ "town:plaza", "woods:edge", "woods:p1", "woods:p2", "woods:p3", "woods:p4" ] )
+				expect( Maps::lines( world, all, "town:plaza" ) ).toBe( [
+					" ?",
+					" |",
+					"[@]-[ ]-[ ]-[ ]"
+				] )
+				expect( Maps::lines( world, all, "woods:p2" ) ).toBe( [ "[ ]-[ ]-[ ]-[@]-[ ]-[ ]" ] )
+				expect( Maps::lines( world, seen( [ "town:plaza", "woods:edge", "woods:p1", "woods:p2" ] ), "town:plaza" )[ 3 ] ).toBe( "[@]-[ ]-[ ]-[ ]" )
+				expect( Maps::lines( world, seen( [ "town:plaza", "woods:edge", "woods:p1" ] ), "town:plaza" )[ 3 ] ).toBe( "[@]-[ ]-[ ]- ?" )
+			} )
+
+			it( "ignores a remembered room that is no longer in the world", function() {
+				expect( Maps::lines( variables.world, seen( [ "town:plaza", "town:gone" ] ), "town:plaza" ) ).toBe( [ " ?", " |", "[@]- ?" ] )
+			} )
+
+			it( "draws what it can of exits that do not agree, and never fails", function() {
+				variables.world.getRoom( "town:hall" ).exits[ "south" ] = "woods:edge"
+				var all = seen( [ "town:plaza", "town:hall", "woods:edge" ] )
+				expect( Maps::lines( variables.world, all, "town:hall" ) ).toBe( [
+					"    [@]",
+					"     |",
+					"[ ]-[ ]"
+				] )
+			} )
+
+			it( "is remembered when the character comes back", function() {
+				variables.h.type( variables.bob, "n" )
+				variables.h.type( variables.bob, "s" )
+				variables.h.leave( variables.bob )
+				var again = variables.h.login( "b2", "Bob" )
+				expect( says( again, "map" )[ 1 ].listToArray( char( 10 ) )[ 1 ] ).toBe( "[<]" )
+			} )
+
+			it( "can be read while resting, without standing up", function() {
+				variables.h.type( variables.bob, "rest" )
+				expect( says( variables.bob, "map" )[ 1 ] ).toInclude( "[@]" )
+				expect( variables.bobSess.resting ).toBeTrue()
+			} )
+
+			it( "is m for short, and has a help entry", function() {
+				expect( says( variables.bob, "m" )[ 1 ] ).toInclude( "[@]" )
+				expect( says( variables.bob, "help map" )[ 1 ] ).toInclude( "not yet visited" )
+			} )
+
+		} )
+	}
+
+}
