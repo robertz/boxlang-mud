@@ -49,8 +49,9 @@ class {
 		var kept = []
 		for ( var row in arguments.character.affects ?: [] ) {
 			var name = lCase( row.name ?: "" )
-			if ( kinds.keyExists( name ) && isNumeric( row.seconds ?: "" ) && row.seconds > 0 ) {
-				kept.append( { name: name, seconds: javacast( "int", row.seconds ) } )
+			var seconds = isNumeric( row.seconds ?: "" ) ? int( row.seconds ) : 0
+			if ( kinds.keyExists( name ) && seconds > 0 && !kept.some( ( held ) => held.name == name ) ) {
+				kept.append( { name: name, seconds: javacast( "int", seconds ) } )
 			}
 		}
 		arguments.character.affects = kept

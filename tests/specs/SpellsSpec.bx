@@ -153,7 +153,7 @@ class extends="testbox.system.BaseSpec" {
 				} )
 
 				it( "takes the spell's name short, by any of its words, or in quotes", function() {
-					for ( var line in [ "cast mis rat", "ca mag rat", "cast 'magic missile' rat", "cast 'mag' rat", "cast magic mis rat", "CAST MAGIC MISSILE RAT" ] ) {
+					for ( var line in [ "cast mis rat", "ca mag rat", "cast 'magic missile' rat", "cast 'mag' rat", "CAST MAGIC MISSILE RAT" ] ) {
 						variables.rat.hp = 100
 						variables.m.mp = 24
 						ready( variables.miaSess )
@@ -164,6 +164,34 @@ class extends="testbox.system.BaseSpec" {
 					variables.m.mp = 24
 					ready( variables.miaSess )
 					expect( says( variables.mia, "cast light rat" ).last() ).toBe( "Your lightning bolt strikes a large rat." )
+				} )
+
+				it( "does not let the start of a target's name be taken for the rest of the spell's", function() {
+					variables.rat.keywords = [ "mouse" ]
+					variables.h.rolls.push( 1 )
+					expect( says( variables.mia, "cast magic m" ) ).toBe( [ "Your magic missile strikes a large rat." ] )
+					expect( says( variables.cal, "cast cure l" ) ).toBe( [ "They aren't here." ] )
+					expect( says( variables.cal, "cast cure b" ) ).toBe( [ "You heal Bob." ] )
+				} )
+
+				it( "is not thrown at a second monster in the middle of a fight", function() {
+					var other = variables.h.mobsIn( "town:hall" )[ 2 ]
+					other.keywords = [ "vole" ]
+					variables.h.rolls.push( 1 )
+					variables.h.type( variables.mia, "cast magic rat" )
+					ready( variables.miaSess )
+					expect( says( variables.mia, "cast magic vole" ) ).toBe( [ "You do the best you can!" ] )
+					expect( variables.m.mp ).toBe( 19 )
+					variables.h.rolls.push( 1 )
+					expect( says( variables.mia, "cast magic rat" ) ).toBe( [ "Your magic missile strikes a large rat." ] )
+				} )
+
+				it( "can be cast with exactly the mana it costs, and ends sneaking", function() {
+					variables.m.mp = 5
+					variables.miaSess.sneaking = true
+					variables.h.rolls.push( 1 )
+					expect( says( variables.mia, "cast magic rat" ) ).toBe( [ "You stop sneaking.", "Your magic missile strikes a large rat." ] )
+					expect( variables.m.mp ).toBe( 0 )
 				} )
 
 				it( "can kill", function() {
@@ -193,11 +221,13 @@ class extends="testbox.system.BaseSpec" {
 					expect( isSimpleValue( variables.miaSess.fighting ) ).toBeTrue()
 				} )
 
-				it( "lightning bolt does 3d6 and the caster's level", function() {
+				it( "lightning bolt does 2d6 and the caster's level", function() {
 					variables.m.level = 5
-					variables.h.rolls.push( 2, 3, 4 )
+					var asked = variables.h.rolls.asked.len()
+					variables.h.rolls.push( 3, 4 )
 					expect( says( variables.mia, "cast lightning bolt rat" ) ).toBe( [ "Your lightning bolt strikes a large rat." ] )
-					expect( variables.rat.hp ).toBe( 86 )
+					expect( variables.h.rolls.asked.slice( asked + 1 ) ).toBe( [ 6, 6 ] )
+					expect( variables.rat.hp ).toBe( 88 )
 					expect( variables.m.mp ).toBe( 9 )
 				} )
 
@@ -237,6 +267,15 @@ class extends="testbox.system.BaseSpec" {
 					expect( variables.bob.texts() ).toBe( [ "Cal utters the words, 'cure light'.", "You feel better." ] )
 					expect( variables.b.hp ).toBe( 11 )
 					expect( variables.bob.messages().filter( ( frame ) => frame.t == "Char.Vitals" ).last().d.hp ).toBe( 11 )
+				} )
+
+				it( "heals by the caster's level, not the target's", function() {
+					variables.c.level = 4
+					variables.b.level = 1
+					variables.b.hp = 3
+					variables.h.rolls.push( 1 )
+					variables.h.type( variables.cal, "cast cure bob" )
+					expect( variables.b.hp ).toBe( 6 )
 				} )
 
 				it( "finds nobody who is elsewhere, at no cost", function() {
@@ -352,6 +391,13 @@ class extends="testbox.system.BaseSpec" {
 					expect( variables.h.sess( third ).character.affects ).toBe( [ { name: "bless", seconds: 40 } ] )
 				} )
 
+				it( "counts a doubled saved row once", function() {
+					variables.h.leave( variables.mia )
+					variables.h.store.rows.mia.affects = [ { name: "armor", seconds: 12 }, { name: "ARMOR", seconds: 250 }, { name: "bless", seconds: 0.4 } ]
+					var again = variables.h.sess( variables.h.login( "m2", "Mia" ) ).character
+					expect( again.affects ).toBe( [ { name: "armor", seconds: 12 } ] )
+				} )
+
 				it( "outlasts death, and loads for a character saved before there were affects", function() {
 					variables.h.type( variables.mia, "cast armor" )
 					variables.h.combat.die( variables.miaSess )
@@ -377,6 +423,12 @@ class extends="testbox.system.BaseSpec" {
 					expect( heard[ 1 ] ).toInclude( "Tower" )
 					expect( variables.bob.texts() ).toBe( [ "Cal utters the words, 'word of recall'.", "Cal disappears." ] )
 					expect( variables.c.mp ).toBe( 10 )
+				} )
+
+				it( "is refused to a cleric already in the temple", function() {
+					variables.h.type( variables.cal, "up" )
+					expect( says( variables.cal, "cast word" ) ).toBe( [ "You are already there." ] )
+					expect( variables.c.mp ).toBe( 20 )
 				} )
 
 				it( "is refused in a fight, at no cost", function() {

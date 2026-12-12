@@ -11,7 +11,7 @@ class {
 			},
 			"thief": {
 				name: "thief", short: "Th", startHp: 20, startMp: 10, hp: "1d6+4", mp: "1d4",
-				skills: [ { name: "backstab", level: 1 }, { name: "sneak", level: 2 }, { name: "circle", level: 3 } ], spells: []
+				skills: [ { name: "backstab", level: 1 }, { name: "sneak", level: 1 }, { name: "circle", level: 3 } ], spells: []
 			},
 			"mage": {
 				name: "mage", short: "Ma", startHp: 16, startMp: 24, hp: "1d4+2", mp: "1d6+3",

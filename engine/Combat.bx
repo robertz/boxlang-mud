@@ -195,11 +195,23 @@ class {
 		if ( room.safe ) {
 			return
 		}
+		// Each monster gets its own look at a sneaker, though the first
+		// to see them ends the sneaking.
+		var sneaked = sess.sneaking
+		var unseen = sneaked
 		for ( var mob in room.mobs ) {
 			if ( compare( sess.character.roomId, room.id ) != 0 ) {
 				return
 			}
-			if ( mob.aggressive && mob.down < 1 && !engaged( mob ) && notices( mob, sess ) ) {
+			if ( !mob.aggressive || mob.down > 0 || engaged( mob ) ) {
+				continue
+			}
+			sess.sneaking = sneaked
+			var seen = notices( mob, sess )
+			unseen = unseen && !seen
+			sess.sneaking = unseen
+			if ( seen ) {
+				mob.struck = variables.game.ticks()
 				attack( mob, sess )
 			}
 		}
@@ -375,6 +387,9 @@ class {
 			}
 			if ( mob.braced > 0 ) {
 				mob.braced--
+			}
+			if ( mob.struck == variables.game.ticks() ) {
+				continue
 			}
 			if ( engaged( mob ) ) {
 				attack( mob, mob.fighting )

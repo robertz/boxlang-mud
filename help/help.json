@@ -10,7 +10,7 @@
 			"movement",
 			"walk"
 		],
-		"text": "north, east, south, west, up, down\n\nWalk through an exit. One letter is enough: n, e, s, w, u, d. The exits of a room are listed under its description. You cannot walk away from a fight; flee instead."
+		"text": "north, east, south, west, up, down\n\nWalk through an exit. One letter is enough: n, e, s, w, u, d. The exits of a room are listed under its description. You cannot walk away from a fight; flee instead.\n\nSome monsters attack on sight: walk into their room and they strike at once."
 	},
 	{
 		"keywords": [
@@ -235,7 +235,7 @@
 		"keywords": [
 			"backstab"
 		],
-		"text": "backstab <target>\n\nThief, level 1. Start a fight by stabbing a monster in the back. You must be wielding a dagger, and the monster must be unhurt and not fighting: a wounded one is wary of you. It hits more easily than a plain attack and does double damage, triple from level 5 and four times from level 10. You cannot act again for four seconds."
+		"text": "backstab <target>\n\nThief, level 1. Start a fight by stabbing a monster in the back. You must be wielding a dagger, and the monster must be unhurt and not fighting: a wounded one is wary of you. It hits more easily than a plain attack and does double damage, triple from level 5 and four times from level 10. You cannot act again for four seconds. A monster that attacks on sight is already fighting you by the time you could strike, unless you sneak in unseen first."
 	},
 	{
 		"keywords": [
@@ -247,7 +247,7 @@
 		"keywords": [
 			"sneak"
 		],
-		"text": "sneak\n\nThief, level 2. Move silently: other players do not see you come and go, and a monster that would attack on sight will usually fail to notice you. Each such monster has one chance in four of seeing you as you walk in, and again every round you stay, and then you are sneaking no longer. Attacking anything ends it too. It cannot be started in a fight. Type sneak again to stop. It costs no delay."
+		"text": "sneak\n\nThief, level 1. Move silently: other players do not see you come and go, and a monster that would attack on sight will usually fail to notice you. Each such monster has one chance in four of seeing you as you walk in, and again every round you stay, and then you are sneaking no longer. Attacking anything ends it too. It cannot be started in a fight. Type sneak again to stop. It costs no delay."
 	},
 	{
 		"keywords": [
@@ -255,7 +255,7 @@
 			"magic",
 			"mana"
 		],
-		"text": "cast <spell>\ncast <spell> <target>\n\nCast one of your class's spells. The name may be shortened to its start or to the start of any of its words, and needs no quotes: cast magic wolf, cast mis wolf and cast 'magic missile' wolf are the same. A spell always works. Each costs mana, which comes back slowly (faster in a safe room), and four seconds in which your next command waits. A cast that is refused costs nothing.\n\nSee spells for what you can cast."
+		"text": "cast <spell>\ncast <spell> <target>\n\nCast one of your class's spells. The name may be shortened to its start or to the start of any of its words, and needs no quotes: cast magic wolf, cast mis wolf and cast 'magic missile' wolf are the same. A spell always works. Each costs mana, which comes back slowly (faster in a safe room), and four seconds in which your next command waits. In a fight a spell can only be thrown at what you are fighting. A cast that is refused costs nothing.\n\nSee spells for what you can cast."
 	},
 	{
 		"keywords": [
@@ -280,7 +280,7 @@
 			"lightning",
 			"bolt"
 		],
-		"text": "cast lightning bolt <monster>\n\nMage, level 5, 15 mana. Does 3d6 damage plus your level. It never misses. It starts a fight; in one, it needs no target."
+		"text": "cast lightning bolt <monster>\n\nMage, level 5, 15 mana. Does 2d6 damage plus your level. It never misses. It starts a fight; in one, it needs no target."
 	},
 	{
 		"keywords": [

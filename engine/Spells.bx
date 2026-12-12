@@ -93,9 +93,14 @@ class {
 		var level = arguments.character.level
 		var known = Classes::of( arguments.character ).spells.filter( ( entry ) => level >= entry.level ).map( ( entry ) => entry.name )
 		var starts = ( text ) => text.len() >= typed.len() && compare( text.left( typed.len() ), typed ) == 0
-		var whole = known.filter( starts )
+		// Several typed words must end on a word of the name, or the
+		// start of a target's name would be taken for part of the spell.
+		var whole = known.filter( ( name ) => starts( name ) && ( !typed.find( " " ) || name.len() == typed.len() || mid( name, typed.len() + 1, 1 ) == " " ) )
 		if ( whole.len() ) {
 			return whole[ 1 ]
+		}
+		if ( typed.find( " " ) ) {
+			return ""
 		}
 		var byWord = known.filter( ( name ) => name.listToArray( " " ).some( starts ) )
 		return byWord.len() ? byWord[ 1 ] : ""
@@ -152,6 +157,9 @@ class {
 		} else if ( aim == "self" && combat.engaged( sess ) ) {
 			sess.send( "You can't concentrate enough." )
 			return
+		} else if ( aim == "self" && compare( c.roomId, variables.game.getRespawnRoomId() ) == 0 ) {
+			sess.send( "You are already there." )
+			return
 		}
 		if ( isNull( target ) ) {
 			return
@@ -168,7 +176,7 @@ class {
 			case "magic missile":
 				return strike( sess, target, spell, variables.dice.roll( "1d4" ) + int( c.level / 2 ) )
 			case "lightning bolt":
-				return strike( sess, target, spell, variables.dice.roll( "3d6" ) + c.level )
+				return strike( sess, target, spell, variables.dice.roll( "2d6" ) + c.level )
 			case "cure light":
 				return cure( sess, target )
 			case "armor":
@@ -200,6 +208,10 @@ class {
 		}
 		var mob = combat.mobNamed( sess, arguments.word, "Cast it at whom?" )
 		if ( isNull( mob ) || combat.shielded( sess, mob ) ) {
+			return javacast( "null", "" )
+		}
+		if ( combat.engaged( sess ) && !Combat::same( sess.fighting, mob ) ) {
+			sess.send( "You do the best you can!" )
 			return javacast( "null", "" )
 		}
 		return mob

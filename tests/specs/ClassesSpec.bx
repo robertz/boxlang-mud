@@ -166,17 +166,16 @@ class extends="testbox.system.BaseSpec" {
 						"  kick      " & " level 1",
 						"  bash      " & " level 3  (not yet)"
 					].toList( char( 10 ) ) ] )
-					variables.t.level = 2
 					expect( says( variables.tom, "skills" ) ).toBe( [ [
 						"Thief skills:",
 						"  backstab  " & " level 1",
-						"  sneak     " & " level 2",
+						"  sneak     " & " level 1",
 						"  circle    " & " level 3  (not yet)"
 					].toList( char( 10 ) ) ] )
 				} )
 
 				it( "are refused to the wrong class and below their level", function() {
-					for ( var typed in [ "kick", "bash", "sneak" ] ) {
+					for ( var typed in [ "kick", "bash", "circle" ] ) {
 						expect( says( variables.tom, typed ) ).withContext( "thief " & typed ).toBe( [ "You don't know how to do that." ] )
 					}
 					for ( var typed in [ "bash", "backstab rat", "sneak" ] ) {
@@ -685,6 +684,39 @@ class extends="testbox.system.BaseSpec" {
 					var heard = says( variables.tom, "n" )
 					expect( heard.slice( heard.len() - 1 ) ).toBe( [ "A large rat notices you!", "A large rat misses you." ] )
 					expect( variables.tomSess.sneaking ).toBeFalse()
+				} )
+
+				it( "rolls for each monster a sneaking thief walks in on", function() {
+					variables.rats[ 2 ].aggressive = true
+					variables.h.type( variables.tom, "sneak" )
+					var asked = variables.h.rolls.asked.len()
+					variables.h.rolls.push( 76, 2, 75 )
+					var heard = says( variables.tom, "n" )
+					expect( variables.h.rolls.asked.slice( asked + 1 ) ).toBe( [ 100, 20, 100 ] )
+					expect( heard.filter( ( text ) => text == "A large rat misses you." ).len() ).toBe( 1 )
+					expect( isSimpleValue( variables.rats[ 2 ].fighting ) ).toBeTrue()
+				} )
+
+				it( "does not strike on arrival while it is on the ground", function() {
+					variables.rats[ 1 ].down = 2
+					variables.h.type( variables.bob, "n" )
+					expect( isSimpleValue( variables.bobSess.fighting ) ).toBeTrue()
+				} )
+
+				it( "does not strike again in the round that falls on the tick it struck", function() {
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "n" )
+					expect( variables.rats[ 1 ].struck ).toBeBetween( variables.h.mud.ticks() - 3, variables.h.mud.ticks() )
+					variables.rats[ 1 ].struck = variables.h.mud.ticks()
+					variables.bob.clear()
+					variables.h.rolls.push( 2 )
+					variables.h.combat.round()
+					variables.h.settle()
+					expect( variables.bob.texts() ).toBe( [ "You miss a large rat." ] )
+					variables.h.rolls.push( 2, 2 )
+					variables.h.combat.round()
+					variables.h.settle()
+					expect( variables.bob.texts() ).toInclude( "A large rat misses you." )
 				} )
 
 				it( "attacks someone who flees into its room", function() {
