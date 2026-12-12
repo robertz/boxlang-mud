@@ -1,0 +1,155 @@
+/**
+ * The Village as a hub: what its design promises about streets, shops,
+ * gates and the undertown.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function room( id ) {
+		return variables.world.getRoom( "village:" & arguments.id )
+	}
+
+	function fighters( ids ) {
+		var mobs = []
+		for ( var id in arguments.ids ) {
+			mobs.append( room( id ).mobs.filter( ( mob ) => isSimpleValue( mob.shop ) ), true )
+		}
+		return mobs
+	}
+
+	function run() {
+		describe( "the Village", function() {
+
+			beforeEach( function() {
+				variables.world = new engine.World().load( expandPath( "/areas" ) )
+				variables.above = [ "square", "nstreet", "wstreet", "estreet", "inn", "loft", "outfitter", "temple", "smithy", "yard", "lane", "stable", "gate", "ngate", "egate" ]
+				variables.below = [ "well", "culvert", "cistern", "nest", "rootcellar", "flooded" ]
+			} )
+
+			it( "is twenty-one rooms: fifteen above ground and six below", function() {
+				var ids = variables.world.rooms().filter( ( room ) => room.id.left( 8 ) == "village:" ).map( ( room ) => room.id.listLast( ":" ) )
+				expect( ids.sort( "text" ) ).toBe( duplicate( variables.above ).append( variables.below, true ).sort( "text" ) )
+			} )
+
+			it( "has streets between the square and its buildings", function() {
+				expect( room( "square" ).exits ).toBe( { north: "village:nstreet", east: "village:estreet", south: "village:lane", west: "village:wstreet" } )
+				expect( room( "nstreet" ).exits ).toBe( { north: "village:ngate", east: "village:inn", south: "village:square", west: "village:outfitter" } )
+				expect( room( "wstreet" ).exits ).toBe( { east: "village:square", south: "village:yard", west: "village:temple" } )
+				expect( room( "estreet" ).exits ).toBe( { east: "village:egate", south: "village:stable", west: "village:square" } )
+				expect( room( "egate" ).exits ).toBe( { south: "village:smithy", west: "village:estreet" } )
+				expect( room( "lane" ).exits ).toBe( { north: "village:square", east: "village:stable", south: "village:gate", west: "village:yard" } )
+				expect( room( "inn" ).exits ).toBe( { west: "village:nstreet", up: "village:loft" } )
+			} )
+
+			it( "no longer tells anyone the old way to a building that has moved", function() {
+				expect( room( "square" ).description ).notToInclude( "creaks to the north" )
+				expect( room( "inn" ).description ).notToInclude( "door south" )
+				expect( room( "smithy" ).description ).notToInclude( "square lies back to the west" )
+				expect( room( "temple" ).description ).notToInclude( "out to the square" )
+				expect( room( "lane" ).description ).toInclude( "west" )
+			} )
+
+			it( "has two gates that lead nowhere yet, and say so", function() {
+				expect( room( "ngate" ).exits ).toBe( { south: "village:nstreet" } )
+				expect( room( "ngate" ).description ).toInclude( "washed" )
+				expect( room( "egate" ).description ).toInclude( "barred" )
+				expect( room( "gate" ).exits.south ).toBe( "greywood:road" )
+			} )
+
+			it( "keeps its safe rooms, and nothing above ground attacks first outside the loft", function() {
+				expect( variables.above.filter( ( id ) => room( id ).safe ) ).toBe( [ "inn", "temple" ] )
+				expect( variables.below.filter( ( id ) => room( id ).safe ) ).toBe( [] )
+				for ( var mob in fighters( variables.above ) ) {
+					expect( mob.level ).withContext( mob.name ).toBe( 1 )
+					expect( mob.aggressive && mob.roomId != "village:loft" ).withContext( mob.name ).toBeFalse()
+				}
+			} )
+
+			it( "has an outfitter who sells four cheap pieces of armour, none of them also a drop", function() {
+				var keepers = room( "outfitter" ).mobs.filter( ( mob ) => !isSimpleValue( mob.shop ) )
+				expect( keepers.len() ).toBe( 1 )
+				var stock = keepers[ 1 ].shop.sells.map( ( id ) => variables.world.makeItem( id ) )
+				expect( stock.map( ( item ) => item.slot ).sort( "text" ) ).toBe( [ "body", "feet", "hands", "head" ] )
+				var drops = {}
+				for ( var mob in variables.world.mobs() ) {
+					for ( var entry in mob.loot ) {
+						drops[ entry.item ] = true
+					}
+				}
+				for ( var item in stock ) {
+					expect( item.type ).toBe( "armour" )
+					expect( item.ac ).withContext( item.name ).toBe( 1 )
+					expect( item.value ).withContext( item.name ).toBeLTE( 25 )
+					expect( item.value ).withContext( item.name ).toBeGTE( 10 )
+					expect( isSimpleValue( item.classes ?: "" ) || !item.classes.len() ).withContext( "#item.name# is for anyone" ).toBeTrue()
+				}
+				for ( var id in keepers[ 1 ].shop.sells ) {
+					expect( drops.keyExists( id ) ).withContext( id ).toBeFalse()
+				}
+				expect( room( "smithy" ).mobs.filter( ( mob ) => !isSimpleValue( mob.shop ) ).len() ).toBe( 1 )
+			} )
+
+			it( "has an undertown down the well, for levels 1 to 3, harder the further in", function() {
+				expect( room( "yard" ).exits.down ).toBe( "village:well" )
+				expect( room( "well" ).exits.up ).toBe( "village:yard" )
+				for ( var mob in fighters( [ "well", "flooded" ] ) ) {
+					expect( mob.level ).withContext( mob.name ).toBeLTE( 2 )
+				}
+				expect( fighters( [ "well" ] ).filter( ( mob ) => mob.aggressive ) ).withContext( "the foot of the well is a place to turn back" ).toBe( [] )
+				expect( fighters( [ "well" ] ).len() ).toBeGTE( 1 )
+				var levels = {}
+				for ( var mob in fighters( variables.below ) ) {
+					levels[ mob.level ] = true
+					expect( len( mob.gold ) ).withContext( "#mob.name# carries coins" ).toBeGT( 0 )
+				}
+				expect( levels.keyArray().sort( "numeric" ) ).toBe( [ 1, 2, 3 ] )
+				expect( fighters( variables.below ).len() ).toBeGTE( 7 )
+				for ( var id in variables.below ) {
+					expect( room( id ).items ).withContext( "nothing lies free in #id#" ).toBe( [] )
+				}
+			} )
+
+			it( "ends at the Rat King, who is worth more and always drops a trophy and a dagger no better than the smith's", function() {
+				var nest = fighters( [ "nest" ] )
+				expect( nest.len() ).toBe( 1 )
+				var king = nest[ 1 ]
+				expect( king.name ).toBe( "the Rat King" )
+				expect( [ king.level, king.aggressive ] ).toBe( [ 3, true ] )
+				expect( room( "nest" ).exits ).toBe( { north: "village:cistern" } )
+				var others = fighters( variables.below ).filter( ( mob ) => mob.level == 3 && mob.name != king.name )
+				expect( others.len() ).toBeGTE( 1 )
+				expect( king.hp ).toBeGT( others[ 1 ].hp )
+				expect( [ king.hp, king.ac, king.damage, king.xp ] ).withContext( "tuned by simulation: about even for a lone level 3" ).toBe( [ 46, 5, "1d8+1", 150 ] )
+				var sure = king.loot.filter( ( entry ) => entry.chance == 100 ).map( ( entry ) => variables.world.makeItem( entry.item ) )
+				expect( sure.len() ).toBe( 2 )
+				expect( sure.filter( ( item ) => item.type == "other" && item.value > 0 ).len() ).toBe( 1 )
+				var blades = sure.filter( ( item ) => item.type == "weapon" )
+				expect( blades.len() ).toBe( 1 )
+				expect( blades[ 1 ].damage ).toBe( "1d6+1" )
+				expect( blades[ 1 ].dagger ).toBeTrue()
+			} )
+
+			it( "gives every thing a name of its own to be called by", function() {
+				var first = {}
+				for ( var id in variables.above.append( variables.below, true ) ) {
+					for ( var mob in room( id ).mobs ) {
+						for ( var entry in mob.loot ) {
+							var item = variables.world.makeItem( entry.item )
+							first[ item.keywords[ 1 ] ] = ( first[ item.keywords[ 1 ] ] ?: {} ).append( { "#item.name#": true } )
+						}
+						if ( !isSimpleValue( mob.shop ) ) {
+							for ( var sold in mob.shop.sells ) {
+								var item = variables.world.makeItem( sold )
+								first[ item.keywords[ 1 ] ] = ( first[ item.keywords[ 1 ] ] ?: {} ).append( { "#item.name#": true } )
+							}
+						}
+					}
+				}
+				for ( var word in first ) {
+					expect( first[ word ].count() ).withContext( word ).toBe( 1 )
+				}
+			} )
+
+		} )
+	}
+
+}

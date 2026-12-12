@@ -6,11 +6,11 @@
 		{
 			"id": "square",
 			"name": "Village Square",
-			"description": "Worn cobbles spread out around an old stone fountain, its basin green with moss. Shuttered houses lean in on every side. The inn's sign creaks to the north, a forge glows to the east, and the temple's doors stand open to the west. A muddy lane runs south.",
+			"description": "Worn cobbles spread out around an old stone fountain, its basin green with moss. Shuttered houses lean in on every side, and a street leaves the square north, east and west between them. A muddy lane runs south.",
 			"exits": {
-				"north": "inn",
-				"east": "smithy",
-				"west": "temple",
+				"north": "nstreet",
+				"east": "estreet",
+				"west": "wstreet",
 				"south": "lane"
 			},
 			"class": "Fountain"
@@ -18,9 +18,9 @@
 		{
 			"id": "inn",
 			"name": "The Leaning Stag",
-			"description": "Smoke and the smell of stew hang under low black beams. A long table fills the room, scarred by years of knives and tankards, and a fire snaps in a hearth big enough to stand in. A narrow stair climbs to the loft, and the door south opens onto the square.",
+			"description": "Smoke and the smell of stew hang under low black beams. A long table fills the room, scarred by years of knives and tankards, and a fire snaps in a hearth big enough to stand in. A narrow stair climbs to the loft, and the door west opens onto the street.",
 			"exits": {
-				"south": "square",
+				"west": "nstreet",
 				"up": "loft"
 			},
 			"safe": true
@@ -28,7 +28,7 @@
 		{
 			"id": "loft",
 			"name": "The Loft",
-			"description": "Straw pallets line the floor beneath the slope of the roof, each with a folded blanket that has seen better winters. A small round window looks down on the square. The stair leads back down to the common room.",
+			"description": "Straw pallets line the floor beneath the slope of the roof, each with a folded blanket that has seen better winters. A small round window looks down on the street. The stair leads back down to the common room.",
 			"exits": {
 				"down": "inn"
 			}
@@ -36,36 +36,38 @@
 		{
 			"id": "smithy",
 			"name": "The Smithy",
-			"description": "Heat rolls off the forge in waves. Hammers, tongs and half-finished blades hang from every post, and the anvil in the middle of the floor is polished bright by use. The square lies back to the west.",
+			"description": "Heat rolls off the forge in waves. Hammers, tongs and half-finished blades hang from every post, and the anvil in the middle of the floor is polished bright by use. The wide door north stands open to the gate yard.",
 			"exits": {
-				"west": "square"
+				"north": "egate"
 			}
 		},
 		{
 			"id": "temple",
 			"name": "The Temple",
-			"description": "Cool, still air and the scent of old incense. Candles gutter before a plain stone altar, and the flagstones in front of it are worn into two shallow hollows by generations of knees. The doors east lead out to the square.",
+			"description": "Cool, still air and the scent of old incense. Candles gutter before a plain stone altar, and the flagstones in front of it are worn into two shallow hollows by generations of knees. The doors east lead out to the street.",
 			"exits": {
-				"east": "square"
+				"east": "wstreet"
 			},
 			"safe": true
 		},
 		{
 			"id": "lane",
 			"name": "Muddy Lane",
-			"description": "Cart ruts full of brown water run between leaning fences. Chickens scatter out of your way. The square is north, a stable stands open to the east, and the lane carries on south towards the village gate.",
+			"description": "Cart ruts full of brown water run between leaning fences. Chickens scatter out of your way. The square is north, a stable stands open to the east, a gap in the fence leads west into a yard, and the lane carries on south towards the village gate.",
 			"exits": {
 				"north": "square",
 				"east": "stable",
+				"west": "yard",
 				"south": "gate"
 			}
 		},
 		{
 			"id": "stable",
 			"name": "The Stable",
-			"description": "Warm, dim, and thick with the smell of hay and horse. A grey mare watches you over the door of her stall, unimpressed. Tack hangs along one wall, and the lane is back to the west.",
+			"description": "Warm, dim, and thick with the smell of hay and horse. A grey mare watches you over the door of her stall, unimpressed. Tack hangs along one wall. The lane is back to the west, and the big doors north open onto the street.",
 			"exits": {
-				"west": "lane"
+				"west": "lane",
+				"north": "estreet"
 			}
 		},
 		{
@@ -75,6 +77,127 @@
 			"exits": {
 				"north": "lane",
 				"south": "greywood:road"
+			}
+		},
+		{
+			"id": "nstreet",
+			"name": "North Street",
+			"description": "A short street of packed earth climbs gently from the square. The Leaning Stag's sign creaks over a door to the east, and across from it a shop front to the west is hung with caps, shoes and coats on pegs. The street ends at the north gate.",
+			"exits": {
+				"south": "square",
+				"east": "inn",
+				"west": "outfitter",
+				"north": "ngate"
+			}
+		},
+		{
+			"id": "outfitter",
+			"name": "The Outfitter's",
+			"description": "Shelves to the rafters, and every one of them full: folded wool, stacked caps, shoes hung in pairs by their laces. It smells of lanolin and new leather. A counter runs along the back, and the door east opens onto the street.",
+			"exits": {
+				"east": "nstreet"
+			}
+		},
+		{
+			"id": "ngate",
+			"name": "The North Gate",
+			"description": "The palisade closes the top of the street with a gate of weathered timber, standing ajar. Beyond it the road north runs a stone's throw and stops: the river took the bridge in the spring, and the far bank is washed away to raw clay. Nobody has gone that way since. The street leads back south.",
+			"exits": {
+				"south": "nstreet"
+			}
+		},
+		{
+			"id": "wstreet",
+			"name": "West Street",
+			"description": "Low houses crowd a street barely wide enough for a barrow. The temple's doors stand open at its west end, candlelight showing within, and the square is back to the east. A passage between two houses leads south into a yard.",
+			"exits": {
+				"east": "square",
+				"west": "temple",
+				"south": "yard"
+			}
+		},
+		{
+			"id": "yard",
+			"name": "The Well Yard",
+			"description": "A cobbled yard closed in by the backs of houses. In the middle stands the old well, its windlass long gone and its cover dragged aside; iron rungs lead down into the dark, and a smell of wet stone comes up. A passage leads north to the street, and a gap in the fence opens east onto the lane.",
+			"exits": {
+				"north": "wstreet",
+				"east": "lane",
+				"down": "well"
+			}
+		},
+		{
+			"id": "estreet",
+			"name": "East Street",
+			"description": "The street east of the square is the widest in the village, rutted by carts. The stable's big doors stand open to the south, and the ring of a hammer carries from somewhere ahead. The square is west, and the east gate stands at the end of the street.",
+			"exits": {
+				"west": "square",
+				"south": "stable",
+				"east": "egate"
+			}
+		},
+		{
+			"id": "egate",
+			"name": "The East Gate",
+			"description": "A yard of trampled earth inside the east gate. The gate itself is shut and barred with a beam as thick as a man's leg, and a board nailed across it says only: ROAD CLOSED BY ORDER. The smithy's wide door stands open to the south, and the street runs back west.",
+			"exits": {
+				"west": "estreet",
+				"south": "smithy"
+			}
+		},
+		{
+			"id": "well",
+			"name": "The Foot of the Well",
+			"description": "The rungs end in ankle-deep water at the bottom of the shaft. The well was dug into something older: brick tunnels lead off west and south, low enough to make you stoop, and a little grey light falls from the yard far above.",
+			"exits": {
+				"up": "yard",
+				"west": "culvert",
+				"south": "flooded"
+			}
+		},
+		{
+			"id": "flooded",
+			"name": "A Flooded Cellar",
+			"description": "Somebody's cellar, long since given up to the water. It stands knee-deep and black, and broken barrels drift against the walls. An arch leads north towards the well, and a doorway with no door opens west.",
+			"exits": {
+				"north": "well",
+				"west": "rootcellar"
+			}
+		},
+		{
+			"id": "rootcellar",
+			"name": "A Root Cellar",
+			"description": "Dry, for once, and hung with webs from wall to wall. Empty racks line the sides, and whatever was stored here was carried off or eaten years ago. A doorway leads east into standing water, and broken steps climb north into a tunnel.",
+			"exits": {
+				"east": "flooded",
+				"north": "culvert"
+			}
+		},
+		{
+			"id": "culvert",
+			"name": "The Culvert",
+			"description": "A brick tunnel carries a slow stream westward, the water sliding past your boots without a sound. Roots have come through the roof and hang in pale ropes. The well is back to the east, broken steps lead down south, and the tunnel opens out to the west.",
+			"exits": {
+				"east": "well",
+				"south": "rootcellar",
+				"west": "cistern"
+			}
+		},
+		{
+			"id": "cistern",
+			"name": "The Old Cistern",
+			"description": "The tunnel empties into a round chamber under a brick dome, half full of still water with a ledge running round it. Every sound comes back twice. The culvert leads east, and on the south side a hole has been gnawed through the brickwork, big enough to crawl through.",
+			"exits": {
+				"east": "culvert",
+				"south": "nest"
+			}
+		},
+		{
+			"id": "nest",
+			"name": "The Nest",
+			"description": "A chamber packed with rags, straw, bones and the shredded remains of everything the village ever lost down a drain. The stench is solid. The only way out is the gnawed hole to the north.",
+			"exits": {
+				"north": "cistern"
 			}
 		}
 	],
@@ -243,6 +366,108 @@
 				"warrior",
 				"cleric"
 			]
+		},
+		{
+			"id": "cap",
+			"name": "a felt cap",
+			"keywords": [
+				"cap",
+				"felt"
+			],
+			"long": "A felt cap lies here.",
+			"type": "armour",
+			"slot": "head",
+			"ac": 1,
+			"value": 10
+		},
+		{
+			"id": "mittens",
+			"name": "a pair of wool mittens",
+			"keywords": [
+				"mittens",
+				"wool",
+				"pair"
+			],
+			"long": "A pair of wool mittens lies here.",
+			"type": "armour",
+			"slot": "hands",
+			"ac": 1,
+			"value": 12
+		},
+		{
+			"id": "shoes",
+			"name": "a pair of hobnailed shoes",
+			"keywords": [
+				"shoes",
+				"hobnailed",
+				"pair"
+			],
+			"long": "A pair of hobnailed shoes lies here.",
+			"type": "armour",
+			"slot": "feet",
+			"ac": 1,
+			"value": 15
+		},
+		{
+			"id": "jack",
+			"name": "a padded jack",
+			"keywords": [
+				"jack",
+				"padded"
+			],
+			"long": "A padded jack lies folded here.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 1,
+			"value": 25
+		},
+		{
+			"id": "eelskin",
+			"name": "an eel skin",
+			"keywords": [
+				"skin",
+				"eel"
+			],
+			"long": "A slick eel skin lies here.",
+			"type": "other",
+			"value": 8
+		},
+		{
+			"id": "ear",
+			"name": "a notched cat's ear",
+			"keywords": [
+				"ear",
+				"notched",
+				"cat"
+			],
+			"long": "A notched cat's ear lies here.",
+			"type": "other",
+			"value": 10
+		},
+		{
+			"id": "crown",
+			"name": "a crown of knotted tails",
+			"keywords": [
+				"crown",
+				"knotted",
+				"tails"
+			],
+			"long": "A crown of knotted rat tails lies here, horribly.",
+			"type": "other",
+			"value": 30
+		},
+		{
+			"id": "hook",
+			"name": "a ratcatcher's hook",
+			"keywords": [
+				"hook",
+				"ratcatcher"
+			],
+			"long": "A ratcatcher's hook lies here, its point still keen.",
+			"type": "weapon",
+			"damage": "1d6+1",
+			"value": 20,
+			"dagger": true
 		}
 	],
 	"mobs": [
@@ -334,6 +559,139 @@
 					"brigandine"
 				]
 			}
+		},
+		{
+			"id": "outfitter",
+			"name": "the outfitter",
+			"keywords": [
+				"outfitter",
+				"shopkeeper"
+			],
+			"long": "The outfitter looks up from her stitching and sizes you at a glance.",
+			"level": 10,
+			"hp": 120,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"shop": {
+				"sells": [
+					"cap",
+					"mittens",
+					"shoes",
+					"jack"
+				]
+			}
+		},
+		{
+			"id": "gutterrat",
+			"name": "a gutter rat",
+			"keywords": [
+				"rat",
+				"gutter"
+			],
+			"long": "A gutter rat sits on a ledge, cleaning its whiskers.",
+			"level": 1,
+			"hp": 9,
+			"ac": 8,
+			"damage": "1d3",
+			"aggressive": false,
+			"gold": "1d3",
+			"loot": [
+				{
+					"item": "tail",
+					"chance": 60
+				}
+			]
+		},
+		{
+			"id": "cellarspider",
+			"name": "a pale cellar spider",
+			"keywords": [
+				"spider",
+				"pale",
+				"cellar"
+			],
+			"long": "A pale cellar spider the size of a dinner plate waits in its web.",
+			"level": 2,
+			"hp": 12,
+			"ac": 8,
+			"damage": "1d4",
+			"aggressive": true,
+			"gold": "1d4",
+			"loot": [
+				{
+					"item": "silk",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "eel",
+			"name": "a blind eel",
+			"keywords": [
+				"eel",
+				"blind"
+			],
+			"long": "A blind eel coils through the water, white as tallow.",
+			"level": 2,
+			"hp": 14,
+			"ac": 7,
+			"damage": "1d4",
+			"aggressive": false,
+			"gold": "1d4",
+			"loot": [
+				{
+					"item": "eelskin",
+					"chance": 60
+				}
+			]
+		},
+		{
+			"id": "cat",
+			"name": "a feral cat",
+			"keywords": [
+				"cat",
+				"feral"
+			],
+			"long": "A feral cat crouches on the ledge, ears flat, eyes like lamps.",
+			"level": 3,
+			"hp": 18,
+			"ac": 6,
+			"damage": "1d6",
+			"aggressive": true,
+			"gold": "1d6",
+			"loot": [
+				{
+					"item": "ear",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "ratking",
+			"name": "the Rat King",
+			"keywords": [
+				"king",
+				"rat"
+			],
+			"long": "The Rat King rears up out of the filth, a rat the size of a mastiff with a crown of knotted tails.",
+			"level": 3,
+			"hp": 46,
+			"ac": 5,
+			"damage": "1d8+1",
+			"aggressive": true,
+			"xp": 150,
+			"gold": "3d6",
+			"loot": [
+				{
+					"item": "crown",
+					"chance": 100
+				},
+				{
+					"item": "hook",
+					"chance": 100
+				}
+			]
 		}
 	],
 	"resets": [
@@ -370,6 +728,46 @@
 		{
 			"mob": "smith",
 			"room": "smithy",
+			"max": 1
+		},
+		{
+			"mob": "outfitter",
+			"room": "outfitter",
+			"max": 1
+		},
+		{
+			"mob": "gutterrat",
+			"room": "well",
+			"max": 2
+		},
+		{
+			"mob": "gutterrat",
+			"room": "flooded",
+			"max": 1
+		},
+		{
+			"mob": "eel",
+			"room": "flooded",
+			"max": 1
+		},
+		{
+			"mob": "cellarspider",
+			"room": "rootcellar",
+			"max": 1
+		},
+		{
+			"mob": "eel",
+			"room": "culvert",
+			"max": 1
+		},
+		{
+			"mob": "cat",
+			"room": "cistern",
+			"max": 1
+		},
+		{
+			"mob": "ratking",
+			"room": "nest",
 			"max": 1
 		}
 	]

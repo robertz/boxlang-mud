@@ -192,8 +192,8 @@ class extends="testbox.system.BaseSpec" {
 				variables.world = new engine.World().load( expandPath( "/areas" ) )
 			} )
 
-			it( "has 8 rooms including the start room, built from the Fountain class", function() {
-				expect( variables.world.rooms().filter( ( room ) => room.id.left( 8 ) == "village:" ).len() ).toBe( 8 )
+			it( "has 21 rooms including the start room, built from the Fountain class", function() {
+				expect( variables.world.rooms().filter( ( room ) => room.id.left( 8 ) == "village:" ).len() ).toBe( 21 )
 				expect( isInstanceOf( variables.world.getRoom( "village:square" ), "areas.village.Fountain" ) ).toBeTrue()
 				var heard = []
 				variables.world.getRoom( "village:square" ).onEnter( { send: ( text ) => heard.append( text ) } )
@@ -206,7 +206,8 @@ class extends="testbox.system.BaseSpec" {
 				for ( var safe in [ "village:square", "village:inn", "village:temple" ] ) {
 					expect( variables.world.getRoom( safe ).mobs.filter( ( mob ) => mob.aggressive ) ).withContext( safe ).toBe( [] )
 				}
-				for ( var mob in villagers.filter( ( mob ) => isSimpleValue( mob.shop ) ) ) {
+				var below = [ "well", "culvert", "cistern", "nest", "rootcellar", "flooded" ]
+				for ( var mob in villagers.filter( ( mob ) => isSimpleValue( mob.shop ) && !below.find( mob.roomId.listLast( ":" ) ) ) ) {
 					expect( mob.level ).withContext( mob.name ).toBe( 1 )
 					expect( mob.hp ).withContext( mob.name ).toBeLTE( 12 )
 				}

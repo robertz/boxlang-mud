@@ -4,7 +4,8 @@ A classic text MUD in the DikuMUD tradition, written in [BoxLang](https://boxlan
 on [BoxExpress](https://github.com/robertz/boxlang-express). You play it in a
 browser: a terminal-style page talks to the server over a websocket.
 
-You can create a character, learn the ropes in a small village, talk to
+You can create a character, learn the ropes in a village with streets,
+two shops and an undertown down its well (levels 1 to 3), talk to
 other players, fight, loot, level up, and then try your luck in the
 Greywood beyond the gate, and in the Barrows beyond that (levels 5 to
 8). Quit, and you come back where you left off.
@@ -181,7 +182,8 @@ mana. Dying costs a tenth of what you have earned within your current
 level.
 
 Some monsters carry gold, and most of what monsters drop can be sold to
-the smith in the village, who also sells arms and armour. Dying costs
+the smith in the village, who also sells arms and armour, or to the
+outfitter, who sells cheap armour for a new character. Dying costs
 no gold.
 You cannot walk out of a fight, only `flee`. Dying sends you to the
 temple with 1 hp; hp and mp come back slowly when you are not fighting,

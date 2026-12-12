@@ -117,8 +117,8 @@ class extends="testbox.system.BaseSpec" {
 				type( ann.client, "say hello Bob" )
 				readUntil( bob.client, "Ann says, 'hello Bob'" )
 
-				type( bob.client, "north" )
-				var moved = readUntil( bob.client, "The Leaning Stag" )
+				type( bob.client, "south" )
+				var moved = readUntil( bob.client, "Muddy Lane" )
 				expect( moved.last() ).toBe( { t: "prompt", d: "<20hp 10mp> " } )
 
 				type( bob.client, "quit" )
@@ -129,11 +129,11 @@ class extends="testbox.system.BaseSpec" {
 
 				var deadline = getTickCount() + 2000
 				var saved = ""
-				while ( getTickCount() < deadline && saved != "village:inn" ) {
+				while ( getTickCount() < deadline && saved != "village:lane" ) {
 					sleep( 50 )
 					saved = TestSupport::db().query( "SELECT room_id FROM players WHERE name = ?", [ "Bob" ] ).room_id
 				}
-				expect( saved ).toBe( "village:inn" )
+				expect( saved ).toBe( "village:lane" )
 			} )
 
 
