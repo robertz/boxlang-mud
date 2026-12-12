@@ -35,6 +35,22 @@ class extends="testbox.system.BaseSpec" {
 		return TempAreas::load( dir )
 	}
 
+	function tangled() {
+		var dir = TempAreas::copy()
+		TempAreas::edit( dir, "town", ( data ) => {
+			data.rooms[ 1 ].exits.west = "x"
+			data.rooms[ 2 ].exits.west = "x"
+			data.rooms[ 2 ].exits.east = "y"
+			data.rooms.append( { "id": "x", "name": "X", "description": "X.", "exits": { "east": "plaza" } } )
+			data.rooms.append( { "id": "y", "name": "Y", "description": "Y.", "exits": { "west": "hall" } } )
+		} )
+		TempAreas::edit( dir, "woods", ( data ) => {
+			data.rooms[ 1 ].exits.north = "z"
+			data.rooms.append( { "id": "z", "name": "Z", "description": "Z.", "exits": { "south": "edge" } } )
+		} )
+		return TempAreas::load( dir )
+	}
+
 	function run() {
 		describe( "the map", function() {
 
@@ -104,6 +120,34 @@ class extends="testbox.system.BaseSpec" {
 				expect( Maps::lines( world, all, "woods:p2" ) ).toBe( [ "[ ]-[ ]-[ ]-[@]-[ ]-[ ]" ] )
 				expect( Maps::lines( world, seen( [ "town:plaza", "woods:edge", "woods:p1", "woods:p2" ] ), "town:plaza" )[ 3 ] ).toBe( "[@]-[ ]-[ ]-[ ]" )
 				expect( Maps::lines( world, seen( [ "town:plaza", "woods:edge", "woods:p1" ] ), "town:plaza" )[ 3 ] ).toBe( "[@]-[ ]-[ ]- ?" )
+			} )
+
+			it( "does not look past a room not yet visited", function() {
+				expect( Maps::lines( corridor(), seen( [ "town:plaza" ] ), "town:plaza" ) ).toBe( [ " ?", " |", "[@]- ?" ] )
+			} )
+
+			it( "draws a room not yet visited once, however many ways lead to it", function() {
+				expect( Maps::lines( tangled(), seen( [ "town:plaza", "town:hall" ] ), "town:plaza" ) ).toBe( [
+					"   [<]- ?",
+					"    |",
+					"? -[@]- ?"
+				] )
+			} )
+
+			it( "gives a place to the first room to reach it, and draws no link to the one left out", function() {
+				expect( Maps::lines( tangled(), seen( [ "town:plaza", "town:hall", "town:y", "woods:edge", "woods:z" ] ), "town:plaza" ) ).toBe( [
+					"   [<]-[ ]",
+					"    |",
+					"? -[@]-[ ]"
+				] )
+			} )
+
+			it( "can be read in a fight, which goes on", function() {
+				variables.h.type( variables.bob, "n" )
+				variables.h.rolls.push( 2 )
+				variables.h.type( variables.bob, "kill rat" )
+				expect( says( variables.bob, "map" )[ 1 ] ).toInclude( "[@]" )
+				expect( isSimpleValue( variables.bobSess.fighting ) ).toBeFalse()
 			} )
 
 			it( "ignores a remembered room that is no longer in the world", function() {

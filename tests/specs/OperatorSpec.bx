@@ -199,10 +199,12 @@ class extends="testbox.system.BaseSpec" {
 						area.rooms[ 1 ].exits.delete( "east" )
 					} )
 					directoryDelete( variables.dir & "/woods", true )
+					variables.annSess.character.visited.delete( "town:plaza" )
 					var heard = says( variables.bob, "reload" )
 					expect( heard.last() ).toInclude( "Reloaded: 3 rooms" )
 					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Bob", "Ann" ] )
 					expect( [ variables.bobSess.character.roomId, variables.annSess.character.roomId ] ).toBe( [ "town:plaza", "town:plaza" ] )
+					expect( variables.annSess.character.visited.keyExists( "town:plaza" ) ).withContext( "a room the reload put her in is one she has visited" ).toBeTrue()
 				} )
 
 				it( "ends every fight cleanly", function() {

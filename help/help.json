@@ -381,7 +381,7 @@
 		"keywords": [
 			"map"
 		],
-		"text": "map\n\nDraws the rooms around you that you have visited, up to three rooms away on your own level. Lines join rooms you can walk between.\n\n[@] is you. [<] is a room with a way up, [>] one with a way down and [=] one with both; the map does not follow them. A ? is a room you can reach but have not yet visited.\n\nThe map is yours: it grows as you explore and is remembered when you leave."
+		"text": "map\n\nDraws the rooms around you that you have visited, up to three rooms away on your own level. Lines join rooms you can walk between. A room at the edge of the map shows no ways on, whether it has them or not.\n\n[@] is you, whatever else the room has. [<] is a room with a way up, [>] one with a way down and [=] one with both; the map does not follow them. A ? is a room you can reach but have not yet visited.\n\nThe map is yours: it grows as you explore and is remembered when you leave."
 	},
 	{
 		"keywords": [

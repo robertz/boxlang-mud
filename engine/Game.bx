@@ -203,6 +203,7 @@ class {
 		for ( var sess in everyone ) {
 			if ( !variables.world.hasRoom( sess.character.roomId ) ) {
 				sess.character.roomId = variables.startRoomId
+				sess.character.visited[ variables.startRoomId ] = true
 			}
 			variables.world.getRoom( sess.character.roomId ).occupants.append( sess )
 		}

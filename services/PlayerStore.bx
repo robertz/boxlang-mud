@@ -94,7 +94,7 @@ class {
 					params.append( p.id ).append( roomId )
 				}
 				variables.db.execute(
-					"INSERT IGNORE INTO player_rooms ( player_id, room_id ) VALUES " & repeatString( ",( ?, ? )", p.rooms.len() ).right( p.rooms.len() * 9 - 1 ),
+					"INSERT INTO player_rooms ( player_id, room_id ) VALUES " & repeatString( ",( ?, ? )", p.rooms.len() ).right( p.rooms.len() * 9 - 1 ) & " ON DUPLICATE KEY UPDATE room_id = room_id",
 					params
 				)
 			}
