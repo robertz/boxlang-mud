@@ -1,0 +1,707 @@
+{
+	"id": "fen",
+	"name": "The Drowned Fen",
+	"start": "causeway",
+	"rooms": [
+		{
+			"id": "causeway",
+			"name": "The Old Causeway",
+			"description": "A causeway of split logs, black with age, runs out from the peat into standing water and reeds taller than a man. Half the logs have sunk and the rest shift underfoot. Far off over the fen a single bell-tower leans against the sky. The tarn is back to the north; the causeway goes on south.",
+			"exits": {
+				"north": "barrows:tarn",
+				"south": "reeds"
+			}
+		},
+		{
+			"id": "reeds",
+			"name": "The Reed Beds",
+			"description": "The causeway ends at a hummock of firm ground in a sea of reeds. Channels of brown water wind away between them, and the air hums. A plank path leads east to a hut on stilts, a wider water shows through the reeds to the west, the causeway runs back north, and to the south a line of posts marks where a road once went.",
+			"exits": {
+				"north": "causeway",
+				"east": "hut",
+				"west": "mere",
+				"south": "channel"
+			}
+		},
+		{
+			"id": "hut",
+			"name": "A Fowler's Hut",
+			"description": "One room on stilts, hung with nets, decoys and drying birds. A peat fire smokes in a clay hearth, and rowan twigs are nailed over the door and the one window. Whatever hunts in the fen stays at the foot of the ladder. The plank path leads back west.",
+			"exits": {
+				"west": "reeds"
+			},
+			"safe": true
+		},
+		{
+			"id": "mere",
+			"name": "The Mere",
+			"description": "Open water, knee-deep and the colour of strong tea, spreads between walls of reed. Marsh gas bubbles up through it, and the far bank never seems to get nearer. The reed beds are back to the east, and a low island of alder shows to the west.",
+			"exits": {
+				"east": "reeds",
+				"west": "islet"
+			}
+		},
+		{
+			"id": "islet",
+			"name": "An Alder Islet",
+			"description": "A hump of roots and black mud under leaning alders, ringed by still water. Someone was buried here once, shallowly; the grave lies open and empty. The only footing leads back east.",
+			"exits": {
+				"east": "mere"
+			}
+		},
+		{
+			"id": "channel",
+			"name": "The Drowned Channel",
+			"description": "The old road runs here a hand's breadth under the water, its cobbles slick with weed, between two lines of rotting posts. Scallop shells and lead tokens glint among the cobbles where travellers dropped them. The reed beds are north, a bank of firmer ground rises to the east, and the road wades on south towards grey walls.",
+			"exits": {
+				"north": "reeds",
+				"east": "sunkroad",
+				"south": "gatehouse"
+			}
+		},
+		{
+			"id": "sunkroad",
+			"name": "The Sunk Road",
+			"description": "A bank of gravel stands just clear of the water, with a wayside cross fallen across it and half buried. Cart ruts older than the fen run along its top. The channel lies to the west, and the bank slopes south to a walled yard of leaning stones.",
+			"exits": {
+				"west": "channel",
+				"south": "lichyard"
+			}
+		},
+		{
+			"id": "lichyard",
+			"name": "The Lich-yard",
+			"description": "The abbey's burial ground, walled once and now half under water. Headstones lean out of the flood like bad teeth, and several of the graves have been opened from below. The sunk road climbs away north, and a gap in the wall leads west to the gatehouse.",
+			"exits": {
+				"north": "sunkroad",
+				"west": "gatehouse"
+			}
+		},
+		{
+			"id": "gatehouse",
+			"name": "The Abbey Gatehouse",
+			"description": "An arch of grey stone stands in the water with its gates long rotted away, the porter's lodge beside it roofless and full of reeds. Carved saints over the arch have had their faces worn off by weather. The drowned road runs back north, a gap in the wall opens east onto the burial ground, and the cloister lies south through the arch.",
+			"exits": {
+				"north": "channel",
+				"east": "lichyard",
+				"south": "cloister"
+			}
+		},
+		{
+			"id": "cloister",
+			"name": "The Flooded Cloister",
+			"description": "A square of arches around a garth that is now a pool, green and perfectly still. The walks are ankle-deep, and wet footprints cross them that no living foot has made. The gatehouse is north, a long hall opens east, a stair-foot doorway leads west, and the great door of the church stands open to the south.",
+			"exits": {
+				"north": "gatehouse",
+				"east": "refectory",
+				"west": "dormitory",
+				"south": "nave"
+			}
+		},
+		{
+			"id": "refectory",
+			"name": "The Refectory",
+			"description": "Long tables stand in a foot of water, still laid with pewter gone black, and the benches have floated into a heap against one wall. A reader's pulpit juts from the wall above, empty. The only door leads back west.",
+			"exits": {
+				"west": "cloister"
+			}
+		},
+		{
+			"id": "dormitory",
+			"name": "The Dormitory",
+			"description": "Rows of stone cells without doors, each with a pallet rotted to slime. A stair, narrow and steep, climbs up inside the wall towards the bell. The cloister is back to the east.",
+			"exits": {
+				"east": "cloister",
+				"up": "belltower"
+			}
+		},
+		{
+			"id": "belltower",
+			"name": "The Bell Tower",
+			"description": "The top of the tower, open to the wind on four sides, leaning so far that the fen seems to tilt. The bell still hangs, green and cracked, and its rope has been spliced again and again by careful dead hands. The stair goes back down.",
+			"exits": {
+				"down": "dormitory"
+			}
+		},
+		{
+			"id": "nave",
+			"name": "The Nave",
+			"description": "The church stands roofless, its pillars rising out of black water to hold up nothing. Rooks have built in the clerestory. The great door is back to the north, and at the far end, where the altar steps go under the flood, a low arch with an iron grille leads south.",
+			"exits": {
+				"north": "cloister",
+				"south": "crypt"
+			},
+			"doors": {
+				"south": {
+					"name": "the iron grille",
+					"keywords": [
+						"grille",
+						"iron"
+					],
+					"closed": true,
+					"locked": true,
+					"key": "latchkey"
+				}
+			}
+		},
+		{
+			"id": "crypt",
+			"name": "The Crypt",
+			"description": "A vault under the altar, waist-deep in water so cold it aches. Stone effigies lie on their tombs along the walls with the flood lapping at their chins, and one tomb at the end is empty and open. The only way out is the iron grille back north.",
+			"exits": {
+				"north": "nave"
+			}
+		}
+	],
+	"items": [
+		{
+			"id": "leechskin",
+			"name": "a slick leech-skin",
+			"keywords": [
+				"leech-skin",
+				"skin",
+				"slick"
+			],
+			"long": "A slick leech-skin lies here.",
+			"type": "other",
+			"value": 40
+		},
+		{
+			"id": "fang",
+			"name": "an adder's fang",
+			"keywords": [
+				"fang",
+				"adder"
+			],
+			"long": "A long curved fang lies here.",
+			"type": "other",
+			"value": 50
+		},
+		{
+			"id": "wispglass",
+			"name": "a wisp-glass",
+			"keywords": [
+				"wisp-glass",
+				"glass"
+			],
+			"long": "A bead of cold glass lies here, faintly lit.",
+			"type": "other",
+			"value": 70
+		},
+		{
+			"id": "badge",
+			"name": "a pilgrim's lead badge",
+			"keywords": [
+				"badge",
+				"lead"
+			],
+			"long": "A pilgrim's badge of stamped lead lies here.",
+			"type": "other",
+			"value": 60
+		},
+		{
+			"id": "fingerbone",
+			"name": "a wight's finger-bone",
+			"keywords": [
+				"finger-bone",
+				"bone"
+			],
+			"long": "A finger-bone lies here, still wearing its nail.",
+			"type": "other",
+			"value": 80
+		},
+		{
+			"id": "rosary",
+			"name": "a jet rosary",
+			"keywords": [
+				"rosary",
+				"jet"
+			],
+			"long": "A rosary of jet beads lies here.",
+			"type": "other",
+			"value": 90
+		},
+		{
+			"id": "signet",
+			"name": "the abbot's signet",
+			"keywords": [
+				"signet",
+				"abbot"
+			],
+			"long": "A heavy signet ring lies here.",
+			"type": "other",
+			"value": 150
+		},
+		{
+			"id": "latchkey",
+			"name": "an iron latchkey",
+			"keywords": [
+				"latchkey",
+				"key",
+				"iron"
+			],
+			"long": "A long iron latchkey lies here.",
+			"type": "other"
+		},
+		{
+			"id": "crozier",
+			"name": "the abbot's crozier",
+			"keywords": [
+				"crozier",
+				"crook"
+			],
+			"long": "A crozier of black iron lies here, its crook shod like a mace.",
+			"type": "weapon",
+			"damage": "2d8",
+			"classes": [
+				"warrior",
+				"cleric"
+			],
+			"value": 400
+		},
+		{
+			"id": "misericord",
+			"name": "a drowned misericord",
+			"keywords": [
+				"misericord",
+				"drowned"
+			],
+			"long": "A narrow mercy-knife lies here, bright in spite of the wet.",
+			"type": "weapon",
+			"damage": "1d10+2",
+			"dagger": true,
+			"value": 300
+		},
+		{
+			"id": "billhook",
+			"name": "a monk's billhook",
+			"keywords": [
+				"billhook",
+				"bill"
+			],
+			"long": "A long-hafted billhook lies here.",
+			"type": "weapon",
+			"damage": "2d6+1",
+			"value": 260
+		},
+		{
+			"id": "gaff",
+			"name": "a fowler's gaff",
+			"keywords": [
+				"gaff",
+				"fowler"
+			],
+			"long": "A barbed gaff on an ash pole lies here.",
+			"type": "weapon",
+			"damage": "2d6+1",
+			"value": 900
+		},
+		{
+			"id": "bodkin",
+			"name": "a sexton's bodkin",
+			"keywords": [
+				"bodkin",
+				"needle"
+			],
+			"long": "A coffin-maker's bodkin lies here, a hand long.",
+			"type": "weapon",
+			"damage": "1d10+1",
+			"dagger": true,
+			"value": 220
+		},
+		{
+			"id": "gauntlets",
+			"name": "a pair of grave gauntlets",
+			"keywords": [
+				"gauntlets",
+				"pair"
+			],
+			"long": "A pair of corroded gauntlets lies here.",
+			"type": "armour",
+			"slot": "hands",
+			"ac": 3,
+			"value": 200
+		},
+		{
+			"id": "waders",
+			"name": "a pair of fen waders",
+			"keywords": [
+				"waders",
+				"pair"
+			],
+			"long": "A pair of tarred waders lies here.",
+			"type": "armour",
+			"slot": "legs",
+			"ac": 3,
+			"value": 240
+		},
+		{
+			"id": "reliquary",
+			"name": "a reliquary lid",
+			"keywords": [
+				"reliquary",
+				"lid"
+			],
+			"long": "The lid of a reliquary lies here, big as a platter.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 3,
+			"classes": [
+				"warrior",
+				"cleric"
+			],
+			"value": 320
+		},
+		{
+			"id": "cloak",
+			"name": "a waxed fowler's cloak",
+			"keywords": [
+				"cloak",
+				"waxed"
+			],
+			"long": "A waxed cloak sewn with duck feathers lies here.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 4,
+			"value": 1200
+		},
+		{
+			"id": "scalecoat",
+			"name": "a coat of fen-scale",
+			"keywords": [
+				"fen-scale",
+				"scale",
+				"coat"
+			],
+			"long": "A coat of overlapping pike scales lies here.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 5,
+			"classes": [
+				"warrior",
+				"cleric"
+			],
+			"value": 1800
+		}
+	],
+	"mobs": [
+		{
+			"id": "leech",
+			"name": "a giant leech",
+			"keywords": [
+				"leech",
+				"giant"
+			],
+			"long": "A leech as long as an arm ripples along, tasting the air.",
+			"level": 9,
+			"hp": 60,
+			"ac": 5,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 110,
+			"loot": [
+				{
+					"item": "leechskin",
+					"chance": 60
+				}
+			],
+			"wander": 1
+		},
+		{
+			"id": "adder",
+			"name": "a marsh adder",
+			"keywords": [
+				"adder",
+				"marsh"
+			],
+			"long": "A marsh adder thick as a wrist lies coiled, its head following you.",
+			"level": 9,
+			"hp": 52,
+			"ac": 3,
+			"damage": "2d6+1",
+			"aggressive": true,
+			"xp": 115,
+			"loot": [
+				{
+					"item": "fang",
+					"chance": 60
+				}
+			]
+		},
+		{
+			"id": "wisp",
+			"name": "a will-o'-the-wisp",
+			"keywords": [
+				"wisp",
+				"will",
+				"light"
+			],
+			"long": "A cold pale light hangs in the air, and drifts closer.",
+			"level": 10,
+			"hp": 44,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": true,
+			"xp": 125,
+			"loot": [
+				{
+					"item": "wispglass",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "fowler",
+			"name": "the fowler",
+			"keywords": [
+				"fowler"
+			],
+			"long": "The fowler mends a net by the fire and nods at what is laid out for trade.",
+			"level": 15,
+			"hp": 180,
+			"ac": 0,
+			"damage": "2d8",
+			"aggressive": false,
+			"xp": 0,
+			"loot": [],
+			"shop": {
+				"sells": [
+					"village:redpotion",
+					"village:bluepotion",
+					"gaff",
+					"cloak",
+					"scalecoat"
+				]
+			}
+		},
+		{
+			"id": "pilgrim",
+			"name": "a drowned pilgrim",
+			"keywords": [
+				"pilgrim",
+				"drowned"
+			],
+			"long": "A drowned pilgrim wades towards you, water running from its mouth.",
+			"level": 10,
+			"hp": 70,
+			"ac": 3,
+			"damage": "2d7+1",
+			"aggressive": true,
+			"xp": 130,
+			"gold": "6d10",
+			"loot": [
+				{
+					"item": "badge",
+					"chance": 50
+				},
+				{
+					"item": "waders",
+					"chance": 20
+				}
+			]
+		},
+		{
+			"id": "wight",
+			"name": "a bog wight",
+			"keywords": [
+				"wight",
+				"bog"
+			],
+			"long": "A bog wight, leather-brown and grinning, pulls itself out of the peat.",
+			"level": 11,
+			"hp": 85,
+			"ac": 2,
+			"damage": "2d8+1",
+			"aggressive": true,
+			"xp": 140,
+			"gold": "7d10",
+			"loot": [
+				{
+					"item": "fingerbone",
+					"chance": 50
+				},
+				{
+					"item": "gauntlets",
+					"chance": 20
+				}
+			]
+		},
+		{
+			"id": "monk",
+			"name": "a drowned monk",
+			"keywords": [
+				"monk",
+				"drowned"
+			],
+			"long": "A drowned monk in a rotted habit turns its eyeless face to you.",
+			"level": 11,
+			"hp": 105,
+			"ac": 1,
+			"damage": "2d8+3",
+			"aggressive": true,
+			"xp": 143,
+			"gold": "7d10",
+			"loot": [
+				{
+					"item": "rosary",
+					"chance": 40
+				},
+				{
+					"item": "billhook",
+					"chance": 10
+				}
+			]
+		},
+		{
+			"id": "sexton",
+			"name": "the sexton",
+			"keywords": [
+				"sexton"
+			],
+			"long": "The sexton stands at the bell-rope, a ring of keys at its belt, and turns its head to you.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "3d7+2",
+			"aggressive": true,
+			"xp": 156,
+			"gold": "10d10",
+			"loot": [
+				{
+					"item": "latchkey",
+					"chance": 100
+				},
+				{
+					"item": "bodkin",
+					"chance": 50
+				},
+				{
+					"item": "reliquary",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "abbot",
+			"name": "the drowned abbot",
+			"keywords": [
+				"abbot",
+				"drowned"
+			],
+			"long": "The drowned abbot rises from the water in mitre and cope, crozier raised.",
+			"level": 14,
+			"hp": 200,
+			"ac": 0,
+			"damage": "4d8+3",
+			"aggressive": true,
+			"xp": 350,
+			"gold": "20d10+100",
+			"loot": [
+				{
+					"item": "crozier",
+					"chance": 100
+				},
+				{
+					"item": "misericord",
+					"chance": 100
+				},
+				{
+					"item": "signet",
+					"chance": 100
+				}
+			]
+		}
+	],
+	"resets": [
+		{
+			"mob": "leech",
+			"room": "causeway",
+			"max": 1
+		},
+		{
+			"mob": "leech",
+			"room": "reeds",
+			"max": 1
+		},
+		{
+			"mob": "adder",
+			"room": "reeds",
+			"max": 1
+		},
+		{
+			"mob": "fowler",
+			"room": "hut",
+			"max": 1
+		},
+		{
+			"mob": "leech",
+			"room": "mere",
+			"max": 1
+		},
+		{
+			"mob": "wisp",
+			"room": "mere",
+			"max": 1
+		},
+		{
+			"mob": "adder",
+			"room": "islet",
+			"max": 1
+		},
+		{
+			"mob": "wisp",
+			"room": "islet",
+			"max": 1
+		},
+		{
+			"mob": "pilgrim",
+			"room": "channel",
+			"max": 2
+		},
+		{
+			"mob": "pilgrim",
+			"room": "sunkroad",
+			"max": 1
+		},
+		{
+			"mob": "wight",
+			"room": "lichyard",
+			"max": 2
+		},
+		{
+			"mob": "wight",
+			"room": "gatehouse",
+			"max": 1
+		},
+		{
+			"mob": "monk",
+			"room": "cloister",
+			"max": 2
+		},
+		{
+			"mob": "monk",
+			"room": "refectory",
+			"max": 2
+		},
+		{
+			"mob": "monk",
+			"room": "dormitory",
+			"max": 1
+		},
+		{
+			"mob": "sexton",
+			"room": "belltower",
+			"max": 1
+		},
+		{
+			"mob": "monk",
+			"room": "nave",
+			"max": 2
+		},
+		{
+			"mob": "abbot",
+			"room": "crypt",
+			"max": 1
+		}
+	]
+}

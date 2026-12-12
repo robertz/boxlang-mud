@@ -324,7 +324,7 @@ class extends="testbox.system.BaseSpec" {
 			it( "never describes a room by a monster that may be dead", function() {
 				for ( var room in variables.world.rooms() ) {
 					for ( var mob in room.mobs ) {
-						expect( reFindNoCase( "\b#mob.keywords[ 1 ]#\b", room.description ) ).withContext( "#room.id#: #mob.keywords[ 1 ]#" ).toBe( 0 )
+						expect( reFindNoCase( "\b#mob.keywords[ 1 ]#s?\b", room.description ) ).withContext( "#room.id#: #mob.keywords[ 1 ]#" ).toBe( 0 )
 					}
 				}
 				expect( variables.world.getRoom( "barrows:side" ).description ).notToInclude( "did not stay dead" )
@@ -333,7 +333,7 @@ class extends="testbox.system.BaseSpec" {
 
 			it( "gives nothing better than 2d4+1 or 2 armour a piece, this side of the Barrows", function() {
 				var things = []
-				for ( var room in variables.world.rooms().filter( ( room ) => room.id.left( 8 ) != "barrows:" ) ) {
+				for ( var room in variables.world.rooms().filter( ( room ) => [ "village", "greywood" ].find( listFirst( room.id, ":" ) ) > 0 ) ) {
 					things.append( room.items, true )
 					for ( var mob in room.mobs ) {
 						things.append( mob.loot.map( ( entry ) => variables.world.makeItem( entry.item ) ), true )

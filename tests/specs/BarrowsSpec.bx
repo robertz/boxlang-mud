@@ -92,7 +92,7 @@ class extends="testbox.system.BaseSpec" {
 			} )
 
 			it( "has one boss, the barrow king, level 10 so that consider and bash judge him right, who is sure to drop a warrior's sword and the best dagger", function() {
-				var bosses = variables.world.mobs().filter( ( mob ) => mob.level == 10 && isSimpleValue( mob.shop ) )
+				var bosses = variables.world.mobs().filter( ( mob ) => mob.level == 10 && isSimpleValue( mob.shop ) && mob.roomId.left( 8 ) == "barrows:" )
 				expect( bosses.len() ).toBe( 1 )
 				expect( bosses[ 1 ].roomId ).toBe( "barrows:tomb" )
 				var sure = bosses[ 1 ].loot.filter( ( entry ) => entry.chance == 100 ).map( ( entry ) => variables.world.makeItem( entry.item ) )
