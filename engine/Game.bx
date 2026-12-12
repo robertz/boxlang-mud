@@ -18,6 +18,7 @@ class {
 		RESPAWN_TICKS = 1800
 		WANDER_TICKS = 300
 		DECAY_TICKS = 100
+		AFFECT_TICKS = 100
 		LINK_DEAD_TICKS = 600
 		LINK_CHECK_TICKS = 10
 		THROTTLE_PRUNE_TICKS = 600
@@ -37,6 +38,7 @@ class {
 		variables.levels = new Levels( this, dice )
 		variables.shops = new Shops( this, dice )
 		variables.skills = new Skills( this, dice )
+		variables.spells = new Spells( this, dice )
 		variables.dbInline = arguments.options.dbInline ?: false
 		variables.queue = createObject( "java", "java.util.concurrent.ConcurrentLinkedQueue" ).init()
 		variables.accepting = createObject( "java", "java.util.concurrent.atomic.AtomicBoolean" ).init( true )
@@ -67,6 +69,7 @@ class {
 		onPulse( arguments.options.respawnTicks ?: static.RESPAWN_TICKS, () => game.getCombat().respawn() )
 		onPulse( arguments.options.wanderTicks ?: static.WANDER_TICKS, () => game.getCombat().wander() )
 		onPulse( static.DECAY_TICKS, () => game.getItems().decay() )
+		onPulse( static.AFFECT_TICKS, () => game.getSpells().wearOff() )
 		return this
 	}
 
@@ -84,6 +87,10 @@ class {
 
 	function getRespawnRoomId() {
 		return variables.respawnRoomId
+	}
+
+	function getSpells() {
+		return variables.spells
 	}
 
 	function getSkills() {
@@ -597,6 +604,7 @@ class {
 		sess.character = arguments.character
 		variables.items.equip( sess.character )
 		Aliases::load( sess.character )
+		Affects::load( sess.character )
 		sess.character.isAdmin = sess.character.isAdmin ?: false
 		sess.character.gold = javacast( "int", sess.character.gold ?: 0 )
 		sess.character.job = lCase( sess.character.job ?: "" )
@@ -825,7 +833,7 @@ class {
 
 	function snapshotOf( sess ) {
 		var c = arguments.sess.character
-		return { id: c.id, roomId: c.roomId, level: c.level, hp: c.hp, maxHp: c.maxHp, mp: c.mp, maxMp: c.maxMp, xp: c.xp, gold: c.gold, items: Items::saved( c ), aliases: Aliases::saved( c ) }
+		return { id: c.id, roomId: c.roomId, level: c.level, hp: c.hp, maxHp: c.maxHp, mp: c.mp, maxMp: c.maxMp, xp: c.xp, gold: c.gold, items: Items::saved( c ), aliases: Aliases::saved( c ), affects: Affects::saved( c ) }
 	}
 
 	function save( sess ) {

@@ -248,7 +248,8 @@
 			"ac": 2,
 			"value": 20,
 			"classes": [
-				"warrior"
+				"warrior",
+				"cleric"
 			]
 		},
 		{

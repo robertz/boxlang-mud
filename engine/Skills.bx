@@ -53,6 +53,10 @@ class {
 	function list( sess ) {
 		var c = arguments.sess.character
 		var job = Classes::of( c )
+		if ( !job.skills.len() ) {
+			arguments.sess.send( "You have no skills." )
+			return
+		}
 		var lines = [ "#Combat::cap( job.name )# skills:" ]
 		for ( var entry in job.skills ) {
 			lines.append( "  " & entry.name & repeatString( " ", 10 - len( entry.name ) ) & " level " & entry.level & ( c.level >= entry.level ? "" : "  (not yet)" ) )
@@ -68,7 +72,7 @@ class {
 		var c = sess.character
 		var mob = sess.fighting
 		variables.game.busy( sess, static.KICK_TICKS )
-		if ( !Combat::hits( c.level, mob.ac, variables.dice.d( 20 ) ) ) {
+		if ( !Combat::hits( c.level, mob.ac + Affects::total( c, "hit" ), variables.dice.d( 20 ) ) ) {
 			tell( sess, "Your kick misses #mob.name#.", "#c.name#'s kick misses #mob.name#." )
 			return
 		}
@@ -138,7 +142,7 @@ class {
 		combat.unsneak( sess )
 		combat.engage( sess, mob )
 		variables.game.busy( sess, static.BACKSTAB_TICKS )
-		if ( !Combat::hits( c.level, mob.ac + static.BACKSTAB_EDGE, variables.dice.d( 20 ) ) ) {
+		if ( !Combat::hits( c.level, mob.ac + static.BACKSTAB_EDGE + Affects::total( c, "hit" ), variables.dice.d( 20 ) ) ) {
 			tell( sess, "You lunge at #mob.name#'s back and miss.", "#c.name# lunges at #mob.name#'s back and misses." )
 			return
 		}
@@ -160,7 +164,7 @@ class {
 		var mob = sess.fighting
 		var weapon = c.equipment.wield
 		variables.game.busy( sess, static.CIRCLE_TICKS )
-		if ( !Combat::hits( c.level, mob.ac, variables.dice.d( 20 ) ) ) {
+		if ( !Combat::hits( c.level, mob.ac + Affects::total( c, "hit" ), variables.dice.d( 20 ) ) ) {
 			tell( sess, "You circle round #mob.name# but find no opening.", "#c.name# circles round #mob.name# but finds no opening." )
 			return
 		}

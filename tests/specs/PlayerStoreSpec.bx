@@ -18,7 +18,7 @@ class extends="testbox.system.BaseSpec" {
 				var id = variables.store.create( newPlayer( "Bob" ) )
 				expect( id ).toBeGT( 0 )
 				var found = variables.store.findByName( "bOB" )
-				expect( found ).toBe( { id: id, name: "Bob", passwordHash: "hash-for-Bob", roomId: "village:square", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10, xp: 0, gold: 0, items: [], aliases: [], isAdmin: false, job: "warrior" } )
+				expect( found ).toBe( { id: id, name: "Bob", passwordHash: "hash-for-Bob", roomId: "village:square", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10, xp: 0, gold: 0, items: [], aliases: [], affects: [], isAdmin: false, job: "warrior" } )
 			} )
 
 			it( "keeps the class a player was made with, through a save", function() {
@@ -27,6 +27,20 @@ class extends="testbox.system.BaseSpec" {
 				var id = variables.store.create( thief )
 				variables.store.save( { id: id, roomId: "village:inn", level: 2, hp: 5, maxHp: 26, mp: 3, maxMp: 12 } )
 				expect( variables.store.findByName( "Tom" ).job ).toBe( "thief" )
+			} )
+
+			it( "saves affects in order, and leaves them alone when a snapshot has none", function() {
+				var id = variables.store.create( newPlayer( "Bob" ) )
+				var vitals = { id: id, roomId: "village:inn", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10 }
+				var withAffects = structCopy( vitals )
+				withAffects.affects = [ { name: "bless", seconds: 40 }, { name: "armor", seconds: 290 } ]
+				variables.store.save( withAffects )
+				expect( variables.store.findByName( "Bob" ).affects ).toBe( [ { name: "bless", seconds: 40 }, { name: "armor", seconds: 290 } ] )
+				variables.store.save( vitals )
+				expect( variables.store.findByName( "Bob" ).affects.len() ).toBe( 2 )
+				withAffects.affects = []
+				variables.store.save( withAffects )
+				expect( variables.store.findByName( "Bob" ).affects ).toBe( [] )
 			} )
 
 			it( "returns an empty struct for a name nobody has", function() {

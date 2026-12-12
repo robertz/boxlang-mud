@@ -210,7 +210,7 @@ class {
 		var target = arguments.target
 		engage( attacker, target )
 		var damage = 0
-		var targetAc = target.isMob ? target.ac : Items::armourClass( target.character )
+		var targetAc = ( target.isMob ? target.ac : Items::armourClass( target.character ) ) + ( attacker.isMob ? 0 : Affects::total( attacker.character, "hit" ) )
 		if ( Combat::hits( sheet( attacker ).level, targetAc, variables.dice.d( 20 ) ) ) {
 			damage = max( 1, variables.dice.roll( attacker.isMob ? attacker.damage : Items::weaponDice( attacker.character ) ) )
 		}

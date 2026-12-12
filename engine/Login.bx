@@ -185,6 +185,7 @@ class {
 			job: row.job ?: "warrior",
 			items: row.items ?: [],
 			aliases: row.aliases ?: [],
+			affects: row.affects ?: [],
 			isAdmin: row.isAdmin ?: false
 		} )
 	}
@@ -254,7 +255,8 @@ class {
 		// up while its character is being made would never be counted.
 		game.count( "newCharacters", sess )
 		var players = game.getPlayers()
-		var character = { name: name, roomId: game.getStartRoomId(), level: 1, xp: 0, hp: 20, maxHp: 20, mp: 10, maxMp: 10, job: job }
+		var start = Classes::of( { job: job } )
+		var character = { name: name, roomId: game.getStartRoomId(), level: 1, xp: 0, hp: start.startHp, maxHp: start.startHp, mp: start.startMp, maxMp: start.startMp, job: job }
 		sess.waiting = true
 		game.runSlow(
 			() => services.Passwords::hash( password ),

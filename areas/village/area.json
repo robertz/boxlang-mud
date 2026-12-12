@@ -194,7 +194,8 @@
 			"ac": 2,
 			"value": 60,
 			"classes": [
-				"warrior"
+				"warrior",
+				"cleric"
 			]
 		},
 		{
@@ -239,7 +240,8 @@
 			"ac": 3,
 			"value": 200,
 			"classes": [
-				"warrior"
+				"warrior",
+				"cleric"
 			]
 		}
 	],

@@ -115,6 +115,8 @@ client is usually given a whole network to pick addresses from.
 | `sell <item>`, `value <item>` | In a shop: sell something you carry for half its worth, or ask what it would fetch. |
 | `skills` | The skills of your class, and the level each is learned at. |
 | `kick`, `bash` | Warrior, in a fight: an extra attack, or knock your opponent down for two rounds. |
+| `cast <spell> [target]` | Mage or cleric: cast a spell. The name may be shortened and needs no quotes. |
+| `spells`, `affects` | The spells of your class with their level and cost; the spells at work on you. |
 | `backstab <target>`, `circle`, `sneak` | Thief: open a fight with a dagger in the back, stab again mid-fight, or move unseen. |
 | `quit` | Leave. Must be typed in full. Not while fighting. |
 
@@ -135,6 +137,15 @@ are kept. An aggressive monster attacks whoever walks into its room at
 once, unless they sneak past it.
 Characters made before
 there were classes are warriors.
+
+A mage starts with 16 hit points and 24 mana and gains 1d4+2 and 1d6+3
+a level; a cleric starts with 18 and 20 and gains 1d6+3 and 1d4+3
+(warriors and thieves start with 20 and 10). A mage wears no shield or
+heavy gear; a cleric may, but not a warrior's weapons. Spells: magic
+missile 1, armor 2 and lightning bolt 5 for a mage; cure light 1, bless
+2 and word of recall 4 for a cleric. A spell always works, costs mana,
+and costs four seconds like a skill. Armor and bless last five minutes,
+run down only while the character is in the game, and are saved with it.
 
 Out of a fight, hit points and mana come back a tenth at a time every
 half minute. In a safe room (the village inn and temple, and the
@@ -198,8 +209,9 @@ everything it sells needs a value of 2 or more. It pays half an item's
 value for anything a player brings, so price what monsters drop with
 that in mind.
 
-An item with `"classes": [ "warrior" ]` can be worn or wielded only by
-that class, and a weapon with `"dagger": true` can be used to backstab.
+An item with `"classes": [ "warrior", "cleric" ]` can be worn or wielded
+only by those classes, and a weapon with `"dagger": true` can be used to
+backstab or circle.
 
 A room with `"safe": true` is a safe room; a reset cannot put an
 aggressive monster in one. A monster with `"wander": 2` may stray up to
@@ -283,5 +295,5 @@ data later. A frame may be at most 4096 bytes.
 
 ## Not built yet
 
-Mages and clerics, spells, a telnet listener,
+Scrolls and potions, monsters that cast, a telnet listener,
 and editing the world from inside the game.

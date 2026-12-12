@@ -1,0 +1,250 @@
+/**
+ * Casting. Everything here runs on the game thread. A spell always
+ * works; what limits a caster is mana, and the delay each cast costs.
+ */
+class {
+
+	static {
+		NL = char( 10 )
+		UNKNOWN = "You don't know how to do that."
+		NO_SPELL = "You don't know that spell."
+		NOT_HERE = "They aren't here."
+		CAST_TICKS = 40
+		WEAR_SECONDS = 10
+		LASTS = 300
+		ALL = {
+			"magic missile": { mana: 4, aim: "foe" },
+			"lightning bolt": { mana: 10, aim: "foe" },
+			"armor": { mana: 6, aim: "friend" },
+			"cure light": { mana: 5, aim: "friend" },
+			"bless": { mana: 5, aim: "friend" },
+			"word of recall": { mana: 10, aim: "self" }
+		}
+	}
+
+	static function cost( spell ) {
+		return static.ALL[ arguments.spell ].mana
+	}
+
+	function init( game, dice ) {
+		variables.game = arguments.game
+		variables.dice = arguments.dice
+		return this
+	}
+
+	function list( sess ) {
+		var c = arguments.sess.character
+		var job = Classes::of( c )
+		if ( !job.spells.len() ) {
+			arguments.sess.send( "You know no spells." )
+			return
+		}
+		var lines = [ "#Combat::cap( job.name )# spells:" ]
+		for ( var entry in job.spells ) {
+			lines.append(
+				"  " & entry.name & repeatString( " ", 15 - len( entry.name ) ) & " level " & entry.level
+				& "  " & right( " " & Spells::cost( entry.name ), 2 ) & " mana" & ( c.level >= entry.level ? "" : "  (not yet)" )
+			)
+		}
+		arguments.sess.send( lines.toList( static.NL ) )
+	}
+
+	function affects( sess ) {
+		var held = arguments.sess.character.affects
+		if ( !held.len() ) {
+			arguments.sess.send( "You are affected by nothing." )
+			return
+		}
+		var lines = [ "You are affected by:" ]
+		for ( var affect in held ) {
+			var minutes = ceiling( affect.seconds / 60 )
+			lines.append( "  " & affect.name & repeatString( " ", 8 - len( affect.name ) ) & ( affect.seconds < 60 ? "less than a minute" : minutes & " minute" & ( minutes == 1 ? "" : "s" ) ) )
+		}
+		arguments.sess.send( lines.toList( static.NL ) )
+	}
+
+	/**
+	 * Affects run down only while the character is in the game.
+	 */
+	function wearOff() {
+		for ( var sess in variables.game.playing() ) {
+			var kept = []
+			for ( var affect in sess.character.affects ) {
+				affect.seconds -= static.WEAR_SECONDS
+				if ( affect.seconds > 0 ) {
+					kept.append( affect )
+				} else {
+					sess.send( Affects::ending( affect.name ) )
+				}
+			}
+			sess.character.affects = kept
+		}
+	}
+
+	/**
+	 * The spell a typed name means to this caster, or "": the start of
+	 * its name, or failing that the start of any one word of it.
+	 */
+	function named( character, typed ) {
+		var typed = lCase( trim( arguments.typed ) )
+		if ( !len( typed ) ) {
+			return ""
+		}
+		var level = arguments.character.level
+		var known = Classes::of( arguments.character ).spells.filter( ( entry ) => level >= entry.level ).map( ( entry ) => entry.name )
+		var starts = ( text ) => text.len() >= typed.len() && compare( text.left( typed.len() ), typed ) == 0
+		var whole = known.filter( starts )
+		if ( whole.len() ) {
+			return whole[ 1 ]
+		}
+		var byWord = known.filter( ( name ) => name.listToArray( " " ).some( starts ) )
+		return byWord.len() ? byWord[ 1 ] : ""
+	}
+
+	/**
+	 * Splits "magic missile wolf" into the spell and the rest. The
+	 * name may be in quotes; without them the longest run of words
+	 * that names a spell is taken.
+	 */
+	function parse( character, text ) {
+		var text = trim( arguments.text )
+		if ( text.left( 1 ) == "'" ) {
+			var closeAt = find( "'", text, 2 )
+			return {
+				spell: named( arguments.character, closeAt ? mid( text, 2, closeAt - 2 ) : mid( text, 2, len( text ) ) ),
+				rest: closeAt ? trim( mid( text, closeAt + 1, len( text ) ) ) : ""
+			}
+		}
+		var words = text.listToArray( " " )
+		for ( var count = min( words.len(), 3 ); count >= 1; count-- ) {
+			var spell = named( arguments.character, words.slice( 1, count ).toList( " " ) )
+			if ( len( spell ) ) {
+				return { spell: spell, rest: count < words.len() ? words.slice( count + 1 ).toList( " " ) : "" }
+			}
+		}
+		return { spell: "", rest: "" }
+	}
+
+	function cast( sess, args ) {
+		var sess = arguments.sess
+		var c = sess.character
+		if ( !Classes::of( c ).spells.len() ) {
+			sess.send( static.UNKNOWN )
+			return
+		}
+		if ( !len( trim( arguments.args ) ) ) {
+			sess.send( "Cast what?" )
+			return
+		}
+		var asked = parse( c, arguments.args )
+		if ( !len( asked.spell ) ) {
+			sess.send( static.NO_SPELL )
+			return
+		}
+		var spell = asked.spell
+		var aim = static.ALL[ spell ].aim
+		var combat = variables.game.getCombat()
+		var target = sess
+		if ( aim == "foe" ) {
+			target = foe( sess, asked.rest )
+		} else if ( aim == "friend" && len( asked.rest ) ) {
+			target = friend( sess, asked.rest )
+		} else if ( aim == "self" && combat.engaged( sess ) ) {
+			sess.send( "You can't concentrate enough." )
+			return
+		}
+		if ( isNull( target ) ) {
+			return
+		}
+		if ( c.mp < Spells::cost( spell ) ) {
+			sess.send( "You don't have enough mana." )
+			return
+		}
+		c.mp -= Spells::cost( spell )
+		sess.sendData( "Char.Vitals", variables.game.vitals( sess ) )
+		variables.game.busy( sess, static.CAST_TICKS )
+		variables.game.tellRoom( combat.roomOf( sess ), "#c.name# utters the words, '#spell#'.", sess )
+		switch ( spell ) {
+			case "magic missile":
+				return strike( sess, target, spell, variables.dice.roll( "1d4" ) + 1 + int( c.level / 2 ) )
+			case "lightning bolt":
+				return strike( sess, target, spell, variables.dice.roll( "3d6" ) + c.level )
+			case "cure light":
+				return cure( sess, target )
+			case "armor":
+				return bestow( sess, target, "armor", "You feel protected.", "You shield #target.character.name#." )
+			case "bless":
+				return bestow( sess, target, "bless", "You feel righteous.", "You bless #target.character.name#." )
+			case "word of recall":
+				return variables.game.relocate( sess, variables.game.getRespawnRoomId(), "#c.name# disappears.", "#c.name# appears in the room." )
+		}
+	}
+
+	/**
+	 * The monster a spell is thrown at, having said why if there is
+	 * none: whatever `kill` would refuse, this refuses.
+	 */
+	function foe( sess, word ) {
+		var sess = arguments.sess
+		var combat = variables.game.getCombat()
+		if ( !len( arguments.word ) ) {
+			if ( combat.engaged( sess ) ) {
+				return sess.fighting
+			}
+			sess.send( "Cast it at whom?" )
+			return javacast( "null", "" )
+		}
+		if ( combat.roomOf( sess ).safe ) {
+			sess.send( Combat::peaceful() )
+			return javacast( "null", "" )
+		}
+		var mob = combat.mobNamed( sess, arguments.word, "Cast it at whom?" )
+		if ( isNull( mob ) || combat.shielded( sess, mob ) ) {
+			return javacast( "null", "" )
+		}
+		return mob
+	}
+
+	function friend( sess, word ) {
+		var word = lCase( arguments.word.listToArray( " " )[ 1 ] )
+		var here = variables.game.getCombat().roomOf( arguments.sess ).occupants
+		var found = here.filter( ( other ) => compare( lCase( other.character.name ), word ) == 0 )
+		if ( !found.len() ) {
+			found = here.filter( ( other ) => compare( lCase( other.character.name ).left( word.len() ), word ) == 0 )
+		}
+		if ( found.len() ) {
+			return found[ 1 ]
+		}
+		arguments.sess.send( static.NOT_HERE )
+		return javacast( "null", "" )
+	}
+
+	function strike( sess, mob, spell, damage ) {
+		var combat = variables.game.getCombat()
+		combat.unsneak( arguments.sess )
+		combat.engage( arguments.sess, arguments.mob )
+		arguments.sess.send( "Your #arguments.spell# strikes #arguments.mob.name#." )
+		variables.game.tellRoom( combat.roomOf( arguments.sess ), "#arguments.sess.character.name#'s #arguments.spell# strikes #arguments.mob.name#.", arguments.sess )
+		combat.hurt( arguments.mob, arguments.damage )
+	}
+
+	function cure( sess, target ) {
+		var healed = arguments.target.character
+		healed.hp = javacast( "int", min( healed.maxHp, healed.hp + variables.dice.roll( "1d8" ) + int( arguments.sess.character.level / 2 ) ) )
+		told( arguments.sess, arguments.target, "You feel better.", "You heal #healed.name#." )
+		arguments.target.sendData( "Char.Vitals", variables.game.vitals( arguments.target ) )
+	}
+
+	function bestow( sess, target, affect, toTarget, toCaster ) {
+		Affects::add( arguments.target.character, arguments.affect, static.LASTS )
+		told( arguments.sess, arguments.target, arguments.toTarget, arguments.toCaster )
+	}
+
+	function told( sess, target, toTarget, toCaster ) {
+		if ( arguments.sess.id != arguments.target.id ) {
+			arguments.sess.send( arguments.toCaster )
+		}
+		arguments.target.send( arguments.toTarget )
+	}
+
+}

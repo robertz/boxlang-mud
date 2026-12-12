@@ -28,7 +28,7 @@ class extends="testbox.system.BaseSpec" {
 				variables.h.type( conn, "secret1" )
 				expect( conn.texts().last() ).toBe( "Please retype password:" )
 				variables.h.type( conn, "secret1" )
-				expect( conn.texts().last() ).toBe( "Choose a class: warrior or thief." )
+				expect( conn.texts().last() ).toBe( "Choose a class: warrior, thief, mage or cleric." )
 				expect( masks( conn ) ).toBe( [ true, false ] )
 				variables.h.type( conn, "warrior" )
 

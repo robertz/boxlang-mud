@@ -1,0 +1,59 @@
+/**
+ * Timed changes to a character: a list of { name, seconds } on the
+ * character, read wherever armour class and to-hit are worked out, so
+ * nothing stored is ever changed and has to be put back.
+ */
+class {
+
+	static {
+		KINDS = {
+			"armor": { ac: 2, hit: 0, ends: "You feel less protected." },
+			"bless": { ac: 0, hit: 1, ends: "You feel less righteous." }
+		}
+	}
+
+	static function total( character, what ) {
+		var sum = 0
+		for ( var affect in arguments.character.affects ?: [] ) {
+			sum += static.KINDS[ affect.name ][ arguments.what ]
+		}
+		return sum
+	}
+
+	static function ending( name ) {
+		return static.KINDS[ arguments.name ].ends
+	}
+
+	/**
+	 * A second casting renews; it does not stack.
+	 */
+	static function add( character, name, seconds ) {
+		var wanted = arguments.name
+		var held = arguments.character.affects.filter( ( affect ) => affect.name == wanted )
+		if ( held.len() ) {
+			held[ 1 ].seconds = arguments.seconds
+		} else {
+			arguments.character.affects.append( { name: wanted, seconds: arguments.seconds } )
+		}
+	}
+
+	static function saved( character ) {
+		return arguments.character.affects.map( ( affect ) => { return { name: affect.name, seconds: affect.seconds } } )
+	}
+
+	/**
+	 * Saved rows may name an affect that no longer exists.
+	 */
+	static function load( character ) {
+		var kinds = static.KINDS
+		var kept = []
+		for ( var row in arguments.character.affects ?: [] ) {
+			var name = lCase( row.name ?: "" )
+			if ( kinds.keyExists( name ) && isNumeric( row.seconds ?: "" ) && row.seconds > 0 ) {
+				kept.append( { name: name, seconds: javacast( "int", row.seconds ) } )
+			}
+		}
+		arguments.character.affects = kept
+	}
+
+}

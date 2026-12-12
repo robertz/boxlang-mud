@@ -83,6 +83,12 @@ class {
 				return game.getSkills().circle( sess )
 			case "sneak":
 				return game.getSkills().sneak( sess )
+			case "cast":
+				return game.getSpells().cast( sess, arguments.args )
+			case "spells":
+				return game.getSpells().list( sess )
+			case "affects":
+				return game.getSpells().affects( sess )
 			case "skills":
 				return game.getSkills().list( sess )
 			case "flee":

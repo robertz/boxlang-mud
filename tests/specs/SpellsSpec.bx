@@ -1,0 +1,404 @@
+import engine.Combat;
+import engine.Items;
+
+/**
+ * Mages and clerics, cast, the six spells, and affects.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function says( conn, line ) {
+		arguments.conn.clear()
+		variables.h.type( arguments.conn, arguments.line )
+		return arguments.conn.texts()
+	}
+
+	function ready( sess ) {
+		arguments.sess.busyUntil = 0
+	}
+
+	function wait( ticks ) {
+		for ( var i = 1; i <= arguments.ticks; i++ ) {
+			variables.h.mud.tick()
+		}
+	}
+
+	function allNorth() {
+		for ( var conn in [ variables.mia, variables.cal, variables.bob ] ) {
+			variables.h.type( conn, "n" )
+		}
+	}
+
+	function run() {
+		describe( "spells", function() {
+
+			beforeEach( function() {
+				variables.h = new tests.helpers.MudHarness()
+				variables.mia = variables.h.create( "m", "Mia", "secret1", "mage" )
+				variables.cal = variables.h.create( "c", "Cal", "secret1", "cleric" )
+				variables.bob = variables.h.create( "b", "Bob" )
+				variables.miaSess = variables.h.sess( variables.mia )
+				variables.calSess = variables.h.sess( variables.cal )
+				variables.bobSess = variables.h.sess( variables.bob )
+				variables.m = variables.miaSess.character
+				variables.c = variables.calSess.character
+				variables.b = variables.bobSess.character
+				variables.rat = variables.h.mobsIn( "town:hall" )[ 1 ]
+			} )
+
+			describe( "a caster", function() {
+
+				it( "is one of four classes offered, with its own hit points and mana", function() {
+					var conn = variables.h.connect( "z" )
+					variables.h.type( conn, "Zed" )
+					variables.h.type( conn, "y" )
+					variables.h.type( conn, "secret1" )
+					expect( says( conn, "secret1" ) ).toBe( [ "Choose a class: warrior, thief, mage or cleric." ] )
+					expect( says( conn, "druid" ) ).toBe( [ "That is not a class. Choose a class: warrior, thief, mage or cleric." ] )
+					variables.h.type( conn, "m" )
+					expect( variables.h.sess( conn ).character.job ).toBe( "mage" )
+					expect( [ variables.m.hp, variables.m.maxHp, variables.m.mp, variables.m.maxMp ] ).toBe( [ 16, 16, 24, 24 ] )
+					expect( [ variables.c.hp, variables.c.maxHp, variables.c.mp, variables.c.maxMp ] ).toBe( [ 18, 18, 20, 20 ] )
+					expect( [ variables.b.hp, variables.b.maxHp, variables.b.mp, variables.b.maxMp ] ).toBe( [ 20, 20, 10, 10 ] )
+					expect( variables.h.store.rows.mia.maxMp ).toBe( 24 )
+					expect( says( variables.bob, "who" )[ 1 ] ).toInclude( "[ 1 Ma] Mia" & char( 10 ) & "[ 1 Cl] Cal" )
+				} )
+
+				it( "gains little health and much mana", function() {
+					variables.h.rolls.push( 3, 4, 4, 2 )
+					variables.mia.clear()
+					variables.cal.clear()
+					variables.h.mud.getLevels().levelUp( variables.miaSess )
+					variables.h.mud.getLevels().levelUp( variables.calSess )
+					variables.h.settle()
+					expect( variables.h.rolls.asked.slice( variables.h.rolls.asked.len() - 3 ) ).toBe( [ 4, 6, 6, 4 ] )
+					expect( variables.mia.texts() ).toInclude( "You gain 5 hit points and 7 mana." )
+					expect( variables.cal.texts() ).toInclude( "You gain 7 hit points and 5 mana." )
+				} )
+
+				it( "is held to its gear in the shipped areas: a cleric may bear a shield, a mage may not, neither a warrior's sword", function() {
+					var world = new engine.World().load( expandPath( "/areas" ) )
+					expect( world.makeItem( "village:shield" ).classes ).toBe( [ "warrior", "cleric" ] )
+					expect( world.makeItem( "village:brigandine" ).classes ).toBe( [ "warrior", "cleric" ] )
+					expect( world.makeItem( "greywood:buckler" ).classes ).toBe( [ "warrior", "cleric" ] )
+					expect( world.makeItem( "village:broadsword" ).classes ).toBe( [ "warrior" ] )
+					expect( world.makeItem( "greywood:falchion" ).classes ).toBe( [ "warrior" ] )
+				} )
+
+				it( "has no skills, and a fighter has no spells", function() {
+					expect( says( variables.mia, "skills" ) ).toBe( [ "You have no skills." ] )
+					expect( says( variables.bob, "spells" ) ).toBe( [ "You know no spells." ] )
+					expect( says( variables.bob, "cast magic missile rat" ) ).toBe( [ "You don't know how to do that." ] )
+				} )
+
+				it( "sees its spells, with the level and cost of each", function() {
+					expect( says( variables.mia, "spells" ) ).toBe( [ [
+						"Mage spells:",
+						"  magic missile   level 1   4 mana",
+						"  armor           level 2   6 mana  (not yet)",
+						"  lightning bolt  level 5  10 mana  (not yet)"
+					].toList( char( 10 ) ) ] )
+					variables.c.level = 4
+					expect( says( variables.cal, "spells" ) ).toBe( [ [
+						"Cleric spells:",
+						"  cure light      level 1   5 mana",
+						"  bless           level 2   5 mana",
+						"  word of recall  level 4  10 mana"
+					].toList( char( 10 ) ) ] )
+				} )
+
+			} )
+
+			describe( "cast", function() {
+
+				beforeEach( function() {
+					allNorth()
+					variables.rat.hp = 100
+					variables.rat.maxHp = 100
+				} )
+
+				it( "needs a spell the caster knows", function() {
+					expect( says( variables.mia, "cast" ) ).toBe( [ "Cast what?" ] )
+					expect( says( variables.mia, "cast fireball rat" ) ).toBe( [ "You don't know that spell." ] )
+					expect( says( variables.mia, "cast bless" ) ).toBe( [ "You don't know that spell." ] )
+					expect( says( variables.mia, "cast armor" ) ).toBe( [ "You don't know that spell." ] )
+					expect( variables.m.mp ).toBe( 24 )
+					expect( variables.miaSess.busyUntil ).toBe( 0 )
+				} )
+
+				it( "magic missile always lands, starts the fight, and costs mana and four seconds", function() {
+					variables.bob.clear()
+					variables.h.rolls.push( 3 )
+					var asked = variables.h.rolls.asked.len()
+					var before = variables.h.mud.ticks()
+					expect( says( variables.mia, "cast magic missile rat" ) ).toBe( [ "Your magic missile strikes a large rat." ] )
+					expect( variables.bob.texts() ).toBe( [ "Mia utters the words, 'magic missile'.", "Mia's magic missile strikes a large rat." ] )
+					expect( variables.h.rolls.asked.slice( asked + 1 ) ).toBe( [ 4 ] )
+					expect( variables.rat.hp ).toBe( 96 )
+					expect( variables.m.mp ).toBe( 20 )
+					expect( variables.miaSess.busyUntil - before ).toBeBetween( 40, 43 )
+					expect( Combat::same( variables.miaSess.fighting, variables.rat ) ).toBeTrue()
+					expect( Combat::same( variables.rat.fighting, variables.miaSess ) ).toBeTrue()
+					expect( variables.mia.messages().filter( ( frame ) => frame.t == "Char.Vitals" ).last().d.mp ).toBe( 20 )
+				} )
+
+				it( "grows with the caster, and needs no target in a fight", function() {
+					variables.m.level = 5
+					variables.h.rolls.push( 3 )
+					variables.h.type( variables.mia, "cast magic missile rat" )
+					expect( variables.rat.hp ).toBe( 94 )
+					ready( variables.miaSess )
+					variables.h.rolls.push( 1 )
+					expect( says( variables.mia, "cast magic" ) ).toBe( [ "Your magic missile strikes a large rat." ] )
+					expect( variables.rat.hp ).toBe( 90 )
+				} )
+
+				it( "takes the spell's name short, by any of its words, or in quotes", function() {
+					for ( var line in [ "cast mis rat", "ca mag rat", "cast 'magic missile' rat", "cast 'mag' rat", "cast magic mis rat", "CAST MAGIC MISSILE RAT" ] ) {
+						variables.rat.hp = 100
+						ready( variables.miaSess )
+						variables.h.rolls.push( 1 )
+						expect( says( variables.mia, line ).last() ).withContext( line ).toBe( "Your magic missile strikes a large rat." )
+					}
+					variables.m.level = 5
+					variables.m.mp = 24
+					ready( variables.miaSess )
+					expect( says( variables.mia, "cast light rat" ).last() ).toBe( "Your lightning bolt strikes a large rat." )
+				} )
+
+				it( "can kill", function() {
+					variables.rat.hp = 2
+					variables.h.rolls.push( 1 )
+					var heard = says( variables.mia, "cast magic rat" )
+					expect( heard ).toInclude( "A large rat is dead!  R.I.P." )
+					expect( variables.m.xp ).toBeGT( 0 )
+					expect( isSimpleValue( variables.miaSess.fighting ) ).toBeTrue()
+				} )
+
+				it( "is refused, at no cost, without a target, in a safe room, at a shopkeeper or a player, or without the mana", function() {
+					expect( says( variables.mia, "cast magic" ) ).toBe( [ "Cast it at whom?" ] )
+					expect( says( variables.mia, "cast magic dragon" ) ).toBe( [ "They aren't here." ] )
+					expect( says( variables.mia, "cast magic bob" ) ).toBe( [ "You can't attack other players." ] )
+					variables.rat.shop = { sells: [] }
+					expect( says( variables.mia, "cast magic rat" ) ).toBe( [ "A large rat would not stand for that." ] )
+					variables.rat.shop = ""
+					variables.h.room( "town:hall" ).safe = true
+					expect( says( variables.mia, "cast magic rat" ) ).toBe( [ "Not here. This is a place of peace." ] )
+					variables.h.room( "town:hall" ).safe = false
+					variables.m.mp = 3
+					expect( says( variables.mia, "cast magic rat" ) ).toBe( [ "You don't have enough mana." ] )
+					expect( variables.m.mp ).toBe( 3 )
+					expect( variables.rat.hp ).toBe( 100 )
+					expect( variables.miaSess.busyUntil ).toBe( 0 )
+					expect( isSimpleValue( variables.miaSess.fighting ) ).toBeTrue()
+				} )
+
+				it( "lightning bolt does 3d6 and the caster's level", function() {
+					variables.m.level = 5
+					variables.h.rolls.push( 2, 3, 4 )
+					expect( says( variables.mia, "cast lightning bolt rat" ) ).toBe( [ "Your lightning bolt strikes a large rat." ] )
+					expect( variables.rat.hp ).toBe( 86 )
+					expect( variables.m.mp ).toBe( 14 )
+				} )
+
+				it( "waits its turn like any command after a spell", function() {
+					variables.h.rolls.push( 1 )
+					variables.h.type( variables.mia, "cast magic rat" )
+					expect( says( variables.mia, "cast magic" ) ).toBe( [ "You are still recovering." ] )
+					expect( variables.m.mp ).toBe( 20 )
+				} )
+
+			} )
+
+			describe( "cure light", function() {
+
+				it( "heals the caster by 1d8 and half their level, never past full", function() {
+					variables.c.hp = 5
+					variables.bob.clear()
+					variables.h.rolls.push( 6 )
+					var before = variables.h.mud.ticks()
+					expect( says( variables.cal, "cast cure light" ) ).toBe( [ "You feel better." ] )
+					expect( variables.bob.texts() ).toBe( [ "Cal utters the words, 'cure light'." ] )
+					expect( variables.c.hp ).toBe( 11 )
+					expect( variables.c.mp ).toBe( 15 )
+					expect( variables.calSess.busyUntil - before ).toBeBetween( 40, 43 )
+					ready( variables.calSess )
+					variables.c.level = 4
+					variables.h.rolls.push( 8 )
+					variables.h.type( variables.cal, "cast cure" )
+					expect( variables.c.hp ).toBe( 18 )
+				} )
+
+				it( "heals another player in the room", function() {
+					variables.b.hp = 3
+					variables.bob.clear()
+					variables.h.rolls.push( 8 )
+					expect( says( variables.cal, "cast cure bob" ) ).toBe( [ "You heal Bob." ] )
+					expect( variables.bob.texts() ).toBe( [ "Cal utters the words, 'cure light'.", "You feel better." ] )
+					expect( variables.b.hp ).toBe( 11 )
+					expect( variables.bob.messages().filter( ( frame ) => frame.t == "Char.Vitals" ).last().d.hp ).toBe( 11 )
+				} )
+
+				it( "finds nobody who is elsewhere, at no cost", function() {
+					variables.h.type( variables.bob, "n" )
+					expect( says( variables.cal, "cast cure bob" ) ).toBe( [ "They aren't here." ] )
+					expect( says( variables.cal, "cast cure rat" ) ).toBe( [ "They aren't here." ] )
+					expect( variables.c.mp ).toBe( 20 )
+				} )
+
+				it( "can be cast in a fight", function() {
+					allNorth()
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.cal, "kill rat" )
+					variables.c.hp = 5
+					variables.h.rolls.push( 4 )
+					expect( says( variables.cal, "cast cure" ) ).toBe( [ "You feel better." ] )
+					expect( variables.c.hp ).toBe( 9 )
+				} )
+
+			} )
+
+			describe( "armor and bless", function() {
+
+				beforeEach( function() {
+					variables.m.level = 2
+					variables.c.level = 2
+				} )
+
+				it( "armor betters armour class by 2 for five minutes", function() {
+					expect( says( variables.mia, "affects" ) ).toBe( [ "You are affected by nothing." ] )
+					expect( says( variables.mia, "cast armor" ) ).toBe( [ "You feel protected." ] )
+					expect( variables.m.mp ).toBe( 18 )
+					expect( Items::armourClass( variables.m ) ).toBe( 8 )
+					ready( variables.miaSess )
+					expect( says( variables.mia, "score" )[ 1 ] ).toInclude( "Armour class: 8 " )
+					expect( says( variables.mia, "affects" ) ).toBe( [ "You are affected by:" & char( 10 ) & "  armor   5 minutes" ] )
+				} )
+
+				it( "armor makes the caster harder to hit", function() {
+					allNorth()
+					variables.h.rolls.push( 10, 1 )
+					variables.h.combat.attack( variables.rat, variables.miaSess )
+					expect( variables.m.hp ).toBeLT( 16 )
+					variables.m.hp = 16
+					ready( variables.miaSess )
+					variables.h.type( variables.mia, "cast armor" )
+					variables.h.rolls.push( 10, 1 )
+					variables.h.combat.attack( variables.rat, variables.miaSess )
+					expect( variables.m.hp ).toBe( 16 )
+				} )
+
+				it( "bless helps another player hit, with weapon or skill", function() {
+					allNorth()
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+					variables.rat.hp = 100
+					ready( variables.bobSess )
+					variables.h.rolls.push( 10 )
+					expect( says( variables.bob, "kick" ) ).toBe( [ "Your kick misses a large rat." ] )
+					variables.bob.clear()
+					expect( says( variables.cal, "cast bless bob" ) ).toBe( [ "You bless Bob." ] )
+					expect( variables.bob.texts() ).toBe( [ "Cal utters the words, 'bless'.", "You feel righteous." ] )
+					ready( variables.bobSess )
+					variables.h.rolls.push( 10, 2 )
+					expect( says( variables.bob, "kick" ) ).toBe( [ "Your kick slams into a large rat." ] )
+					variables.rat.hp = 100
+					variables.h.rolls.push( 10, 1 )
+					variables.h.combat.attack( variables.bobSess, variables.rat )
+					expect( variables.rat.hp ).toBeLT( 100 )
+				} )
+
+				it( "is renewed, not stacked, by a second casting", function() {
+					variables.h.type( variables.mia, "cast armor" )
+					variables.m.affects[ 1 ].seconds = 20
+					ready( variables.miaSess )
+					variables.h.type( variables.mia, "cast armor" )
+					expect( variables.m.affects.len() ).toBe( 1 )
+					expect( variables.m.affects[ 1 ].seconds ).toBe( 300 )
+					expect( Items::armourClass( variables.m ) ).toBe( 8 )
+				} )
+
+				it( "wears off, and says so", function() {
+					variables.h.type( variables.mia, "cast armor" )
+					wait( 100 )
+					expect( variables.m.affects[ 1 ].seconds ).toBe( 290 )
+					variables.m.affects[ 1 ].seconds = 50
+					expect( says( variables.mia, "affects" ) ).toBe( [ "You are affected by:" & char( 10 ) & "  armor   less than a minute" ] )
+					variables.m.affects[ 1 ].seconds = 10
+					variables.mia.clear()
+					variables.h.mud.getSpells().wearOff()
+					variables.h.settle()
+					expect( variables.mia.texts() ).toBe( [ "You feel less protected." ] )
+					expect( variables.m.affects ).toBeEmpty()
+					expect( Items::armourClass( variables.m ) ).toBe( 10 )
+					variables.h.type( variables.cal, "cast bless" )
+					variables.c.affects[ 1 ].seconds = 10
+					variables.cal.clear()
+					variables.h.mud.getSpells().wearOff()
+					variables.h.settle()
+					expect( variables.cal.texts() ).toBe( [ "You feel less righteous." ] )
+				} )
+
+				it( "is saved with the character and comes back at login, dropping what it does not know", function() {
+					variables.h.type( variables.mia, "cast armor" )
+					ready( variables.miaSess )
+					variables.h.leave( variables.mia )
+					expect( variables.h.store.rows.mia.affects ).toBe( [ { name: "armor", seconds: 300 } ] )
+					var again = variables.h.login( "m2", "Mia" )
+					expect( Items::armourClass( variables.h.sess( again ).character ) ).toBe( 8 )
+					variables.h.leave( again )
+					variables.h.store.rows.mia.affects = [ { name: "haste", seconds: 50 }, { name: "armor", seconds: 0 }, { name: "bless", seconds: 40 } ]
+					var third = variables.h.login( "m3", "Mia" )
+					expect( variables.h.sess( third ).character.affects ).toBe( [ { name: "bless", seconds: 40 } ] )
+				} )
+
+				it( "outlasts death, and loads for a character saved before there were affects", function() {
+					variables.h.type( variables.mia, "cast armor" )
+					variables.h.combat.die( variables.miaSess )
+					expect( variables.m.affects.len() ).toBe( 1 )
+					variables.h.leave( variables.bob )
+					variables.h.store.rows.bob.delete( "affects" )
+					expect( variables.h.sess( variables.h.login( "b2", "Bob" ) ).character.affects ).toBe( [] )
+				} )
+
+			} )
+
+			describe( "word of recall", function() {
+
+				beforeEach( function() {
+					variables.c.level = 4
+					allNorth()
+				} )
+
+				it( "takes the cleric to the temple", function() {
+					variables.bob.clear()
+					var heard = says( variables.cal, "cast word of recall" )
+					expect( variables.c.roomId ).toBe( "town:tower" )
+					expect( heard[ 1 ] ).toInclude( "Tower" )
+					expect( variables.bob.texts() ).toBe( [ "Cal utters the words, 'word of recall'.", "Cal disappears." ] )
+					expect( variables.c.mp ).toBe( 10 )
+				} )
+
+				it( "is refused in a fight, at no cost", function() {
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.cal, "kill rat" )
+					expect( says( variables.cal, "cast recall" ) ).toBe( [ "You can't concentrate enough." ] )
+					expect( variables.c.roomId ).toBe( "town:hall" )
+					expect( variables.c.mp ).toBe( 20 )
+				} )
+
+			} )
+
+			describe( "help", function() {
+
+				it( "covers casting, the classes and every spell", function() {
+					for ( var word in [ "cast", "spells", "affects", "mage", "cleric", "missile", "lightning", "armor", "cure", "bless", "recall", "mana" ] ) {
+						expect( says( variables.mia, "help " & word ) ).withContext( word ).notToBe( [ "No help on that word." ] )
+					}
+				} )
+
+			} )
+
+		} )
+	}
+
+}

@@ -25,9 +25,13 @@ class {
 		for ( var row in variables.db.query( "SELECT name, expansion FROM player_aliases WHERE player_id = ? ORDER BY position", [ q.id ] ) ) {
 			aliases.append( { name: row.name, text: row.expansion } )
 		}
+		var affects = []
+		for ( var row in variables.db.query( "SELECT name, seconds_left FROM player_affects WHERE player_id = ? ORDER BY position", [ q.id ] ) ) {
+			affects.append( { name: row.name, seconds: row.seconds_left } )
+		}
 		return {
 			id: q.id, name: q.name, passwordHash: q.password_hash, roomId: q.room_id,
-			level: q.level, xp: q.xp, gold: q.gold, hp: q.hp, maxHp: q.max_hp, mp: q.mp, maxMp: q.max_mp, items: items, aliases: aliases,
+			level: q.level, xp: q.xp, gold: q.gold, hp: q.hp, maxHp: q.max_hp, mp: q.mp, maxMp: q.max_mp, items: items, aliases: aliases, affects: affects,
 			isAdmin: q.is_admin ? true : false, job: q.class_name
 		}
 	}
@@ -50,7 +54,7 @@ class {
 
 	/**
 	 * The player and everything they carry are saved together or not at
-	 * all. A snapshot without `items`, `aliases`, `xp` or `gold` leaves the saved
+	 * all. A snapshot without `items`, `aliases`, `affects`, `xp` or `gold` leaves the saved
 	 * ones alone.
 	 */
 	function save( required struct player ) {
@@ -67,6 +71,16 @@ class {
 					variables.db.execute(
 						"INSERT INTO player_items ( player_id, position, item, slot ) VALUES ( ?, ?, ?, ? )",
 						[ p.id, ++position, row.item, { value: row.slot, null: !len( row.slot ) } ]
+					)
+				}
+			}
+			if ( p.keyExists( "affects" ) ) {
+				variables.db.execute( "DELETE FROM player_affects WHERE player_id = ?", [ p.id ] )
+				var place = 0
+				for ( var row in p.affects ) {
+					variables.db.execute(
+						"INSERT INTO player_affects ( player_id, position, name, seconds_left ) VALUES ( ?, ?, ?, ? )",
+						[ p.id, ++place, row.name, row.seconds ]
 					)
 				}
 			}

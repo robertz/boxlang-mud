@@ -37,7 +37,7 @@ class {
 		for ( var slot in arguments.character.equipment ) {
 			total -= arguments.character.equipment[ slot ].ac
 		}
-		return total
+		return total - Affects::total( arguments.character, "ac" )
 	}
 
 	static function weaponDice( character ) {

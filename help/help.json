@@ -205,9 +205,11 @@
 			"classes",
 			"class",
 			"warrior",
-			"thief"
+			"thief",
+			"mage",
+			"cleric"
 		],
-		"text": "You choose a class when you make a character, and it cannot be changed.\n\nA warrior gains the most hit points, may use any weapon or armour, and learns kick and bash.\n\nA thief gains fewer hit points and may not use shields or heavy gear, but learns backstab, circle and sneak.\n\nSee skills for what your class learns and when."
+		"text": "You choose a class when you make a character, and it cannot be changed.\n\nA warrior gains the most hit points, may use any weapon or armour, and learns kick and bash.\n\nA thief gains fewer hit points and may not use shields or heavy gear, but learns backstab, circle and sneak.\n\nA mage is frail and wears no shield or heavy gear, but starts with the most mana and casts magic missile, armor and lightning bolt.\n\nA cleric is sturdier, may bear a shield and heavy armour though not a warrior's weapons, and casts cure light, bless and word of recall.\n\nSee skills and spells for what your class learns and when."
 	},
 	{
 		"keywords": [
@@ -246,6 +248,66 @@
 			"sneak"
 		],
 		"text": "sneak\n\nThief, level 2. Move silently: other players do not see you come and go, and a monster that would attack on sight will usually fail to notice you. Each such monster has one chance in four of seeing you as you walk in, and again every round you stay, and then you are sneaking no longer. Attacking anything ends it too. It cannot be started in a fight. Type sneak again to stop. It costs no delay."
+	},
+	{
+		"keywords": [
+			"cast",
+			"magic",
+			"mana"
+		],
+		"text": "cast <spell>\ncast <spell> <target>\n\nCast one of your class's spells. The name may be shortened to its start or to the start of any of its words, and needs no quotes: cast magic wolf, cast mis wolf and cast 'magic missile' wolf are the same. A spell always works. Each costs mana, which comes back slowly (faster in a safe room), and four seconds in which your next command waits. A cast that is refused costs nothing.\n\nSee spells for what you can cast."
+	},
+	{
+		"keywords": [
+			"spells"
+		],
+		"text": "spells\n\nLists the spells of your class, the level each is learned at, and what it costs in mana."
+	},
+	{
+		"keywords": [
+			"affects"
+		],
+		"text": "affects\n\nLists the spells at work on you and roughly how long each has left. They run down only while you are in the game, and are kept when you quit. Casting one again renews it."
+	},
+	{
+		"keywords": [
+			"missile"
+		],
+		"text": "cast magic missile <monster>\n\nMage, level 1, 4 mana. Does 1d4+1 damage, and one more for every two levels you have. It never misses. It starts a fight; in one, it needs no target."
+	},
+	{
+		"keywords": [
+			"lightning",
+			"bolt"
+		],
+		"text": "cast lightning bolt <monster>\n\nMage, level 5, 10 mana. Does 3d6 damage plus your level. It never misses. It starts a fight; in one, it needs no target."
+	},
+	{
+		"keywords": [
+			"armor",
+			"armour"
+		],
+		"text": "cast armor\ncast armor <player>\n\nMage, level 2, 6 mana. Betters armour class by 2 for five minutes, for you or another player in the room."
+	},
+	{
+		"keywords": [
+			"cure",
+			"light"
+		],
+		"text": "cast cure light\ncast cure light <player>\n\nCleric, level 1, 5 mana. Heals 1d8 hit points, and one more for every two levels you have, for you or another player in the room."
+	},
+	{
+		"keywords": [
+			"bless"
+		],
+		"text": "cast bless\ncast bless <player>\n\nCleric, level 2, 5 mana. Makes every attack a little more likely to hit for five minutes, for you or another player in the room."
+	},
+	{
+		"keywords": [
+			"recall",
+			"word"
+		],
+		"text": "cast word of recall\n\nCleric, level 4, 10 mana. Takes you to the temple. It cannot be cast in a fight."
 	},
 	{
 		"keywords": [
