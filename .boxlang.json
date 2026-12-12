@@ -22,6 +22,7 @@
 				"collectorUrl": "${env.BX_MONITOR_URL}",
 				"apiKey": "${env.BX_MONITOR_KEY}",
 				"serverName": "boxlang-mud",
+				"agentIdFile": ".bx-monitor/agent-id",
 				"environment": "${env.MUD_ENV:development}",
 				"tags": [ "boxexpress" ],
 				"datasources": [ "mud" ],
