@@ -187,7 +187,7 @@
 			"shops",
 			"shop"
 		],
-		"text": "Some monsters carry gold, which goes to whoever kills them, shared among everyone fighting. Much of what monsters drop can be sold. The smith and the outfitter in the village buy and sell, and so does the pedlar camped on the moor past the Greywood: see list, buy, sell and value. You keep your gold when you die."
+		"text": "Some monsters carry gold, which goes to whoever kills them, shared among everyone fighting. Much of what monsters drop can be sold. The smith and the outfitter in the village buy and sell, and so do the pedlar camped on the moor past the Greywood and the fowler in the fen south of the moor's tarn: see list, buy, sell and value. You keep your gold when you die."
 	},
 	{
 		"keywords": [
@@ -198,7 +198,7 @@
 			"wandering",
 			"wander"
 		],
-		"text": "Hit points and mana come back a little every half minute while you are not fighting. In a safe room they come back twice as fast, nothing can be attacked, and nothing that hunts will follow you in; look tells you when you are in one. The village inn and temple are safe, and so are the woodcutter's hut west of the thicket in the Greywood and the pedlar's camp on the moor beyond it.\n\nNot every monster stays where you last saw it. Some roam a few rooms from their lair, so look before you rest.\n\nSee rest for mending faster still."
+		"text": "Hit points and mana come back a little every half minute while you are not fighting. In a safe room they come back twice as fast, nothing can be attacked, and nothing that hunts will follow you in; look tells you when you are in one. The village inn and temple are safe, and so are the woodcutter's hut west of the thicket in the Greywood the pedlar's camp on the moor beyond it, and the fowler's hut in the fen.\n\nNot every monster stays where you last saw it. Some roam a few rooms from their lair, so look before you rest.\n\nSee rest for mending faster still."
 	},
 	{
 		"keywords": [

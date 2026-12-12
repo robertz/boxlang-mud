@@ -26,7 +26,7 @@
 		{
 			"id": "hut",
 			"name": "A Fowler's Hut",
-			"description": "One room on stilts, hung with nets, decoys and drying birds. A peat fire smokes in a clay hearth, and rowan twigs are nailed over the door and the one window. Nothing from the fen has ever come up the ladder. The plank path leads back west.",
+			"description": "One room on stilts, hung with nets, decoys and drying birds. A peat fire smokes in a clay hearth, and rowan twigs are nailed over the door and the one window. Whatever hunts in the fen stays at the foot of the ladder. The plank path leads back west.",
 			"exits": {
 				"west": "reeds"
 			},
@@ -35,7 +35,7 @@
 		{
 			"id": "mere",
 			"name": "The Mere",
-			"description": "Open water, knee-deep and the colour of strong tea, spreads between walls of reed. Pale lights drift over it even by day and go out when looked at. The reed beds are back to the east, and a low island of alder shows to the west.",
+			"description": "Open water, knee-deep and the colour of strong tea, spreads between walls of reed. Marsh gas bubbles up through it, and the far bank never seems to get nearer. The reed beds are back to the east, and a low island of alder shows to the west.",
 			"exits": {
 				"east": "reeds",
 				"west": "islet"
@@ -44,7 +44,7 @@
 		{
 			"id": "islet",
 			"name": "An Alder Islet",
-			"description": "A hump of roots and black mud under leaning alders, ringed by still water. Someone was buried here once, shallowly, and has not stayed buried: the grave is open and empty. The only footing leads back east.",
+			"description": "A hump of roots and black mud under leaning alders, ringed by still water. Someone was buried here once, shallowly; the grave lies open and empty. The only footing leads back east.",
 			"exits": {
 				"east": "mere"
 			}
@@ -52,7 +52,7 @@
 		{
 			"id": "channel",
 			"name": "The Drowned Channel",
-			"description": "The old road runs here a hand's breadth under the water, its cobbles slick with weed, between two lines of rotting posts. Things that were once pilgrims still walk it. The reed beds are north, a bank of firmer ground rises to the east, and the road wades on south towards grey walls.",
+			"description": "The old road runs here a hand's breadth under the water, its cobbles slick with weed, between two lines of rotting posts. Scallop shells and lead tokens glint among the cobbles where travellers dropped them. The reed beds are north, a bank of firmer ground rises to the east, and the road wades on south towards grey walls.",
 			"exits": {
 				"north": "reeds",
 				"east": "sunkroad",
@@ -109,7 +109,7 @@
 		{
 			"id": "dormitory",
 			"name": "The Dormitory",
-			"description": "Rows of stone cells without doors, each with a pallet rotted to slime. The night stair the monks used comes down here, and another stair, narrow and steep, climbs up inside the wall towards the bell. The cloister is back to the east.",
+			"description": "Rows of stone cells without doors, each with a pallet rotted to slime. A stair, narrow and steep, climbs up inside the wall towards the bell. The cloister is back to the east.",
 			"exits": {
 				"east": "cloister",
 				"up": "belltower"
@@ -126,7 +126,7 @@
 		{
 			"id": "nave",
 			"name": "The Nave",
-			"description": "The church stands roofless, its pillars rising out of black water to hold up nothing. Rooks have built in the clerestory. The great door is back to the north, and at the far end, where the altar steps go under the flood, an iron grille closes a low arch to the south.",
+			"description": "The church stands roofless, its pillars rising out of black water to hold up nothing. Rooks have built in the clerestory. The great door is back to the north, and at the far end, where the altar steps go under the flood, a low arch with an iron grille leads south.",
 			"exits": {
 				"north": "cloister",
 				"south": "crypt"
@@ -147,7 +147,7 @@
 		{
 			"id": "crypt",
 			"name": "The Crypt",
-			"description": "A vault under the altar, waist-deep in water so cold it aches. Stone abbots lie on their tombs along the walls with the flood lapping at their chins, and one tomb at the end is empty and open. The only way out is the iron grille back north.",
+			"description": "A vault under the altar, waist-deep in water so cold it aches. Stone effigies lie on their tombs along the walls with the flood lapping at their chins, and one tomb at the end is empty and open. The only way out is the iron grille back north.",
 			"exits": {
 				"north": "nave"
 			}
@@ -159,6 +159,7 @@
 			"name": "a slick leech-skin",
 			"keywords": [
 				"leech-skin",
+				"skin",
 				"slick"
 			],
 			"long": "A slick leech-skin lies here.",
@@ -177,7 +178,7 @@
 			"value": 50
 		},
 		{
-			"id": "lantern",
+			"id": "wispglass",
 			"name": "a wisp-glass",
 			"keywords": [
 				"wisp-glass",
@@ -203,7 +204,7 @@
 			"name": "a wight's finger-bone",
 			"keywords": [
 				"finger-bone",
-				"knuckle"
+				"bone"
 			],
 			"long": "A finger-bone lies here, still wearing its nail.",
 			"type": "other",
@@ -236,7 +237,8 @@
 			"name": "an iron latchkey",
 			"keywords": [
 				"latchkey",
-				"sexton"
+				"key",
+				"iron"
 			],
 			"long": "A long iron latchkey lies here.",
 			"type": "other"
@@ -338,7 +340,7 @@
 			"name": "a reliquary lid",
 			"keywords": [
 				"reliquary",
-				"silver-gilt"
+				"lid"
 			],
 			"long": "The lid of a reliquary lies here, big as a platter.",
 			"type": "armour",
@@ -368,7 +370,8 @@
 			"name": "a coat of fen-scale",
 			"keywords": [
 				"fen-scale",
-				"scale"
+				"scale",
+				"coat"
 			],
 			"long": "A coat of overlapping pike scales lies here.",
 			"type": "armour",
@@ -442,7 +445,7 @@
 			"xp": 125,
 			"loot": [
 				{
-					"item": "lantern",
+					"item": "wispglass",
 					"chance": 50
 				}
 			]
@@ -478,7 +481,7 @@
 				"pilgrim",
 				"drowned"
 			],
-			"long": "A drowned pilgrim wades towards you, staff in hand, water running from its mouth.",
+			"long": "A drowned pilgrim wades towards you, water running from its mouth.",
 			"level": 10,
 			"hp": 70,
 			"ac": 3,
@@ -555,7 +558,7 @@
 			"keywords": [
 				"sexton"
 			],
-			"long": "The sexton stands at the bell-rope, a ring of keys at its belt and a bodkin in its fist.",
+			"long": "The sexton stands at the bell-rope, a ring of keys at its belt, and turns its head to you.",
 			"level": 12,
 			"hp": 150,
 			"ac": 0,
@@ -591,7 +594,7 @@
 			"ac": 0,
 			"damage": "4d8+3",
 			"aggressive": true,
-			"xp": 400,
+			"xp": 350,
 			"gold": "20d10+100",
 			"loot": [
 				{

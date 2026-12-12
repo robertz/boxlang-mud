@@ -78,6 +78,10 @@ class extends="testbox.system.BaseSpec" {
 				var hut = variables.world.getRoom( "fen:hut" )
 				expect( hut.safe ).toBeTrue()
 				expect( variables.rooms.filter( ( room ) => room.safe ).len() ).toBe( 1 )
+				var help = fileRead( expandPath( "./help/help.json" ) )
+				expect( help ).withContext( "help names the fowler among the shopkeepers" ).toInclude( "fowler in the fen" )
+				expect( help ).withContext( "help names the hut among the safe rooms" ).toInclude( "fowler's hut" )
+				expect( hut.description ).notToInclude( "Nothing from the fen" )
 				var keepers = hut.mobs.filter( ( mob ) => !isSimpleValue( mob.shop ) )
 				expect( keepers.len() ).toBe( 1 )
 				expect( keepers[ 1 ].shop.sells.slice( 1, 2 ) ).toBe( [ "village:redpotion", "village:bluepotion" ] )
@@ -156,8 +160,12 @@ class extends="testbox.system.BaseSpec" {
 				say( "open grille" )
 				say( "south" )
 				expect( c.roomId ).toBe( "fen:crypt" )
+				c.inventory.clear()
 				say( "close grille" )
-				expect( say( "open grille" ) ).withContext( "the latch works from inside without the key" ).notToInclude( "locked" )
+				say( "lock grille" )
+				expect( game.getWorld().getRoom( "fen:crypt" ).doors.north.locked ).toBeTrue()
+				say( "unlock grille" )
+				expect( game.getWorld().getRoom( "fen:crypt" ).doors.north.locked ).withContext( "the latch works from inside without the key" ).toBeFalse()
 			} )
 
 			it( "keeps its gear a step above the barrows and no more", function() {
@@ -190,7 +198,7 @@ class extends="testbox.system.BaseSpec" {
 				}
 			} )
 
-			it( "gives every thing a keyword nothing else in the world answers to, and keeps key for the tomb's", function() {
+			it( "gives every thing a keyword nothing else in the world answers to, and the plain noun in its name as well", function() {
 				var uses = {}
 				var mine = []
 				for ( var dir in [ "village", "greywood", "barrows", "fen" ] ) {
@@ -206,7 +214,14 @@ class extends="testbox.system.BaseSpec" {
 				}
 				for ( var item in mine ) {
 					expect( uses[ item.keywords[ 1 ] ] ).withContext( "#item.name#: #item.keywords[ 1 ]#" ).toBe( 1 )
-					expect( item.keywords.find( "key" ) ).withContext( item.name ).toBe( 0 )
+				}
+				var words = {}
+				for ( var item in mine ) {
+					words[ item.id ] = item.keywords
+				}
+				var nouns = { latchkey: "key", reliquary: "lid", scalecoat: "coat", leechskin: "skin", fingerbone: "bone", wispglass: "glass" }
+				for ( var id in nouns ) {
+					expect( words[ id ].find( nouns[ id ] ) ).withContext( "#id# answers to #nouns[ id ]#" ).toBeGT( 0 )
 				}
 			} )
 
@@ -248,7 +263,7 @@ class extends="testbox.system.BaseSpec" {
 				var all = mobsOf( variables.tiers[ 1 ].rooms ).append( mobsOf( variables.tiers[ 2 ].rooms ), true ).append( mobsOf( variables.tiers[ 3 ].rooms ), true )
 				for ( var mob in all ) {
 					expect( mob.xp ).withContext( mob.name ).toBeGT( 0 )
-					expect( mob.xp ).withContext( mob.name ).toBeLTE( mob.level == 14 ? 400 : mob.level * 13 )
+					expect( mob.xp ).withContext( mob.name ).toBeLTE( mob.level == 14 ? 350 : mob.level * 13 )
 				}
 			} )
 

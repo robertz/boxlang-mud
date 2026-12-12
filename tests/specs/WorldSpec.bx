@@ -324,7 +324,7 @@ class extends="testbox.system.BaseSpec" {
 			it( "never describes a room by a monster that may be dead", function() {
 				for ( var room in variables.world.rooms() ) {
 					for ( var mob in room.mobs ) {
-						expect( reFindNoCase( "\b#mob.keywords[ 1 ]#\b", room.description ) ).withContext( "#room.id#: #mob.keywords[ 1 ]#" ).toBe( 0 )
+						expect( reFindNoCase( "\b#mob.keywords[ 1 ]#s?\b", room.description ) ).withContext( "#room.id#: #mob.keywords[ 1 ]#" ).toBe( 0 )
 					}
 				}
 				expect( variables.world.getRoom( "barrows:side" ).description ).notToInclude( "did not stay dead" )
