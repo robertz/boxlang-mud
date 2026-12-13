@@ -1,0 +1,358 @@
+import engine.Affects;
+import engine.Combat;
+import engine.Skills;
+import engine.Spells;
+
+/**
+ * What each class learns at level 9.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function says( conn, line ) {
+		arguments.conn.clear()
+		variables.h.type( arguments.conn, arguments.line )
+		return arguments.conn.texts()
+	}
+
+	function fightRound( conn ) {
+		arguments.conn.clear()
+		variables.h.combat.round()
+		variables.h.settle()
+		return arguments.conn.texts()
+	}
+
+	function run() {
+		describe( "level nine", function() {
+
+			beforeEach( function() {
+				variables.h = new tests.helpers.MudHarness()
+				variables.bob = variables.h.create( "b", "Bob" )
+				variables.tia = variables.h.create( "t", "Tia", "secret1", "thief" )
+				variables.mia = variables.h.create( "m", "Mia", "secret1", "mage" )
+				variables.cal = variables.h.create( "c", "Cal", "secret1", "cleric" )
+				variables.bobSess = variables.h.sess( variables.bob )
+				variables.tiaSess = variables.h.sess( variables.tia )
+				variables.miaSess = variables.h.sess( variables.mia )
+				variables.calSess = variables.h.sess( variables.cal )
+				for ( var sess in [ variables.bobSess, variables.tiaSess, variables.miaSess, variables.calSess ] ) {
+					sess.character.level = 9
+					sess.character.maxHp = 60
+					sess.character.hp = 60
+					sess.character.maxMp = 40
+					sess.character.mp = 40
+				}
+				variables.rats = variables.h.mobsIn( "town:hall" )
+				for ( var rat in variables.rats ) {
+					rat.hp = 100
+					rat.maxHp = 100
+					rat.aggressive = false
+				}
+				variables.rat = variables.rats[ 1 ]
+			} )
+
+			describe( "stone skin", function() {
+
+				beforeEach( function() {
+					variables.m = variables.miaSess.character
+					variables.h.type( variables.mia, "n" )
+				} )
+
+				it( "costs mana and soaks blows whole until it is used up", function() {
+					variables.bob.clear()
+					expect( says( variables.mia, "cast stone skin" ) ).toBe( [ "Your skin turns to stone." ] )
+					expect( variables.m.mp ).toBe( 40 - Spells::cost( "stone skin" ) )
+					expect( variables.m.affects ).toBe( [ { name: "stone skin", seconds: 300, amount: Spells::stoneSkin( 9 ) } ] )
+					variables.miaSess.busyUntil = 0
+					expect( says( variables.mia, "affects" ) ).toBe( [ "You are affected by:" & char( 10 ) & "  stone skin  5 minutes" ] )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.mia, "kill rat" )
+					variables.h.rolls.push( 2, 15, 3 )
+					expect( fightRound( variables.mia ) ).toBe( [ "You miss a large rat.", "A large rat grazes you.", "Your stone skin turns the blow." ] )
+					expect( variables.m.hp ).toBe( 60 )
+					expect( variables.m.affects[ 1 ].amount ).toBe( Spells::stoneSkin( 9 ) - 3 )
+					expect( [ Spells::stoneSkin( 9 ), Spells::stoneSkin( 12 ), Spells::cost( "stone skin" ) ] ).toBe( [ 14, 17, 12 ] )
+				} )
+
+				it( "shatters on the blow that uses it up, and lets the rest of that blow through", function() {
+					says( variables.mia, "cast stone skin" )
+					variables.m.affects[ 1 ].amount = 2
+					variables.miaSess.busyUntil = 0
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.mia, "kill rat" )
+					variables.h.rolls.push( 2, 15, 3 )
+					expect( fightRound( variables.mia ) ).toBe( [ "You miss a large rat.", "A large rat grazes you.", "Your stone skin shatters." ] )
+					expect( variables.m.hp ).toBe( 59 )
+					expect( variables.m.affects ).toBeEmpty()
+					expect( variables.mia.messages().filter( ( frame ) => frame.t == "Char.Vitals" ).last().d.hp ).toBe( 59 )
+				} )
+
+				it( "may be cast in a fight, and a second casting renews it", function() {
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.mia, "kill rat" )
+					expect( says( variables.mia, "cast stone" ) ).toBe( [ "Your skin turns to stone." ] )
+					variables.m.affects[ 1 ].amount = 1
+					variables.m.affects[ 1 ].seconds = 20
+					variables.miaSess.busyUntil = 0
+					says( variables.mia, "cast stone skin" )
+					expect( variables.m.affects ).toBe( [ { name: "stone skin", seconds: 300, amount: Spells::stoneSkin( 9 ) } ] )
+				} )
+
+				it( "is not known below level 9, falls on nobody else, and wears off", function() {
+					variables.m.level = 8
+					expect( says( variables.mia, "cast stone skin" ) ).toBe( [ "You don't know that spell." ] )
+					variables.m.level = 9
+					variables.h.type( variables.bob, "n" )
+					says( variables.mia, "cast stone skin bob" )
+					expect( variables.bobSess.character.affects ).toBeEmpty()
+					expect( variables.m.affects.len() ).toBe( 1 )
+					variables.m.affects[ 1 ].seconds = 10
+					variables.mia.clear()
+					variables.h.mud.getSpells().wearOff()
+					variables.h.settle()
+					expect( variables.mia.texts() ).toBe( [ "Your skin softens." ] )
+				} )
+
+				it( "is saved with what it has left, and an armor saved before there were amounts still loads", function() {
+					says( variables.mia, "cast stone skin" )
+					variables.m.affects[ 1 ].amount = 7
+					expect( Affects::saved( variables.m ) ).toBe( [ { name: "stone skin", seconds: 300, amount: 7 } ] )
+					var loaded = { affects: [ { name: "stone skin", seconds: 120, amount: 7 }, { name: "armor", seconds: 60 }, { name: "stone skin", seconds: 9, amount: 0 } ] }
+					Affects::load( loaded )
+					expect( loaded.affects ).toBe( [ { name: "stone skin", seconds: 120, amount: 7 }, { name: "armor", seconds: 60, amount: 0 } ] )
+				} )
+
+			} )
+
+			describe( "gouge", function() {
+
+				beforeEach( function() {
+					variables.h.type( variables.tia, "n" )
+					variables.h.type( variables.bob, "n" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.tia, "kill rat" )
+					variables.tiaSess.busyUntil = 0
+				} )
+
+				it( "blinds what the thief is fighting, so that most of its next blows go wide", function() {
+					variables.bob.clear()
+					var before = variables.h.mud.ticks()
+					variables.h.rolls.push( 15 )
+					expect( says( variables.tia, "gouge" ) ).toBe( [ "You rake at a large rat's eyes." ] )
+					expect( variables.bob.texts() ).toBe( [ "Tia rakes at a large rat's eyes." ] )
+					expect( variables.rat.blind ).toBe( Skills::BLIND_BLOWS )
+					expect( [ Skills::BLIND_BLOWS, Combat::BLIND_PERCENT, Skills::WARY_ROUNDS ] ).toBe( [ 4, 75, 4 ] )
+					expect( variables.tiaSess.busyUntil - before ).toBeBetween( Skills::GOUGE_TICKS, Skills::GOUGE_TICKS + 3 )
+					variables.h.rolls.push( 2, Combat::BLIND_PERCENT )
+					expect( fightRound( variables.tia ) ).toBe( [ "You miss a large rat.", "A large rat misses you." ] )
+					expect( variables.rat.blind ).toBe( Skills::BLIND_BLOWS - 1 )
+					variables.h.rolls.push( 2, Combat::BLIND_PERCENT + 1, 15, 100, 3 )
+					expect( fightRound( variables.tia ) ).toBe( [ "You miss a large rat.", "A large rat grazes you." ] )
+				} )
+
+				it( "wears off after so many blows, and the monster then guards its eyes for a while", function() {
+					variables.rat.blind = 1
+					expect( says( variables.tia, "gouge" ) ).toBe( [ "A large rat is already blinded." ] )
+					expect( variables.tiaSess.busyUntil ).toBe( 0 )
+					variables.h.rolls.push( 2, 1 )
+					expect( fightRound( variables.tia ) ).toBe( [ "You miss a large rat.", "A large rat misses you.", "A large rat blinks its eyes clear." ] )
+					expect( [ variables.rat.blind, variables.rat.wary ] ).toBe( [ 0, Skills::WARY_ROUNDS ] )
+					expect( says( variables.tia, "gouge" ) ).toBe( [ "A large rat is guarding its eyes." ] )
+					expect( variables.tiaSess.busyUntil ).toBe( 0 )
+					for ( var n = 1; n <= Skills::WARY_ROUNDS; n++ ) {
+						variables.h.rolls.push( 2, 2 )
+						fightRound( variables.tia )
+					}
+					expect( variables.rat.wary ).toBe( 0 )
+					variables.h.rolls.push( 15 )
+					expect( says( variables.tia, "gouge" ) ).toBe( [ "You rake at a large rat's eyes." ] )
+				} )
+
+				it( "can miss, and still costs the delay", function() {
+					variables.bob.clear()
+					variables.h.rolls.push( 1 )
+					expect( says( variables.tia, "gouge" ) ).toBe( [ "You go for a large rat's eyes and miss." ] )
+					expect( variables.bob.texts() ).toBe( [ "Tia goes for a large rat's eyes and misses." ] )
+					expect( variables.rat.blind ).toBe( 0 )
+					expect( variables.tiaSess.busyUntil ).toBeGT( variables.h.mud.ticks() )
+				} )
+
+				it( "needs a fight, level 9, and a thief", function() {
+					variables.tiaSess.character.level = 8
+					expect( says( variables.tia, "gouge" ) ).toBe( [ "You don't know how to do that." ] )
+					expect( says( variables.bob, "gouge" ) ).toBe( [ "You don't know how to do that." ] )
+					variables.tiaSess.character.level = 9
+					variables.tiaSess.fighting = ""
+					variables.rat.fighting = ""
+					expect( says( variables.tia, "gouge" ) ).toBe( [ "You aren't fighting anyone." ] )
+				} )
+
+				it( "does not blind a blow at someone caught resting", function() {
+					variables.rat.blind = 2
+					variables.tiaSess.fighting = ""
+					variables.rat.fighting = ""
+					variables.tiaSess.resting = true
+					var asked = variables.h.rolls.asked.len()
+					variables.h.rolls.push( 3 )
+					variables.h.combat.attack( variables.rat, variables.tiaSess )
+					expect( variables.h.rolls.asked.slice( asked + 1 ).find( 100 ) ).toBe( 0 )
+					expect( variables.tiaSess.character.hp ).toBe( 57 )
+				} )
+
+			} )
+
+			describe( "rescue", function() {
+
+				beforeEach( function() {
+					variables.h.type( variables.tia, "follow bob" )
+					variables.h.type( variables.bob, "group tia" )
+					variables.h.type( variables.bob, "n" )
+					variables.h.type( variables.mia, "n" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.tia, "kill rat" )
+				} )
+
+				it( "turns everything attacking a group member on the warrior, and takes the member out of the fight", function() {
+					variables.rats[ 2 ].fighting = variables.tiaSess
+					variables.tia.clear()
+					variables.mia.clear()
+					var before = variables.h.mud.ticks()
+					expect( says( variables.bob, "rescue tia" ) ).toBe( [ "You rescue Tia!" ] )
+					expect( variables.tia.texts() ).toBe( [ "Bob rescues you!" ] )
+					expect( variables.mia.texts() ).toBe( [ "Bob rescues Tia!" ] )
+					expect( Combat::same( variables.rat.fighting, variables.bobSess ) ).toBeTrue()
+					expect( Combat::same( variables.rats[ 2 ].fighting, variables.bobSess ) ).toBeTrue()
+					expect( Combat::same( variables.bobSess.fighting, variables.rat ) ).toBeTrue()
+					expect( isSimpleValue( variables.tiaSess.fighting ) ).toBeTrue()
+					expect( variables.bobSess.busyUntil - before ).toBeBetween( Skills::RESCUE_TICKS, Skills::RESCUE_TICKS + 3 )
+					variables.h.rolls.push( 2, 100, 15, 3, 15, 3 )
+					fightRound( variables.bob )
+					expect( variables.tiaSess.character.hp ).toBe( 60 )
+					expect( variables.bobSess.character.hp ).toBe( 54 )
+				} )
+
+				it( "leaves the warrior on the monster already being fought", function() {
+					var mine = variables.rats[ 2 ]
+					variables.bobSess.fighting = mine
+					mine.fighting = variables.bobSess
+					expect( says( variables.bob, "rescue tia" ) ).toBe( [ "You rescue Tia!" ] )
+					expect( Combat::same( variables.bobSess.fighting, mine ) ).toBeTrue()
+					expect( Combat::same( variables.rat.fighting, variables.bobSess ) ).toBeTrue()
+				} )
+
+				it( "is refused, at no delay, with nobody named, nobody there, oneself, a stranger, or someone nothing is attacking", function() {
+					expect( says( variables.bob, "rescue" ) ).toBe( [ "Rescue whom?" ] )
+					expect( says( variables.bob, "rescue dragon" ) ).toBe( [ "They aren't here." ] )
+					expect( says( variables.bob, "rescue bob" ) ).toBe( [ "You can't rescue yourself." ] )
+					expect( says( variables.bob, "rescue mia" ) ).toBe( [ "Mia is not in your group." ] )
+					variables.rat.fighting = ""
+					variables.tiaSess.fighting = ""
+					expect( says( variables.bob, "rescue tia" ) ).toBe( [ "Nothing is attacking Tia." ] )
+					expect( variables.bobSess.busyUntil ).toBe( 0 )
+				} )
+
+				it( "needs level 9 and a warrior", function() {
+					variables.bobSess.character.level = 8
+					expect( says( variables.bob, "rescue tia" ) ).toBe( [ "You don't know how to do that." ] )
+					expect( says( variables.mia, "rescue tia" ) ).toBe( [ "You don't know how to do that." ] )
+				} )
+
+			} )
+
+			describe( "cure all", function() {
+
+				beforeEach( function() {
+					variables.h.type( variables.tia, "follow bob" )
+					variables.h.type( variables.cal, "follow bob" )
+					variables.h.type( variables.bob, "group tia" )
+					variables.h.type( variables.bob, "group cal" )
+					variables.c = variables.calSess.character
+				} )
+
+				it( "is a cure light for every hurt member of the group in the room, and nobody else", function() {
+					variables.bobSess.character.hp = 1
+					variables.tiaSess.character.hp = 2
+					variables.miaSess.character.hp = 1
+					variables.c.hp = 3
+					variables.bob.clear()
+					var asked = variables.h.rolls.asked.len()
+					variables.h.rolls.push( 3, 4, 5 )
+					expect( says( variables.cal, "cast cure all" ) ).toBe( [ "You heal Bob.", "You heal Tia.", "You feel better." ] )
+					expect( variables.h.rolls.asked.slice( asked + 1 ) ).toBe( [ 8, 8, 8 ] )
+					expect( [ variables.bobSess.character.hp, variables.tiaSess.character.hp, variables.c.hp, variables.miaSess.character.hp ] ).toBe( [ 8, 10, 12, 1 ] )
+					expect( variables.c.mp ).toBe( 40 - Spells::cost( "cure all" ) )
+					expect( variables.bob.texts() ).toBe( [ "Cal utters the words, 'cure all'.", "You feel better." ] )
+				} )
+
+				it( "passes over the healthy, and works for a cleric alone", function() {
+					variables.tiaSess.character.hp = 2
+					variables.c.hp = 3
+					var asked = variables.h.rolls.asked.len()
+					variables.h.rolls.push( 4, 5 )
+					expect( says( variables.cal, "cast all" ) ).toBe( [ "You heal Tia.", "You feel better." ] )
+					expect( variables.h.rolls.asked.slice( asked + 1 ) ).toBe( [ 8, 8 ] )
+					var dee = variables.h.create( "d", "Dee", "secret1", "cleric" )
+					var d = variables.h.sess( dee ).character
+					d.level = 9
+					d.mp = 40
+					d.maxHp = 60
+					d.hp = 3
+					variables.h.rolls.push( 5 )
+					expect( says( dee, "cast cure all" ) ).toBe( [ "You feel better." ] )
+					expect( d.hp ).toBe( 12 )
+				} )
+
+				it( "does not reach a member of the group who is in another room", function() {
+					variables.h.type( variables.tia, "n" )
+					expect( variables.tiaSess.character.roomId ).toBe( "town:hall" )
+					variables.tiaSess.character.hp = 2
+					expect( says( variables.cal, "cast cure all" ) ).toBe( [ "Everyone is already in perfect health." ] )
+					variables.c.hp = 3
+					var asked = variables.h.rolls.asked.len()
+					variables.h.rolls.push( 5 )
+					expect( says( variables.cal, "cast cure all" ) ).toBe( [ "You feel better." ] )
+					expect( variables.h.rolls.asked.slice( asked + 1 ) ).toBe( [ 8 ] )
+					expect( variables.tiaSess.character.hp ).toBe( 2 )
+				} )
+
+				it( "is refused, at no cost, when nobody is hurt, and is not known below level 9", function() {
+					expect( says( variables.cal, "cast cure all" ) ).toBe( [ "Everyone is already in perfect health." ] )
+					expect( variables.c.mp ).toBe( 40 )
+					expect( variables.calSess.busyUntil ).toBe( 0 )
+					variables.c.level = 8
+					expect( says( variables.cal, "cast all" ) ).toBe( [ "You don't know that spell." ] )
+				} )
+
+				it( "leaves cast cure meaning cure light on one", function() {
+					variables.c.hp = 3
+					variables.bobSess.character.hp = 1
+					variables.h.rolls.push( 5 )
+					expect( says( variables.cal, "cast cure" ) ).toBe( [ "You feel better." ] )
+					expect( variables.bobSess.character.hp ).toBe( 1 )
+					expect( variables.c.mp ).toBe( 40 - Spells::cost( "cure light" ) )
+				} )
+
+			} )
+
+			it( "lists each among its class's skills or spells", function() {
+				expect( says( variables.bob, "skills" )[ 1 ] ).toInclude( "rescue          level 9" )
+				expect( says( variables.tia, "skills" )[ 1 ] ).toInclude( "gouge           level 9" )
+				expect( says( variables.mia, "spells" )[ 1 ] ).toInclude( "stone skin      level 9  #Spells::cost( 'stone skin' )# mana" )
+				expect( says( variables.cal, "spells" )[ 1 ] ).toInclude( "cure all        level 9  #Spells::cost( 'cure all' )# mana" )
+				variables.bobSess.character.level = 8
+				expect( says( variables.bob, "skills" )[ 1 ] ).toInclude( "rescue          level 9  (not yet)" )
+			} )
+
+			it( "has a help entry for each, and the classes entry names them", function() {
+				for ( var word in [ "rescue", "gouge", "stone", "all" ] ) {
+					expect( says( variables.bob, "help #word#" )[ 1 ] ).withContext( word ).notToBe( "No help on that word." )
+				}
+				var classes = says( variables.bob, "help classes" )[ 1 ]
+				for ( var word in [ "rescue", "gouge", "stone skin", "cure all" ] ) {
+					expect( classes ).toInclude( word )
+				}
+			} )
+
+		} )
+	}
+
+}

@@ -1,0 +1,1 @@
+ALTER TABLE player_affects ADD COLUMN amount INT NOT NULL DEFAULT 0;

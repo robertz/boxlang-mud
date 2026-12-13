@@ -33,9 +33,9 @@ class extends="testbox.system.BaseSpec" {
 				var id = variables.store.create( newPlayer( "Bob" ) )
 				var vitals = { id: id, roomId: "village:inn", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10 }
 				var withAffects = structCopy( vitals )
-				withAffects.affects = [ { name: "bless", seconds: 40 }, { name: "armor", seconds: 290 } ]
+				withAffects.affects = [ { name: "bless", seconds: 40, amount: 0 }, { name: "stone skin", seconds: 290, amount: 21 } ]
 				variables.store.save( withAffects )
-				expect( variables.store.findByName( "Bob" ).affects ).toBe( [ { name: "bless", seconds: 40 }, { name: "armor", seconds: 290 } ] )
+				expect( variables.store.findByName( "Bob" ).affects ).toBe( [ { name: "bless", seconds: 40, amount: 0 }, { name: "stone skin", seconds: 290, amount: 21 } ] )
 				variables.store.save( vitals )
 				expect( variables.store.findByName( "Bob" ).affects.len() ).toBe( 2 )
 				withAffects.affects = []

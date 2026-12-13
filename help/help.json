@@ -209,7 +209,7 @@
 			"mage",
 			"cleric"
 		],
-		"text": "You choose a class when you make a character, and it cannot be changed.\n\nA warrior gains the most hit points, may use any weapon or armour, and learns kick, bash and, later, second attack.\n\nA thief gains fewer hit points and may not use shields or heavy gear, but learns backstab, circle and sneak, and later to dodge.\n\nA mage is frail and wears no shield or heavy gear, but starts with the most mana and casts magic missile, armor, lightning bolt and fireball.\n\nA cleric is sturdier, may bear a shield and heavy armour though not a warrior's weapons, and casts cure light, bless, word of recall and cure serious.\n\nA pot lid is nobody's idea of a shield, and anyone may hold one.\n\nSee skills and spells for what your class learns and when."
+		"text": "You choose a class when you make a character, and it cannot be changed.\n\nA warrior gains the most hit points, may use any weapon or armour, and learns kick, bash and, later, second attack and rescue.\n\nA thief gains fewer hit points and may not use shields or heavy gear, but learns backstab, circle and sneak, and later to dodge and gouge.\n\nA mage is frail and wears no shield or heavy gear, but starts with the most mana and casts magic missile, armor, lightning bolt, fireball and stone skin.\n\nA cleric is sturdier, may bear a shield and heavy armour though not a warrior's weapons, and casts cure light, bless, word of recall, cure serious and cure all.\n\nA pot lid is nobody's idea of a shield, and anyone may hold one.\n\nSee skills and spells for what your class learns and when."
 	},
 	{
 		"keywords": [
@@ -376,6 +376,31 @@
 			"serious"
 		],
 		"text": "cast cure serious\ncast cure serious <player>\n\nCleric, level 6, 16 mana. Heals 2d8 hit points, and one more for every level you have, for you or another player in the room. cast serious is enough; cast cure means cure light."
+	},
+	{
+		"keywords": [
+			"rescue"
+		],
+		"text": "rescue <player>\n\nWarrior, level 9. Step between a member of your group and whatever is attacking them. Every monster in the room that was fighting them fights you instead, and they are out of the fight until they strike again. You go on fighting what you were fighting, if anything. It always works, and costs you two seconds."
+	},
+	{
+		"keywords": [
+			"gouge"
+		],
+		"text": "gouge\n\nThief, level 9. Go for the eyes of whatever you are fighting. If it lands, each of the monster's next four blows goes wide three times in four. It does no damage, and costs you two seconds whether it lands or not. A monster that has blinked its eyes clear guards them, and cannot be gouged again for four rounds."
+	},
+	{
+		"keywords": [
+			"stone",
+			"skin"
+		],
+		"text": "cast stone skin\n\nMage, level 9, 12 mana. Turns your skin to stone, which takes blows in your place: as many points of damage as your level and five more. It lasts until that is used up, or five minutes. It falls only on you, may be cast in the middle of a fight, and casting it again renews it."
+	},
+	{
+		"keywords": [
+			"all"
+		],
+		"text": "cast cure all\n\nCleric, level 9, 20 mana. A cure light for you and every member of your group in the room who is hurt. Alone, it heals only you. cast all is enough; cast cure means cure light."
 	},
 	{
 		"keywords": [

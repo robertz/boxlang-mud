@@ -17,6 +17,10 @@ class {
 		BACKSTAB_EDGE = 4
 		CIRCLE_TICKS = 80
 		CIRCLE_TIMES = 2
+		GOUGE_TICKS = 40
+		BLIND_BLOWS = 4
+		WARY_ROUNDS = 4
+		RESCUE_TICKS = 40
 	}
 
 	static function backstabTimes( level ) {
@@ -171,6 +175,76 @@ class {
 		var damage = max( 1, variables.dice.roll( weapon.damage ) ) * static.CIRCLE_TIMES
 		tell( sess, "You circle round #mob.name# and drive #weapon.name# home.", "#c.name# circles round #mob.name# and drives #weapon.name# home." )
 		variables.game.getCombat().hurt( mob, damage )
+	}
+
+	function gouge( sess ) {
+		var sess = arguments.sess
+		if ( !can( sess, "gouge" ) || !fightingSomething( sess ) ) {
+			return
+		}
+		var c = sess.character
+		var mob = sess.fighting
+		if ( mob.blind > 0 ) {
+			sess.send( "#Combat::cap( mob.name )# is already blinded." )
+			return
+		}
+		if ( mob.wary > 0 ) {
+			sess.send( "#Combat::cap( mob.name )# is guarding its eyes." )
+			return
+		}
+		variables.game.busy( sess, static.GOUGE_TICKS )
+		if ( !Combat::hits( c.level, mob.ac + Affects::total( c, "hit" ), variables.dice.d( 20 ) ) ) {
+			tell( sess, "You go for #mob.name#'s eyes and miss.", "#c.name# goes for #mob.name#'s eyes and misses." )
+			return
+		}
+		mob.blind = static.BLIND_BLOWS
+		tell( sess, "You rake at #mob.name#'s eyes.", "#c.name# rakes at #mob.name#'s eyes." )
+	}
+
+	function rescue( sess, args ) {
+		var sess = arguments.sess
+		if ( !can( sess, "rescue" ) ) {
+			return
+		}
+		if ( !len( trim( arguments.args ) ) ) {
+			sess.send( "Rescue whom?" )
+			return
+		}
+		var groups = variables.game.getGroups()
+		var friend = groups.inRoom( sess, arguments.args )
+		if ( isNull( friend ) ) {
+			return
+		}
+		if ( friend.id == sess.id ) {
+			sess.send( "You can't rescue yourself." )
+			return
+		}
+		if ( !groups.members( sess ).some( ( member ) => member.id == friend.id ) ) {
+			sess.send( "#friend.character.name# is not in your group." )
+			return
+		}
+		var combat = variables.game.getCombat()
+		var attackers = combat.roomOf( sess ).mobs.filter( ( mob ) => Combat::same( mob.fighting, friend ) )
+		if ( !attackers.len() ) {
+			sess.send( "Nothing is attacking #friend.character.name#." )
+			return
+		}
+		variables.game.busy( sess, static.RESCUE_TICKS )
+		// A monster picks among those fighting it, so the one rescued must stop.
+		friend.fighting = ""
+		for ( var mob in attackers ) {
+			mob.fighting = sess
+		}
+		if ( !combat.engaged( sess ) ) {
+			sess.fighting = attackers[ 1 ]
+		}
+		sess.send( "You rescue #friend.character.name#!" )
+		friend.send( "#sess.character.name# rescues you!" )
+		for ( var watcher in combat.roomOf( sess ).occupants ) {
+			if ( watcher.id != sess.id && watcher.id != friend.id ) {
+				watcher.send( "#sess.character.name# rescues #friend.character.name#!" )
+			}
+		}
 	}
 
 	function sneak( sess ) {

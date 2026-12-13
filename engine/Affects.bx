@@ -1,6 +1,6 @@
 /**
- * Timed changes to a character: a list of { name, seconds } on the
- * character, read wherever armour class and to-hit are worked out, so
+ * Timed changes to a character: a list of { name, seconds, amount }
+ * on the character, read wherever armour class and to-hit are worked out, so
  * nothing stored is ever changed and has to be put back.
  */
 class {
@@ -8,7 +8,8 @@ class {
 	static {
 		KINDS = {
 			"armor": { ac: 2, hit: 0, ends: "You feel less protected." },
-			"bless": { ac: 0, hit: 1, ends: "You feel less righteous." }
+			"bless": { ac: 0, hit: 1, ends: "You feel less righteous." },
+			"stone skin": { ac: 0, hit: 0, ends: "Your skin softens." }
 		}
 	}
 
@@ -27,18 +28,41 @@ class {
 	/**
 	 * A second casting renews; it does not stack.
 	 */
-	static function add( character, name, seconds ) {
+	static function add( character, name, seconds, amount = 0 ) {
 		var wanted = arguments.name
 		var held = arguments.character.affects.filter( ( affect ) => affect.name == wanted )
 		if ( held.len() ) {
 			held[ 1 ].seconds = arguments.seconds
+			held[ 1 ].amount = arguments.amount
 		} else {
-			arguments.character.affects.append( { name: wanted, seconds: arguments.seconds } )
+			arguments.character.affects.append( { name: wanted, seconds: arguments.seconds, amount: arguments.amount } )
 		}
 	}
 
+	/**
+	 * Takes what a stone skin can of a blow and returns what it took.
+	 * A skin with nothing left is gone.
+	 */
+	static function soak( character, damage ) {
+		var held = arguments.character.affects.filter( ( affect ) => affect.name == "stone skin" )
+		if ( !held.len() ) {
+			return 0
+		}
+		var taken = min( held[ 1 ].amount, arguments.damage )
+		held[ 1 ].amount -= taken
+		if ( held[ 1 ].amount <= 0 ) {
+			arguments.character.affects = arguments.character.affects.filter( ( affect ) => affect.name != "stone skin" )
+		}
+		return taken
+	}
+
+	static function has( character, name ) {
+		var wanted = arguments.name
+		return arguments.character.affects.some( ( affect ) => affect.name == wanted )
+	}
+
 	static function saved( character ) {
-		return arguments.character.affects.map( ( affect ) => { return { name: affect.name, seconds: affect.seconds } } )
+		return arguments.character.affects.map( ( affect ) => { return { name: affect.name, seconds: affect.seconds, amount: affect.amount ?: 0 } } )
 	}
 
 	/**
@@ -50,8 +74,9 @@ class {
 		for ( var row in arguments.character.affects ?: [] ) {
 			var name = lCase( row.name ?: "" )
 			var seconds = isNumeric( row.seconds ?: "" ) ? int( row.seconds ) : 0
+			var amount = isNumeric( row.amount ?: "" ) ? int( row.amount ) : 0
 			if ( kinds.keyExists( name ) && seconds > 0 && !kept.some( ( held ) => held.name == name ) ) {
-				kept.append( { name: name, seconds: javacast( "int", seconds ) } )
+				kept.append( { name: name, seconds: javacast( "int", seconds ), amount: javacast( "int", amount ) } )
 			}
 		}
 		arguments.character.affects = kept

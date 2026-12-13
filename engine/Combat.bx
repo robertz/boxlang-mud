@@ -10,6 +10,7 @@ class {
 		SNEAK_PERCENT = 75
 		SECOND_PERCENT = 20
 		DODGE_PERCENT = 15
+		BLIND_PERCENT = 75
 		BRACED_ROUNDS = 2
 		PEACE = "Not here. This is a place of peace."
 		WORDS = [
@@ -248,6 +249,20 @@ class {
 		var targetAc = ( target.isMob ? target.ac : Items::armourClass( target.character ) ) + ( attacker.isMob ? 0 : Affects::total( attacker.character, "hit" ) )
 		// Someone sitting down cannot get out of the way.
 		var caughtResting = !target.isMob && target.resting
+		if ( attacker.isMob && attacker.blind > 0 && !caughtResting ) {
+			var wide = variables.dice.chance( static.BLIND_PERCENT )
+			if ( wide ) {
+				announce( attacker, target, 0 )
+			}
+			attacker.blind--
+			if ( !attacker.blind ) {
+				attacker.wary = Skills::WARY_ROUNDS
+				variables.game.tellRoom( roomOf( attacker ), "#Combat::cap( attacker.name )# blinks its eyes clear." )
+			}
+			if ( wide ) {
+				return
+			}
+		}
 		if ( caughtResting || Combat::hits( sheet( attacker ).level, targetAc, variables.dice.d( 20 ) ) ) {
 			if ( !caughtResting && !target.isMob && Classes::knows( target.character, "dodge" ) && variables.dice.chance( static.DODGE_PERCENT ) ) {
 				target.send( "You dodge #sheet( attacker ).name#'s attack." )
@@ -272,7 +287,15 @@ class {
 	function hurt( target, damage, striker = "" ) {
 		var target = arguments.target
 		var hurt = sheet( target )
-		hurt.hp -= arguments.damage
+		var damage = arguments.damage
+		if ( !target.isMob && Affects::has( hurt, "stone skin" ) ) {
+			damage -= Affects::soak( hurt, damage )
+			target.send( Affects::has( hurt, "stone skin" ) ? "Your stone skin turns the blow." : "Your stone skin shatters." )
+			if ( damage <= 0 ) {
+				return
+			}
+		}
+		hurt.hp -= damage
 		if ( hurt.hp <= 0 ) {
 			if ( target.isMob ) {
 				slay( target, arguments.striker )
@@ -430,6 +453,9 @@ class {
 			}
 			if ( mob.braced > 0 ) {
 				mob.braced--
+			}
+			if ( mob.wary > 0 ) {
+				mob.wary--
 			}
 			if ( mob.struck == variables.game.ticks() ) {
 				continue

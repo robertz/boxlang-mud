@@ -97,7 +97,8 @@ class extends="testbox.system.BaseSpec" {
 						"  magic missile   level 1   4 mana",
 						"  armor           level 2   6 mana  (not yet)",
 						"  lightning bolt  level 5   8 mana  (not yet)",
-						"  fireball        level 7  12 mana  (not yet)"
+						"  fireball        level 7  12 mana  (not yet)",
+						"  stone skin      level 9  12 mana  (not yet)"
 					].toList( char( 10 ) ) ] )
 					variables.c.level = 4
 					expect( says( variables.cal, "spells" ) ).toBe( [ [
@@ -105,7 +106,8 @@ class extends="testbox.system.BaseSpec" {
 						"  cure light      level 1   8 mana",
 						"  bless           level 2   5 mana",
 						"  word of recall  level 4  10 mana",
-						"  cure serious    level 6  16 mana  (not yet)"
+						"  cure serious    level 6  16 mana  (not yet)",
+						"  cure all        level 9  20 mana  (not yet)"
 					].toList( char( 10 ) ) ] )
 				} )
 
@@ -402,20 +404,20 @@ class extends="testbox.system.BaseSpec" {
 					variables.h.type( variables.mia, "cast armor" )
 					ready( variables.miaSess )
 					variables.h.leave( variables.mia )
-					expect( variables.h.store.rows.mia.affects ).toBe( [ { name: "armor", seconds: 300 } ] )
+					expect( variables.h.store.rows.mia.affects ).toBe( [ { name: "armor", seconds: 300, amount: 0 } ] )
 					var again = variables.h.login( "m2", "Mia" )
 					expect( Items::armourClass( variables.h.sess( again ).character ) ).toBe( 8 )
 					variables.h.leave( again )
 					variables.h.store.rows.mia.affects = [ { name: "haste", seconds: 50 }, { name: "armor", seconds: 0 }, { name: "bless", seconds: 40 } ]
 					var third = variables.h.login( "m3", "Mia" )
-					expect( variables.h.sess( third ).character.affects ).toBe( [ { name: "bless", seconds: 40 } ] )
+					expect( variables.h.sess( third ).character.affects ).toBe( [ { name: "bless", seconds: 40, amount: 0 } ] )
 				} )
 
 				it( "counts a doubled saved row once", function() {
 					variables.h.leave( variables.mia )
 					variables.h.store.rows.mia.affects = [ { name: "armor", seconds: 12 }, { name: "ARMOR", seconds: 250 }, { name: "bless", seconds: 0.4 } ]
 					var again = variables.h.sess( variables.h.login( "m2", "Mia" ) ).character
-					expect( again.affects ).toBe( [ { name: "armor", seconds: 12 } ] )
+					expect( again.affects ).toBe( [ { name: "armor", seconds: 12, amount: 0 } ] )
 				} )
 
 				it( "outlasts death, and loads for a character saved before there were affects", function() {

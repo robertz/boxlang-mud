@@ -15,7 +15,7 @@ class {
 			{ name: "wear" }, { name: "wield" }, { name: "remove" }, { name: "score" }, { name: "consider" },
 			{ name: "tell" }, { name: "reply" }, { name: "gossip" }, { name: "help" }, { name: "alias" }, { name: "unalias" },
 			{ name: "list" }, { name: "buy" }, { name: "sell" }, { name: "value" },
-			{ name: "kick" }, { name: "bash" }, { name: "backstab" }, { name: "sneak" }, { name: "skills" }, { name: "circle" },
+			{ name: "kick" }, { name: "bash" }, { name: "backstab" }, { name: "sneak" }, { name: "skills" }, { name: "circle" }, { name: "gouge" }, { name: "rescue" },
 			{ name: "cast" }, { name: "spells" }, { name: "affects" },
 			{ name: "rest" }, { name: "stand" },
 			{ name: "follow" }, { name: "group" }, { name: "gtell" },

@@ -9,7 +9,7 @@ class {
 		NL = char( 10 )
 		DIRECTIONS = [ "north", "east", "south", "west", "up", "down" ]
 		NO_WAY = "No way!  You are fighting for your life!"
-		RISING = [ "kill", "hit", "kick", "bash", "backstab", "circle", "sneak", "cast", "flee" ]
+		RISING = [ "kill", "hit", "kick", "bash", "backstab", "circle", "gouge", "rescue", "sneak", "cast", "flee" ]
 	}
 
 	static function run( game, sess, verb, args ) {
@@ -92,6 +92,10 @@ class {
 				return game.getSkills().backstab( sess, arguments.args )
 			case "circle":
 				return game.getSkills().circle( sess )
+			case "gouge":
+				return game.getSkills().gouge( sess )
+			case "rescue":
+				return game.getSkills().rescue( sess, arguments.args )
 			case "sneak":
 				return game.getSkills().sneak( sess )
 			case "cast":

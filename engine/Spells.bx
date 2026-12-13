@@ -12,6 +12,7 @@ class {
 		CAST_TICKS = 40
 		WEAR_SECONDS = 10
 		LASTS = 300
+		STONE_BASE = 5
 		ALL = {
 			"magic missile": { mana: 4, aim: "foe" },
 			"lightning bolt": { mana: 8, aim: "foe" },
@@ -20,8 +21,17 @@ class {
 			"bless": { mana: 5, aim: "friend" },
 			"word of recall": { mana: 10, aim: "self" },
 			"fireball": { mana: 12, aim: "room" },
-			"cure serious": { mana: 16, aim: "friend" }
+			"cure serious": { mana: 16, aim: "friend" },
+			"stone skin": { mana: 12, aim: "caster" },
+			"cure all": { mana: 20, aim: "group" }
 		}
+	}
+
+	/**
+	 * How much damage a stone skin takes before it is gone.
+	 */
+	static function stoneSkin( level ) {
+		return static.STONE_BASE + arguments.level
 	}
 
 	static function cost( spell ) {
@@ -60,7 +70,7 @@ class {
 		var lines = [ "You are affected by:" ]
 		for ( var affect in held ) {
 			var minutes = ceiling( affect.seconds / 60 )
-			lines.append( "  " & affect.name & repeatString( " ", 8 - len( affect.name ) ) & ( affect.seconds < 60 ? "less than a minute" : minutes & " minute" & ( minutes == 1 ? "" : "s" ) ) )
+			lines.append( "  " & affect.name & repeatString( " ", max( 2, 8 - len( affect.name ) ) ) & ( affect.seconds < 60 ? "less than a minute" : minutes & " minute" & ( minutes == 1 ? "" : "s" ) ) )
 		}
 		arguments.sess.send( lines.toList( static.NL ) )
 	}
@@ -175,6 +185,10 @@ class {
 		if ( isNull( target ) ) {
 			return
 		}
+		if ( aim == "group" && !hurtFriends( sess ).len() ) {
+			sess.send( "Everyone is already in perfect health." )
+			return
+		}
 		if ( aim == "friend" && spell.left( 4 ) == "cure" && target.character.hp >= target.character.maxHp ) {
 			sess.send( target.id == sess.id ? "You are already in perfect health." : "#target.character.name# is already in perfect health." )
 			return
@@ -196,6 +210,14 @@ class {
 				return cure( sess, target, variables.dice.roll( "1d8" ) + int( c.level / 2 ), "You feel better." )
 			case "cure serious":
 				return cure( sess, target, variables.dice.roll( "2d8" ) + c.level, "You feel much better." )
+			case "cure all":
+				for ( var member in hurtFriends( sess ) ) {
+					cure( sess, member, variables.dice.roll( "1d8" ) + int( c.level / 2 ), "You feel better." )
+				}
+				return
+			case "stone skin":
+				Affects::add( c, "stone skin", static.LASTS, Spells::stoneSkin( c.level ) )
+				return sess.send( "Your skin turns to stone." )
 			case "fireball":
 				return burn( sess )
 			case "armor":
@@ -234,6 +256,14 @@ class {
 			return javacast( "null", "" )
 		}
 		return mob
+	}
+
+	/**
+	 * The caster's group here, the caster included, less the healthy.
+	 */
+	function hurtFriends( sess ) {
+		var roomId = arguments.sess.character.roomId
+		return variables.game.getGroups().members( arguments.sess ).filter( ( member ) => compare( member.character.roomId, roomId ) == 0 && member.character.hp < member.character.maxHp )
 	}
 
 	function friend( sess, word ) {

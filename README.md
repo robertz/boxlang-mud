@@ -119,10 +119,10 @@ client is usually given a whole network to pick addresses from.
 | `list`, `buy <item>` | In a shop: see what is for sale, and buy it. |
 | `sell <item>`, `value <item>` | In a shop: sell something you carry for half its worth, or ask what it would fetch. |
 | `skills` | The skills of your class, and the level each is learned at. |
-| `kick`, `bash` | Warrior, in a fight: an extra attack, or knock your opponent down for two rounds. |
+| `kick`, `bash`, `rescue <player>` | Warrior, in a fight: an extra attack, knock your opponent down for two rounds, or take the monsters off a group member. |
 | `cast <spell> [target]` | Mage or cleric: cast a spell. The name may be shortened and needs no quotes. |
 | `spells`, `affects` | The spells of your class with their level and cost; the spells at work on you. |
-| `backstab <target>`, `circle`, `sneak` | Thief: open a fight with a dagger in the back, stab again mid-fight, or move unseen. |
+| `backstab <target>`, `circle`, `gouge`, `sneak` | Thief: open a fight with a dagger in the back, stab again mid-fight, blind your opponent, or move unseen. |
 | `quaff <potion>` | Drink a potion you carry: red for hit points, blue for mana. Takes as long as a spell. |
 | `open`, `close`, `unlock`, `lock <door>` | Work a door, named by its direction or by what it is. Locked doors need their key. |
 | `rest`, `stand` | Sit down to mend twice as fast, and get up again. |
@@ -140,13 +140,16 @@ A new character chooses a class, for good. A warrior gains 1d6+6 hit
 points and 1d2 mana a level and may use anything; a thief gains 1d6+4
 and 1d4, and may not use shields or heavy gear (a pot lid is nobody's
 idea of a shield, and anyone may hold one). Each skill has a level:
-kick 1, bash 3 and second attack 6 for a warrior; backstab 1, sneak 1,
-circle 3 and dodge 7 for a thief. Second attack and dodge need no
+kick 1, bash 3, second attack 6 and rescue 9 for a warrior; backstab 1,
+sneak 1, circle 3, dodge 7 and gouge 9 for a thief. Second attack and dodge need no
 typing: one round in five a warrior swings twice, and a thief avoids
 fifteen blows in a hundred that would have landed. After a skill other than sneak your next command waits (eight
 seconds for circle, six for kick or a failed bash, four for backstab,
 two for a bash that works), and runs when the wait is over; up to five commands
-are kept. An aggressive monster attacks whoever walks into its room at
+are kept. Rescue turns every monster attacking a group member on the
+warrior and costs two seconds. Gouge, when it lands, makes each of a
+monster's next four blows go wide three times in four; it costs two
+seconds, and the monster then guards its eyes for four rounds. An aggressive monster attacks whoever walks into its room at
 once, unless they sneak past it.
 Characters made before
 there were classes are warriors.
@@ -155,10 +158,12 @@ A mage starts with 16 hit points and 24 mana and gains 1d4+2 and 1d6+3
 a level; a cleric starts with 18 and 20 and gains 1d6+3 and 1d4+3
 (warriors and thieves start with 20 and 10). A mage wears no shield or
 heavy gear; a cleric may, but not a warrior's weapons. Spells: magic
-missile 1, armor 2, lightning bolt 5 and fireball 7 (every monster in
-the room) for a mage; cure light 1, bless 2, word of recall 4 and cure
-serious 6 for a cleric. A spell always works, costs mana,
-and costs four seconds like a skill. Armor and bless last five minutes,
+missile 1, armor 2, lightning bolt 5, fireball 7 (every monster in
+the room) and stone skin 9 (takes damage in the mage's place, as much
+as the mage's level and five more) for a mage; cure light 1, bless 2,
+word of recall 4, cure serious 6 and cure all 9 (a cure light for
+every hurt member of the group in the room) for a cleric. A spell always works, costs mana,
+and costs four seconds like a skill. Armor, bless and stone skin last five minutes,
 run down only while the character is in the game, and are saved with it.
 
 Out of a fight, hit points and mana come back a tenth at a time every

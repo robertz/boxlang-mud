@@ -26,8 +26,8 @@ class {
 			aliases.append( { name: row.name, text: row.expansion } )
 		}
 		var affects = []
-		for ( var row in variables.db.query( "SELECT name, seconds_left FROM player_affects WHERE player_id = ? ORDER BY position", [ q.id ] ) ) {
-			affects.append( { name: row.name, seconds: row.seconds_left } )
+		for ( var row in variables.db.query( "SELECT name, seconds_left, amount FROM player_affects WHERE player_id = ? ORDER BY position", [ q.id ] ) ) {
+			affects.append( { name: row.name, seconds: row.seconds_left, amount: row.amount } )
 		}
 		var rooms = []
 		for ( var row in variables.db.query( "SELECT room_id FROM player_rooms WHERE player_id = ?", [ q.id ] ) ) {
@@ -83,8 +83,8 @@ class {
 				var place = 0
 				for ( var row in p.affects ) {
 					variables.db.execute(
-						"INSERT INTO player_affects ( player_id, position, name, seconds_left ) VALUES ( ?, ?, ?, ? )",
-						[ p.id, ++place, row.name, row.seconds ]
+						"INSERT INTO player_affects ( player_id, position, name, seconds_left, amount ) VALUES ( ?, ?, ?, ?, ? )",
+						[ p.id, ++place, row.name, row.seconds, row.amount ?: 0 ]
 					)
 				}
 			}
