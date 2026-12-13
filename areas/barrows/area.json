@@ -39,7 +39,7 @@
 			"description": "Still water lies in a peat hollow, black as a well and ringed with rushes. Nothing ripples it but the wind. The open moor is back to the north. On the far shore a causeway of old logs leads south into a fen that goes on to the horizon, and the rushes there have been hung with rags and bones by someone who meant it as a warning.",
 			"exits": {
 				"north": "moor",
-				"south": "fen:causeway"
+				"south": "fen:logcauseway"
 			}
 		},
 		{
