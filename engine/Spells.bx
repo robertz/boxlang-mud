@@ -158,6 +158,9 @@ class {
 			sess.send( static.NO_SPELL )
 			return
 		}
+		if ( asked.rest.listLen( " " ) > 1 && [ "at", "on" ].find( lCase( asked.rest.listFirst( " " ) ) ) ) {
+			asked.rest = asked.rest.listRest( " " )
+		}
 		var spell = asked.spell
 		var aim = static.ALL[ spell ].aim
 		var combat = variables.game.getCombat()

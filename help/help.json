@@ -255,7 +255,7 @@
 			"magic",
 			"mana"
 		],
-		"text": "cast <spell>\ncast <spell> <target>\n\nCast one of your class's spells. The name may be shortened to its start or to the start of any of its words, and needs no quotes: cast magic wolf, cast mis wolf and cast 'magic missile' wolf are the same. A spell always works. Each costs mana, which comes back slowly (faster in a safe room), and four seconds in which your next command waits. In a fight a spell can only be thrown at what you are fighting. A spell that helps someone falls on you unless you name another player; me and self also mean you. A cast that is refused costs nothing.\n\nSee spells for what you can cast."
+		"text": "cast <spell>\ncast <spell> <target>\n\nCast one of your class's spells. The name may be shortened to its start or to the start of any of its words, and needs no quotes: cast magic wolf, cast mis wolf and cast 'magic missile' wolf are the same. You may put at or on before the target: cast magic missile at wolf. A spell always works. Each costs mana, which comes back slowly (faster in a safe room), and four seconds in which your next command waits. In a fight a spell can only be thrown at what you are fighting. A spell that helps someone falls on you unless you name another player; me and self also mean you. A cast that is refused costs nothing.\n\nSee spells for what you can cast."
 	},
 	{
 		"keywords": [

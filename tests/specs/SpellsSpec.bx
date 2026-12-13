@@ -180,6 +180,19 @@ class extends="testbox.system.BaseSpec" {
 					expect( says( variables.cal, "cast cure b" ) ).toBe( [ "You heal Bob." ] )
 				} )
 
+				it( "takes at or on before the target", function() {
+					variables.h.rolls.push( 1 )
+					expect( says( variables.mia, "cast magic missile at large rat" ) ).toBe( [ "Your magic missile strikes a large rat." ] )
+					variables.b.hp = 3
+					expect( says( variables.cal, "cast cure light on bob" ) ).toBe( [ "You heal Bob." ] )
+				} )
+
+				it( "still takes at or on alone as the start of a name", function() {
+					variables.rat.keywords = [ "attercop" ]
+					variables.h.rolls.push( 1 )
+					expect( says( variables.mia, "cast magic missile at" ) ).toBe( [ "Your magic missile strikes a large rat." ] )
+				} )
+
 				it( "is not thrown at a second monster in the middle of a fight", function() {
 					var other = variables.h.mobsIn( "town:hall" )[ 2 ]
 					other.keywords = [ "vole" ]
