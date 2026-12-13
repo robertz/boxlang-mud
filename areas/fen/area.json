@@ -1,10 +1,10 @@
 {
 	"id": "fen",
 	"name": "The Drowned Fen",
-	"start": "causeway",
+	"start": "logcauseway",
 	"rooms": [
 		{
-			"id": "causeway",
+			"id": "logcauseway",
 			"name": "The Log Causeway",
 			"description": "A causeway of split logs, black with age, runs out from the peat into standing water and reeds taller than a man. Half the logs have sunk and the rest shift underfoot. Far off over the fen a single bell-tower leans against the sky. The tarn is back to the north; the causeway goes on south.",
 			"exits": {
@@ -17,14 +17,14 @@
 			"name": "The Reed Beds",
 			"description": "The causeway ends at a hummock of firm ground in a sea of reeds. Channels of brown water wind away between them, and the air hums. A plank path leads east to a hut on stilts, a wider water shows through the reeds to the west, the causeway runs back north, and to the south a line of posts marks where a road once went.",
 			"exits": {
-				"north": "causeway",
-				"east": "hut",
+				"north": "logcauseway",
+				"east": "fowlerhut",
 				"west": "mere",
 				"south": "channel"
 			}
 		},
 		{
-			"id": "hut",
+			"id": "fowlerhut",
 			"name": "A Fowler's Hut",
 			"description": "One room on stilts, hung with nets, decoys and drying birds. A peat fire smokes in a clay hearth, and rowan twigs are nailed over the door and the one window. Whatever hunts in the fen stays at the foot of the ladder. The plank path leads back west.",
 			"exits": {
@@ -615,7 +615,7 @@
 	"resets": [
 		{
 			"mob": "leech",
-			"room": "causeway",
+			"room": "logcauseway",
 			"max": 1
 		},
 		{
@@ -630,7 +630,7 @@
 		},
 		{
 			"mob": "fowler",
-			"room": "hut",
+			"room": "fowlerhut",
 			"max": 1
 		},
 		{
