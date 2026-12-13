@@ -13,13 +13,13 @@ class {
 		WEAR_SECONDS = 10
 		LASTS = 300
 		ALL = {
-			"magic missile": { mana: 5, aim: "foe" },
-			"lightning bolt": { mana: 15, aim: "foe" },
+			"magic missile": { mana: 4, aim: "foe" },
+			"lightning bolt": { mana: 8, aim: "foe" },
 			"armor": { mana: 6, aim: "friend" },
 			"cure light": { mana: 8, aim: "friend" },
 			"bless": { mana: 5, aim: "friend" },
 			"word of recall": { mana: 10, aim: "self" },
-			"fireball": { mana: 20, aim: "room" },
+			"fireball": { mana: 12, aim: "room" },
 			"cure serious": { mana: 16, aim: "friend" }
 		}
 	}

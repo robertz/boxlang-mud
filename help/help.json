@@ -273,14 +273,14 @@
 		"keywords": [
 			"missile"
 		],
-		"text": "cast magic missile <monster>\n\nMage, level 1, 5 mana. Does 1d4 damage, and one more for every two levels you have. It never misses. It starts a fight; in one, it needs no target."
+		"text": "cast magic missile <monster>\n\nMage, level 1, 4 mana. Does 1d4 damage, and one more for every two levels you have. It never misses. It starts a fight; in one, it needs no target."
 	},
 	{
 		"keywords": [
 			"lightning",
 			"bolt"
 		],
-		"text": "cast lightning bolt <monster>\n\nMage, level 5, 15 mana. Does 2d6 damage plus your level. It never misses. It starts a fight; in one, it needs no target."
+		"text": "cast lightning bolt <monster>\n\nMage, level 5, 8 mana. Does 2d6 damage plus your level. It never misses. It starts a fight; in one, it needs no target."
 	},
 	{
 		"keywords": [
@@ -369,7 +369,7 @@
 			"fireball",
 			"fire"
 		],
-		"text": "cast fireball\n\nMage, level 7, 20 mana. Burns every monster in the room, shopkeepers aside, for 2d6 hit points, and one more for every two levels you have. It needs no target and may be cast in the middle of a fight. Everything it burns that was not already fighting turns on you, so count them first."
+		"text": "cast fireball\n\nMage, level 7, 12 mana. Burns every monster in the room, shopkeepers aside, for 2d6 hit points, and one more for every two levels you have. It needs no target and may be cast in the middle of a fight. Everything it burns that was not already fighting turns on you, so count them first."
 	},
 	{
 		"keywords": [

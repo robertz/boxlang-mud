@@ -150,7 +150,7 @@ class extends="testbox.system.BaseSpec" {
 						expect( Combat::same( rat.fighting, variables.sess ) ).toBeTrue()
 					}
 					expect( Combat::same( variables.sess.fighting, variables.rats[ 1 ] ) ).toBeTrue()
-					expect( variables.m.mp ).toBe( 10 )
+					expect( variables.m.mp ).toBe( 18 )
 					expect( variables.sess.busyUntil ).toBeGT( variables.h.mud.ticks() )
 				} )
 
@@ -192,7 +192,7 @@ class extends="testbox.system.BaseSpec" {
 					variables.h.room( "town:hall" ).safe = true
 					expect( says( variables.mia, "cast fireball" ) ).toBe( [ "Not here. This is a place of peace." ] )
 					variables.h.room( "town:hall" ).safe = false
-					variables.m.mp = 19
+					variables.m.mp = 11
 					expect( says( variables.mia, "cast fireball" ) ).toBe( [ "You don't have enough mana." ] )
 					variables.m.mp = 30
 					variables.m.level = 6

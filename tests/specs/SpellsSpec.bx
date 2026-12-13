@@ -1,5 +1,6 @@
 import engine.Combat;
 import engine.Items;
+import engine.Spells;
 
 /**
  * Mages and clerics, cast, the six spells, and affects.
@@ -93,10 +94,10 @@ class extends="testbox.system.BaseSpec" {
 				it( "sees its spells, with the level and cost of each", function() {
 					expect( says( variables.mia, "spells" ) ).toBe( [ [
 						"Mage spells:",
-						"  magic missile   level 1   5 mana",
+						"  magic missile   level 1   4 mana",
 						"  armor           level 2   6 mana  (not yet)",
-						"  lightning bolt  level 5  15 mana  (not yet)",
-						"  fireball        level 7  20 mana  (not yet)"
+						"  lightning bolt  level 5   8 mana  (not yet)",
+						"  fireball        level 7  12 mana  (not yet)"
 					].toList( char( 10 ) ) ] )
 					variables.c.level = 4
 					expect( says( variables.cal, "spells" ) ).toBe( [ [
@@ -136,11 +137,11 @@ class extends="testbox.system.BaseSpec" {
 					expect( variables.bob.texts() ).toBe( [ "Mia utters the words, 'magic missile'.", "Mia's magic missile strikes a large rat." ] )
 					expect( variables.h.rolls.asked.slice( asked + 1 ) ).toBe( [ 4 ] )
 					expect( variables.rat.hp ).toBe( 97 )
-					expect( variables.m.mp ).toBe( 19 )
+					expect( variables.m.mp ).toBe( 20 )
 					expect( variables.miaSess.busyUntil - before ).toBeBetween( 40, 43 )
 					expect( Combat::same( variables.miaSess.fighting, variables.rat ) ).toBeTrue()
 					expect( Combat::same( variables.rat.fighting, variables.miaSess ) ).toBeTrue()
-					expect( variables.mia.messages().filter( ( frame ) => frame.t == "Char.Vitals" ).last().d.mp ).toBe( 19 )
+					expect( variables.mia.messages().filter( ( frame ) => frame.t == "Char.Vitals" ).last().d.mp ).toBe( 20 )
 				} )
 
 				it( "grows with the caster, and needs no target in a fight", function() {
@@ -184,13 +185,13 @@ class extends="testbox.system.BaseSpec" {
 					variables.h.type( variables.mia, "cast magic rat" )
 					ready( variables.miaSess )
 					expect( says( variables.mia, "cast magic vole" ) ).toBe( [ "You do the best you can!" ] )
-					expect( variables.m.mp ).toBe( 19 )
+					expect( variables.m.mp ).toBe( 20 )
 					variables.h.rolls.push( 1 )
 					expect( says( variables.mia, "cast magic rat" ) ).toBe( [ "Your magic missile strikes a large rat." ] )
 				} )
 
 				it( "can be cast with exactly the mana it costs, and ends sneaking", function() {
-					variables.m.mp = 5
+					variables.m.mp = 4
 					variables.miaSess.sneaking = true
 					variables.h.rolls.push( 1 )
 					expect( says( variables.mia, "cast magic rat" ) ).toBe( [ "You stop sneaking.", "Your magic missile strikes a large rat." ] )
@@ -231,14 +232,14 @@ class extends="testbox.system.BaseSpec" {
 					expect( says( variables.mia, "cast lightning bolt rat" ) ).toBe( [ "Your lightning bolt strikes a large rat." ] )
 					expect( variables.h.rolls.asked.slice( asked + 1 ) ).toBe( [ 6, 6 ] )
 					expect( variables.rat.hp ).toBe( 88 )
-					expect( variables.m.mp ).toBe( 9 )
+					expect( variables.m.mp ).toBe( 16 )
 				} )
 
 				it( "waits its turn like any command after a spell", function() {
 					variables.h.rolls.push( 1 )
 					variables.h.type( variables.mia, "cast magic rat" )
 					expect( says( variables.mia, "cast magic" ) ).toBe( [ "You are still recovering." ] )
-					expect( variables.m.mp ).toBe( 19 )
+					expect( variables.m.mp ).toBe( 20 )
 				} )
 
 			} )
@@ -465,6 +466,15 @@ class extends="testbox.system.BaseSpec" {
 				it( "covers casting, the classes and every spell", function() {
 					for ( var word in [ "cast", "spells", "affects", "mage", "cleric", "missile", "lightning", "armor", "cure", "bless", "recall", "mana" ] ) {
 						expect( says( variables.mia, "help " & word ) ).withContext( word ).notToBe( [ "No help on that word." ] )
+					}
+				} )
+
+				it( "quotes each spell's real cost", function() {
+					var pages = jsonDeserialize( fileRead( expandPath( "./help/help.json" ) ) )
+					for ( var spell in Spells::ALL ) {
+						var page = pages.filter( ( entry ) => entry.text.left( 5 + spell.len() ) == "cast " & spell )
+						expect( page.len() ).withContext( spell ).toBe( 1 )
+						expect( page[ 1 ].text ).withContext( spell ).toInclude( ", #Spells::cost( spell )# mana." )
 					}
 				} )
 
