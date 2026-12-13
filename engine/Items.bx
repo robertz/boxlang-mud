@@ -155,7 +155,8 @@ class {
 		if ( words[ 1 ] == "all" ) {
 			var loose = room.items.filter( ( item ) => !item.isCorpse )
 			if ( !loose.len() ) {
-				sess.send( "There is nothing here to take." )
+				var full = room.items.some( ( item ) => item.isCorpse && item.contents.len() )
+				sess.send( full ? "There is nothing loose here to take. Try get all corpse." : "There is nothing here to take." )
 			}
 			for ( var item in loose ) {
 				if ( !pickUp( sess, room, item ) ) {

@@ -233,11 +233,12 @@ class extends="testbox.system.BaseSpec" {
 
 			it( "can be looted but not carried", function() {
 				expect( says( variables.bob, "get corpse" ) ).toBe( [ "You can't take that." ] )
-				expect( says( variables.bob, "get all" ) ).toBe( [ "There is nothing here to take." ] )
+				expect( says( variables.bob, "get all" ) ).toBe( [ "There is nothing loose here to take. Try get all corpse." ] )
 				expect( says( variables.bob, "get sword corpse" ) ).toBe( [ "You don't see that in the corpse of a grey wolf." ] )
 				expect( says( variables.bob, "get cap from wolf" ) ).toBe( [ "You get a leather cap from the corpse of a grey wolf." ] )
 				expect( says( variables.bob, "get all corpse" ) ).toBe( [ "You get a smooth stone from the corpse of a grey wolf." ] )
 				expect( says( variables.bob, "get all corpse" ) ).toBe( [ "There is nothing in the corpse of a grey wolf." ] )
+				expect( says( variables.bob, "get all" ) ).toBe( [ "There is nothing here to take." ] )
 				expect( says( variables.bob, "look in corpse" ) ).toBe( [ "The corpse of a grey wolf holds:" & char( 10 ) & "  Nothing." ] )
 				expect( says( variables.bob, "look in chest" ) ).toBe( [ "You don't see that here." ] )
 			} )

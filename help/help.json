@@ -75,7 +75,7 @@
 			"get",
 			"take"
 		],
-		"text": "get <item>\nget all\nget <item> <corpse>\nget all <corpse>\n\nPick something up from the ground, or loot a corpse. You can carry 20 things."
+		"text": "get <item>\nget all\nget <item> <corpse>\nget all <corpse>\n\nPick something up from the ground, or loot a corpse. get all takes only what lies loose; a corpse is emptied with get all corpse. You can carry 20 things."
 	},
 	{
 		"keywords": [
