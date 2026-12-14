@@ -177,6 +177,15 @@ class extends="testbox.system.BaseSpec" {
 					].toList( char( 10 ) ) ] )
 				} )
 
+				it( "tells whoever looks how to see what is for sale", function() {
+					expect( says( "look" )[ 1 ] ).toInclude( [
+						"The smith works the bellows here.",
+						"The smith keeps a shop here. Type list to see what is for sale."
+					].toList( char( 10 ) ) )
+					variables.h.mobsIn( "town:plaza" )[ 1 ].shop = ""
+					expect( says( "look" )[ 1 ] ).notToInclude( "keeps a shop" )
+				} )
+
 				it( "keeps its prices in a column whatever the names", function() {
 					var world = variables.h.mud.getWorld()
 					world.itemTemplate( "town:cap" ).name = "a very long-winded leather cap"
