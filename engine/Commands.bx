@@ -175,6 +175,9 @@ class {
 			} else {
 				lines.append( Combat::cap( mob.name ) & " is here, fighting " & ( Combat::same( mob.fighting, sess ) ? "you" : mob.fighting.character.name ) & "." )
 			}
+			if ( !isSimpleValue( mob.shop ) ) {
+				lines.append( Combat::cap( mob.name ) & " keeps a shop here. Type list to see what is for sale." )
+			}
 		}
 		for ( var occupant in room.occupants ) {
 			if ( occupant.id != sess.id ) {
