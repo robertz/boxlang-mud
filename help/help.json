@@ -471,5 +471,11 @@
 			"passwd"
 		],
 		"text": "password\n\nChanges your password. Type password on its own: you are asked for the one you have now, then twice for the new one, and none of them shows as you type. Entering nothing at any of the three leaves it as it is. A password is at least 8 characters and cannot be your name.\n\nUse one you use nowhere else. Too many wrong passwords for a character, from anywhere, shut it to logins for a few minutes."
+	},
+	{
+		"keywords": [
+			"pet"
+		],
+		"text": "pet <animal>\n\nMake friends with an animal, if it is tame enough. Nothing comes of it but goodwill, and most things out there would rather you did not."
 	}
 ]

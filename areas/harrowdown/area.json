@@ -135,7 +135,8 @@
 					"item": "hoof",
 					"chance": 50
 				}
-			]
+			],
+			"pet": "You reach up and scratch between the horns. The bull shuts its eyes, as far as you can tell, and breathes hay over you."
 		},
 		{
 			"id": "hillwolf",

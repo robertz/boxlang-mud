@@ -344,6 +344,14 @@ class {
 			if ( named( mobData, "wander" ) && !whole( mobData.wander ?: "", 0, static.FARTHEST ) ) {
 				bad( "mob #templateId# has wander #isSimpleValue( mobData.wander ?: {} ) ? mobData.wander : 'set to something that is not a number'#, which is not a whole number of rooms from 0 to #static.FARTHEST#" )
 			}
+			if ( named( mobData, "pet" ) ) {
+				if ( !text( mobData.pet ?: "" ) ) {
+					bad( "mob #templateId# has pet set to something that is not text" )
+				}
+				if ( mobData.aggressive ?: false ) {
+					bad( "mob #templateId# can be petted and is aggressive, and cannot be both" )
+				}
+			}
 			var shop = ""
 			if ( named( mobData, "shop" ) ) {
 				var sells = isStruct( mobData.shop ?: "" ) ? ( mobData.shop.sells ?: "" ) : ""
@@ -382,6 +390,7 @@ class {
 				gold: mobData.gold ?: "",
 				shop: shop,
 				giver: false,
+				pet: mobData.pet ?: "",
 				loot: ( mobData.loot ?: [] ).map( ( entry ) => {
 					return { item: scoped( area, entry.item ), chance: entry.chance }
 				} )

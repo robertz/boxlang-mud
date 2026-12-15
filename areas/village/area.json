@@ -570,7 +570,8 @@
 					"item": "pot",
 					"chance": 35
 				}
-			]
+			],
+			"pet": "It flinches, thinks about it, then leans its whole weight against your leg. Its tail thumps twice."
 		},
 		{
 			"id": "spider",
