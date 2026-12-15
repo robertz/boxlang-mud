@@ -57,6 +57,24 @@ class {
 	}
 
 	/**
+	 * The first thing that all of the words name, as a player might
+	 * type them off a list: by keyword if any thing answers to them
+	 * all, and failing that by keyword or a word of its name.
+	 */
+	static function named( things, words ) {
+		var wanted = arguments.words.map( ( word ) => lCase( word ) )
+		var begins = ( candidates, word ) => candidates.some( ( candidate ) => candidate.len() >= word.len() && compare( lCase( candidate ).left( word.len() ), word ) == 0 )
+		var byKeyword = arguments.things.find( ( thing ) => wanted.every( ( word ) => begins( thing.keywords, word ) ) )
+		if ( byKeyword ) {
+			return byKeyword
+		}
+		return arguments.things.find( ( thing ) => {
+			var known = thing.keywords.merge( thing.name.listToArray( " " ) )
+			return wanted.every( ( word ) => begins( known, word ) )
+		} )
+	}
+
+	/**
 	 * The corpse a word means: one with something in it if there is
 	 * one, so an emptied corpse never hides a full one. Null if none.
 	 */

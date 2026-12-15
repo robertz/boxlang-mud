@@ -173,8 +173,41 @@ class extends="testbox.system.BaseSpec" {
 					expect( says( "list" ) ).toBe( [ [
 						"The smith sells:",
 						"  a leather cap   10 gold",
-						"  a smooth stone   5 gold"
+						"  a smooth stone   5 gold",
+						"To buy something, type buy and its name: buy cap.",
+						"To sell something you carry, type sell and its name. value asks what it would fetch."
 					].toList( char( 10 ) ) ] )
+				} )
+
+				it( "sells a thing by its name as the list shows it", function() {
+					variables.c.gold = 100
+					expect( says( "buy a leather cap" ) ).toBe( [ "You buy a leather cap for 10 gold coins." ] )
+					expect( says( "buy the smooth stone" ) ).toBe( [ "You buy a smooth stone for 5 gold coins." ] )
+					expect( says( "buy smo st" ) ).toBe( [ "You buy a smooth stone for 5 gold coins." ] )
+					variables.h.mud.getWorld().itemTemplate( "town:cap" ).keywords = [ "cap" ]
+					expect( says( "buy leather" ) ).toBe( [ "You buy a leather cap for 10 gold coins." ] )
+					expect( variables.c.gold ).toBe( 70 )
+				} )
+
+				it( "sells nothing when the words name no one thing", function() {
+					variables.c.gold = 100
+					for ( var typed in [ "buy leather stone", "buy smooth cap", "buy cap please" ] ) {
+						expect( says( typed ) ).withContext( typed ).toBe( [ "The smith doesn't sell that. Type list to see what is for sale." ] )
+					}
+					expect( says( "buy the" ) ).toBe( [ "Buy what? Type list to see what is for sale." ] )
+					expect( variables.c.gold ).toBe( 100 )
+				} )
+
+				it( "takes a keyword before a word of a name", function() {
+					variables.c.gold = 100
+					variables.h.mud.getWorld().itemTemplate( "town:cap" ).name = "a smooth leather cap"
+					expect( says( "buy smooth" ) ).toBe( [ "You buy a smooth stone for 5 gold coins." ] )
+				} )
+
+				it( "buys a thing back by its name", function() {
+					give( "town:cap" )
+					expect( says( "value a leather cap" ) ).toBe( [ "The smith would give you 5 gold coins for a leather cap." ] )
+					expect( says( "sell a leather cap" ) ).toBe( [ "You sell a leather cap for 5 gold coins." ] )
 				} )
 
 				it( "tells whoever looks how to see what is for sale", function() {
@@ -190,7 +223,7 @@ class extends="testbox.system.BaseSpec" {
 					var world = variables.h.mud.getWorld()
 					world.itemTemplate( "town:cap" ).name = "a very long-winded leather cap"
 					world.itemTemplate( "town:stone" ).value = 120
-					expect( says( "list" )[ 1 ].listToArray( char( 10 ) ).slice( 2 ) ).toBe( [
+					expect( says( "list" )[ 1 ].listToArray( char( 10 ) ).slice( 2, 2 ) ).toBe( [
 						"  a very long-winded leather cap   10 gold",
 						"  a smooth stone                  120 gold"
 					] )
@@ -207,8 +240,8 @@ class extends="testbox.system.BaseSpec" {
 				} )
 
 				it( "refuses a sale it cannot make", function() {
-					expect( says( "buy" ) ).toBe( [ "Buy what?" ] )
-					expect( says( "buy dagger" ) ).toBe( [ "The smith doesn't sell that." ] )
+					expect( says( "buy" ) ).toBe( [ "Buy what? Type list to see what is for sale." ] )
+					expect( says( "buy dagger" ) ).toBe( [ "The smith doesn't sell that. Type list to see what is for sale." ] )
 					variables.c.gold = 9
 					expect( says( "buy cap" ) ).toBe( [ "You can't afford it." ] )
 					variables.c.gold = 100
@@ -238,9 +271,9 @@ class extends="testbox.system.BaseSpec" {
 				} )
 
 				it( "refuses to buy what it cannot", function() {
-					expect( says( "sell" ) ).toBe( [ "Sell what?" ] )
-					expect( says( "value" ) ).toBe( [ "Value what?" ] )
-					expect( says( "sell cap" ) ).toBe( [ "You don't have that." ] )
+					expect( says( "sell" ) ).toBe( [ "Sell what? Type inventory to see what you carry." ] )
+					expect( says( "value" ) ).toBe( [ "Value what? Type inventory to see what you carry." ] )
+					expect( says( "sell cap" ) ).toBe( [ "You don't have that. Type inventory to see what you carry." ] )
 					give( "town:dagger" )
 					expect( says( "sell dagger" ) ).toBe( [ "The smith has no use for that." ] )
 					expect( says( "value dagger" ) ).toBe( [ "The smith has no use for that." ] )
@@ -292,7 +325,7 @@ class extends="testbox.system.BaseSpec" {
 				it( "does not buy what is being worn", function() {
 					give( "town:cap" )
 					says( "wear cap" )
-					expect( says( "sell cap" ) ).toBe( [ "You don't have that." ] )
+					expect( says( "sell cap" ) ).toBe( [ "You don't have that. Type inventory to see what you carry." ] )
 					expect( variables.c.equipment.keyExists( "head" ) ).toBeTrue()
 				} )
 

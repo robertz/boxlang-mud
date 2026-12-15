@@ -10,6 +10,9 @@ class {
 		NO_SHOP = "There is no shop here."
 		NO_WAY = "No way!  You are fighting for your life!"
 		MOST_GOLD = 1000000000
+		SEE_LIST = "Type list to see what is for sale."
+		SEE_INVENTORY = "Type inventory to see what you carry."
+		ARTICLES = [ "a", "an", "the", "some" ]
 	}
 
 	function init( game, dice ) {
@@ -28,6 +31,10 @@ class {
 
 	static function more( gold, amount ) {
 		return javacast( "int", min( static.MOST_GOLD, arguments.gold + arguments.amount ) )
+	}
+
+	static function asked( args ) {
+		return arguments.args.listToArray( " " ).filter( ( word ) => !static.ARTICLES.findNoCase( word ) )
 	}
 
 	/**
@@ -96,6 +103,8 @@ class {
 		for ( var template in forSale ) {
 			lines.append( "  " & template.name & repeatString( " ", nameWidth - len( template.name ) + 2 + priceWidth - len( template.value ) ) & template.value & " gold" )
 		}
+		lines.append( "To buy something, type buy and its name: buy #forSale[ 1 ].keywords[ 1 ]#." )
+		lines.append( "To sell something you carry, type sell and its name. value asks what it would fetch." )
 		arguments.sess.send( lines.toList( static.NL ) )
 	}
 
@@ -105,15 +114,15 @@ class {
 		if ( isNull( keeper ) ) {
 			return
 		}
-		var words = arguments.args.listToArray( " " )
+		var words = Shops::asked( arguments.args )
 		if ( !words.len() ) {
-			sess.send( "Buy what?" )
+			sess.send( "Buy what? " & static.SEE_LIST )
 			return
 		}
 		var forSale = stock( keeper )
-		var at = Items::indexOf( forSale, words[ 1 ] )
+		var at = Items::named( forSale, words )
 		if ( !at ) {
-			sess.send( "#Combat::cap( keeper.name )# doesn't sell that." )
+			sess.send( "#Combat::cap( keeper.name )# doesn't sell that. " & static.SEE_LIST )
 			return
 		}
 		var c = sess.character
@@ -138,19 +147,19 @@ class {
 	 */
 	function wanted( sess, keeper, args, askWhat ) {
 		var sess = arguments.sess
-		var words = arguments.args.listToArray( " " )
+		var words = Shops::asked( arguments.args )
 		if ( !words.len() ) {
-			sess.send( arguments.askWhat )
+			sess.send( arguments.askWhat & " " & static.SEE_INVENTORY )
 			return javacast( "null", "" )
 		}
 		var carried = sess.character.inventory
-		if ( !Items::indexOf( carried, words[ 1 ] ) ) {
-			sess.send( "You don't have that." )
+		if ( !Items::named( carried, words ) ) {
+			sess.send( "You don't have that. " & static.SEE_INVENTORY )
 			return javacast( "null", "" )
 		}
 		var shops = this
 		var sellable = carried.filter( ( item ) => shops.offer( item ) > 0 )
-		var at = Items::indexOf( sellable, words[ 1 ] )
+		var at = Items::named( sellable, words )
 		if ( !at ) {
 			sess.send( "#Combat::cap( arguments.keeper.name )# has no use for that." )
 			return javacast( "null", "" )

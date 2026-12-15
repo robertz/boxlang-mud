@@ -159,13 +159,13 @@
 		"keywords": [
 			"list"
 		],
-		"text": "list\n\nIn a shop, shows what is for sale and what each thing costs."
+		"text": "list\n\nIn a shop, shows what is for sale and what each thing costs. To buy one, type buy and its name."
 	},
 	{
 		"keywords": [
 			"buy"
 		],
-		"text": "buy <item>\n\nIn a shop, buys one of the things on its list for the price shown. You need the gold and a free hand to carry it."
+		"text": "buy <item>\n\nIn a shop, buys one of the things on its list for the price shown. Name it by any word of its name, or by the whole name as the list shows it: buy dagger, or buy a steel dagger. You need the gold and a free hand to carry it."
 	},
 	{
 		"keywords": [
