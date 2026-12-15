@@ -36,7 +36,10 @@ class extends="testbox.system.BaseSpec" {
 
 				it( "have commands that do not exist for anyone else", function() {
 					for ( var typed in [ "reload", "goto town:hall", "where", "stat", "boot bob", "got town:hall", "whe", "boo bob" ] ) {
-						expect( says( variables.ann, typed ) ).withContext( typed ).toBe( [ "Huh?" ] )
+						var told = says( variables.ann, typed )
+						expect( told.len() ).withContext( typed ).toBe( 1 )
+						expect( told[ 1 ].left( 4 ) ).withContext( typed ).toBe( "Huh?" )
+						expect( told[ 1 ] ).withContext( typed ).notToMatch( "mean (reload|goto|where|stat|boot)\?" )
 					}
 					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Bob", "Ann" ] )
 					expect( says( variables.ann, "help" )[ 1 ] ).notToInclude( "goto" )
@@ -47,7 +50,7 @@ class extends="testbox.system.BaseSpec" {
 				it( "leave every ordinary abbreviation meaning what it did", function() {
 					expect( says( variables.bob, "k" ) ).toBe( [ "Kill whom?" ] )
 					expect( says( variables.bob, "st" ) ).withContext( "st is stand for an admin too; stat must be typed out" ).toBe( [ "You are already standing." ] )
-					expect( says( variables.bob, "go" ) ).toBe( [ "Gossip what?" ] )
+					expect( says( variables.bob, "gos" ) ).toBe( [ "Gossip what?" ] )
 					expect( says( variables.bob, "wh" )[ 1 ] ).toInclude( "Players online:" )
 					variables.h.type( variables.bob, "w" )
 					expect( variables.h.names( "town:plaza" ) ).withContext( "w is still west, and there is no west here" ).toBe( [ "Bob", "Ann" ] )

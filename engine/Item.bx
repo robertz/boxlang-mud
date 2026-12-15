@@ -11,6 +11,7 @@ class {
 		this.name = t.name
 		this.keywords = t.keywords
 		this.long = t.long
+		this.description = t.description ?: ""
 		this.type = t.type
 		this.damage = t.damage ?: ""
 		this.slot = t.slot ?: ""
@@ -21,6 +22,7 @@ class {
 		this.hp = t.hp ?: ""
 		this.mp = t.mp ?: ""
 		this.isCorpse = false
+		this.of = ""
 		this.contents = []
 		this.decayAt = 0
 		return this

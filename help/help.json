@@ -16,7 +16,7 @@
 		"keywords": [
 			"look"
 		],
-		"text": "look\nlook in <corpse>\n\nlook shows the room you are in: what lies there and who stands there. look in corpse shows what a corpse still holds."
+		"text": "look\nlook at <thing>\nlook in <corpse>\n\nlook shows the room you are in: what lies there and who stands there. look at shows one thing up close: a monster, a player, something lying here, something you have, something for sale, or a door. look in corpse shows what a corpse still holds."
 	},
 	{
 		"keywords": [
@@ -75,13 +75,13 @@
 			"get",
 			"take"
 		],
-		"text": "get <item>\nget all\nget <item> <corpse>\nget all <corpse>\n\nPick something up from the ground, or loot a corpse. get all takes only what lies loose; a corpse is emptied with get all corpse. You can carry 20 things."
+		"text": "get <item>\nget all\nget <item> <corpse>\nget all <item>\nget all <corpse>\nloot\n\nPick something up from the ground, or loot a corpse. get all takes only what lies loose; a corpse is emptied with get all corpse, and loot empties every corpse in the room. You can carry 20 things."
 	},
 	{
 		"keywords": [
 			"drop"
 		],
-		"text": "drop <item>\ndrop all\n\nPut something you carry on the ground."
+		"text": "drop <item>\ndrop all\ndrop all <item>\n\nPut something you carry on the ground."
 	},
 	{
 		"keywords": [
@@ -99,7 +99,7 @@
 		"keywords": [
 			"wear"
 		],
-		"text": "wear <item>\n\nPut on a piece of armour you carry. Each piece lowers your armour class, and lower is better. If you already wear something there, remove it first."
+		"text": "wear <item>\nwear all\n\nPut on a piece of armour you carry. Each piece lowers your armour class, and lower is better. wear all fills every place you have left bare. If you already wear something there, remove it first."
 	},
 	{
 		"keywords": [
@@ -111,7 +111,7 @@
 		"keywords": [
 			"remove"
 		],
-		"text": "remove <item>\n\nTake off something you wear or wield."
+		"text": "remove <item>\nremove all\n\nTake off something you wear or wield."
 	},
 	{
 		"keywords": [
@@ -137,7 +137,7 @@
 			"help",
 			"commands"
 		],
-		"text": "help\nhelp <word>\n\nhelp alone lists every command. help with a word explains it; the start of the word is enough."
+		"text": "help\nhelp <word>\n\nhelp alone lists every command. help with a word explains it; the start of the word is enough.\n\nYou can write commands in plainer English. Words like the and my are ignored; a thing may be named by several words (silver ring), by its place (second rat, or 2.rat), or as it, the last thing you named."
 	},
 	{
 		"keywords": [
@@ -171,7 +171,7 @@
 		"keywords": [
 			"sell"
 		],
-		"text": "sell <item>\n\nIn a shop, sells something you are carrying for half what it is worth. Take off what you are wearing first. A shopkeeper has no use for things that are worth nothing."
+		"text": "sell <item>\nsell all <item>\n\nIn a shop, sells something you are carrying for half what it is worth. sell all tails sells every tail you carry; sell all on its own sells nothing, since what is sold cannot be had back. Take off what you are wearing first. A shopkeeper has no use for things that are worth nothing."
 	},
 	{
 		"keywords": [
@@ -314,7 +314,7 @@
 			"reload"
 		],
 		"admin": true,
-		"text": "reload\n\nReads the area files and the help file again and swaps them into the running game. A mistake in a file is reported and nothing changes. Fights end, the ground is reset, and players stay where they stand. It has to be typed in full. Rooms are built afresh, so a changed room class is normally picked up too."
+		"text": "reload\n\nReads the area files, the help file and the phrase file again and swaps them into the running game. A mistake in a file is reported and nothing changes. Fights end, the ground is reset, and players stay where they stand. It has to be typed in full. Rooms are built afresh, so a changed room class is normally picked up too."
 	},
 	{
 		"keywords": [

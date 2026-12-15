@@ -1,0 +1,170 @@
+/**
+ * Looking: at the room, into a corpse, or at any one thing a player can
+ * see. Everything here runs on the game thread.
+ */
+class {
+
+	static {
+		ESC = char( 27 )
+		NL = char( 10 )
+		ROUND = [ "room", "around", "here" ]
+		SELF = [ "me", "self", "myself" ]
+		INSIDE = [ "in", "inside", "into" ]
+	}
+
+	static function run( game, sess, args ) {
+		var words = Targets::words( arguments.args )
+		if ( words.len() && static.INSIDE.findNoCase( words[ 1 ] ) ) {
+			if ( words.len() == 1 ) {
+				arguments.sess.send( "Look in what?" )
+				return
+			}
+			return arguments.game.getItems().lookIn( arguments.sess, words.slice( 2 ) )
+		}
+		if ( words.len() && lCase( words[ 1 ] ) == "at" ) {
+			if ( words.len() == 1 ) {
+				arguments.sess.send( "Look at what?" )
+				return
+			}
+			words = words.slice( 2 )
+		}
+		if ( !words.len() || ( words.len() == 1 && static.ROUND.findNoCase( words[ 1 ] ) ) ) {
+			return Looks::room( arguments.game, arguments.sess )
+		}
+		return Looks::at( arguments.game, arguments.sess, words )
+	}
+
+	static function room( game, sess ) {
+		var game = arguments.game
+		var sess = arguments.sess
+		var room = game.getWorld().getRoom( sess.character.roomId )
+		var exits = room.exits.keyArray().map( ( way ) => room.shut( way ) ? "(#way#)" : way )
+		var lines = [
+			static.ESC & "[1;36m" & room.name & static.ESC & "[0m",
+			room.description,
+			static.ESC & "[32m[Exits: " & ( exits.len() ? exits.toList( " " ) : "none" ) & "]" & static.ESC & "[0m"
+		]
+		if ( room.safe ) {
+			lines.append( "You feel safe here." )
+		}
+		for ( var item in room.items ) {
+			lines.append( item.long )
+		}
+		for ( var mob in room.mobs ) {
+			if ( isSimpleValue( mob.fighting ) ) {
+				lines.append( mob.long )
+			} else {
+				lines.append( Combat::cap( mob.name ) & " is here, fighting " & ( Combat::same( mob.fighting, sess ) ? "you" : mob.fighting.character.name ) & "." )
+			}
+			lines.append( Looks::business( game, sess, mob ), true )
+		}
+		for ( var occupant in room.occupants ) {
+			if ( occupant.id != sess.id ) {
+				if ( occupant.linkDead ) {
+					lines.append( occupant.character.name & " is here, staring into space." )
+				} else {
+					lines.append( occupant.character.name & ( occupant.resting ? " is resting here" : " is here" ) & ( isSimpleValue( occupant.fighting ) ? "" : ", fighting " & occupant.fighting.name ) & "." )
+				}
+			}
+		}
+		sess.send( lines.toList( static.NL ) )
+	}
+
+	/**
+	 * What a monster is for, besides fighting.
+	 */
+	static function business( game, sess, mob ) {
+		var lines = []
+		if ( !isSimpleValue( arguments.mob.shop ) ) {
+			lines.append( Combat::cap( arguments.mob.name ) & " keeps a shop here. Type list to see what is for sale." )
+		}
+		var work = arguments.game.getQuests().hint( arguments.sess, arguments.mob )
+		if ( len( work ) ) {
+			lines.append( work )
+		}
+		return lines
+	}
+
+	/**
+	 * The first thing in sight that the words mean: whoever is here,
+	 * then what lies here, what the looker has, what is for sale and
+	 * the doors.
+	 */
+	static function at( game, sess, words ) {
+		var game = arguments.game
+		var sess = arguments.sess
+		var words = arguments.words
+		var room = game.getWorld().getRoom( sess.character.roomId )
+		var way = words.len() == 1 ? Phrases::direction( words[ 1 ] ) : ""
+		if ( len( way ) ) {
+			sess.send( Looks::towards( room, way ) )
+			return
+		}
+		if ( words.len() == 1 && static.SELF.findNoCase( words[ 1 ] ) ) {
+			sess.send( Looks::person( game, sess ) )
+			return
+		}
+		var at = Targets::pick( room.mobs, words, sess )
+		if ( at ) {
+			var mob = room.mobs[ at ]
+			sess.send( [ Looks::described( mob ) ].append( Looks::business( game, sess, mob ), true ).toList( static.NL ) )
+			return
+		}
+		at = room.occupants.find( ( other ) => compare( lCase( other.character.name ), lCase( words[ 1 ] ) ) == 0 )
+		at = at ? at : room.occupants.find( ( other ) => words.len() == 1 && Targets::begins( [ other.character.name ], words[ 1 ] ) )
+		if ( at ) {
+			sess.send( Looks::person( game, room.occupants[ at ] ) )
+			return
+		}
+		var worn = sess.character.equipment
+		for ( var things in [ room.items, sess.character.inventory, worn.keyArray().map( ( slot ) => worn[ slot ] ) ] ) {
+			at = Targets::pick( things, words, sess )
+			if ( at ) {
+				if ( things[ at ].isCorpse ) {
+					game.getItems().showInside( sess, things[ at ] )
+				} else {
+					sess.send( Looks::described( things[ at ] ) )
+				}
+				return
+			}
+		}
+		for ( var mob in room.mobs ) {
+			if ( !isSimpleValue( mob.shop ) ) {
+				var forSale = game.getShops().stock( mob )
+				at = Targets::pick( forSale, words )
+				if ( at ) {
+					sess.send( "#Looks::described( forSale[ at ] )##static.NL##Combat::cap( mob.name )# wants #Shops::coins( forSale[ at ].value )# for it." )
+					return
+				}
+			}
+		}
+		way = Doors::wayOf( room, words )
+		sess.send( len( way ) ? Looks::towards( room, way ) : "You don't see that here." )
+	}
+
+	static function described( thing ) {
+		return len( arguments.thing.description ) ? arguments.thing.description : arguments.thing.long
+	}
+
+	static function towards( room, way ) {
+		if ( !arguments.room.exits.keyExists( arguments.way ) ) {
+			return "There is no way #arguments.way#."
+		}
+		if ( arguments.room.doors.keyExists( arguments.way ) ) {
+			var door = arguments.room.doors[ arguments.way ]
+			return "#Combat::cap( door.name )# #arguments.way# is #door.closed ? 'closed' : 'open'#."
+		}
+		return "There is a way #arguments.way#."
+	}
+
+	static function person( game, sess ) {
+		var c = arguments.sess.character
+		var lines = [ "#c.name# is a level #c.level# #lCase( Classes::of( c ).name )#." ]
+		var worn = arguments.game.getItems().worn( c )
+		if ( worn.len() ) {
+			lines.append( "#c.name# is using:" ).append( worn, true )
+		}
+		return lines.toList( static.NL )
+	}
+
+}

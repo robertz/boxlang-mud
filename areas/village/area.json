@@ -221,6 +221,7 @@
 				"rusty"
 			],
 			"long": "A rusty dagger lies forgotten under one of the pallets.",
+			"description": "The blade is brown with rust and the grip is bound with string. It will still go in.",
 			"type": "weapon",
 			"damage": "1d6",
 			"dagger": true
@@ -234,6 +235,7 @@
 				"pair"
 			],
 			"long": "A pair of worn boots stands by the stall door.",
+			"description": "The soles have been mended twice, the second time badly.",
 			"type": "armour",
 			"slot": "feet",
 			"ac": 1
@@ -247,6 +249,7 @@
 				"wooden"
 			],
 			"long": "A wooden pot lid leans against the hearth.",
+			"description": "A round of oak with a loop of rope for a handle. It has stopped a lot of soup and could stop a blow.",
 			"type": "armour",
 			"slot": "shield",
 			"ac": 1
@@ -260,6 +263,7 @@
 				"dented"
 			],
 			"long": "A dented tin pot lies on its side.",
+			"description": "A cooking pot with a dent that fits the back of a head nicely.",
 			"type": "armour",
 			"slot": "head",
 			"ac": 1,
@@ -274,6 +278,7 @@
 				"pair"
 			],
 			"long": "A pair of ratskin gloves has been dropped here.",
+			"description": "Many small skins, stitched by somebody patient. They smell when they are wet.",
 			"type": "armour",
 			"slot": "hands",
 			"ac": 1,
@@ -287,6 +292,7 @@
 				"rat"
 			],
 			"long": "A rat tail lies curled on the ground.",
+			"description": "A foot of scaly pink tail, still a little limp.",
 			"type": "other",
 			"value": 4
 		},
@@ -299,6 +305,7 @@
 				"spider"
 			],
 			"long": "A sticky ball of spider silk clings to the floor.",
+			"description": "Strong, sticky stuff wound into a ball. The outfitter would know what to do with it.",
 			"type": "other",
 			"value": 6
 		},
@@ -310,6 +317,7 @@
 				"steel"
 			],
 			"long": "A steel dagger lies here, its edge clean.",
+			"description": "A plain, well-balanced dagger with the smith's mark under the guard.",
 			"type": "weapon",
 			"damage": "1d6+1",
 			"value": 30,
@@ -323,6 +331,7 @@
 				"wooden"
 			],
 			"long": "A wooden shield bound with iron lies here.",
+			"description": "Planks of lime wood rimmed with iron. There is room on the front for a device.",
 			"type": "armour",
 			"slot": "shield",
 			"ac": 2,
@@ -341,6 +350,7 @@
 				"pair"
 			],
 			"long": "A pair of leather leggings lies folded here.",
+			"description": "Stiff new leather, laced up the sides.",
 			"type": "armour",
 			"slot": "legs",
 			"ac": 1,
@@ -354,6 +364,7 @@
 				"sword"
 			],
 			"long": "A broadsword lies here, newly forged.",
+			"description": "A wide, straight blade, two-edged, with a smell of oil and coal about it.",
 			"type": "weapon",
 			"damage": "1d8+1",
 			"value": 150,
@@ -369,6 +380,7 @@
 				"studded"
 			],
 			"long": "A studded brigandine lies here.",
+			"description": "Small iron plates riveted between two layers of canvas. The stud heads make neat rows.",
 			"type": "armour",
 			"slot": "body",
 			"ac": 3,
@@ -386,6 +398,7 @@
 				"felt"
 			],
 			"long": "A felt cap lies here.",
+			"description": "Thick grey felt, pulled down over the ears. Warm, at least.",
 			"type": "armour",
 			"slot": "head",
 			"ac": 1,
@@ -400,6 +413,7 @@
 				"pair"
 			],
 			"long": "A pair of wool mitts lies here.",
+			"description": "Knitted from greasy wool, with a double thickness across the knuckles.",
 			"type": "armour",
 			"slot": "hands",
 			"ac": 1,
@@ -414,6 +428,7 @@
 				"pair"
 			],
 			"long": "A pair of hobnailed shoes lies here.",
+			"description": "Heavy shoes with a pattern of nails in the soles. They can be heard coming.",
 			"type": "armour",
 			"slot": "feet",
 			"ac": 1,
@@ -427,6 +442,7 @@
 				"padded"
 			],
 			"long": "A padded jack lies folded here.",
+			"description": "A coat of quilted linen stuffed with rags and horsehair.",
 			"type": "armour",
 			"slot": "body",
 			"ac": 1,
@@ -440,6 +456,7 @@
 				"eel"
 			],
 			"long": "A slick eel skin lies here.",
+			"description": "Pale, tough and still slippery. It would make a good bowstring case.",
 			"type": "other",
 			"value": 8
 		},
@@ -451,6 +468,7 @@
 				"torn"
 			],
 			"long": "A torn cat's ear lies here.",
+			"description": "A cat's ear, notched by old fights and lately parted from its owner.",
 			"type": "other",
 			"value": 10
 		},
@@ -462,6 +480,7 @@
 				"knotted"
 			],
 			"long": "A crown of knotted rat tails lies here, horribly.",
+			"description": "A ring of dried tails tied in knots nobody would care to undo.",
 			"type": "other",
 			"value": 30
 		},
@@ -472,6 +491,7 @@
 				"hook"
 			],
 			"long": "A ratcatcher's hook lies here, its point still keen.",
+			"description": "A curved spike on a short ash handle, worn smooth by somebody else's hand.",
 			"type": "weapon",
 			"damage": "1d6+1",
 			"value": 20,
@@ -485,6 +505,7 @@
 				"potion"
 			],
 			"long": "A small red potion stands here.",
+			"description": "The glass is warm to the touch. It closes wounds.",
 			"type": "potion",
 			"hp": "2d6+4",
 			"value": 20
@@ -497,6 +518,7 @@
 				"potion"
 			],
 			"long": "A small blue potion stands here.",
+			"description": "The glass is cold, and something like smoke turns over in it. It clears the mind.",
 			"type": "potion",
 			"mp": "2d6+4",
 			"value": 30
@@ -511,6 +533,7 @@
 				"large"
 			],
 			"long": "A large rat noses through the straw.",
+			"description": "A barn rat grown fat on spilled oats, with a bald pink tail and no fear of people.",
 			"level": 1,
 			"hp": 8,
 			"ac": 8,
@@ -536,6 +559,7 @@
 				"mangy"
 			],
 			"long": "A mangy stray dog watches you from the shadows, ribs showing.",
+			"description": "All ribs and burrs. One ear has been torn off, and it flinches when you raise a hand.",
 			"level": 1,
 			"hp": 12,
 			"ac": 9,
@@ -557,6 +581,7 @@
 				"grey"
 			],
 			"long": "A fat grey spider hangs in the rafters, legs twitching.",
+			"description": "Its body is the size of a plum and furred like a moth. Each leg tests the web in turn.",
 			"level": 1,
 			"hp": 5,
 			"ac": 9,
@@ -577,6 +602,7 @@
 				"blacksmith"
 			],
 			"long": "The smith works a glowing bar at the anvil, and nods to you.",
+			"description": "A broad man with forearms scarred by sparks. A leather apron hangs to his boots, and good steel hangs on the wall behind him.",
 			"level": 10,
 			"hp": 120,
 			"ac": 0,
@@ -600,6 +626,7 @@
 				"shopkeeper"
 			],
 			"long": "The outfitter looks up from her stitching and sizes you at a glance.",
+			"description": "A thin woman with pins in her collar and a tape round her neck. She has already guessed your boot size.",
 			"level": 10,
 			"hp": 120,
 			"ac": 0,
@@ -622,6 +649,7 @@
 				"gutter"
 			],
 			"long": "A gutter rat crouches on a broken brick, cleaning its whiskers.",
+			"description": "Wet, grey and long in the tooth. It watches your fingers rather than your face.",
 			"level": 1,
 			"hp": 9,
 			"ac": 8,
@@ -644,6 +672,7 @@
 				"cellar"
 			],
 			"long": "A pale cellar spider the size of a dinner plate waits in its web.",
+			"description": "It has never seen daylight, and you can make out the dark of its insides through the skin.",
 			"level": 2,
 			"hp": 12,
 			"ac": 8,
@@ -665,6 +694,7 @@
 				"blind"
 			],
 			"long": "A blind eel coils through the water, white as tallow.",
+			"description": "Where its eyes should be there is only smooth skin. It turns to face you all the same.",
 			"level": 2,
 			"hp": 14,
 			"ac": 7,
@@ -686,6 +716,7 @@
 				"feral"
 			],
 			"long": "A feral cat crouches on the ledge, ears flat, eyes like lamps.",
+			"description": "Half its fur is scar. It has lived a long time down here on rats, and it looks at you as if you were a large one.",
 			"level": 3,
 			"hp": 18,
 			"ac": 6,
@@ -707,6 +738,7 @@
 				"rat"
 			],
 			"long": "The Rat King rears up out of the filth, a rat the size of a mastiff with a crown of knotted tails.",
+			"description": "A dozen dead tails are knotted about its brow, and it carries its head high so as not to spill them. Its teeth are as long as your thumb.",
 			"level": 3,
 			"hp": 46,
 			"ac": 5,
@@ -732,6 +764,7 @@
 				"acolyte"
 			],
 			"long": "An acolyte in a grey robe sets out stoppered bottles on a side table.",
+			"description": "Young, shaven-headed and stained to the wrist with red and blue. The bottles are lined up by size.",
 			"level": 10,
 			"hp": 100,
 			"ac": 0,

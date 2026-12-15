@@ -1,0 +1,111 @@
+/**
+ * Which thing a player's words mean. Anything with an id, a name and
+ * keywords can be meant: monsters, things, what a shop sells.
+ */
+class {
+
+	static {
+		ORDINALS = [ "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth" ]
+		PRONOUNS = [ "it", "him", "her", "them" ]
+		ARTICLES = [ "a", "an", "the" ]
+	}
+
+	static function words( args ) {
+		return arguments.args.listToArray( " " )
+	}
+
+	/**
+	 * Where one of some joining words comes after the first word, or 0.
+	 */
+	static function joinedAt( words, joints ) {
+		for ( var i = 2; i <= arguments.words.len(); i++ ) {
+			if ( arguments.joints.findNoCase( arguments.words[ i ] ) ) {
+				return i
+			}
+		}
+		return 0
+	}
+
+	static function begins( candidates, word ) {
+		var word = lCase( arguments.word )
+		return arguments.candidates.some( ( candidate ) => candidate.len() >= word.len() && compare( lCase( candidate ).left( word.len() ), word ) == 0 )
+	}
+
+	/**
+	 * The things that all of the words name: by keyword if any thing
+	 * answers to them all, and failing that by a word of its name too.
+	 */
+	static function named( things, words ) {
+		var words = arguments.words
+		var found = arguments.things.filter( ( thing ) => words.every( ( word ) => Targets::begins( thing.keywords, word ) ) )
+		if ( found.len() ) {
+			return found
+		}
+		return arguments.things.filter( ( thing ) => {
+			var known = thing.keywords.merge( thing.name.listToArray( " " ).filter( ( part ) => !static.ARTICLES.findNoCase( part ) ) )
+			return words.every( ( word ) => Targets::begins( known, word ) )
+		} )
+	}
+
+	/**
+	 * Every thing the words name, which may be more than one of them:
+	 * "tails" is every tail.
+	 */
+	static function every( things, words ) {
+		var found = Targets::named( arguments.things, arguments.words )
+		var last = arguments.words[ arguments.words.len() ]
+		for ( var ending in [ "s", "es" ] ) {
+			if ( !found.len() && last.len() > ending.len() + 1 && lCase( last.right( ending.len() ) ) == ending ) {
+				var one = duplicate( arguments.words )
+				one[ one.len() ] = last.left( last.len() - ending.len() )
+				found = Targets::named( arguments.things, one )
+			}
+		}
+		return found
+	}
+
+	/**
+	 * Index of the one thing meant, or 0. "second rat" and "2.rat" are
+	 * the second that "rat" names, and "it" is whatever this player
+	 * last named. Given a session, remembers the thing as its "it".
+	 */
+	static function pick( things, words, sess = "" ) {
+		var things = arguments.things
+		var words = arguments.words
+		if ( !words.len() ) {
+			return 0
+		}
+		var known = !isSimpleValue( arguments.sess )
+		if ( known && words.len() == 1 && len( arguments.sess.it ) && static.PRONOUNS.findNoCase( words[ 1 ] ) ) {
+			var last = arguments.sess.it
+			var at = things.find( ( thing ) => compare( thing.id, last ) == 0 || compare( thing.of ?: "", last ) == 0 )
+			if ( at ) {
+				return at
+			}
+		}
+		var nth = 1
+		var found = Targets::named( things, words )
+		if ( !found.len() ) {
+			var dotted = reFind( "^[1-9][0-9]?\..", words[ 1 ] ) > 0
+			nth = dotted ? val( words[ 1 ].listFirst( "." ) ) : static.ORDINALS.findNoCase( words[ 1 ] )
+			if ( !nth || ( !dotted && words.len() == 1 ) ) {
+				return 0
+			}
+			var rest = words.len() > 1 ? words.slice( 2 ) : []
+			if ( dotted ) {
+				rest.prepend( words[ 1 ].listRest( "." ) )
+			}
+			found = Targets::named( things, rest )
+		}
+		if ( found.len() < nth ) {
+			return 0
+		}
+		var meant = found[ nth ]
+		if ( known ) {
+			arguments.sess.it = meant.id
+			return things.find( ( thing ) => compare( thing.id, meant.id ) == 0 )
+		}
+		return things.find( ( thing ) => compare( thing.id ?: thing.templateId, meant.id ?: meant.templateId ) == 0 )
+	}
+
+}

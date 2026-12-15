@@ -113,6 +113,7 @@
 				"hill"
 			],
 			"long": "A hill rook struts along the top of the slide, eyeing you.",
+			"description": "Glossy, bare-faced and knowing. It has seen travellers come by here before.",
 			"level": 6,
 			"hp": 30,
 			"ac": 6,
@@ -134,6 +135,7 @@
 				"lean"
 			],
 			"long": "A lean wolf stands in the road with its head low.",
+			"description": "You could count its ribs. Hunger has made it brave.",
 			"level": 6,
 			"hp": 40,
 			"ac": 5,
@@ -156,6 +158,7 @@
 				"deer"
 			],
 			"long": "A roe buck lifts its head from the bracken.",
+			"description": "A neat little roe deer with short antlers, all ears and ready to go.",
 			"level": 6,
 			"hp": 36,
 			"ac": 6,
@@ -177,6 +180,7 @@
 				"squatter"
 			],
 			"long": "A squatter uncurls from the dry corner, a cudgel already in his hand.",
+			"description": "A dirty blanket with a man inside it. He has made himself at home and thinks you mean to collect the rent.",
 			"level": 7,
 			"hp": 46,
 			"ac": 4,
@@ -202,6 +206,7 @@
 				"outlaw"
 			],
 			"long": "An outlaw looks up from the ashes and reaches for a cutlass.",
+			"description": "Sunburnt and scarred, with a notched cutlass and a soldier's way of standing.",
 			"level": 7,
 			"hp": 42,
 			"ac": 5,
@@ -228,6 +233,7 @@
 				"outlaw"
 			],
 			"long": "An outlaw bowman steps out of the thorn with an arrow on the string.",
+			"description": "Lean and quiet, with leather at his wrists. He has already judged the distance.",
 			"level": 8,
 			"hp": 46,
 			"ac": 4,
@@ -254,6 +260,7 @@
 				"man"
 			],
 			"long": "A hanged man has slipped his chains and stands waiting under the gibbet.",
+			"description": "His neck is longer than it was. He holds his head up with one hand and wants to tell you about it.",
 			"level": 8,
 			"hp": 60,
 			"ac": 3,
@@ -280,6 +287,7 @@
 				"outlaw"
 			],
 			"long": "An outlaw sentry leans in the gap of the palisade, picking his teeth.",
+			"description": "A tin whistle hangs at his neck. He has not blown it yet, because then he would have to share you.",
 			"level": 8,
 			"hp": 50,
 			"ac": 4,
@@ -306,6 +314,7 @@
 				"stockade"
 			],
 			"long": "A stockade hound hurls itself to the end of its chain, and the chain is not fastened.",
+			"description": "Brindled, scarred and furious. The chain it drags is not fastened to anything.",
 			"level": 8,
 			"hp": 48,
 			"ac": 5,
@@ -327,6 +336,7 @@
 				"road"
 			],
 			"long": "The Road Captain sits in the bishop's chair with a sabre across his knees.",
+			"description": "He has kept his moustache waxed and his sabre bright. The spurs are for show, since there is no horse.",
 			"level": 9,
 			"hp": 90,
 			"ac": 2,
@@ -352,6 +362,7 @@
 				"fence"
 			],
 			"long": "The fence looks you over the way he would look over a horse.",
+			"description": "A neat, quiet man with clean hands. He does not ask where things come from, and he does not tell you either.",
 			"level": 12,
 			"hp": 150,
 			"ac": 0,
@@ -377,6 +388,7 @@
 				"glossy"
 			],
 			"long": "A glossy black quill lies here.",
+			"description": "A long black feather, ready to be cut to a pen.",
 			"type": "other",
 			"value": 20
 		},
@@ -387,6 +399,7 @@
 				"tooth"
 			],
 			"long": "A yellow tooth as long as a thumb lies here.",
+			"description": "A yellow dog-tooth, worn on one side.",
 			"type": "other",
 			"value": 22
 		},
@@ -398,6 +411,7 @@
 				"roe"
 			],
 			"long": "A small three-tined antler lies here.",
+			"description": "A little antler with three points, light as a twig.",
 			"type": "other",
 			"value": 22
 		},
@@ -408,6 +422,7 @@
 				"ledger"
 			],
 			"long": "A swollen, mildewed ledger lies here.",
+			"description": "Pages of tolls in a careful hand. The last entry stops in the middle of a word.",
 			"type": "other",
 			"value": 30
 		},
@@ -419,6 +434,7 @@
 				"silver"
 			],
 			"long": "A silver spoon lies here, somebody's crest on the handle.",
+			"description": "Good silver, with a crest on the handle that belongs to somebody who is missing it.",
 			"type": "other",
 			"value": 35
 		},
@@ -429,6 +445,7 @@
 				"bowstring"
 			],
 			"long": "A coiled bowstring lies here.",
+			"description": "Waxed linen, tightly coiled and dry.",
 			"type": "other",
 			"value": 30
 		},
@@ -440,6 +457,7 @@
 				"hangman"
 			],
 			"long": "A frayed noose lies here.",
+			"description": "Thirteen turns, frayed where the weight came on it.",
 			"type": "other",
 			"value": 45
 		},
@@ -450,6 +468,7 @@
 				"whistle"
 			],
 			"long": "A tin whistle on a thong lies here.",
+			"description": "A cheap tin whistle. It is very loud.",
 			"type": "other",
 			"value": 30
 		},
@@ -461,6 +480,7 @@
 				"chain"
 			],
 			"long": "A length of chain with a snap-hook lies here.",
+			"description": "A length of chain with a snap-hook that no longer snaps.",
 			"type": "other",
 			"value": 30
 		},
@@ -472,6 +492,7 @@
 				"reeve"
 			],
 			"long": "A folded warrant lies here, sealed and never served.",
+			"description": "It is sealed by the reeve and names the Road Captain. Whoever was sent to serve it did not get that far.",
 			"type": "other",
 			"value": 55
 		},
@@ -482,6 +503,7 @@
 				"cutlass"
 			],
 			"long": "A cutlass lies here, its edge like a saw.",
+			"description": "A short curved blade, notched so often that it saws as much as it cuts.",
 			"type": "weapon",
 			"damage": "2d4+1",
 			"value": 110
@@ -493,6 +515,7 @@
 				"dirk"
 			],
 			"long": "A narrow dirk lies here, black with old weather.",
+			"description": "A long narrow knife, black from years of rain at the foot of a gibbet.",
 			"type": "weapon",
 			"damage": "1d8+1",
 			"value": 150,
@@ -505,6 +528,7 @@
 				"sabre"
 			],
 			"long": "A cavalry sabre lies here, better kept than its owner.",
+			"description": "A horseman's curved sword, oiled, honed and engraved with the name of a regiment that hanged half its officers.",
 			"type": "weapon",
 			"damage": "2d5+1",
 			"value": 220,
@@ -521,6 +545,7 @@
 				"spurred"
 			],
 			"long": "A pair of spurred top-boots lies here.",
+			"description": "Tall riding boots with the spurs still on. They jingle.",
 			"type": "armour",
 			"slot": "feet",
 			"ac": 2,
@@ -534,6 +559,7 @@
 				"archer"
 			],
 			"long": "A pair of leather vambraces lies here.",
+			"description": "Stiff leather for the forearm, scored on the inside by a bowstring.",
 			"type": "armour",
 			"slot": "hands",
 			"ac": 2,
@@ -546,6 +572,7 @@
 				"kettle-hat"
 			],
 			"long": "A wide-brimmed iron hat lies here, dented.",
+			"description": "An iron hat with a wide brim. Arrows, rain and slates slide off it alike.",
 			"type": "armour",
 			"slot": "head",
 			"ac": 3,
@@ -559,6 +586,7 @@
 				"quilted"
 			],
 			"long": "A quilted gambeson lies here.",
+			"description": "Layer on layer of linen, quilted close. It has been darned over the heart.",
 			"type": "armour",
 			"slot": "body",
 			"ac": 3,
@@ -571,6 +599,7 @@
 				"chausses"
 			],
 			"long": "A pair of ringed chausses lies here.",
+			"description": "Mail stockings, with leather soles sewn in.",
 			"type": "armour",
 			"slot": "legs",
 			"ac": 2,

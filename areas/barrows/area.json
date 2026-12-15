@@ -153,6 +153,7 @@
 				"heron"
 			],
 			"long": "A long grey plume lies here.",
+			"description": "A long soft plume, grey shading to white.",
 			"type": "other",
 			"value": 15
 		},
@@ -164,6 +165,7 @@
 				"ram"
 			],
 			"long": "A curled ram's horn lies in the heather.",
+			"description": "A heavy, ridged curl of horn with a good deal of wear left in it.",
 			"type": "other",
 			"value": 25
 		},
@@ -175,6 +177,7 @@
 				"hound"
 			],
 			"long": "A rank black hide lies in a heap.",
+			"description": "It is black, greasy and strong-smelling. It would cure, with patience.",
 			"type": "other",
 			"value": 30
 		},
@@ -186,6 +189,7 @@
 				"tarnished"
 			],
 			"long": "A tarnished ring lies in the dirt.",
+			"description": "A thin band gone black. Under the dirt there are letters, too worn to read.",
 			"type": "other",
 			"value": 40
 		},
@@ -197,6 +201,7 @@
 				"gold"
 			],
 			"long": "A heavy torc of twisted gold gleams here.",
+			"description": "Ropes of gold twisted together as thick as a thumb, ending in two small ram's heads.",
 			"type": "other",
 			"value": 60
 		},
@@ -208,6 +213,7 @@
 				"ancient"
 			],
 			"long": "An ancient spear lies here, its bronze head still keen.",
+			"description": "The ash shaft ought to have rotted centuries ago. The bronze head has been polished lately.",
 			"type": "weapon",
 			"damage": "2d4+1",
 			"value": 120
@@ -220,6 +226,7 @@
 				"pedlar"
 			],
 			"long": "A slim stiletto lies here.",
+			"description": "A slim three-sided blade, made for getting between things.",
 			"type": "weapon",
 			"damage": "1d8+1",
 			"dagger": true,
@@ -233,6 +240,7 @@
 				"king"
 			],
 			"long": "A long single-edged knife lies here, its hilt bound in gold wire.",
+			"description": "A long knife with a broken-backed blade. The gold wire on the hilt is worn thin where a thumb sat.",
 			"type": "weapon",
 			"damage": "1d8+2",
 			"dagger": true,
@@ -247,6 +255,7 @@
 				"king"
 			],
 			"long": "A great sword lies here, black with age and still sharp.",
+			"description": "It is as long as you are tall, and the iron has a pattern in it like running water.",
 			"type": "weapon",
 			"damage": "2d6",
 			"classes": [
@@ -262,6 +271,7 @@
 				"bronze"
 			],
 			"long": "A pair of bronze bracers lies here.",
+			"description": "Bronze gone green, cast with a pattern of running hounds.",
 			"type": "armour",
 			"slot": "hands",
 			"ac": 2,
@@ -275,6 +285,7 @@
 				"barrow"
 			],
 			"long": "A pair of stiff grey boots stands here.",
+			"description": "The hide is grey and stiff, and you would rather not know whose it was.",
 			"type": "armour",
 			"slot": "feet",
 			"ac": 2,
@@ -289,6 +300,7 @@
 				"shin"
 			],
 			"long": "A pair of bronze greaves lies here.",
+			"description": "Bronze beaten to the shape of a leg longer than yours.",
 			"type": "armour",
 			"slot": "legs",
 			"ac": 2,
@@ -303,6 +315,7 @@
 				"bronze"
 			],
 			"long": "A bronze war-helm lies here, crested with horsehair.",
+			"description": "A high bronze helm. The horsehair crest has kept its red.",
 			"type": "armour",
 			"slot": "head",
 			"ac": 3,
@@ -316,6 +329,7 @@
 				"leather"
 			],
 			"long": "A coat of boiled leather lies folded here.",
+			"description": "Leather boiled hard and laced down the front, with one old cut over the ribs.",
 			"type": "armour",
 			"slot": "body",
 			"ac": 3,
@@ -329,6 +343,7 @@
 				"mail"
 			],
 			"long": "A ring-mail hauberk lies in a heap.",
+			"description": "Thousands of small rings, each one riveted. It pours off the hand like water.",
 			"type": "armour",
 			"slot": "body",
 			"ac": 4,
@@ -347,6 +362,7 @@
 				"wight"
 			],
 			"long": "A charm of carved bone lies here on a rotted thong.",
+			"description": "A shield-shaped plate of bone, carved all over with one unbroken line.",
 			"type": "armour",
 			"slot": "shield",
 			"ac": 3,
@@ -363,6 +379,7 @@
 				"tomb"
 			],
 			"long": "A long key of green bronze lies here.",
+			"description": "As long as your hand, with teeth like a row of small houses.",
 			"type": "other"
 		}
 	],
@@ -375,6 +392,7 @@
 				"marsh"
 			],
 			"long": "A marsh heron stalks past on stilt legs, watching you sidelong.",
+			"description": "Grey, stooped and patient, like a clerk with a spear for a face.",
 			"level": 5,
 			"hp": 30,
 			"ac": 6,
@@ -397,6 +415,7 @@
 				"wild"
 			],
 			"long": "A wild ram lowers its horns and stares.",
+			"description": "Its fleece hangs in ropes, and its horns have gone once and a half round.",
 			"level": 5,
 			"hp": 38,
 			"ac": 5,
@@ -419,6 +438,7 @@
 				"carrion"
 			],
 			"long": "A carrion hound lifts its head from the bones and growls.",
+			"description": "Black, rank and hollow-flanked. What it has been eating is not fresh.",
 			"level": 6,
 			"hp": 44,
 			"ac": 5,
@@ -444,6 +464,7 @@
 				"peddler"
 			],
 			"long": "The pedlar sits by the fire, whittling, and looks you over.",
+			"description": "A small brown man in a coat with a great many pockets. His knife never stops, and neither do his eyes.",
 			"level": 12,
 			"hp": 150,
 			"ac": 0,
@@ -469,6 +490,7 @@
 				"restless"
 			],
 			"long": "A restless shade drifts between the mounds, and turns toward you.",
+			"description": "The shape of a person, if you do not look straight at it. The grass does not bend where it goes.",
 			"level": 6,
 			"hp": 36,
 			"ac": 4,
@@ -491,6 +513,7 @@
 				"barrow"
 			],
 			"long": "A barrow skeleton stands guard in rags of bronze.",
+			"description": "Green bronze hangs from the bones by threads of old leather. The jaw works, but nothing comes out.",
 			"level": 6,
 			"hp": 34,
 			"ac": 4,
@@ -517,6 +540,7 @@
 				"grave"
 			],
 			"long": "A grave ghoul crouches here, licking its fingers.",
+			"description": "Grey skin, long arms and a wet chin. It was a man, some meals ago.",
 			"level": 7,
 			"hp": 55,
 			"ac": 4,
@@ -539,6 +563,7 @@
 				"cairn"
 			],
 			"long": "A ghoul squats in the pit, a long bronze key hung round its neck on a thong.",
+			"description": "Older and fatter than the rest of its kind. It keeps one hand closed round the key.",
 			"level": 7,
 			"hp": 55,
 			"ac": 4,
@@ -566,6 +591,7 @@
 				"wight"
 			],
 			"long": "A barrow guard bars the way, shield up, eyes like cold lamps.",
+			"description": "The armour is whole and the face inside it is not. It has stood here since the door was shut.",
 			"level": 7,
 			"hp": 45,
 			"ac": 3,
@@ -592,6 +618,7 @@
 				"barrow"
 			],
 			"long": "The barrow king rises from his bier, a gold torc at his throat and a great sword across his knees.",
+			"description": "He is a head taller than any man living, and his crown has grown into the bone. The great sword is notched from end to end.",
 			"level": 10,
 			"hp": 104,
 			"ac": 2,

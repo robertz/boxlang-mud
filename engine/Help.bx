@@ -11,7 +11,7 @@ class {
 		WIDTH = 13
 	}
 
-	function load( path, verbs, adminVerbs = [] ) {
+	function load( path, verbs, adminVerbs = [], phrases = "" ) {
 		var entries = ""
 		try {
 			entries = jsonDeserialize( fileRead( arguments.path ) )
@@ -27,6 +27,7 @@ class {
 			}
 		}
 		variables.entries = entries
+		variables.phrases = arguments.phrases
 		variables.commands = arguments.verbs.map( ( verb ) => verb.name )
 		variables.adminCommands = arguments.adminVerbs.map( ( verb ) => verb.name )
 		for ( var name in variables.commands ) {
@@ -58,6 +59,9 @@ class {
 		if ( arguments.exactOnly ) {
 			return javacast( "null", "" )
 		}
+		if ( !isSimpleValue( variables.phrases ) && len( variables.phrases.verbOf( word ) ) ) {
+			return named( variables.phrases.verbOf( word ), arguments.admin, true )
+		}
 		// A short word means the command it would run, as the game reads it.
 		var commands = arguments.admin ? variables.commands.merge( variables.adminCommands ) : variables.commands
 		for ( var name in commands ) {
@@ -81,7 +85,20 @@ class {
 			return
 		}
 		var entry = named( words[ 1 ], admin )
-		arguments.sess.send( isNull( entry ) ? "No help on that word." : entry.text )
+		arguments.sess.send( isNull( entry ) ? "No help on that word." : entry.text & alsoSaid( entry ) )
+	}
+
+	function alsoSaid( entry ) {
+		if ( isSimpleValue( variables.phrases ) ) {
+			return ""
+		}
+		var said = []
+		for ( var keyword in arguments.entry.keywords ) {
+			if ( variables.commands.find( keyword ) ) {
+				said.append( variables.phrases.synonymsOf( keyword ), true )
+			}
+		}
+		return said.len() ? static.NL & static.NL & "You can also say: " & said.toList( ", " ) & "." : ""
 	}
 
 	function index( admin = false ) {

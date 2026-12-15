@@ -122,6 +122,7 @@
 				"shaggy"
 			],
 			"long": "A shaggy hill bull stops chewing and stares at you.",
+			"description": "Red, shaggy and wide as a cart. You cannot see its eyes for hair, but it can see you.",
 			"level": 10,
 			"hp": 70,
 			"ac": 5,
@@ -144,6 +145,7 @@
 				"hill"
 			],
 			"long": "A hill wolf trots out of the gorse, in no hurry at all.",
+			"description": "Long-legged and sandy, built to run all day. It is in no doubt how this will go.",
 			"level": 10,
 			"hp": 56,
 			"ac": 3,
@@ -165,6 +167,7 @@
 				"hollow"
 			],
 			"long": "A hollow shepherd stands in a gateway, his eyes like two holes in a sack.",
+			"description": "He holds a crook and has no flock. When he breathes out, nothing mists.",
 			"level": 11,
 			"hp": 85,
 			"ac": 2,
@@ -191,6 +194,7 @@
 				"hollow"
 			],
 			"long": "A hollow villager turns from the hill to face you.",
+			"description": "An ordinary face with nobody behind it. The mouth hangs a little open.",
 			"level": 11,
 			"hp": 80,
 			"ac": 2,
@@ -217,6 +221,7 @@
 				"hollow"
 			],
 			"long": "A hollow goodwife sits at the long table before an empty bowl.",
+			"description": "Her apron is clean and her hair is pinned. She lifts an empty spoon, and puts it down, and lifts it again.",
 			"level": 11,
 			"hp": 78,
 			"ac": 2,
@@ -239,6 +244,7 @@
 				"hollow"
 			],
 			"long": "A hollow reaper takes a scythe from its peg without looking at it.",
+			"description": "His hands know the scythe even if he does not. The blade has been sharpened a great many times.",
 			"level": 12,
 			"hp": 92,
 			"ac": 1,
@@ -261,6 +267,7 @@
 				"hollow"
 			],
 			"long": "The hollow priest kneels in the chalk ring, drawing it over again.",
+			"description": "Chalk has whitened him to the elbows. He is the only one in Harrowdown whose eyes follow you.",
 			"level": 12,
 			"hp": 110,
 			"ac": 1,
@@ -283,6 +290,7 @@
 				"black"
 			],
 			"long": "A black dog the size of a calf paces the fold wall.",
+			"description": "Its coat drinks the light and its feet make no sound on the stones.",
 			"level": 12,
 			"hp": 85,
 			"ac": 1,
@@ -304,6 +312,7 @@
 				"hollow"
 			],
 			"long": "The hollow shearer stands at the bench, opening and closing his blades.",
+			"description": "A bent man with strong wrists. The shears open and close at the pace of a heartbeat.",
 			"level": 12,
 			"hp": 120,
 			"ac": 1,
@@ -327,6 +336,7 @@
 				"grey"
 			],
 			"long": "A grey pack-wolf lies across the road with its chin on its paws.",
+			"description": "Heavier than the hill wolves, and scarred about the muzzle. It is waiting for something behind you.",
 			"level": 12,
 			"hp": 82,
 			"ac": 2,
@@ -348,6 +358,7 @@
 				"old"
 			],
 			"long": "Old Greyback rises among the stones, a wolf as high at the shoulder as a pony.",
+			"description": "The fur along its spine has gone white, and there is an old spearhead healed into its shoulder. It has buried better hunters than you.",
 			"level": 13,
 			"hp": 170,
 			"ac": 0,
@@ -373,6 +384,7 @@
 				"old"
 			],
 			"long": "The old drover sits by his fire with a crook across his knees.",
+			"description": "Seventy at least, with a face like a saddle. He counts under his breath, and the number comes out short.",
 			"level": 15,
 			"hp": 180,
 			"ac": 0,
@@ -396,6 +408,7 @@
 				"cloven"
 			],
 			"long": "A cloven hoof lies here.",
+			"description": "A cloven hoof, split and muddy.",
 			"type": "other",
 			"value": 45
 		},
@@ -406,6 +419,7 @@
 				"brush"
 			],
 			"long": "A grey wolf's tail lies here.",
+			"description": "A bushy tail, sandy with a black tip.",
 			"type": "other",
 			"value": 50
 		},
@@ -416,6 +430,7 @@
 				"tally-stick"
 			],
 			"long": "A notched tally-stick lies here.",
+			"description": "A notch for every sheep, in fives. The last few have been crossed out.",
 			"type": "other",
 			"value": 60
 		},
@@ -427,6 +442,7 @@
 				"corn"
 			],
 			"long": "A corn dolly lies here, plaited in the shape of a ring.",
+			"description": "Plaited straw bent into a ring, which is not the shape people usually make.",
 			"type": "other",
 			"value": 60
 		},
@@ -438,6 +454,7 @@
 				"spindle"
 			],
 			"long": "A stone spindle whorl lies here.",
+			"description": "A stone ring that once kept a spindle turning. A thread is still caught in it.",
 			"type": "other",
 			"value": 70
 		},
@@ -448,6 +465,7 @@
 				"whetstone"
 			],
 			"long": "A worn whetstone lies here.",
+			"description": "A long grey stone worn to a waist in the middle.",
 			"type": "other",
 			"value": 80
 		},
@@ -459,6 +477,7 @@
 				"pewter"
 			],
 			"long": "A pewter chalice lies on its side here.",
+			"description": "A plain pewter cup with a white crust of chalk in the bottom.",
 			"type": "other",
 			"value": 100
 		},
@@ -469,6 +488,7 @@
 				"eye-tooth"
 			],
 			"long": "A curved tooth the length of a finger lies here.",
+			"description": "As long as a finger, curved, and black at the root.",
 			"type": "other",
 			"value": 80
 		},
@@ -479,6 +499,7 @@
 				"scalp"
 			],
 			"long": "A wolf's scalp lies here, ears and all.",
+			"description": "The ears are still pricked. The wardens used to pay for these.",
 			"type": "other",
 			"value": 80
 		},
@@ -490,6 +511,7 @@
 				"greyback"
 			],
 			"long": "A great grey ruff of fur lies here.",
+			"description": "A great collar of grey and white fur, big enough to wrap a child in.",
 			"type": "other",
 			"value": 140
 		},
@@ -500,6 +522,7 @@
 				"goad"
 			],
 			"long": "An iron-shod goad lies here.",
+			"description": "A stout stick shod with an iron point, for persuading cattle.",
 			"type": "weapon",
 			"damage": "2d6+1",
 			"value": 260
@@ -512,6 +535,7 @@
 				"shearer"
 			],
 			"long": "One blade of a pair of shears lies here, honed to nothing.",
+			"description": "Half a pair of shears, whetted so often that the blade is as thin as a leaf.",
 			"type": "weapon",
 			"damage": "1d10+1",
 			"value": 220,
@@ -524,6 +548,7 @@
 				"clogs"
 			],
 			"long": "A pair of iron-soled clogs lies here.",
+			"description": "Wooden clogs on iron soles. They were made for mud, and for being trodden on by bulls.",
 			"type": "armour",
 			"slot": "feet",
 			"ac": 3,
@@ -536,6 +561,7 @@
 				"skull-helm"
 			],
 			"long": "The skull of a huge wolf lies here, hollowed to fit a head.",
+			"description": "A wolf's skull, lined with felt. You look out from under its teeth.",
 			"type": "armour",
 			"slot": "head",
 			"ac": 4,

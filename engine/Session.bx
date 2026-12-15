@@ -11,6 +11,7 @@ class {
 		this.state = "name"
 		this.since = 0
 		this.namesTried = 0
+		this.it = ""
 		this.supports = []
 		this.pending = []
 		this.buffer = []

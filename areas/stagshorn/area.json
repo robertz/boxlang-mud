@@ -142,6 +142,7 @@
 				"mountain"
 			],
 			"long": "A mountain ibex looks at you from a slab, jaws working.",
+			"description": "Horns like two scythes sweep back over its shoulders. The slab it stands on is nearly upright.",
 			"level": 14,
 			"hp": 110,
 			"ac": 2,
@@ -164,6 +165,7 @@
 				"snow"
 			],
 			"long": "A snow cat flows across the scree without moving a stone.",
+			"description": "White, smoke-ringed and heavy-tailed. You only see it because it has let you.",
 			"level": 14,
 			"hp": 120,
 			"ac": 0,
@@ -185,6 +187,7 @@
 				"rock"
 			],
 			"long": "A rock eagle mantles on the edge of its eyrie, wings as wide as a door.",
+			"description": "Bronze about the neck, with feet that could close round your head.",
 			"level": 15,
 			"hp": 115,
 			"ac": -1,
@@ -206,6 +209,7 @@
 				"hornman"
 			],
 			"long": "A Hornman scout squats in the lee of a rock, watching the pass.",
+			"description": "He wears goatskins with the hair out and a single roe horn at his brow. A knotted cord hangs at his belt.",
 			"level": 15,
 			"hp": 130,
 			"ac": 0,
@@ -228,6 +232,7 @@
 				"hornman"
 			],
 			"long": "A Hornman spearman bars the tunnel, antlers scraping the roof.",
+			"description": "Antlers are bound to his helm, and he has to stand a little crooked to fit the tunnel. The spear fits well enough.",
 			"level": 15,
 			"hp": 135,
 			"ac": 0,
@@ -254,6 +259,7 @@
 				"dog"
 			],
 			"long": "A war-dog comes out of the straw with its hackles up.",
+			"description": "Grey and rough-coated, with a ring of iron at its neck. Nobody has told it to stop.",
 			"level": 15,
 			"hp": 125,
 			"ac": 0,
@@ -275,6 +281,7 @@
 				"warden"
 			],
 			"long": "The Gatewarden turns from the parapet, keys chinking at his belt.",
+			"description": "Older than his men and twice as careful. He has tried every lock on this mountain tonight.",
 			"level": 16,
 			"hp": 190,
 			"ac": -1,
@@ -301,6 +308,7 @@
 				"hornman"
 			],
 			"long": "A Hornman raider is sorting plunder, and looks up as if you were more of it.",
+			"description": "Furs, stolen rings and a church candlestick through the belt. He is adding up what you are wearing.",
 			"level": 16,
 			"hp": 135,
 			"ac": -1,
@@ -323,6 +331,7 @@
 				"hornman"
 			],
 			"long": "A Hornman housecarl rises from the bench, mailed to the knee.",
+			"description": "Mailed to the knee, silver on his arm and a shield-scar across his nose. He was chosen, and he knows it.",
 			"level": 17,
 			"hp": 150,
 			"ac": -1,
@@ -349,6 +358,7 @@
 				"hornman"
 			],
 			"long": "The Hornman smith lifts a glowing axe-head from the forge.",
+			"description": "Bald, burnt and huge. He has set antler into every haft in the hall, and he tests each edge on his own arm.",
 			"level": 17,
 			"hp": 185,
 			"ac": -1,
@@ -371,6 +381,7 @@
 				"keeper"
 			],
 			"long": "The weir-keeper stands by the wheel he will not turn, and smiles.",
+			"description": "A pale man in a wet cloak. He holds the valley's water behind him, and it amuses him.",
 			"level": 17,
 			"hp": 185,
 			"ac": -1,
@@ -393,6 +404,7 @@
 				"stag"
 			],
 			"long": "The Stag Lord sits in the high seat of antlers and does not trouble to rise.",
+			"description": "His antlers are no helm, or no longer one. He watches you as a hill watches weather, with the greataxe lying across the arms of the seat.",
 			"level": 18,
 			"hp": 260,
 			"ac": -2,
@@ -422,6 +434,7 @@
 				"hermit"
 			],
 			"long": "The hermit feeds the fire a stick at a time and nods you to the dry side of it.",
+			"description": "A tangle of white beard in a goatskin. His hands are quick and his eyes are very clear.",
 			"level": 18,
 			"hp": 220,
 			"ac": 0,
@@ -446,6 +459,7 @@
 				"ridged"
 			],
 			"long": "A long ridged horn lies here.",
+			"description": "An arm's length of curved horn with a ridge for every winter.",
 			"type": "other",
 			"value": 100
 		},
@@ -457,6 +471,7 @@
 				"white"
 			],
 			"long": "The white mask of a great cat lies here.",
+			"description": "The face of a snow cat, white fur with grey about the eyes.",
 			"type": "other",
 			"value": 110
 		},
@@ -468,6 +483,7 @@
 				"eagle"
 			],
 			"long": "A talon like a pruning hook lies here.",
+			"description": "Black, hooked and as long as a finger.",
 			"type": "other",
 			"value": 120
 		},
@@ -479,6 +495,7 @@
 				"message-cord"
 			],
 			"long": "A cord tied in a row of careful knots lies here.",
+			"description": "A row of knots, each one different. It says something to somebody.",
 			"type": "other",
 			"value": 110
 		},
@@ -490,6 +507,7 @@
 				"carved"
 			],
 			"long": "A cloak toggle carved from a tine lies here.",
+			"description": "A peg of antler carved with a running stag, no bigger than a thumb joint.",
 			"type": "other",
 			"value": 110
 		},
@@ -500,6 +518,7 @@
 				"muzzle"
 			],
 			"long": "A muzzle of riveted straps lies here.",
+			"description": "Riveted straps made to keep a large mouth shut. The buckle is broken.",
 			"type": "other",
 			"value": 110
 		},
@@ -511,6 +530,7 @@
 				"plundered"
 			],
 			"long": "A church candlestick lies here.",
+			"description": "Heavy brass, with wax still on it. There is a church somewhere that is darker now.",
 			"type": "other",
 			"value": 130
 		},
@@ -521,6 +541,7 @@
 				"arm-ring"
 			],
 			"long": "A heavy arm-ring lies here.",
+			"description": "A band of twisted silver, given by a lord to a man who pleased him.",
 			"type": "other",
 			"value": 160
 		},
@@ -531,6 +552,7 @@
 				"tongs"
 			],
 			"long": "A pair of long tongs lies here.",
+			"description": "Long iron jaws for holding what cannot be held.",
 			"type": "other",
 			"value": 150
 		},
@@ -542,6 +564,7 @@
 				"sluice"
 			],
 			"long": "An iron pin as long as a forearm lies here.",
+			"description": "The pin that holds the sluice wheel to its axle. Without it nobody turns the wheel, either way.",
 			"type": "other",
 			"value": 160
 		},
@@ -552,6 +575,7 @@
 				"crest"
 			],
 			"long": "A pair of red-painted antlers lies here, torn from a helm.",
+			"description": "Two antlers painted red, with a strip of torn iron at the root.",
 			"type": "other",
 			"value": 250
 		},
@@ -563,6 +587,7 @@
 				"hafted"
 			],
 			"long": "A key with a haft of horn lies here.",
+			"description": "A big iron key with a grip of polished horn, warm from somebody's hand.",
 			"type": "other"
 		},
 		{
@@ -572,6 +597,7 @@
 				"glaive"
 			],
 			"long": "A long-bladed glaive lies here.",
+			"description": "A blade as long as a forearm on a pole as long as a man.",
 			"type": "weapon",
 			"damage": "2d8",
 			"value": 420
@@ -583,6 +609,7 @@
 				"langsax"
 			],
 			"long": "A single-edged langsax lies here.",
+			"description": "A straight single-edged blade, heavy at the back, with a horn hilt.",
 			"type": "weapon",
 			"damage": "1d12+1",
 			"value": 420,
@@ -595,6 +622,7 @@
 				"gralloch"
 			],
 			"long": "A gutting knife lies here, its edge worn hollow.",
+			"description": "A huntsman's knife for opening deer. The edge has been worn to a hollow by use.",
 			"type": "weapon",
 			"damage": "1d12+2",
 			"value": 500,
@@ -607,6 +635,7 @@
 				"greataxe"
 			],
 			"long": "A two-handed axe lies here, antler-hafted.",
+			"description": "The head is as wide as a chest, and the haft is one great antler, straightened by no means you can think of.",
 			"type": "weapon",
 			"damage": "2d10",
 			"value": 700,
@@ -623,6 +652,7 @@
 				"pick"
 			],
 			"long": "A short-hafted ice-axe lies here.",
+			"description": "A pick on one side and an adze on the other, with a thong for the wrist.",
 			"type": "weapon",
 			"damage": "2d8+1",
 			"value": 2200
@@ -635,6 +665,7 @@
 				"banded"
 			],
 			"long": "A pair of banded cuisses lies here.",
+			"description": "Plates banded together to guard the thigh. They creak in the cold.",
 			"type": "armour",
 			"slot": "legs",
 			"ac": 4,

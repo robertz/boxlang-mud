@@ -163,6 +163,7 @@
 				"slick"
 			],
 			"long": "A slick leech-skin lies here.",
+			"description": "Thin, black and slippery, and somehow still damp.",
 			"type": "other",
 			"value": 40
 		},
@@ -174,6 +175,7 @@
 				"adder"
 			],
 			"long": "A long curved fang lies here.",
+			"description": "A hollow needle of bone, curved like a thorn. Mind the point.",
 			"type": "other",
 			"value": 50
 		},
@@ -185,6 +187,7 @@
 				"glass"
 			],
 			"long": "A bead of cold glass lies here, faintly lit.",
+			"description": "A bead of glass with a speck of cold light caught in the middle.",
 			"type": "other",
 			"value": 70
 		},
@@ -196,6 +199,7 @@
 				"lead"
 			],
 			"long": "A pilgrim's badge of stamped lead lies here.",
+			"description": "A lead token showing an abbey on an island. Pilgrims wore them home, when they got home.",
 			"type": "other",
 			"value": 60
 		},
@@ -207,6 +211,7 @@
 				"bone"
 			],
 			"long": "A finger-bone lies here, still wearing its nail.",
+			"description": "Brown as tea, with a long nail that seems to have gone on growing.",
 			"type": "other",
 			"value": 80
 		},
@@ -218,6 +223,7 @@
 				"jet"
 			],
 			"long": "A rosary of jet beads lies here.",
+			"description": "Black beads polished by prayer. Two are missing.",
 			"type": "other",
 			"value": 90
 		},
@@ -229,6 +235,7 @@
 				"abbot"
 			],
 			"long": "A heavy signet ring lies here.",
+			"description": "A heavy ring cut with a heron and a crozier. The abbot sealed his letters with it.",
 			"type": "other",
 			"value": 150
 		},
@@ -241,6 +248,7 @@
 				"iron"
 			],
 			"long": "A long iron latchkey lies here.",
+			"description": "A plain iron key as long as your hand, kept oiled.",
 			"type": "other"
 		},
 		{
@@ -251,6 +259,7 @@
 				"crook"
 			],
 			"long": "A crozier of black iron lies here, its crook shod like a mace.",
+			"description": "An abbot's staff of black iron. The crook has been shod and weighted for work that is not holy.",
 			"type": "weapon",
 			"damage": "2d8",
 			"classes": [
@@ -267,6 +276,7 @@
 				"drowned"
 			],
 			"long": "A narrow mercy-knife lies here, bright in spite of the wet.",
+			"description": "A thin, stiff blade made to go through the gaps in armour and end things.",
 			"type": "weapon",
 			"damage": "1d10+2",
 			"dagger": true,
@@ -280,6 +290,7 @@
 				"bill"
 			],
 			"long": "A long-hafted billhook lies here.",
+			"description": "A hedger's hooked blade on a long haft. The monks kept a garden once.",
 			"type": "weapon",
 			"damage": "2d6+1",
 			"value": 260
@@ -292,6 +303,7 @@
 				"fowler"
 			],
 			"long": "A barbed gaff on an ash pole lies here.",
+			"description": "A pole with a barbed hook, for landing large fish and discouraging thieves.",
 			"type": "weapon",
 			"damage": "2d6+1",
 			"value": 900
@@ -304,6 +316,7 @@
 				"needle"
 			],
 			"long": "A coffin-maker's bodkin lies here, a hand long.",
+			"description": "A stout needle a hand long, for sewing shrouds. The last stitch went through the nose.",
 			"type": "weapon",
 			"damage": "1d10+1",
 			"dagger": true,
@@ -317,6 +330,7 @@
 				"pair"
 			],
 			"long": "A pair of corroded gauntlets lies here.",
+			"description": "Plated gloves, bitten by rust. The fingers are stiff, and then, suddenly, not.",
 			"type": "armour",
 			"slot": "hands",
 			"ac": 3,
@@ -330,6 +344,7 @@
 				"pair"
 			],
 			"long": "A pair of tarred waders lies here.",
+			"description": "Tarred leather up to the hip. Water stays on the side it started.",
 			"type": "armour",
 			"slot": "legs",
 			"ac": 3,
@@ -343,6 +358,7 @@
 				"lid"
 			],
 			"long": "The lid of a reliquary lies here, big as a platter.",
+			"description": "A heavy lid, silver over oak, with saints in a row round the rim. It has a handle in the right place for an arm.",
 			"type": "armour",
 			"slot": "shield",
 			"ac": 3,
@@ -360,6 +376,7 @@
 				"waxed"
 			],
 			"long": "A waxed cloak sewn with duck feathers lies here.",
+			"description": "Waxed cloth sewn with duck feathers. Rain runs off it, and some other things do too.",
 			"type": "armour",
 			"slot": "body",
 			"ac": 4,
@@ -374,6 +391,7 @@
 				"coat"
 			],
 			"long": "A coat of overlapping pike scales lies here.",
+			"description": "Pike scales as big as coins, sewn in rows like slates on a roof.",
 			"type": "armour",
 			"slot": "body",
 			"ac": 5,
@@ -393,6 +411,7 @@
 				"giant"
 			],
 			"long": "A leech as long as an arm ripples along, tasting the air.",
+			"description": "As long as your arm and ringed like a hose. The end that is reaching for you is mostly mouth.",
 			"level": 9,
 			"hp": 60,
 			"ac": 5,
@@ -415,6 +434,7 @@
 				"marsh"
 			],
 			"long": "A marsh adder thick as a wrist lies coiled, its head following you.",
+			"description": "Thick as a wrist and the brown of peat water. It tastes the air in your direction.",
 			"level": 9,
 			"hp": 52,
 			"ac": 3,
@@ -437,6 +457,7 @@
 				"light"
 			],
 			"long": "A cold pale light hangs in the air, and drifts closer.",
+			"description": "A ball of pale light with no heat in it. When you look away it is nearer.",
 			"level": 10,
 			"hp": 44,
 			"ac": 0,
@@ -457,6 +478,7 @@
 				"fowler"
 			],
 			"long": "The fowler mends a net by the fire and nods at what is laid out for trade.",
+			"description": "Weathered and unhurried, in a cloak of feathers, with a gaff leaning close to hand.",
 			"level": 15,
 			"hp": 180,
 			"ac": 0,
@@ -482,6 +504,7 @@
 				"drowned"
 			],
 			"long": "A drowned pilgrim wades towards you, water running from its mouth.",
+			"description": "A staff, a broad hat, a lead badge, and a face the fen has kept too well.",
 			"level": 10,
 			"hp": 70,
 			"ac": 3,
@@ -508,6 +531,7 @@
 				"bog"
 			],
 			"long": "A bog wight, leather-brown and grinning, pulls itself out of the peat.",
+			"description": "The peat has tanned it to leather. The cord it was strangled with is still about its neck.",
 			"level": 11,
 			"hp": 85,
 			"ac": 2,
@@ -534,6 +558,7 @@
 				"drowned"
 			],
 			"long": "A drowned monk in a rotted habit turns its eyeless face to you.",
+			"description": "His habit has rotted to ribbons, and his lips still move in the order of a psalm.",
 			"level": 11,
 			"hp": 105,
 			"ac": 1,
@@ -559,6 +584,7 @@
 				"sexton"
 			],
 			"long": "The sexton stands at the bell-rope, a ring of keys at its belt, and turns its head to you.",
+			"description": "It has buried everyone here, and some of them twice. The keys at its belt are the only clean thing about it.",
 			"level": 12,
 			"hp": 150,
 			"ac": 0,
@@ -589,6 +615,7 @@
 				"drowned"
 			],
 			"long": "The drowned abbot rises from the water in mitre and cope, crozier raised.",
+			"description": "Gold thread shines through the weed on his cope. He raises two fingers in what was once a blessing.",
 			"level": 14,
 			"hp": 200,
 			"ac": 0,
