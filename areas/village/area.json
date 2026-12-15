@@ -776,6 +776,21 @@
 					"bluepotion"
 				]
 			}
+		},
+		{
+			"id": "campaigner",
+			"name": "the old campaigner",
+			"keywords": [
+				"campaigner",
+				"old",
+				"soldier"
+			],
+			"long": "An old campaigner sits with his back to the wall, where he can see the door.",
+			"description": "Sixty winters at least, and most of them hard. Three fingers are gone from his left hand, and his eyes have already measured you twice.",
+			"level": 20,
+			"hp": 250,
+			"ac": -2,
+			"damage": "2d8"
 		}
 	],
 	"resets": [
@@ -857,6 +872,11 @@
 		{
 			"mob": "acolyte",
 			"room": "temple",
+			"max": 1
+		},
+		{
+			"mob": "campaigner",
+			"room": "inn",
 			"max": 1
 		}
 	],
@@ -940,6 +960,21 @@
 			"reward": {
 				"xp": 150,
 				"gold": 100
+			}
+		},
+		{
+			"id": "firstlesson",
+			"name": "The first lesson",
+			"giver": "campaigner",
+			"level": 11,
+			"offer": "There are monks in the drowned abbey who do not know they are dead. Lay five of them to rest, and I will show you a thing that has kept me alive.",
+			"done": "Five. I can see it in how you stand. Now watch closely, for I show this once.",
+			"goal": {
+				"kill": "fen:monk",
+				"count": 5
+			},
+			"reward": {
+				"xp": 250
 			}
 		}
 	]

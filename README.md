@@ -133,6 +133,7 @@ client is usually given a whole network to pick addresses from.
 | `quests` | The quests you have taken, wherever you are. |
 | `pet <animal>` | Pet a tame animal. |
 | `skills` | The skills of your class, and the level each is learned at. |
+| `cleave` | Warrior, in a fight, once taught: a blow at everything fighting you. |
 | `kick`, `bash`, `rescue <player>` | Warrior, in a fight: an extra attack, knock your opponent down for two rounds, or take the monsters off a group member. |
 | `cast <spell> [target]` | Mage or cleric: cast a spell. The name may be shortened and needs no quotes. |
 | `spells`, `affects` | The spells of your class with their level and cost; the spells at work on you. |
@@ -163,7 +164,12 @@ two for a bash that works), and runs when the wait is over; up to five commands
 are kept. Rescue turns every monster attacking a group member on the
 warrior and costs two seconds. Gouge, when it lands, makes each of a
 monster's next four blows go wide three times in four; it costs two
-seconds, and the monster then guards its eyes for four rounds. An aggressive monster attacks whoever walks into its room at
+seconds, and the monster then guards its eyes for four rounds. At level 11 the old
+campaigner in the Leaning Stag sets a quest that teaches one more
+ability: cleave for a warrior (a blow at everything fighting them, when there
+are two or more, then four seconds' wait), riposte for a thief (a free
+blow after every dodge and a third of the blows that miss), frostbite for a mage and smite for a cleric.
+An aggressive monster attacks whoever walks into its room at
 once, unless they sneak past it.
 Characters made before
 there were classes are warriors.
@@ -176,7 +182,9 @@ missile 1, armor 2, lightning bolt 5, fireball 7 (every monster in
 the room) and stone skin 9 (takes damage in the mage's place, as much
 as the mage's level and five more) for a mage; cure light 1, bless 2,
 word of recall 4, cure serious 6 and cure all 9 (a cure light for
-every hurt member of the group in the room) for a cleric. A spell always works, costs mana,
+every hurt member of the group in the room) for a cleric. The level 11
+spells are frostbite, 2d8 plus the level and the next two blows the
+monster lands halved, and smite, 2d6 plus half the level. A spell always works, costs mana,
 and costs four seconds like a skill. Armor, bless and stone skin last five minutes,
 run down only while the character is in the game, and are saved with it.
 
@@ -331,7 +339,9 @@ character can do each once. Whoever gives a quest cannot be attacked,
 and so cannot be aggressive or wander; what is fetched cannot be
 something a shop sells. A monster, item or quest of another area is
 named in full (`greywood:chief`). Progress is saved by the quest's id,
-so renaming a quest starts everyone on it afresh.
+so renaming a quest starts everyone on it afresh. A skill or spell in
+`engine/Classes.bx` with a `quest` is taught by finishing it, so renaming
+that one takes the ability away.
 
 `help/names.json` lists names a new character may not take: `whole`
 words, and words that may not appear anywhere `within` a name. Added to

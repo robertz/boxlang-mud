@@ -7,19 +7,19 @@ class {
 		ALL = [
 			"warrior": {
 				name: "warrior", short: "Wa", startHp: 20, startMp: 10, hp: "1d6+6", mp: "1d2",
-				skills: [ { name: "kick", level: 1 }, { name: "bash", level: 3 }, { name: "second attack", level: 6 }, { name: "rescue", level: 9 } ], spells: []
+				skills: [ { name: "kick", level: 1 }, { name: "bash", level: 3 }, { name: "second attack", level: 6 }, { name: "rescue", level: 9 }, { name: "cleave", level: 11, quest: "village:firstlesson" } ], spells: []
 			},
 			"thief": {
 				name: "thief", short: "Th", startHp: 20, startMp: 10, hp: "1d6+4", mp: "1d4",
-				skills: [ { name: "backstab", level: 1 }, { name: "sneak", level: 1 }, { name: "circle", level: 3 }, { name: "dodge", level: 7 }, { name: "gouge", level: 9 } ], spells: []
+				skills: [ { name: "backstab", level: 1 }, { name: "sneak", level: 1 }, { name: "circle", level: 3 }, { name: "dodge", level: 7 }, { name: "gouge", level: 9 }, { name: "riposte", level: 11, quest: "village:firstlesson" } ], spells: []
 			},
 			"mage": {
 				name: "mage", short: "Ma", startHp: 16, startMp: 24, hp: "1d4+2", mp: "1d6+3",
-				skills: [], spells: [ { name: "magic missile", level: 1 }, { name: "armor", level: 2 }, { name: "lightning bolt", level: 5 }, { name: "fireball", level: 7 }, { name: "stone skin", level: 9 } ]
+				skills: [], spells: [ { name: "magic missile", level: 1 }, { name: "armor", level: 2 }, { name: "lightning bolt", level: 5 }, { name: "fireball", level: 7 }, { name: "stone skin", level: 9 }, { name: "frostbite", level: 11, quest: "village:firstlesson" } ]
 			},
 			"cleric": {
 				name: "cleric", short: "Cl", startHp: 18, startMp: 20, hp: "1d6+3", mp: "1d4+3",
-				skills: [], spells: [ { name: "cure light", level: 1 }, { name: "bless", level: 2 }, { name: "word of recall", level: 4 }, { name: "cure serious", level: 6 }, { name: "cure all", level: 9 } ]
+				skills: [], spells: [ { name: "cure light", level: 1 }, { name: "bless", level: 2 }, { name: "word of recall", level: 4 }, { name: "cure serious", level: 6 }, { name: "cure all", level: 9 }, { name: "smite", level: 11, quest: "village:firstlesson" } ]
 			}
 		]
 		QUESTION = "Choose a class: warrior, thief, mage or cleric."
@@ -54,9 +54,34 @@ class {
 	}
 
 	static function knows( character, skill ) {
-		var level = arguments.character.level
+		var character = arguments.character
 		var wanted = arguments.skill
-		return static.ALL[ arguments.character.job ].skills.some( ( entry ) => entry.name == wanted && level >= entry.level )
+		return static.ALL[ character.job ].skills.some( ( entry ) => entry.name == wanted && Classes::has( character, entry ) )
+	}
+
+	/**
+	 * Whether a character has a skill or spell of its class: the level
+	 * for it and, if it is taught by a quest, that quest finished.
+	 */
+	static function has( character, entry ) {
+		if ( arguments.character.level < arguments.entry.level ) {
+			return false
+		}
+		if ( !arguments.entry.keyExists( "quest" ) ) {
+			return true
+		}
+		var journal = arguments.character.journal ?: {}
+		return journal.keyExists( arguments.entry.quest ) && journal[ arguments.entry.quest ].done
+	}
+
+	/**
+	 * What a quest teaches a character of this class, or "".
+	 */
+	static function taughtBy( job, questId ) {
+		var wanted = arguments.questId
+		var all = static.ALL[ arguments.job ].skills.merge( static.ALL[ arguments.job ].spells )
+		var found = all.filter( ( entry ) => compare( entry.quest ?: "", wanted ) == 0 )
+		return found.len() ? found[ 1 ].name : ""
 	}
 
 }

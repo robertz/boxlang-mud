@@ -1,0 +1,221 @@
+import engine.Classes;
+import engine.Combat;
+
+/**
+ * What the old campaigner teaches at level 11, and how a quest
+ * teaches anything.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function says( conn, line ) {
+		arguments.conn.clear()
+		variables.h.sess( arguments.conn ).busyUntil = 0
+		variables.h.type( arguments.conn, arguments.line )
+		return arguments.conn.texts()
+	}
+
+	function fightRound( conn ) {
+		arguments.conn.clear()
+		variables.h.combat.round()
+		variables.h.settle()
+		return arguments.conn.texts()
+	}
+
+	function player( id, name, job, taught = true ) {
+		var conn = variables.h.create( arguments.id, arguments.name, "secret12", arguments.job )
+		var c = variables.h.sess( conn ).character
+		c.level = 11
+		c.maxHp = 90
+		c.hp = 90
+		c.maxMp = 60
+		c.mp = 60
+		if ( arguments.taught ) {
+			c.journal[ "village:firstlesson" ] = { progress: 5, done: true }
+		}
+		variables.h.type( conn, "n" )
+		return conn
+	}
+
+	function run() {
+		describe( "the first lesson", function() {
+
+			beforeEach( function() {
+				variables.h = new tests.helpers.MudHarness()
+				variables.rats = variables.h.mobsIn( "town:hall" )
+				for ( var rat in variables.rats ) {
+					rat.hp = 100
+					rat.maxHp = 100
+					rat.aggressive = false
+				}
+				variables.rat = variables.rats[ 1 ]
+			} )
+
+			it( "is needed, as well as the level", function() {
+				var bob = player( "b", "Bob", "warrior", false )
+				var mia = player( "m", "Mia", "mage", false )
+				expect( says( bob, "cleave" ) ).toBe( [ "You don't know how to do that." ] )
+				expect( says( mia, "cast frostbite rat" ) ).toBe( [ "You don't know that spell." ] )
+				var c = variables.h.sess( bob ).character
+				c.journal[ "village:firstlesson" ] = { progress: 5, done: false }
+				expect( Classes::knows( c, "cleave" ) ).toBeFalse()
+				c.journal[ "village:firstlesson" ].done = true
+				expect( Classes::knows( c, "cleave" ) ).toBeTrue()
+				c.level = 10
+				expect( Classes::knows( c, "cleave" ) ).toBeFalse()
+			} )
+
+			describe( "cleave", function() {
+
+				it( "strikes everything fighting the warrior, and nothing else", function() {
+					var bob = player( "b", "Bob", "warrior" )
+					expect( says( bob, "cleave" ) ).toBe( [ "You aren't fighting anyone." ] )
+					variables.h.rolls.push( 1 )
+					says( bob, "kill rat" )
+					expect( says( bob, "cleave" ) ).toBe( [ "There is only one of them. Cleave is for a crowd." ] )
+					expect( variables.h.sess( bob ).busyUntil ).withContext( "no wait for that" ).toBe( 0 )
+					variables.rats[ 2 ].fighting = variables.h.sess( bob )
+					variables.h.rolls.push( 15, 3, 1 )
+					expect( says( bob, "cleave" ) ).toBe( [ "You swing in a great arc.", "You graze a large rat.", "You miss a large rat." ] )
+					expect( variables.h.sess( bob ).busyUntil - variables.h.mud.ticks() ).toBeBetween( 30, 40 )
+				} )
+
+				it( "carries on when one of them falls", function() {
+					var bob = player( "b", "Bob", "warrior" )
+					variables.h.rolls.push( 1 )
+					says( bob, "kill rat" )
+					variables.rats[ 2 ].fighting = variables.h.sess( bob )
+					variables.rats[ 1 ].hp = 1
+					var second = variables.rats[ 2 ]
+					variables.h.rolls.push( 15, 3, 15, 3 )
+					says( bob, "cleave" )
+					expect( second.hp ).toBe( 97 )
+				} )
+			} )
+
+			describe( "riposte", function() {
+
+				it( "answers a dodged blow with one of the thief's own", function() {
+					var tia = player( "t", "Tia", "thief" )
+					variables.h.rolls.push( 1 )
+					says( tia, "kill rat" )
+					variables.h.rolls.push( 1, 15, 1, 15, 3 )
+					expect( fightRound( tia ) ).toBe( [ "You miss a large rat.", "You dodge a large rat's attack.", "You strike back!", "You graze a large rat." ] )
+				} )
+
+				it( "answers one miss in three", function() {
+					var tia = player( "t", "Tia", "thief" )
+					variables.h.rolls.push( 1 )
+					says( tia, "kill rat" )
+					variables.h.rolls.push( 1, 1, 33, 15, 3 )
+					expect( fightRound( tia ) ).toBe( [ "You miss a large rat.", "A large rat misses you.", "You strike back!", "You graze a large rat." ] )
+					variables.h.rolls.push( 1, 1, 34 )
+					expect( fightRound( tia ) ).toBe( [ "You miss a large rat.", "A large rat misses you." ] )
+				} )
+
+				it( "can kill, and the round goes on", function() {
+					var tia = player( "t", "Tia", "thief" )
+					variables.h.rolls.push( 1 )
+					says( tia, "kill rat" )
+					variables.rat.hp = 1
+					variables.h.rolls.push( 1, 15, 1, 15, 3 )
+					expect( fightRound( tia ) ).toInclude( "A large rat is dead!  R.I.P." )
+					expect( variables.h.sess( tia ).fighting ).toBe( "" )
+				} )
+
+				it( "is not there for a thief who has not been taught", function() {
+					var tia = player( "t", "Tia", "thief", false )
+					variables.h.rolls.push( 1 )
+					says( tia, "kill rat" )
+					variables.h.rolls.push( 1, 15, 1 )
+					expect( fightRound( tia ) ).notToInclude( "You strike back!" )
+				} )
+			} )
+
+			describe( "frostbite", function() {
+
+				it( "hurts, and halves the next two blows that land", function() {
+					var mia = player( "m", "Mia", "mage" )
+					variables.rat.damage = "1d10"
+					variables.h.rolls.push( 4, 4 )
+					expect( says( mia, "cast frostbite rat" ) ).toBe( [ "Your frostbite strikes a large rat.", "A large rat slows, rimed with frost." ] )
+					expect( variables.rat.hp ).toBe( 81 )
+					var m = variables.h.sess( mia ).character
+					expect( m.mp ).toBe( 50 )
+					variables.h.rolls.push( 1, 15, 8 )
+					fightRound( mia )
+					expect( m.hp ).toBe( 86 )
+					variables.h.rolls.push( 1, 1 )
+					fightRound( mia )
+					expect( variables.rat.chilled ).withContext( "a miss uses none of it" ).toBe( 1 )
+					variables.h.rolls.push( 1, 15, 8 )
+					expect( fightRound( mia ) ).toInclude( "A large rat shakes off the cold." )
+					expect( m.hp ).toBe( 82 )
+					says( mia, "cast frostbite" )
+					expect( variables.rat.chilled ).withContext( "too soon" ).toBe( 0 )
+					for ( var i = 1; i <= 4; i++ ) {
+						variables.h.rolls.push( 1, 1 )
+						fightRound( mia )
+					}
+					says( mia, "cast frostbite" )
+					expect( variables.rat.chilled ).toBe( 2 )
+				} )
+
+				it( "may kill outright", function() {
+					var mia = player( "m", "Mia", "mage" )
+					variables.rat.hp = 1
+					expect( says( mia, "cast frost rat" ) ).toInclude( "A large rat is dead!  R.I.P." ).notToInclude( "A large rat slows, rimed with frost." )
+				} )
+			} )
+
+			it( "gives a cleric smite", function() {
+				var cal = player( "c", "Cal", "cleric" )
+				variables.h.rolls.push( 3, 3 )
+				expect( says( cal, "cast smite at rat" ) ).toBe( [ "Your smite strikes a large rat." ] )
+				expect( variables.rat.hp ).toBe( 89 )
+				expect( variables.h.sess( cal ).character.mp ).toBe( 52 )
+			} )
+		} )
+
+		describe( "the old campaigner", function() {
+
+			beforeEach( function() {
+				variables.h = new tests.helpers.MudHarness()
+				variables.world = new engine.World().load( expandPath( "/areas" ) )
+				variables.h.mud = new engine.Game( { world: variables.world, players: variables.h.store, startRoomId: "village:inn", respawnRoomId: "village:temple", dbInline: true, journalTo: ( text ) => "" } )
+				variables.cal = variables.h.create( "c", "Cal", "secret12", "cleric" )
+				variables.c = variables.h.sess( variables.cal ).character
+			} )
+
+			it( "teaches each class its own, for the same quest", function() {
+				expect( says( variables.cal, "talk" ) ).toBe( [ 'The old campaigner says, "Come back when you are level 11."' ] )
+				expect( says( variables.cal, "spells" )[ 1 ] ).toInclude( "smite           level 11  8 mana  (not yet)" )
+				variables.c.level = 11
+				expect( says( variables.cal, "spells" )[ 1 ] ).toInclude( "smite           level 11  8 mana  (ask the old campaigner)" )
+				expect( says( variables.cal, "talk to the old soldier" )[ 1 ] ).toInclude( "Kill a drowned monk, 5 times." ).toInclude( "Reward: 250 experience, you learn smite." )
+				says( variables.cal, "accept" )
+				variables.c.journal[ "village:firstlesson" ].progress = 5
+				expect( says( variables.cal, "talk" ) ).toInclude( engine.Looks::yellow( "You have learned smite! Type help smite to read about it." ) )
+				expect( says( variables.cal, "spells" )[ 1 ] ).toInclude( "smite           level 11  8 mana" ).notToInclude( "campaigner" )
+				expect( says( variables.cal, "help smite" )[ 1 ] ).toInclude( "Cleric, level 11" )
+			} )
+
+			it( "has a quest in the world, at the right level, for everything a quest teaches", function() {
+				var quests = variables.world.quests()
+				var taught = 0
+				for ( var job in Classes::ids() ) {
+					var of = Classes::of( { job: job } )
+					for ( var entry in of.skills.merge( of.spells ).filter( ( one ) => one.keyExists( "quest" ) ) ) {
+						var found = quests.filter( ( quest ) => quest.id == entry.quest )
+						expect( found.len() ).withContext( entry.name ).toBe( 1 )
+						expect( found[ 1 ].level ).withContext( entry.name ).toBe( entry.level )
+						expect( Classes::taughtBy( job, entry.quest ) ).toBe( entry.name )
+						expect( says( variables.cal, "help " & entry.name )[ 1 ] ).withContext( entry.name ).toInclude( "level #entry.level#" )
+						taught++
+					}
+				}
+				expect( taught ).toBe( 4 )
+			} )
+		} )
+	}
+
+}

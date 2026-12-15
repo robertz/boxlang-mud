@@ -207,7 +207,7 @@ class extends="testbox.system.BaseSpec" {
 					expect( variables.world.getRoom( safe ).mobs.filter( ( mob ) => mob.aggressive ) ).withContext( safe ).toBe( [] )
 				}
 				var below = [ "well", "culvert", "cistern", "nest", "rootcellar", "flooded" ]
-				for ( var mob in villagers.filter( ( mob ) => isSimpleValue( mob.shop ) && !below.find( mob.roomId.listLast( ":" ) ) ) ) {
+				for ( var mob in villagers.filter( ( mob ) => isSimpleValue( mob.shop ) && !variables.world.getRoom( mob.roomId ).safe && !below.find( mob.roomId.listLast( ":" ) ) ) ) {
 					expect( mob.level ).withContext( mob.name ).toBe( 1 )
 					expect( mob.hp ).withContext( mob.name ).toBeLTE( 12 )
 				}

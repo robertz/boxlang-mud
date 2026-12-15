@@ -13,6 +13,8 @@ class {
 		WEAR_SECONDS = 10
 		LASTS = 300
 		STONE_BASE = 5
+		CHILLED_BLOWS = 2
+		THAW_ROUNDS = 4
 		ALL = {
 			"magic missile": { mana: 4, aim: "foe" },
 			"lightning bolt": { mana: 8, aim: "foe" },
@@ -23,7 +25,9 @@ class {
 			"fireball": { mana: 12, aim: "room" },
 			"cure serious": { mana: 16, aim: "friend" },
 			"stone skin": { mana: 12, aim: "caster" },
-			"cure all": { mana: 20, aim: "group" }
+			"cure all": { mana: 20, aim: "group" },
+			"frostbite": { mana: 10, aim: "foe" },
+			"smite": { mana: 8, aim: "foe" }
 		}
 	}
 
@@ -54,8 +58,8 @@ class {
 		var lines = [ "#Combat::cap( job.name )# spells:" ]
 		for ( var entry in job.spells ) {
 			lines.append(
-				"  " & entry.name & repeatString( " ", 15 - len( entry.name ) ) & " level " & entry.level
-				& "  " & right( " " & Spells::cost( entry.name ), 2 ) & " mana" & ( c.level >= entry.level ? "" : "  (not yet)" )
+				"  " & entry.name & repeatString( " ", 15 - len( entry.name ) ) & " level " & left( entry.level & " ", 2 )
+				& " " & right( " " & Spells::cost( entry.name ), 2 ) & " mana" & variables.game.getQuests().wanting( c, entry )
 			)
 		}
 		arguments.sess.send( lines.toList( static.NL ) )
@@ -118,8 +122,8 @@ class {
 		if ( !len( typed ) ) {
 			return ""
 		}
-		var level = arguments.character.level
-		var known = Classes::of( arguments.character ).spells.filter( ( entry ) => level >= entry.level ).map( ( entry ) => entry.name )
+		var character = arguments.character
+		var known = Classes::of( character ).spells.filter( ( entry ) => Classes::has( character, entry ) ).map( ( entry ) => entry.name )
 		var starts = ( text ) => text.len() >= typed.len() && compare( text.left( typed.len() ), typed ) == 0
 		// Several typed words must end on a word of the name, or the
 		// start of a target's name would be taken for part of the spell.
@@ -225,6 +229,11 @@ class {
 				return strike( sess, target, spell, variables.dice.roll( "1d4" ) + int( c.level / 2 ) )
 			case "lightning bolt":
 				return strike( sess, target, spell, variables.dice.roll( "2d6" ) + c.level )
+			case "smite":
+				return strike( sess, target, spell, variables.dice.roll( "2d6" ) + int( c.level / 2 ) )
+			case "frostbite":
+				strike( sess, target, spell, variables.dice.roll( "2d8" ) + c.level )
+				return chill( target )
 			case "cure light":
 				return cure( sess, target, variables.dice.roll( "1d8" ) + int( c.level / 2 ), "You feel better." )
 			case "cure serious":
@@ -310,6 +319,18 @@ class {
 		arguments.sess.send( "Your #arguments.spell# strikes #arguments.mob.name#." )
 		variables.game.tellRoom( combat.roomOf( arguments.sess ), "#arguments.sess.character.name#'s #arguments.spell# strikes #arguments.mob.name#.", arguments.sess )
 		combat.hurt( arguments.mob, arguments.damage )
+	}
+
+	/**
+	 * A chilled monster's next blows do half their damage. One that has
+	 * shaken off the cold cannot be chilled again at once.
+	 */
+	function chill( mob ) {
+		if ( arguments.mob.hp <= 0 || arguments.mob.chilled > 0 || arguments.mob.thawing > 0 ) {
+			return
+		}
+		arguments.mob.chilled = static.CHILLED_BLOWS
+		variables.game.tellRoom( variables.game.getCombat().roomOf( arguments.mob ), "#Combat::cap( arguments.mob.name )# slows, rimed with frost." )
 	}
 
 	/**

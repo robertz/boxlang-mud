@@ -13,7 +13,7 @@ Started 2026-12-12. Before this the roadmap lived in conversation; everything on
 
 ## Open, not yet chosen
 
-- **Abilities above level 9, earned by quests.** Added 2026-12-15 at Rob's request; mapped out, not built or approved. Three quests in a chain at levels 11, 14 and 17, the same quests for everyone, each teaching the ability of the character's class:
+- **Abilities above level 9, earned by quests.** Added 2026-12-15 at Rob's request; mapped out. Level 11 is built, taught by the old campaigner in the Leaning Stag; 14 and 17 are not. Three quests in a chain at levels 11, 14 and 17, the same quests for everyone, each teaching the ability of the character's class:
 
   | Level | Warrior | Thief | Mage | Cleric |
   |---|---|---|---|---|
@@ -21,7 +21,7 @@ Started 2026-12-12. Before this the roadmap lived in conversation; everything on
   | 14 | battle cry | vanish | mirror image | sanctuary |
   | 17 | last stand | envenom | disintegrate | deathward |
 
-  Open for Rob: one teacher for all or a master for each class; whether the third quest comes before the Stag Lord or is the Stag Lord.
+  Open for Rob: whether the third quest comes before the Stag Lord or is the Stag Lord.
 
 Carried over from the review of the rest, boss, abilities and groups work:
 
