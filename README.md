@@ -130,6 +130,7 @@ client is usually given a whole network to pick addresses from.
 | `list`, `buy <item>` | In a shop: see what is for sale, and buy it. |
 | `sell <item>`, `sell all <thing>`, `value <item>` | In a shop: sell something you carry for half its worth, sell all of a kind, or ask what it would fetch. |
 | `quest`, `accept`, `quest log` | With someone who has work for you (`look` says who): hear the quest, take it, and come back to be paid. Anywhere else, `quest` lists the quests you have. |
+| `pet <animal>` | Pet a tame animal. |
 | `skills` | The skills of your class, and the level each is learned at. |
 | `kick`, `bash`, `rescue <player>` | Warrior, in a fight: an extra attack, knock your opponent down for two rounds, or take the monsters off a group member. |
 | `cast <spell> [target]` | Mage or cleric: cast a spell. The name may be shortened and needs no quotes. |
@@ -267,6 +268,10 @@ backstab or circle.
 
 A monster or an item may have a `description`, which `look at` shows;
 without one it shows the `long` line.
+
+A monster with `"pet": "Its tail thumps twice."` is tame: `pet` shows
+that text to whoever pets it, and does nothing else. It cannot also be
+aggressive.
 
 `help/phrases.json` holds `moves` (words like `go` that take a
 direction), `phrases` (what a player may `say` and the command it

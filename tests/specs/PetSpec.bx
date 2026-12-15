@@ -1,0 +1,89 @@
+import tests.helpers.TempAreas;
+
+/**
+ * Petting tame animals, which is only ever words.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function says( line ) {
+		variables.bob.clear()
+		variables.ann.clear()
+		variables.h.type( variables.bob, arguments.line )
+		return variables.bob.texts()
+	}
+
+	function run() {
+		describe( "petting", function() {
+
+			beforeEach( function() {
+				variables.dir = TempAreas::copy()
+				TempAreas::edit( variables.dir, "town", ( area ) => {
+					area.mobs.append( {
+						id: "dog", name: "a stray dog", keywords: [ "dog", "stray" ], long: "A stray dog sits here.",
+						level: 1, hp: 8, ac: 8, damage: "1d3", pet: "Its tail thumps twice."
+					} )
+					area.resets.append( { mob: "dog", room: "plaza", max: 1 } )
+					area.resets.append( { mob: "rat", room: "plaza", max: 1 } )
+				} )
+				variables.h = new tests.helpers.MudHarness( options = { areasDir: variables.dir } )
+				variables.bob = variables.h.create( "b", "Bob" )
+				variables.ann = variables.h.create( "a", "Ann" )
+				variables.sess = variables.h.sess( variables.bob )
+			} )
+
+			afterEach( function() {
+				TempAreas::remove( variables.dir )
+			} )
+
+			it( "shows the animal's own words, and tells the room", function() {
+				for ( var typed in [ "pet dog", "pet the stray dog", "stroke the dog", "pat it" ] ) {
+					expect( says( typed ) ).withContext( typed ).toBe( [ "Its tail thumps twice." ] )
+					expect( variables.ann.texts() ).withContext( typed ).toBe( [ "Bob pets a stray dog." ] )
+				}
+				expect( isSimpleValue( variables.sess.fighting ) ).toBeTrue()
+			} )
+
+			it( "refuses what is not tame, not here, or a person, and tells nobody", function() {
+				expect( says( "pet" ) ).toBe( [ "Pet what?" ] )
+				expect( says( "pet rat" ) ).toBe( [ "A large rat would not care for that." ] )
+				expect( says( "pet dragon" ) ).toBe( [ "You don't see that here." ] )
+				expect( says( "pet ann" ) ).toBe( [ "Best not." ] )
+				expect( variables.ann.texts() ).toBe( [] )
+			} )
+
+			it( "has no place in a fight", function() {
+				var dog = variables.h.mobsIn( "town:plaza" ).filter( ( mob ) => mob.templateId == "town:dog" )[ 1 ]
+				dog.fighting = variables.h.sess( variables.ann )
+				expect( says( "pet dog" ) ).toBe( [ "A stray dog is in no mood for that." ] )
+				dog.fighting = ""
+				says( "kill dog" )
+				expect( says( "pet dog" )[ 1 ] ).toInclude( "fighting for your life" )
+			} )
+
+			it( "leaves p and pa meaning password", function() {
+				var parser = new engine.CommandParser( engine.CommandParser::defaultVerbs() )
+				expect( parser.parse( "p" ).verb ).toBe( "password" )
+				expect( parser.parse( "pa" ).verb ).toBe( "password" )
+			} )
+
+			it( "refuses an area whose tame animal is aggressive or has no words", function() {
+				for ( var change in [ { aggressive: true }, { pet: "" }, { pet: [ 1 ] } ] ) {
+					var bad = TempAreas::copy()
+					var extra = change
+					TempAreas::edit( bad, "town", ( area ) => {
+						area.mobs[ 1 ].pet = "Squeak."
+						area.mobs[ 1 ].append( extra )
+					} )
+					expect( () => TempAreas::load( bad ) ).toThrow( "Mud.BadArea" )
+					TempAreas::remove( bad )
+				}
+			} )
+
+			it( "has a dog to pet in the village", function() {
+				var world = new engine.World().load( expandPath( "/areas" ), "areas" )
+				expect( len( world.mobTemplate( "village:dog" ).pet ) ).toBeGT( 0 )
+			} )
+		} )
+	}
+
+}

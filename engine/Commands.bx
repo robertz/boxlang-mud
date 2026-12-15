@@ -76,6 +76,8 @@ class {
 				return Aliases::unalias( game, sess, arguments.args )
 			case "save":
 				return game.saveAsked( sess )
+			case "pet":
+				return Commands::pet( game, sess, arguments.args )
 			case "password":
 				return Login::startChange( game, sess, arguments.args )
 			case "kill":
@@ -151,6 +153,41 @@ class {
 		var destination = room.exits[ arguments.direction ]
 		arguments.game.moveTo( arguments.sess, destination, arguments.direction )
 		arguments.game.getGroups().bring( arguments.sess, room, arguments.direction, destination )
+	}
+
+	/**
+	 * Nothing comes of it but a few words. A monster is tame if its area
+	 * file says what petting it is like.
+	 */
+	static function pet( game, sess, args ) {
+		var sess = arguments.sess
+		if ( !isSimpleValue( sess.fighting ) ) {
+			sess.send( static.NO_WAY )
+			return
+		}
+		var words = Targets::words( arguments.args )
+		if ( !words.len() ) {
+			sess.send( "Pet what?" )
+			return
+		}
+		var room = arguments.game.getWorld().getRoom( sess.character.roomId )
+		var at = Targets::pick( room.mobs, words, sess )
+		if ( !at ) {
+			var person = room.occupants.some( ( other ) => Targets::begins( [ other.character.name ], words[ 1 ] ) )
+			sess.send( person ? "Best not." : "You don't see that here." )
+			return
+		}
+		var mob = room.mobs[ at ]
+		if ( !len( mob.pet ) ) {
+			sess.send( "#Combat::cap( mob.name )# would not care for that." )
+			return
+		}
+		if ( !isSimpleValue( mob.fighting ) ) {
+			sess.send( "#Combat::cap( mob.name )# is in no mood for that." )
+			return
+		}
+		sess.send( mob.pet )
+		arguments.game.tellRoom( room, "#sess.character.name# pets #mob.name#.", sess )
 	}
 
 	static function say( game, sess, text ) {
