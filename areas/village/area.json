@@ -101,9 +101,10 @@
 		{
 			"id": "ngate",
 			"name": "The North Gate",
-			"description": "The palisade closes the top of the street with a gate of weathered timber, chained shut. Through the gaps you can see the road north run a stone's throw and stop: the river took the bridge in the spring, the old stag bridge the village was named for, and the far bank is washed away to raw clay. Nobody has gone that way since. The street leads back south.",
+			"description": "The palisade closes the top of the street with a gate of weathered timber. The chain that held it lies in the mud, struck through, and one leaf has been dragged open. Beyond it the road runs north a stone's throw to the river, which took the bridge in the spring: the old stag bridge the village was named for. A board on the gatepost reads: NO BRIDGE. FERRY AT YOUR OWN RISK. The street leads back south.",
 			"exits": {
-				"south": "nstreet"
+				"south": "nstreet",
+				"north": "bridge:northroad"
 			}
 		},
 		{

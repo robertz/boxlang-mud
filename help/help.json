@@ -187,7 +187,7 @@
 			"shops",
 			"shop"
 		],
-		"text": "Some monsters carry gold, which goes to whoever kills them, shared among everyone fighting. Much of what monsters drop can be sold. The smith and the outfitter in the village buy and sell, and so do the pedlar camped on the moor past the Greywood and the fowler in the fen south of the moor's tarn: see list, buy, sell and value. You keep your gold when you die."
+		"text": "Some monsters carry gold, which goes to whoever kills them, shared among everyone fighting. Much of what monsters drop can be sold. The smith and the outfitter in the village buy and sell, and so do the pedlar camped on the moor past the Greywood and the fowler in the fen south of the moor's tarn. North of the river the fence at the burnt waystation on the Stag Road buys and sells too, and the old drover on Harrowdown and the hermit under the Stagshorn sell potions: see list, buy, sell and value. You keep your gold when you die."
 	},
 	{
 		"keywords": [
@@ -198,7 +198,7 @@
 			"wandering",
 			"wander"
 		],
-		"text": "Hit points and mana come back a little every half minute while you are not fighting. In a safe room they come back twice as fast, nothing can be attacked, and nothing that hunts will follow you in; look tells you when you are in one. The village inn and temple are safe, and so are the woodcutter's hut west of the thicket in the Greywood, the pedlar's camp on the moor beyond it, and the fowler's hut in the fen.\n\nNot every monster stays where you last saw it. Some roam a few rooms from their lair, so look before you rest.\n\nSee rest for mending faster still."
+		"text": "Hit points and mana come back a little every half minute while you are not fighting. In a safe room they come back twice as fast, nothing can be attacked, and nothing that hunts will follow you in; look tells you when you are in one. The village inn and temple are safe, and so are the woodcutter's hut west of the thicket in the Greywood, the pedlar's camp on the moor beyond it, and the fowler's hut in the fen. North of the river, the fence's lean-to on the Stag Road, the drover's bothy on Harrowdown and the hermit's cave under the Stagshorn are safe.\n\nNot every monster stays where you last saw it. Some roam a few rooms from their lair, so look before you rest.\n\nSee rest for mending faster still."
 	},
 	{
 		"keywords": [
@@ -435,7 +435,7 @@
 			"potions",
 			"drink"
 		],
-		"text": "quaff <potion>\n\nDrink a potion you are carrying. A red potion gives back hit points and a blue one mana; the potion is used up. It takes as long as casting a spell, in a fight or out of one. If it would do nothing you are told you have no need of it, and you keep it. The acolyte in the village temple sells potions, and so does the pedlar on the moor."
+		"text": "quaff <potion>\n\nDrink a potion you are carrying. A red potion gives back hit points and a blue one mana; the potion is used up. It takes as long as casting a spell, in a fight or out of one. If it would do nothing you are told you have no need of it, and you keep it. The acolyte in the village temple sells potions, and so does the pedlar on the moor. So does every other shopkeeper beyond the village but the smith and the outfitter."
 	},
 	{
 		"keywords": [

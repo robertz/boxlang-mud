@@ -1,0 +1,711 @@
+{
+	"id": "stagshorn",
+	"name": "The Stagshorn",
+	"start": "foot",
+	"rooms": [
+		{
+			"id": "foot",
+			"name": "The Foot of the Pass",
+			"description": "The road stops pretending to be a road and becomes a stair of broken rock between two shoulders of the mountain. A cairn marks the place, with a stag's skull wedged in the top of it, the antlers painted red. Wild goats pick their way across the slabs overhead. The pass road runs back south, and the climb goes on north over scree.",
+			"exits": {
+				"south": "harrowdown:passroad",
+				"north": "scree"
+			}
+		},
+		{
+			"id": "scree",
+			"name": "The Scree",
+			"description": "A long slope of loose stone that moves underfoot and goes on moving after you have stopped. Far below, a thread of river runs towards Stagbridge; it is easy to see from here how much water could be sent along it. A cave mouth shows in the cliff to the east, with a thread of smoke at its lip. The cairn is south and the pass itself opens to the north.",
+			"exits": {
+				"south": "foot",
+				"north": "pass",
+				"east": "cave"
+			}
+		},
+		{
+			"id": "cave",
+			"name": "The Hermit's Cave",
+			"description": "A dry cave, swept, with a bed of heather and a fire that has not been allowed to go out in thirty years. The old man who keeps it was here before the Hornmen took the hold and expects to be here after; they leave bread at the cave mouth and do not come in, and nor does anything else. The scree is back to the west.",
+			"exits": {
+				"west": "scree"
+			},
+			"safe": true
+		},
+		{
+			"id": "pass",
+			"name": "The Pass",
+			"description": "The notch in the mountains: a slot a spear-cast wide between walls of black rock, with the wind coming through it like water through a sluice. The forked peak they call the Stagshorn stands over it. A wall has been built across the far end with one gate in it. A ledge runs out along the cliff to the west, the scree falls away south, and the gate tower is to the north.",
+			"exits": {
+				"south": "scree",
+				"west": "ledge",
+				"north": "gatetower"
+			}
+		},
+		{
+			"id": "ledge",
+			"name": "The Goat Ledge",
+			"description": "A ledge a yard wide across the face of the cliff, with a great deal of air on one side of it. It ends at an eyrie: a heap of sticks the size of a hayrick, strewn with the bones of ibex and of a man in mail. The only way off the ledge that can be survived is back east.",
+			"exits": {
+				"east": "pass"
+			}
+		},
+		{
+			"id": "gatetower",
+			"name": "The Gate Tower",
+			"description": "The gate of the Stagshorn hold: a tunnel through a squat tower, with slots in the roof for dropping things on visitors. The doors are new oak, and the iron on them was the Stag Road's toll bar not long ago. A stair in the wall climbs up to the tower's fighting top. The pass is south, and the tunnel opens north into the ward.",
+			"exits": {
+				"south": "pass",
+				"north": "ward",
+				"up": "towertop"
+			}
+		},
+		{
+			"id": "towertop",
+			"name": "The Tower Top",
+			"description": "The fighting top of the gate tower, open to the sky, with a brazier, a horn on a chain and a view of everything that moves in the pass. The warden of the gate keeps the watch here and keeps the keys of the hold on his belt. The stair goes back down into the wall.",
+			"exits": {
+				"down": "gatetower"
+			}
+		},
+		{
+			"id": "ward",
+			"name": "The Inner Ward",
+			"description": "A yard of bare rock inside the walls, crowded with the plunder of a year: carts from the Stag Road, penned sheep with Harrowdown's mark, a heap of dressed stone that was a bridge. The Hornmen who hold this place wear antlers on their helms and walk about it like owners. Stables stand along the east wall, the gate tower is south, and the keep rises to the north.",
+			"exits": {
+				"south": "gatetower",
+				"east": "stables",
+				"north": "keep"
+			}
+		},
+		{
+			"id": "stables",
+			"name": "The Stables",
+			"description": "Stalls for forty horses, holding nine, and those stolen. The rest of the room has been given to the hounds of the hold, which are kept hungry on principle. The straw has not been changed and the smell would stop a clock. The door is to the west.",
+			"exits": {
+				"west": "ward"
+			}
+		},
+		{
+			"id": "keep",
+			"name": "The Keep",
+			"description": "The lower hall of the keep, older than the people living in it: a vault on four pillars, hung now with hides and smoke. Benches, a fire-pit, shields along the walls, each with a stag's head daubed on it. A door to the west stands open on an armoury and a passage runs east towards the sound of falling water. The ward is south. To the north is a door faced with antlers, tine over tine.",
+			"exits": {
+				"south": "ward",
+				"west": "armoury",
+				"east": "weir",
+				"north": "hall"
+			},
+			"doors": {
+				"north": {
+					"name": "the antlered door",
+					"keywords": [
+						"door",
+						"antlered"
+					],
+					"closed": true,
+					"locked": true,
+					"key": "hallkey"
+				}
+			}
+		},
+		{
+			"id": "armoury",
+			"name": "The Armoury",
+			"description": "Racks of glaives and axes, bundles of javelins, mail hung on poles like washing. A forge has been built into the old fireplace and is never let cool; the Hornmen do not mean to stop at one village and one road. The door is in the east wall.",
+			"exits": {
+				"east": "keep"
+			}
+		},
+		{
+			"id": "weir",
+			"name": "The Weir House",
+			"description": "The keep is built against a mountain lake, and this room is the reason it was built at all: a stone sluice, a great wheel to raise the gate, and a ledger of levels kept for three hundred years and stopped last spring. The gate has been hauled out of its grooves and left open, and the lake goes roaring through it. So that is what took the bridge. The passage leads back west.",
+			"exits": {
+				"west": "keep"
+			}
+		},
+		{
+			"id": "hall",
+			"name": "The Antler Hall",
+			"description": "The high hall of the Stagshorn. Every beam is hung with antlers, thousands of them, from roe prickets to things that cannot have been deer, and the high seat at the far end is built of nothing else. The windows look out over the whole country the river runs through, as far as the smoke of Stagbridge. The antlered door is to the south.",
+			"exits": {
+				"south": "keep"
+			}
+		}
+	],
+	"mobs": [
+		{
+			"id": "ibex",
+			"name": "a mountain ibex",
+			"keywords": [
+				"ibex",
+				"mountain"
+			],
+			"long": "A mountain ibex looks at you from a slab, jaws working.",
+			"level": 14,
+			"hp": 110,
+			"ac": 2,
+			"damage": "2d8+2",
+			"aggressive": false,
+			"xp": 182,
+			"wander": 1,
+			"loot": [
+				{
+					"item": "ibexhorn",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "snowcat",
+			"name": "a snow cat",
+			"keywords": [
+				"cat",
+				"snow"
+			],
+			"long": "A snow cat flows across the scree without moving a stone.",
+			"level": 14,
+			"hp": 120,
+			"ac": 0,
+			"damage": "2d8+3",
+			"aggressive": true,
+			"xp": 182,
+			"loot": [
+				{
+					"item": "mask",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "eagle",
+			"name": "a rock eagle",
+			"keywords": [
+				"eagle",
+				"rock"
+			],
+			"long": "A rock eagle mantles on the edge of its eyrie, wings as wide as a door.",
+			"level": 15,
+			"hp": 115,
+			"ac": -1,
+			"damage": "2d8+4",
+			"aggressive": true,
+			"xp": 195,
+			"loot": [
+				{
+					"item": "talon",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "scout",
+			"name": "a Hornman scout",
+			"keywords": [
+				"scout",
+				"hornman"
+			],
+			"long": "A Hornman scout squats in the lee of a rock, watching the pass.",
+			"level": 15,
+			"hp": 130,
+			"ac": 0,
+			"damage": "2d9+3",
+			"aggressive": true,
+			"xp": 195,
+			"gold": "10d10",
+			"loot": [
+				{
+					"item": "cord",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "spearman",
+			"name": "a Hornman spearman",
+			"keywords": [
+				"spearman",
+				"hornman"
+			],
+			"long": "A Hornman spearman bars the tunnel, antlers scraping the roof.",
+			"level": 15,
+			"hp": 135,
+			"ac": 0,
+			"damage": "2d9+3",
+			"aggressive": true,
+			"xp": 195,
+			"gold": "10d10",
+			"loot": [
+				{
+					"item": "toggle",
+					"chance": 50
+				},
+				{
+					"item": "glaive",
+					"chance": 10
+				}
+			]
+		},
+		{
+			"id": "wardog",
+			"name": "a war-dog",
+			"keywords": [
+				"war-dog",
+				"dog"
+			],
+			"long": "A war-dog comes out of the straw with its hackles up.",
+			"level": 15,
+			"hp": 125,
+			"ac": 0,
+			"damage": "2d8+4",
+			"aggressive": true,
+			"xp": 195,
+			"loot": [
+				{
+					"item": "muzzle",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "gatewarden",
+			"name": "the Gatewarden",
+			"keywords": [
+				"gatewarden",
+				"warden"
+			],
+			"long": "The Gatewarden turns from the parapet, keys chinking at his belt.",
+			"level": 16,
+			"hp": 190,
+			"ac": -1,
+			"damage": "3d8+3",
+			"aggressive": true,
+			"xp": 240,
+			"gold": "14d10",
+			"loot": [
+				{
+					"item": "hallkey",
+					"chance": 100
+				},
+				{
+					"item": "cuisses",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "raider",
+			"name": "a Hornman raider",
+			"keywords": [
+				"raider",
+				"hornman"
+			],
+			"long": "A Hornman raider is sorting plunder, and looks up as if you were more of it.",
+			"level": 16,
+			"hp": 135,
+			"ac": -1,
+			"damage": "2d9+3",
+			"aggressive": true,
+			"xp": 208,
+			"gold": "12d10",
+			"loot": [
+				{
+					"item": "candlestick",
+					"chance": 40
+				}
+			]
+		},
+		{
+			"id": "housecarl",
+			"name": "a Hornman housecarl",
+			"keywords": [
+				"housecarl",
+				"hornman"
+			],
+			"long": "A Hornman housecarl rises from the bench, mailed to the knee.",
+			"level": 17,
+			"hp": 150,
+			"ac": -1,
+			"damage": "2d10+2",
+			"aggressive": true,
+			"xp": 221,
+			"gold": "14d10",
+			"loot": [
+				{
+					"item": "armring",
+					"chance": 40
+				},
+				{
+					"item": "langsax",
+					"chance": 10
+				}
+			]
+		},
+		{
+			"id": "hornsmith",
+			"name": "the Hornman smith",
+			"keywords": [
+				"smith",
+				"hornman"
+			],
+			"long": "The Hornman smith lifts a glowing axe-head from the forge.",
+			"level": 17,
+			"hp": 185,
+			"ac": -1,
+			"damage": "2d10+5",
+			"aggressive": true,
+			"xp": 221,
+			"gold": "14d10",
+			"loot": [
+				{
+					"item": "tongs",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "weirkeeper",
+			"name": "the weir-keeper",
+			"keywords": [
+				"weir-keeper",
+				"keeper"
+			],
+			"long": "The weir-keeper stands by the wheel he will not turn, and smiles.",
+			"level": 17,
+			"hp": 185,
+			"ac": -1,
+			"damage": "3d7+4",
+			"aggressive": true,
+			"xp": 221,
+			"gold": "14d10",
+			"loot": [
+				{
+					"item": "wheelpin",
+					"chance": 100
+				}
+			]
+		},
+		{
+			"id": "staglord",
+			"name": "the Stag Lord",
+			"keywords": [
+				"lord",
+				"stag"
+			],
+			"long": "The Stag Lord sits in the high seat of antlers and does not trouble to rise.",
+			"level": 18,
+			"hp": 260,
+			"ac": -2,
+			"damage": "4d10+4",
+			"aggressive": true,
+			"xp": 470,
+			"gold": "30d10+150",
+			"loot": [
+				{
+					"item": "greataxe",
+					"chance": 100
+				},
+				{
+					"item": "gralloch",
+					"chance": 100
+				},
+				{
+					"item": "tines",
+					"chance": 100
+				}
+			]
+		},
+		{
+			"id": "hermit",
+			"name": "the hermit",
+			"keywords": [
+				"hermit"
+			],
+			"long": "The hermit feeds the fire a stick at a time and nods you to the dry side of it.",
+			"level": 18,
+			"hp": 220,
+			"ac": 0,
+			"damage": "2d8",
+			"aggressive": false,
+			"xp": 0,
+			"shop": {
+				"sells": [
+					"village:redpotion",
+					"village:bluepotion",
+					"iceaxe"
+				]
+			}
+		}
+	],
+	"items": [
+		{
+			"id": "ibexhorn",
+			"name": "a ridged ibex-horn",
+			"keywords": [
+				"ibex-horn",
+				"ridged"
+			],
+			"long": "A long ridged horn lies here.",
+			"type": "other",
+			"value": 100
+		},
+		{
+			"id": "mask",
+			"name": "a snow cat's mask",
+			"keywords": [
+				"mask",
+				"white"
+			],
+			"long": "The white mask of a great cat lies here.",
+			"type": "other",
+			"value": 110
+		},
+		{
+			"id": "talon",
+			"name": "an eagle's talon",
+			"keywords": [
+				"talon",
+				"eagle"
+			],
+			"long": "A talon like a pruning hook lies here.",
+			"type": "other",
+			"value": 120
+		},
+		{
+			"id": "cord",
+			"name": "a scout's message-cord",
+			"keywords": [
+				"cord",
+				"message-cord"
+			],
+			"long": "A cord tied in a row of careful knots lies here.",
+			"type": "other",
+			"value": 110
+		},
+		{
+			"id": "toggle",
+			"name": "a carved toggle",
+			"keywords": [
+				"toggle",
+				"carved"
+			],
+			"long": "A cloak toggle carved from a tine lies here.",
+			"type": "other",
+			"value": 110
+		},
+		{
+			"id": "muzzle",
+			"name": "a war-dog's muzzle",
+			"keywords": [
+				"muzzle"
+			],
+			"long": "A muzzle of riveted straps lies here.",
+			"type": "other",
+			"value": 110
+		},
+		{
+			"id": "candlestick",
+			"name": "a plundered candlestick",
+			"keywords": [
+				"candlestick",
+				"plundered"
+			],
+			"long": "A church candlestick lies here.",
+			"type": "other",
+			"value": 130
+		},
+		{
+			"id": "armring",
+			"name": "a housecarl's arm-ring",
+			"keywords": [
+				"arm-ring"
+			],
+			"long": "A heavy arm-ring lies here.",
+			"type": "other",
+			"value": 160
+		},
+		{
+			"id": "tongs",
+			"name": "a pair of smith's tongs",
+			"keywords": [
+				"tongs"
+			],
+			"long": "A pair of long tongs lies here.",
+			"type": "other",
+			"value": 150
+		},
+		{
+			"id": "wheelpin",
+			"name": "the sluice wheel-pin",
+			"keywords": [
+				"wheel-pin",
+				"sluice"
+			],
+			"long": "An iron pin as long as a forearm lies here.",
+			"type": "other",
+			"value": 160
+		},
+		{
+			"id": "tines",
+			"name": "the Stag Lord's crest",
+			"keywords": [
+				"crest"
+			],
+			"long": "A pair of red-painted antlers lies here, torn from a helm.",
+			"type": "other",
+			"value": 250
+		},
+		{
+			"id": "hallkey",
+			"name": "a horn-hafted key",
+			"keywords": [
+				"hallkey",
+				"hafted"
+			],
+			"long": "A key with a haft of horn lies here.",
+			"type": "other"
+		},
+		{
+			"id": "glaive",
+			"name": "a mountain glaive",
+			"keywords": [
+				"glaive"
+			],
+			"long": "A long-bladed glaive lies here.",
+			"type": "weapon",
+			"damage": "2d8",
+			"value": 420
+		},
+		{
+			"id": "langsax",
+			"name": "a housecarl's langsax",
+			"keywords": [
+				"langsax"
+			],
+			"long": "A single-edged langsax lies here.",
+			"type": "weapon",
+			"damage": "1d12+1",
+			"value": 420,
+			"dagger": true
+		},
+		{
+			"id": "gralloch",
+			"name": "the Stag Lord's gralloch",
+			"keywords": [
+				"gralloch"
+			],
+			"long": "A gutting knife lies here, its edge worn hollow.",
+			"type": "weapon",
+			"damage": "1d12+2",
+			"value": 500,
+			"dagger": true
+		},
+		{
+			"id": "greataxe",
+			"name": "the Stag Lord's greataxe",
+			"keywords": [
+				"greataxe"
+			],
+			"long": "A two-handed axe lies here, antler-hafted.",
+			"type": "weapon",
+			"damage": "2d10",
+			"value": 700,
+			"classes": [
+				"warrior",
+				"cleric"
+			]
+		},
+		{
+			"id": "iceaxe",
+			"name": "a hermit's ice-axe",
+			"keywords": [
+				"ice-axe",
+				"pick"
+			],
+			"long": "A short-hafted ice-axe lies here.",
+			"type": "weapon",
+			"damage": "2d8+1",
+			"value": 2200
+		},
+		{
+			"id": "cuisses",
+			"name": "a pair of banded cuisses",
+			"keywords": [
+				"cuisses",
+				"banded"
+			],
+			"long": "A pair of banded cuisses lies here.",
+			"type": "armour",
+			"slot": "legs",
+			"ac": 4,
+			"value": 420
+		}
+	],
+	"resets": [
+		{
+			"mob": "ibex",
+			"room": "foot",
+			"max": 2
+		},
+		{
+			"mob": "snowcat",
+			"room": "scree",
+			"max": 1
+		},
+		{
+			"mob": "hermit",
+			"room": "cave",
+			"max": 1
+		},
+		{
+			"mob": "scout",
+			"room": "pass",
+			"max": 1
+		},
+		{
+			"mob": "eagle",
+			"room": "ledge",
+			"max": 2
+		},
+		{
+			"mob": "spearman",
+			"room": "gatetower",
+			"max": 2
+		},
+		{
+			"mob": "gatewarden",
+			"room": "towertop",
+			"max": 1
+		},
+		{
+			"mob": "raider",
+			"room": "ward",
+			"max": 2
+		},
+		{
+			"mob": "wardog",
+			"room": "stables",
+			"max": 2
+		},
+		{
+			"mob": "housecarl",
+			"room": "keep",
+			"max": 2
+		},
+		{
+			"mob": "hornsmith",
+			"room": "armoury",
+			"max": 1
+		},
+		{
+			"mob": "weirkeeper",
+			"room": "weir",
+			"max": 1
+		},
+		{
+			"mob": "staglord",
+			"room": "hall",
+			"max": 1
+		}
+	]
+}

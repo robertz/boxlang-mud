@@ -55,7 +55,7 @@ class extends="testbox.system.BaseSpec" {
 			} )
 
 			it( "names every way out of a room in its description, and no way that is not there", function() {
-				var closed = { ngate: "north", egate: "east" }
+				var closed = { egate: "east" }
 				for ( var id in duplicate( variables.above ).append( variables.below, true ) ) {
 					var here = room( id )
 					for ( var way in [ "north", "east", "south", "west" ] ) {
@@ -70,10 +70,10 @@ class extends="testbox.system.BaseSpec" {
 				expect( room( "culvert" ).description & room( "rootcellar" ).description ).withContext( "steps on one level invite up and down" ).notToInclude( "steps" )
 			} )
 
-			it( "has two gates that lead nowhere yet, and say so", function() {
-				expect( room( "ngate" ).exits ).toBe( { south: "village:nstreet" } )
-				expect( room( "ngate" ).description ).toInclude( "washed" )
-				expect( room( "ngate" ).description ).withContext( "an open gate invites north" ).toInclude( "chained" )
+			it( "has a north gate that stands open on the river road, and an east gate that leads nowhere yet and says so", function() {
+				expect( room( "ngate" ).exits ).toBe( { north: "bridge:northroad", south: "village:nstreet" } )
+				expect( room( "ngate" ).description ).withContext( "a chained gate invites nobody north" ).notToInclude( "chained" )
+				expect( room( "ngate" ).description ).withContext( "the gate warns" ).toInclude( "NO BRIDGE" )
 				expect( room( "egate" ).description ).toInclude( "barred" )
 				expect( room( "gate" ).exits.south ).toBe( "greywood:road" )
 			} )

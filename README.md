@@ -7,10 +7,16 @@ browser: a terminal-style page talks to the server over a websocket.
 You can create a character, learn the ropes in the village of Stagbridge,
 with a smith, an outfitter, a temple that sells potions and an undertown
 down its well (levels 1 to 3), talk to other players, fight, loot, level
-up, and then try your luck in the Greywood beyond the gate, in the
+up, and then try your luck in the Greywood beyond the south gate, in the
 Barrows beyond that (levels 5 to 8), and in the Drowned Fen south of the
 Barrows' black tarn (levels 9 to 12, with a locked crypt at the end of
-it). Quit, and you come back where you left off.
+it). North of the village the river took the bridge: the Broken Bridge
+(levels 3 to 6) is the near bank, a ferry rope, and the scavengers
+breaking up what is left on the far side. Past them the Stag Road
+(levels 6 to 9) runs through outlaw country to Harrowdown (levels 10 to
+13), a hill village whose people are still standing on the green, and
+on up to the Stagshorn (levels 14 to 17), the mountain hold that sent
+the flood down, with a locked hall at the top of it. Quit, and you come back where you left off.
 
 ## Requirements
 

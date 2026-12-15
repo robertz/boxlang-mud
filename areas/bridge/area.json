@@ -1,0 +1,433 @@
+{
+	"id": "bridge",
+	"name": "The Broken Bridge",
+	"start": "northroad",
+	"rooms": [
+		{
+			"id": "northroad",
+			"name": "The River Road",
+			"description": "A stone's throw of rutted road between the palisade and the river, gone to dock and nettle since the spring. The gate stands to the south, one leaf open. To the north the road tips towards a bank of raw clay and the sound of water.",
+			"exits": {
+				"south": "village:ngate",
+				"north": "bank"
+			}
+		},
+		{
+			"id": "bank",
+			"name": "The Near Bank",
+			"description": "The road ends in the air. Where the stag bridge sprang from the bank there is a stump of masonry and then brown water, wide and fast, with the fallen piers standing out of it like broken teeth. The river has eaten the bank back to raw clay. A path follows the water east to a landing stage, the clay shelves away to gravel shallows to the west, and the road climbs back south.",
+			"exits": {
+				"south": "northroad",
+				"east": "landing",
+				"west": "shallows"
+			}
+		},
+		{
+			"id": "landing",
+			"name": "The Ferry Landing",
+			"description": "A stage of tarred planks juts into the river beside a hut with its door hanging off. Somebody has been running a ferry since the bridge fell: a rope as thick as a wrist is made fast to a post here and runs out north over the water, sagging towards the far side, with a flat-bottomed punt tied under it. The path leads back west along the bank.",
+			"exits": {
+				"west": "bank",
+				"north": "rope"
+			}
+		},
+		{
+			"id": "shallows",
+			"name": "The Gravel Shallows",
+			"description": "The river runs wide and ankle-deep here over gravel, loud and cold. Dressed stones from the bridge lie where the flood dropped them, some as big as carts. A line of them makes a rough stair out into the stream to the north, towards the nearest of the fallen piers. The clay bank rises to the east.",
+			"exits": {
+				"east": "bank",
+				"north": "pier"
+			}
+		},
+		{
+			"id": "pier",
+			"name": "The Fallen Pier",
+			"description": "The pier lies on its side in mid-river, a ridge of masonry the water breaks white against. Between its stones the current has scoured a pool, deep and green and very still. There is no going on from here: the next pier is a long jump over fast water. The stones lead back south to the shallows.",
+			"exits": {
+				"south": "shallows"
+			}
+		},
+		{
+			"id": "rope",
+			"name": "The Rope Crossing",
+			"description": "The punt swings out on the ferry rope into the full weight of the river. Hand over hand is the only way: the water piles brown against the upstream side and the rope hums with it. Upstream the broken piers of the stag bridge stand in a row. The landing lies to the south and the far bank to the north, each as far as the other.",
+			"exits": {
+				"south": "landing",
+				"north": "farbank"
+			}
+		},
+		{
+			"id": "farbank",
+			"name": "The Far Bank",
+			"description": "The rope ends at an iron ring let into the last standing arch of the bridge. This bank is washed out worse than the other: the road hangs over a bite of raw clay, and the ground is trodden to slop by many boots. Smoke rises from among the alders to the east. The road, what is left of it, climbs north to the bridgehead, and the punt waits to the south.",
+			"exits": {
+				"south": "rope",
+				"north": "bridgehead",
+				"east": "camp"
+			}
+		},
+		{
+			"id": "camp",
+			"name": "The Scavengers' Camp",
+			"description": "A camp among the alders: a fire, a lean-to of bridge timbers, and everything the river has left them sorted into heaps. Dressed stone here, iron cramps there, a cart with no wheels loaded with lead. Somebody means to sell the stag bridge by the pound. The only way out is back west to the bank.",
+			"exits": {
+				"west": "farbank"
+			}
+		},
+		{
+			"id": "bridgehead",
+			"name": "The Bridgehead",
+			"description": "The far end of the bridge still stands: one arch, a toll-house built against it, and a carved stag over the door with its antlers knocked off. Men have been at the arch with bars and wedges, and half its facing is already gone. Beyond the toll-house a slide of clay and broken trees has buried the road, and a path has been trodden over the top of it to the north. The road drops back south to the bank.",
+			"exits": {
+				"south": "farbank",
+				"north": "stagroad:slide"
+			}
+		}
+	],
+	"mobs": [
+		{
+			"id": "waterrat",
+			"name": "a water rat",
+			"keywords": [
+				"rat",
+				"water"
+			],
+			"long": "A water rat sits washing its face at the edge of a puddle.",
+			"level": 3,
+			"hp": 15,
+			"ac": 7,
+			"damage": "1d5",
+			"aggressive": false,
+			"wander": 1,
+			"loot": [
+				{
+					"item": "paw",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "otter",
+			"name": "a river otter",
+			"keywords": [
+				"otter",
+				"river"
+			],
+			"long": "A river otter slides along the bank, watching you sideways.",
+			"level": 3,
+			"hp": 20,
+			"ac": 6,
+			"damage": "1d6",
+			"aggressive": false,
+			"wander": 1,
+			"loot": [
+				{
+					"item": "pearl",
+					"chance": 30
+				}
+			]
+		},
+		{
+			"id": "drowned",
+			"name": "a drowned man",
+			"keywords": [
+				"drowned",
+				"man"
+			],
+			"long": "A drowned man stands dripping on the planks, his face turned to the water.",
+			"level": 4,
+			"hp": 24,
+			"ac": 6,
+			"damage": "1d6+1",
+			"aggressive": true,
+			"gold": "2d6",
+			"loot": [
+				{
+					"item": "button",
+					"chance": 40
+				}
+			]
+		},
+		{
+			"id": "turtle",
+			"name": "a snapping turtle",
+			"keywords": [
+				"turtle",
+				"snapping"
+			],
+			"long": "A snapping turtle the size of a cartwheel lies among the stones.",
+			"level": 4,
+			"hp": 26,
+			"ac": 4,
+			"damage": "1d6",
+			"aggressive": false,
+			"loot": [
+				{
+					"item": "shell",
+					"chance": 60
+				}
+			]
+		},
+		{
+			"id": "pike",
+			"name": "a great pike",
+			"keywords": [
+				"pike",
+				"great"
+			],
+			"long": "Something long and mottled hangs in the green pool: a great pike.",
+			"level": 5,
+			"hp": 32,
+			"ac": 6,
+			"damage": "1d10",
+			"aggressive": true,
+			"xp": 75,
+			"loot": [
+				{
+					"item": "jawknife",
+					"chance": 35
+				}
+			]
+		},
+		{
+			"id": "scavenger",
+			"name": "a scavenger",
+			"keywords": [
+				"scavenger"
+			],
+			"long": "A scavenger straightens from a heap of salvage, a boathook in his fist.",
+			"level": 5,
+			"hp": 26,
+			"ac": 5,
+			"damage": "1d8",
+			"aggressive": true,
+			"xp": 75,
+			"gold": "2d8",
+			"loot": [
+				{
+					"item": "ferryrope",
+					"chance": 40
+				},
+				{
+					"item": "boathook",
+					"chance": 20
+				}
+			]
+		},
+		{
+			"id": "mastiff",
+			"name": "a camp mastiff",
+			"keywords": [
+				"mastiff",
+				"camp"
+			],
+			"long": "A camp mastiff gets to its feet, growling low.",
+			"level": 5,
+			"hp": 34,
+			"ac": 6,
+			"damage": "1d8",
+			"aggressive": true,
+			"xp": 75,
+			"loot": [
+				{
+					"item": "collar",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "wreckmaster",
+			"name": "the Wreckmaster",
+			"keywords": [
+				"wreckmaster"
+			],
+			"long": "The Wreckmaster leans on a maul beside the last arch, counting stones.",
+			"level": 6,
+			"hp": 60,
+			"ac": 4,
+			"damage": "2d5",
+			"aggressive": true,
+			"xp": 225,
+			"gold": "4d10",
+			"loot": [
+				{
+					"item": "maul",
+					"chance": 100
+				},
+				{
+					"item": "seal",
+					"chance": 100
+				}
+			]
+		}
+	],
+	"items": [
+		{
+			"id": "paw",
+			"name": "a webbed paw",
+			"keywords": [
+				"paw",
+				"webbed"
+			],
+			"long": "A small webbed paw lies here.",
+			"type": "other",
+			"value": 5
+		},
+		{
+			"id": "pearl",
+			"name": "a river pearl",
+			"keywords": [
+				"pearl",
+				"river"
+			],
+			"long": "A river pearl gleams dully in the mud.",
+			"type": "other",
+			"value": 12
+		},
+		{
+			"id": "button",
+			"name": "a brass button",
+			"keywords": [
+				"button",
+				"brass"
+			],
+			"long": "A brass button lies here, green at the rim.",
+			"type": "other",
+			"value": 14
+		},
+		{
+			"id": "shell",
+			"name": "a turtle shell",
+			"keywords": [
+				"shell",
+				"turtle"
+			],
+			"long": "A turtle shell lies here like an upturned bowl.",
+			"type": "other",
+			"value": 14
+		},
+		{
+			"id": "ferryrope",
+			"name": "a coil of ferry rope",
+			"keywords": [
+				"rope",
+				"coil",
+				"ferry"
+			],
+			"long": "A coil of tarred rope lies here.",
+			"type": "other",
+			"value": 15
+		},
+		{
+			"id": "collar",
+			"name": "a spiked collar",
+			"keywords": [
+				"collar",
+				"spiked"
+			],
+			"long": "A spiked leather collar lies here.",
+			"type": "other",
+			"value": 20
+		},
+		{
+			"id": "jawknife",
+			"name": "a pike-jaw knife",
+			"keywords": [
+				"knife",
+				"jaw",
+				"pike"
+			],
+			"long": "A knife made from a pike's jaw lies here, all teeth.",
+			"type": "weapon",
+			"damage": "1d7+1",
+			"dagger": true,
+			"value": 60
+		},
+		{
+			"id": "boathook",
+			"name": "a boathook",
+			"keywords": [
+				"boathook"
+			],
+			"long": "A boathook lies here, its iron point bright from use.",
+			"type": "weapon",
+			"damage": "1d8+1",
+			"value": 30
+		},
+		{
+			"id": "maul",
+			"name": "the Wreckmaster's maul",
+			"keywords": [
+				"maul",
+				"wreckmaster"
+			],
+			"long": "A long-handled maul lies here, its head chipped by stone.",
+			"type": "weapon",
+			"damage": "2d4+1",
+			"classes": [
+				"warrior",
+				"cleric"
+			],
+			"value": 70
+		},
+		{
+			"id": "seal",
+			"name": "a toll-keeper's seal",
+			"keywords": [
+				"seal",
+				"toll-keeper"
+			],
+			"long": "A lead seal lies here, stamped with a stag.",
+			"type": "other",
+			"value": 45
+		}
+	],
+	"resets": [
+		{
+			"mob": "waterrat",
+			"room": "northroad",
+			"max": 2
+		},
+		{
+			"mob": "otter",
+			"room": "bank",
+			"max": 1
+		},
+		{
+			"mob": "drowned",
+			"room": "landing",
+			"max": 1
+		},
+		{
+			"mob": "turtle",
+			"room": "shallows",
+			"max": 2
+		},
+		{
+			"mob": "pike",
+			"room": "pier",
+			"max": 1
+		},
+		{
+			"mob": "scavenger",
+			"room": "farbank",
+			"max": 2
+		},
+		{
+			"mob": "scavenger",
+			"room": "camp",
+			"max": 1
+		},
+		{
+			"mob": "mastiff",
+			"room": "camp",
+			"max": 1
+		},
+		{
+			"mob": "wreckmaster",
+			"room": "bridgehead",
+			"max": 1
+		}
+	]
+}

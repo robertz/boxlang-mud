@@ -99,7 +99,7 @@ class extends="testbox.system.BaseSpec" {
 			} )
 
 			it( "has one boss, the drowned abbot, level 14 and alone in the crypt, sure to drop a mace and the best dagger", function() {
-				var bosses = variables.world.mobs().filter( ( mob ) => mob.level == 14 )
+				var bosses = variables.world.mobs().filter( ( mob ) => mob.level == 14 && mob.roomId.left( 4 ) == "fen:" )
 				expect( bosses.len() ).toBe( 1 )
 				expect( bosses[ 1 ].roomId ).toBe( "fen:crypt" )
 				expect( variables.world.getRoom( "fen:crypt" ).mobs.len() ).toBe( 1 )

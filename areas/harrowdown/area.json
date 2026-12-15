@@ -1,0 +1,612 @@
+{
+	"id": "harrowdown",
+	"name": "Harrowdown",
+	"start": "drove",
+	"rooms": [
+		{
+			"id": "drove",
+			"name": "The Drove Road",
+			"description": "The banks of the hollow way fall back and the road becomes a drove, a green strip wide enough for a flock, worn into the chalk by a thousand years of sheep. There are no sheep. Cattle gone wild graze the verge and watch you. The cutting lies behind to the south and the drove climbs north onto the open hills.",
+			"exits": {
+				"south": "stagroad:hollow",
+				"north": "sheepwalk"
+			}
+		},
+		{
+			"id": "sheepwalk",
+			"name": "The Sheepwalk",
+			"description": "Open hill in every direction, cropped turf and sky, with nowhere to stand that cannot be seen from a mile off. Wool hangs on the gorse in grey rags and there are bones in the grass, well cleaned. The drove runs south, the roofs of a village show to the north, and to the east the ground folds into a steep combe.",
+			"exits": {
+				"south": "drove",
+				"north": "lowerfold",
+				"east": "combe"
+			}
+		},
+		{
+			"id": "combe",
+			"name": "Wolf Combe",
+			"description": "A steep dry valley, out of the wind, its sides riddled with holes under the thorn roots. The floor is paved with the bones of sheep and the smell is of dog. Whatever emptied Harrowdown of its flocks sleeps here. The only way out is the way in, west onto the sheepwalk.",
+			"exits": {
+				"west": "sheepwalk"
+			}
+		},
+		{
+			"id": "lowerfold",
+			"name": "The Lower Fold",
+			"description": "Drystone pens stand open and empty at the foot of the village, their hurdles thrown flat. A crook is propped in a gateway as if its owner had only just put it by. He has not gone far. A bothy with a smoking chimney stands against the fold wall to the west, the sheepwalk is south, and the village green lies north between the first houses.",
+			"exits": {
+				"south": "sheepwalk",
+				"west": "bothy",
+				"north": "green"
+			}
+		},
+		{
+			"id": "bothy",
+			"name": "The Drover's Bothy",
+			"description": "One room, one hearth, a box bed and a wall of shelves, with rowan nailed over the door and a line of salt across the sill. The old man who lives here is the last of Harrowdown still in his right mind, and he is very sure the two things are connected. Nothing from the village crosses that sill. The fold is back to the east.",
+			"exits": {
+				"east": "lowerfold"
+			},
+			"safe": true
+		},
+		{
+			"id": "green",
+			"name": "Harrow Green",
+			"description": "The village stands round its green exactly as it was left: doors open, a cart half loaded, washing rotted on a line. The people are still here too. They stand about the green in ones and twos, quite still, facing the hill, and turn all together when you step onto the grass. A chapel stands west, a long house east, the fold is south, and a lane climbs north towards the hill.",
+			"exits": {
+				"south": "lowerfold",
+				"west": "chapel",
+				"east": "longhouse",
+				"north": "highfold"
+			}
+		},
+		{
+			"id": "chapel",
+			"name": "The Chapel",
+			"description": "A small plain chapel with the benches pushed back against the walls. The altar has been cleared and a ring of standing stones chalked on the floor in its place, the chalk gone over so many times it has worn a groove. The door to the east is the only one.",
+			"exits": {
+				"east": "green"
+			}
+		},
+		{
+			"id": "longhouse",
+			"name": "The Long House",
+			"description": "The headman's house: one long room, a cold hearth, a table laid for twenty with the food gone to black dust in the bowls. Scythes and flails hang in a row by the door, and some of the pegs are empty. The door is in the west wall.",
+			"exits": {
+				"west": "green"
+			}
+		},
+		{
+			"id": "highfold",
+			"name": "The High Fold",
+			"description": "The top of the village, where the pens run out onto the bare hill. Something has been killing here for sport: the walls are splashed, and what is left of a flock lies in the corners. Great prints, a hand across, go round and round the fold. A shearing shed stands to the west, a road strikes east along the hillside towards the mountains, the green is south, and the lane climbs north to a ring of stones on the summit.",
+			"exits": {
+				"south": "green",
+				"west": "shed",
+				"east": "passroad",
+				"north": "circle"
+			}
+		},
+		{
+			"id": "shed",
+			"name": "The Shearing Shed",
+			"description": "A low shed with a boarded floor black from years of wool grease. Fleeces are still stacked to the roof at one end, a season's clip that nobody came to buy. The shears on the bench have been kept sharp. The door is to the east.",
+			"exits": {
+				"east": "highfold"
+			}
+		},
+		{
+			"id": "passroad",
+			"name": "The Pass Road",
+			"description": "A road cut along the flank of the hill, the turf giving way to stone as it goes. Ahead the mountains stand like a wall with one notch in it, and a peak beside the notch that forks like an antler: the Stagshorn. Wolves use this road now and their tracks overlay everything else. The fold is back west, and the road climbs north to the foot of the pass.",
+			"exits": {
+				"west": "highfold",
+				"north": "stagshorn:foot"
+			}
+		},
+		{
+			"id": "circle",
+			"name": "The Stone Circle",
+			"description": "Nine stones on the bare summit, older than the village and the road and the name of the hill. The turf inside the ring is worn to chalk in a spiral. From here every house in Harrowdown can be seen, and every figure standing on the green is turned this way. The lane leads back south.",
+			"exits": {
+				"south": "highfold"
+			}
+		}
+	],
+	"mobs": [
+		{
+			"id": "bull",
+			"name": "a shaggy hill bull",
+			"keywords": [
+				"bull",
+				"shaggy"
+			],
+			"long": "A shaggy hill bull stops chewing and stares at you.",
+			"level": 10,
+			"hp": 70,
+			"ac": 5,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 125,
+			"wander": 1,
+			"loot": [
+				{
+					"item": "hoof",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "hillwolf",
+			"name": "a hill wolf",
+			"keywords": [
+				"wolf",
+				"hill"
+			],
+			"long": "A hill wolf trots out of the gorse, in no hurry at all.",
+			"level": 10,
+			"hp": 56,
+			"ac": 3,
+			"damage": "2d6+1",
+			"aggressive": true,
+			"xp": 125,
+			"loot": [
+				{
+					"item": "brush",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "shepherd",
+			"name": "a hollow shepherd",
+			"keywords": [
+				"shepherd",
+				"hollow"
+			],
+			"long": "A hollow shepherd stands in a gateway, his eyes like two holes in a sack.",
+			"level": 11,
+			"hp": 85,
+			"ac": 2,
+			"damage": "2d8",
+			"aggressive": true,
+			"xp": 140,
+			"gold": "6d10",
+			"loot": [
+				{
+					"item": "tallystick",
+					"chance": 50
+				},
+				{
+					"item": "clogs",
+					"chance": 15
+				}
+			]
+		},
+		{
+			"id": "villager",
+			"name": "a hollow villager",
+			"keywords": [
+				"villager",
+				"hollow"
+			],
+			"long": "A hollow villager turns from the hill to face you.",
+			"level": 11,
+			"hp": 80,
+			"ac": 2,
+			"damage": "2d8+1",
+			"aggressive": true,
+			"xp": 140,
+			"gold": "6d10",
+			"loot": [
+				{
+					"item": "dolly",
+					"chance": 50
+				},
+				{
+					"item": "goad",
+					"chance": 10
+				}
+			]
+		},
+		{
+			"id": "goodwife",
+			"name": "a hollow goodwife",
+			"keywords": [
+				"goodwife",
+				"hollow"
+			],
+			"long": "A hollow goodwife sits at the long table before an empty bowl.",
+			"level": 11,
+			"hp": 78,
+			"ac": 2,
+			"damage": "2d7+2",
+			"aggressive": true,
+			"xp": 140,
+			"gold": "7d10",
+			"loot": [
+				{
+					"item": "whorl",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "reaper",
+			"name": "a hollow reaper",
+			"keywords": [
+				"reaper",
+				"hollow"
+			],
+			"long": "A hollow reaper takes a scythe from its peg without looking at it.",
+			"level": 12,
+			"hp": 92,
+			"ac": 1,
+			"damage": "2d8+2",
+			"aggressive": true,
+			"xp": 156,
+			"gold": "7d10",
+			"loot": [
+				{
+					"item": "whetstone",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "priest",
+			"name": "the hollow priest",
+			"keywords": [
+				"priest",
+				"hollow"
+			],
+			"long": "The hollow priest kneels in the chalk ring, drawing it over again.",
+			"level": 12,
+			"hp": 110,
+			"ac": 1,
+			"damage": "2d8+2",
+			"aggressive": true,
+			"xp": 156,
+			"gold": "8d10",
+			"loot": [
+				{
+					"item": "chalice",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "blackdog",
+			"name": "a black dog",
+			"keywords": [
+				"dog",
+				"black"
+			],
+			"long": "A black dog the size of a calf paces the fold wall.",
+			"level": 12,
+			"hp": 85,
+			"ac": 1,
+			"damage": "2d8+1",
+			"aggressive": true,
+			"xp": 156,
+			"loot": [
+				{
+					"item": "eyetooth",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "shearer",
+			"name": "the hollow shearer",
+			"keywords": [
+				"shearer",
+				"hollow"
+			],
+			"long": "The hollow shearer stands at the bench, opening and closing his blades.",
+			"level": 12,
+			"hp": 120,
+			"ac": 1,
+			"damage": "2d8+3",
+			"aggressive": true,
+			"xp": 156,
+			"gold": "8d10",
+			"loot": [
+				{
+					"item": "shearblade",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "packwolf",
+			"name": "a grey pack-wolf",
+			"keywords": [
+				"pack-wolf",
+				"wolf",
+				"grey"
+			],
+			"long": "A grey pack-wolf lies across the road with its chin on its paws.",
+			"level": 12,
+			"hp": 82,
+			"ac": 2,
+			"damage": "2d8+1",
+			"aggressive": true,
+			"xp": 156,
+			"loot": [
+				{
+					"item": "scalp",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "greyback",
+			"name": "Old Greyback",
+			"keywords": [
+				"greyback",
+				"old"
+			],
+			"long": "Old Greyback rises among the stones, a wolf as high at the shoulder as a pony.",
+			"level": 13,
+			"hp": 170,
+			"ac": 0,
+			"damage": "4d7+2",
+			"aggressive": true,
+			"xp": 325,
+			"loot": [
+				{
+					"item": "skullhelm",
+					"chance": 100
+				},
+				{
+					"item": "ruff",
+					"chance": 100
+				}
+			]
+		},
+		{
+			"id": "drover",
+			"name": "the old drover",
+			"keywords": [
+				"drover",
+				"old"
+			],
+			"long": "The old drover sits by his fire with a crook across his knees.",
+			"level": 15,
+			"hp": 180,
+			"ac": 0,
+			"damage": "2d8",
+			"aggressive": false,
+			"xp": 0,
+			"shop": {
+				"sells": [
+					"village:redpotion",
+					"village:bluepotion"
+				]
+			}
+		}
+	],
+	"items": [
+		{
+			"id": "hoof",
+			"name": "a cloven hoof",
+			"keywords": [
+				"hoof",
+				"cloven"
+			],
+			"long": "A cloven hoof lies here.",
+			"type": "other",
+			"value": 45
+		},
+		{
+			"id": "brush",
+			"name": "a wolf's brush",
+			"keywords": [
+				"brush"
+			],
+			"long": "A grey wolf's tail lies here.",
+			"type": "other",
+			"value": 50
+		},
+		{
+			"id": "tallystick",
+			"name": "a shepherd's tally-stick",
+			"keywords": [
+				"tally-stick"
+			],
+			"long": "A notched tally-stick lies here.",
+			"type": "other",
+			"value": 60
+		},
+		{
+			"id": "dolly",
+			"name": "a corn dolly",
+			"keywords": [
+				"dolly",
+				"corn"
+			],
+			"long": "A corn dolly lies here, plaited in the shape of a ring.",
+			"type": "other",
+			"value": 60
+		},
+		{
+			"id": "whorl",
+			"name": "a spindle whorl",
+			"keywords": [
+				"whorl",
+				"spindle"
+			],
+			"long": "A stone spindle whorl lies here.",
+			"type": "other",
+			"value": 70
+		},
+		{
+			"id": "whetstone",
+			"name": "a reaper's whetstone",
+			"keywords": [
+				"whetstone"
+			],
+			"long": "A worn whetstone lies here.",
+			"type": "other",
+			"value": 80
+		},
+		{
+			"id": "chalice",
+			"name": "a pewter chalice",
+			"keywords": [
+				"chalice",
+				"pewter"
+			],
+			"long": "A pewter chalice lies on its side here.",
+			"type": "other",
+			"value": 100
+		},
+		{
+			"id": "eyetooth",
+			"name": "a black dog's eye-tooth",
+			"keywords": [
+				"eye-tooth"
+			],
+			"long": "A curved tooth the length of a finger lies here.",
+			"type": "other",
+			"value": 80
+		},
+		{
+			"id": "scalp",
+			"name": "a pack-wolf's scalp",
+			"keywords": [
+				"scalp"
+			],
+			"long": "A wolf's scalp lies here, ears and all.",
+			"type": "other",
+			"value": 80
+		},
+		{
+			"id": "ruff",
+			"name": "Old Greyback's ruff",
+			"keywords": [
+				"ruff",
+				"greyback"
+			],
+			"long": "A great grey ruff of fur lies here.",
+			"type": "other",
+			"value": 140
+		},
+		{
+			"id": "goad",
+			"name": "a drover's goad",
+			"keywords": [
+				"goad"
+			],
+			"long": "An iron-shod goad lies here.",
+			"type": "weapon",
+			"damage": "2d6+1",
+			"value": 260
+		},
+		{
+			"id": "shearblade",
+			"name": "a shearer's blade",
+			"keywords": [
+				"blade",
+				"shearer"
+			],
+			"long": "One blade of a pair of shears lies here, honed to nothing.",
+			"type": "weapon",
+			"damage": "1d10+1",
+			"value": 220,
+			"dagger": true
+		},
+		{
+			"id": "clogs",
+			"name": "a pair of iron-soled clogs",
+			"keywords": [
+				"clogs"
+			],
+			"long": "A pair of iron-soled clogs lies here.",
+			"type": "armour",
+			"slot": "feet",
+			"ac": 3,
+			"value": 240
+		},
+		{
+			"id": "skullhelm",
+			"name": "a wolf-skull helm",
+			"keywords": [
+				"skull-helm"
+			],
+			"long": "The skull of a huge wolf lies here, hollowed to fit a head.",
+			"type": "armour",
+			"slot": "head",
+			"ac": 4,
+			"value": 350
+		}
+	],
+	"resets": [
+		{
+			"mob": "bull",
+			"room": "drove",
+			"max": 2
+		},
+		{
+			"mob": "hillwolf",
+			"room": "sheepwalk",
+			"max": 1
+		},
+		{
+			"mob": "hillwolf",
+			"room": "combe",
+			"max": 2
+		},
+		{
+			"mob": "shepherd",
+			"room": "lowerfold",
+			"max": 2
+		},
+		{
+			"mob": "drover",
+			"room": "bothy",
+			"max": 1
+		},
+		{
+			"mob": "villager",
+			"room": "green",
+			"max": 2
+		},
+		{
+			"mob": "priest",
+			"room": "chapel",
+			"max": 1
+		},
+		{
+			"mob": "goodwife",
+			"room": "longhouse",
+			"max": 1
+		},
+		{
+			"mob": "reaper",
+			"room": "longhouse",
+			"max": 1
+		},
+		{
+			"mob": "blackdog",
+			"room": "highfold",
+			"max": 2
+		},
+		{
+			"mob": "shearer",
+			"room": "shed",
+			"max": 1
+		},
+		{
+			"mob": "packwolf",
+			"room": "passroad",
+			"max": 2
+		},
+		{
+			"mob": "greyback",
+			"room": "circle",
+			"max": 1
+		}
+	]
+}

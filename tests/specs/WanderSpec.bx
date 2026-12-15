@@ -286,7 +286,7 @@ class extends="testbox.system.BaseSpec" {
 
 			describe( "the shipped world", function() {
 
-				it( "has a safe hut by the thicket, a safe camp on the moor, a safe hut in the fen, and a safe temple and inn", function() {
+				it( "has a safe hut by the thicket, a safe camp on the moor, a safe hut in the fen, three safe rooms on the north road, and a safe temple and inn", function() {
 					var world = new engine.World().load( expandPath( "/areas" ) )
 					var hut = world.getRoom( "greywood:hut" )
 					expect( hut.safe ).toBeTrue()
@@ -295,7 +295,7 @@ class extends="testbox.system.BaseSpec" {
 					for ( var mob in world.mobs().filter( ( mob ) => mob.wander > 0 ) ) {
 						expect( reFindNoCase( "brook|earth|in the light|den\b", mob.long ) ).withContext( "#mob.long# reads right in any room" ).toBe( 0 )
 					}
-					expect( world.rooms().filter( ( room ) => room.safe ).map( ( room ) => room.id ).sort( "text" ) ).toBe( [ "barrows:camp", "fen:fowlerhut", "greywood:hut", "village:inn", "village:temple" ] )
+					expect( world.rooms().filter( ( room ) => room.safe ).map( ( room ) => room.id ).sort( "text" ) ).toBe( [ "barrows:camp", "fen:fowlerhut", "greywood:hut", "harrowdown:bothy", "stagroad:fence", "stagshorn:cave", "village:inn", "village:temple" ] )
 				} )
 
 				it( "keeps everything that hunts where it was put, and never gains or loses a monster", function() {

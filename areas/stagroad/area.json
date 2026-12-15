@@ -1,0 +1,637 @@
+{
+	"id": "stagroad",
+	"name": "The Stag Road",
+	"start": "slide",
+	"rooms": [
+		{
+			"id": "slide",
+			"name": "The Slide",
+			"description": "Half a hillside of clay and broken trees lies across the road here, and a path has been trodden over the top of it by people who did not want to be seen on the bridge. From the crest the toll-house and the last arch show to the south, and to the north the old road runs on between its ditches, grassed over but straight.",
+			"exits": {
+				"south": "bridge:bridgehead",
+				"north": "milestone"
+			}
+		},
+		{
+			"id": "milestone",
+			"name": "The First Milestone",
+			"description": "A milestone leans in the verge, a stag cut into its face and the number rubbed away. Nobody has mended this road since the bridge fell, and the grass in the ruts is already knee-high. The slide closes the view to the south, a roofless toll house stands ahead to the north, and a gap in the hedge leads west into a hazel copse.",
+			"exits": {
+				"south": "slide",
+				"north": "tollhouse",
+				"west": "copse"
+			}
+		},
+		{
+			"id": "copse",
+			"name": "A Hazel Copse",
+			"description": "Hazel rods grow thick and straight here, uncut for a year, and the ground between them is soft with old leaves. Deer have been lying in the bracken. There is no path through; the gap in the hedge to the east is the only way back to the road.",
+			"exits": {
+				"east": "milestone"
+			}
+		},
+		{
+			"id": "tollhouse",
+			"name": "The Overgrown Toll House",
+			"description": "The toll house has lost its roof and gained an elder tree, which has come through the floor and out of a window. The bar that closed the road lies in the nettles. Somebody has been sleeping in the one dry corner. The road runs south to the milestone and north towards a smear of old smoke.",
+			"exits": {
+				"south": "milestone",
+				"north": "waystation"
+			}
+		},
+		{
+			"id": "waystation",
+			"name": "The Burnt Waystation",
+			"description": "An inn stood here for travellers on the Stag Road, and its chimney still does, in a square of black beams and broken slates. The stable yard is trampled and there are fresh bones in the ashes. A lean-to of salvaged doors has been built against the yard wall to the west. The road goes on north into a cutting and back south to the toll house.",
+			"exits": {
+				"south": "tollhouse",
+				"north": "hollow",
+				"west": "fence"
+			}
+		},
+		{
+			"id": "fence",
+			"name": "The Fence's Lean-to",
+			"description": "Three doors and a tarpaulin make a room against the waystation wall, and inside it is everything that has gone missing between here and the river: saddles, candlesticks, a church bell. The dealer who keeps it buys from anyone and has an understanding with everyone, so nobody draws a blade under this roof. The yard is back to the east.",
+			"exits": {
+				"east": "waystation"
+			},
+			"safe": true
+		},
+		{
+			"id": "hollow",
+			"name": "The Hollow Way",
+			"description": "The road sinks between banks twice the height of a man, roofed with hawthorn, so that it is dusk here at noon. It is the best place for an ambush in ten miles and has plainly been used as one. A track climbs out of the cutting west to a bare hill, a wall of sharpened stakes shows through the thorn to the east, the waystation lies south, and to the north the banks fall away onto open hills.",
+			"exits": {
+				"south": "waystation",
+				"west": "gibbet",
+				"east": "stakes",
+				"north": "harrowdown:drove"
+			}
+		},
+		{
+			"id": "gibbet",
+			"name": "Gibbet Hill",
+			"description": "A bald hill with a gibbet on it, set where it can be seen from the whole road. The reeve hung outlaws here when there was a reeve; the chains are still occupied. The wind does not drop. The only track leads back east into the hollow way.",
+			"exits": {
+				"east": "hollow"
+			}
+		},
+		{
+			"id": "stakes",
+			"name": "The Gate of Stakes",
+			"description": "A palisade of sharpened stakes closes a fold in the hills, with a gap in it just wide enough for a led horse. Heads of sheep, and of one man, are spiked along the top as a courtesy to visitors. The hollow way lies behind you to the west, and through the gap to the east is a yard of churned mud.",
+			"exits": {
+				"west": "hollow",
+				"east": "yard"
+			}
+		},
+		{
+			"id": "yard",
+			"name": "The Stockade Yard",
+			"description": "Mud, a midden, a chopping block, and a line of stolen horses tied to a rail. Kennels made from barrels stand along the palisade. The outlaws of the Stag Road have plainly been here a season and mean to stay another. The gate of stakes is to the west, and a long turf-roofed hall fills the yard's north side.",
+			"exits": {
+				"west": "stakes",
+				"north": "hall"
+			}
+		},
+		{
+			"id": "hall",
+			"name": "The Outlaws' Hall",
+			"description": "A long hall of turf and stolen timber, with a fire trench the length of the floor and plunder stacked to the rafters: bales, barrels, a strongbox with the reeve's own mark on it. A chair that was once a bishop's stands at the far end. The one door opens south onto the yard.",
+			"exits": {
+				"south": "yard"
+			}
+		}
+	],
+	"mobs": [
+		{
+			"id": "rook",
+			"name": "a hill rook",
+			"keywords": [
+				"rook",
+				"hill"
+			],
+			"long": "A hill rook struts along the top of the slide, eyeing you.",
+			"level": 6,
+			"hp": 30,
+			"ac": 6,
+			"damage": "1d8",
+			"aggressive": false,
+			"xp": 75,
+			"loot": [
+				{
+					"item": "quill",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "leanwolf",
+			"name": "a lean wolf",
+			"keywords": [
+				"wolf",
+				"lean"
+			],
+			"long": "A lean wolf stands in the road with its head low.",
+			"level": 6,
+			"hp": 40,
+			"ac": 5,
+			"damage": "2d4",
+			"aggressive": true,
+			"xp": 75,
+			"loot": [
+				{
+					"item": "tooth",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "buck",
+			"name": "a roe buck",
+			"keywords": [
+				"buck",
+				"roe",
+				"deer"
+			],
+			"long": "A roe buck lifts its head from the bracken.",
+			"level": 6,
+			"hp": 36,
+			"ac": 6,
+			"damage": "1d8",
+			"aggressive": false,
+			"xp": 75,
+			"wander": 1,
+			"loot": [
+				{
+					"item": "antler",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "squatter",
+			"name": "a toll-house squatter",
+			"keywords": [
+				"squatter"
+			],
+			"long": "A squatter uncurls from the dry corner, a cudgel already in his hand.",
+			"level": 7,
+			"hp": 46,
+			"ac": 4,
+			"damage": "2d5",
+			"aggressive": true,
+			"xp": 90,
+			"gold": "3d10",
+			"loot": [
+				{
+					"item": "ledger",
+					"chance": 40
+				},
+				{
+					"item": "topboots",
+					"chance": 20
+				}
+			]
+		},
+		{
+			"id": "outlaw",
+			"name": "an outlaw",
+			"keywords": [
+				"outlaw"
+			],
+			"long": "An outlaw looks up from the ashes and reaches for a cutlass.",
+			"level": 7,
+			"hp": 42,
+			"ac": 5,
+			"damage": "1d8+2",
+			"aggressive": true,
+			"xp": 90,
+			"gold": "4d10",
+			"loot": [
+				{
+					"item": "spoon",
+					"chance": 40
+				},
+				{
+					"item": "cutlass",
+					"chance": 12
+				}
+			]
+		},
+		{
+			"id": "bowman",
+			"name": "an outlaw bowman",
+			"keywords": [
+				"bowman",
+				"outlaw"
+			],
+			"long": "An outlaw bowman steps out of the thorn with an arrow on the string.",
+			"level": 8,
+			"hp": 46,
+			"ac": 4,
+			"damage": "2d5",
+			"aggressive": true,
+			"xp": 100,
+			"gold": "4d10",
+			"loot": [
+				{
+					"item": "bowstring",
+					"chance": 40
+				},
+				{
+					"item": "vambraces",
+					"chance": 15
+				}
+			]
+		},
+		{
+			"id": "hanged",
+			"name": "a hanged man",
+			"keywords": [
+				"hanged",
+				"man"
+			],
+			"long": "A hanged man has slipped his chains and stands waiting under the gibbet.",
+			"level": 8,
+			"hp": 60,
+			"ac": 3,
+			"damage": "2d6",
+			"aggressive": true,
+			"xp": 100,
+			"gold": "5d10",
+			"loot": [
+				{
+					"item": "noose",
+					"chance": 50
+				},
+				{
+					"item": "dirk",
+					"chance": 15
+				}
+			]
+		},
+		{
+			"id": "sentry",
+			"name": "an outlaw sentry",
+			"keywords": [
+				"sentry",
+				"outlaw"
+			],
+			"long": "An outlaw sentry leans in the gap of the palisade, picking his teeth.",
+			"level": 8,
+			"hp": 50,
+			"ac": 4,
+			"damage": "2d5+1",
+			"aggressive": true,
+			"xp": 100,
+			"gold": "5d10",
+			"loot": [
+				{
+					"item": "whistle",
+					"chance": 40
+				},
+				{
+					"item": "kettlehat",
+					"chance": 15
+				}
+			]
+		},
+		{
+			"id": "yardhound",
+			"name": "a stockade hound",
+			"keywords": [
+				"hound",
+				"stockade"
+			],
+			"long": "A stockade hound hurls itself to the end of its chain, and the chain is not fastened.",
+			"level": 8,
+			"hp": 48,
+			"ac": 5,
+			"damage": "2d5",
+			"aggressive": true,
+			"xp": 100,
+			"loot": [
+				{
+					"item": "leash",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "captain",
+			"name": "the Road Captain",
+			"keywords": [
+				"captain",
+				"road"
+			],
+			"long": "The Road Captain sits in the bishop's chair with a sabre across his knees.",
+			"level": 9,
+			"hp": 90,
+			"ac": 2,
+			"damage": "3d6",
+			"aggressive": true,
+			"xp": 240,
+			"gold": "8d10+30",
+			"loot": [
+				{
+					"item": "sabre",
+					"chance": 100
+				},
+				{
+					"item": "warrant",
+					"chance": 100
+				}
+			]
+		},
+		{
+			"id": "fence",
+			"name": "the fence",
+			"keywords": [
+				"fence"
+			],
+			"long": "The fence looks you over the way he would look over a horse.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"shop": {
+				"sells": [
+					"village:redpotion",
+					"village:bluepotion",
+					"gambeson",
+					"chausses"
+				]
+			}
+		}
+	],
+	"items": [
+		{
+			"id": "quill",
+			"name": "a glossy quill",
+			"keywords": [
+				"quill",
+				"glossy"
+			],
+			"long": "A glossy black quill lies here.",
+			"type": "other",
+			"value": 20
+		},
+		{
+			"id": "tooth",
+			"name": "a wolf's tooth",
+			"keywords": [
+				"tooth"
+			],
+			"long": "A yellow tooth as long as a thumb lies here.",
+			"type": "other",
+			"value": 22
+		},
+		{
+			"id": "antler",
+			"name": "a roe antler",
+			"keywords": [
+				"antler",
+				"roe"
+			],
+			"long": "A small three-tined antler lies here.",
+			"type": "other",
+			"value": 22
+		},
+		{
+			"id": "ledger",
+			"name": "a toll ledger",
+			"keywords": [
+				"ledger"
+			],
+			"long": "A swollen, mildewed ledger lies here.",
+			"type": "other",
+			"value": 30
+		},
+		{
+			"id": "spoon",
+			"name": "a silver spoon",
+			"keywords": [
+				"spoon",
+				"silver"
+			],
+			"long": "A silver spoon lies here, somebody's crest on the handle.",
+			"type": "other",
+			"value": 35
+		},
+		{
+			"id": "bowstring",
+			"name": "a waxed bowstring",
+			"keywords": [
+				"bowstring"
+			],
+			"long": "A coiled bowstring lies here.",
+			"type": "other",
+			"value": 30
+		},
+		{
+			"id": "noose",
+			"name": "a hangman's noose",
+			"keywords": [
+				"noose",
+				"hangman"
+			],
+			"long": "A frayed noose lies here.",
+			"type": "other",
+			"value": 45
+		},
+		{
+			"id": "whistle",
+			"name": "a sentry's whistle",
+			"keywords": [
+				"whistle"
+			],
+			"long": "A tin whistle on a thong lies here.",
+			"type": "other",
+			"value": 30
+		},
+		{
+			"id": "leash",
+			"name": "a chain leash",
+			"keywords": [
+				"leash",
+				"chain"
+			],
+			"long": "A length of chain with a snap-hook lies here.",
+			"type": "other",
+			"value": 30
+		},
+		{
+			"id": "warrant",
+			"name": "a reeve's warrant",
+			"keywords": [
+				"warrant",
+				"reeve"
+			],
+			"long": "A folded warrant lies here, sealed and never served.",
+			"type": "other",
+			"value": 55
+		},
+		{
+			"id": "cutlass",
+			"name": "a notched cutlass",
+			"keywords": [
+				"cutlass"
+			],
+			"long": "A cutlass lies here, its edge like a saw.",
+			"type": "weapon",
+			"damage": "2d4+1",
+			"value": 110
+		},
+		{
+			"id": "dirk",
+			"name": "a dead man's dirk",
+			"keywords": [
+				"dirk"
+			],
+			"long": "A narrow dirk lies here, black with old weather.",
+			"type": "weapon",
+			"damage": "1d8+1",
+			"value": 150,
+			"dagger": true
+		},
+		{
+			"id": "sabre",
+			"name": "the Captain's sabre",
+			"keywords": [
+				"sabre"
+			],
+			"long": "A cavalry sabre lies here, better kept than its owner.",
+			"type": "weapon",
+			"damage": "2d5+1",
+			"value": 220,
+			"classes": [
+				"warrior",
+				"cleric"
+			]
+		},
+		{
+			"id": "topboots",
+			"name": "a pair of spurred top-boots",
+			"keywords": [
+				"top-boots",
+				"spurred"
+			],
+			"long": "A pair of spurred top-boots lies here.",
+			"type": "armour",
+			"slot": "feet",
+			"ac": 2,
+			"value": 90
+		},
+		{
+			"id": "vambraces",
+			"name": "a pair of archer's vambraces",
+			"keywords": [
+				"vambraces",
+				"archer"
+			],
+			"long": "A pair of leather vambraces lies here.",
+			"type": "armour",
+			"slot": "hands",
+			"ac": 2,
+			"value": 90
+		},
+		{
+			"id": "kettlehat",
+			"name": "a dented kettle-hat",
+			"keywords": [
+				"kettle-hat"
+			],
+			"long": "A wide-brimmed iron hat lies here, dented.",
+			"type": "armour",
+			"slot": "head",
+			"ac": 3,
+			"value": 150
+		},
+		{
+			"id": "gambeson",
+			"name": "a quilted gambeson",
+			"keywords": [
+				"gambeson",
+				"quilted"
+			],
+			"long": "A quilted gambeson lies here.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 3,
+			"value": 500
+		},
+		{
+			"id": "chausses",
+			"name": "a pair of ringed chausses",
+			"keywords": [
+				"chausses"
+			],
+			"long": "A pair of ringed chausses lies here.",
+			"type": "armour",
+			"slot": "legs",
+			"ac": 2,
+			"value": 300
+		}
+	],
+	"resets": [
+		{
+			"mob": "rook",
+			"room": "slide",
+			"max": 2
+		},
+		{
+			"mob": "leanwolf",
+			"room": "milestone",
+			"max": 1
+		},
+		{
+			"mob": "buck",
+			"room": "copse",
+			"max": 2
+		},
+		{
+			"mob": "squatter",
+			"room": "tollhouse",
+			"max": 1
+		},
+		{
+			"mob": "outlaw",
+			"room": "waystation",
+			"max": 2
+		},
+		{
+			"mob": "fence",
+			"room": "fence",
+			"max": 1
+		},
+		{
+			"mob": "bowman",
+			"room": "hollow",
+			"max": 2
+		},
+		{
+			"mob": "hanged",
+			"room": "gibbet",
+			"max": 1
+		},
+		{
+			"mob": "sentry",
+			"room": "stakes",
+			"max": 2
+		},
+		{
+			"mob": "yardhound",
+			"room": "yard",
+			"max": 2
+		},
+		{
+			"mob": "captain",
+			"room": "hall",
+			"max": 1
+		}
+	]
+}

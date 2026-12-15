@@ -1,0 +1,192 @@
+/**
+ * The fifth area, the first north of the village: what the Broken
+ * Bridge design promises about its shape, its danger and its gear.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function room( id ) {
+		return variables.world.getRoom( "bridge:" & arguments.id )
+	}
+
+	function mobsOf( rooms ) {
+		var mobs = []
+		for ( var roomId in arguments.rooms ) {
+			mobs.append( room( roomId ).mobs, true )
+		}
+		return mobs
+	}
+
+	function drops() {
+		var seen = {}
+		var things = []
+		for ( var here in variables.rooms ) {
+			for ( var mob in here.mobs ) {
+				for ( var entry in mob.loot ) {
+					if ( !seen.keyExists( entry.item ) ) {
+						seen[ entry.item ] = true
+						things.append( variables.world.makeItem( entry.item ) )
+					}
+				}
+			}
+		}
+		return things
+	}
+
+	function run() {
+		describe( "the Broken Bridge", function() {
+
+			beforeEach( function() {
+				variables.world = new engine.World().load( expandPath( "/areas" ) )
+				variables.rooms = variables.world.rooms().filter( ( room ) => room.id.left( 7 ) == "bridge:" )
+				variables.near = [ "northroad", "bank", "landing", "shallows" ]
+				variables.river = [ "pier", "rope" ]
+				variables.far = [ "farbank", "camp", "bridgehead" ]
+			} )
+
+			it( "lies north of the north gate, nine rooms, and both sides say so", function() {
+				expect( variables.rooms.map( ( room ) => room.id.listLast( ":" ) ).sort( "text" ) ).toBe( duplicate( variables.near ).append( variables.river, true ).append( variables.far, true ).sort( "text" ) )
+				expect( variables.rooms[ 1 ].area ).toBe( "The Broken Bridge" )
+				expect( variables.world.getRoom( "village:ngate" ).exits.north ).toBe( "bridge:northroad" )
+				expect( room( "northroad" ).exits.south ).toBe( "village:ngate" )
+				expect( room( "northroad" ).mobs.filter( ( mob ) => mob.aggressive ) ).withContext( "the way in is a place to turn back" ).toBe( [] )
+			} )
+
+			it( "names every way out of a room in its description, and no way that is not there", function() {
+				for ( var here in variables.rooms ) {
+					for ( var way in [ "north", "east", "south", "west", "up", "down" ] ) {
+						var named = reFindNoCase( "\b#way#(ward)?\b", here.description ) > 0
+						expect( named ).withContext( "#here.id# and its way #way#" ).toBe( here.exits.keyExists( way ) )
+					}
+				}
+			} )
+
+			it( "can be walked from the gate to every room and back", function() {
+				var reached = { "bridge:northroad": true }
+				var queue = [ "bridge:northroad" ]
+				var back = { north: "south", south: "north", east: "west", west: "east" }
+				while ( queue.len() ) {
+					var here = variables.world.getRoom( queue[ 1 ] )
+					queue.deleteAt( 1 )
+					for ( var way in here.exits ) {
+						var next = here.exits[ way ]
+						if ( next.left( 7 ) != "bridge:" ) {
+							continue
+						}
+						expect( variables.world.getRoom( next ).exits[ back[ way ] ] ?: "" ).withContext( "#here.id# #way# has no way straight back" ).toBe( here.id )
+						if ( !reached.keyExists( next ) ) {
+							reached[ next ] = true
+							queue.append( next )
+						}
+					}
+				}
+				expect( reached.count() ).toBe( 9 )
+			} )
+
+			it( "gets more dangerous from the near bank to the far one", function() {
+				var near = mobsOf( variables.near )
+				expect( near.len() ).toBeGTE( 5 )
+				for ( var mob in near ) {
+					expect( [ 3, 4 ].find( mob.level ) ).withContext( mob.name ).toBeGT( 0 )
+				}
+				var hostile = near.filter( ( mob ) => mob.aggressive ).len()
+				expect( hostile > 0 && hostile < near.len() ).withContext( "some of the near bank attacks first, not all" ).toBeTrue()
+				for ( var mob in mobsOf( variables.river ).append( mobsOf( variables.far ), true ) ) {
+					expect( [ 5, 6 ].find( mob.level ) ).withContext( mob.name ).toBeGT( 0 )
+					expect( mob.aggressive ).withContext( mob.name ).toBeTrue()
+				}
+				expect( room( "rope" ).mobs ).withContext( "nothing fights on the rope" ).toBe( [] )
+				for ( var here in variables.rooms ) {
+					expect( here.items ).withContext( "nothing lies free in #here.id#" ).toBe( [] )
+					expect( here.mobs.len() ).withContext( "no more than two at once in #here.id#" ).toBeLTE( 2 )
+					expect( here.safe ).withContext( "#here.id# is not safe: the village is next door" ).toBeFalse()
+					expect( here.mobs.filter( ( mob ) => !isSimpleValue( mob.shop ) ) ).withContext( "no shop in #here.id#" ).toBe( [] )
+				}
+			} )
+
+			it( "ends at the Wreckmaster, level 6 and alone at the bridgehead, sure to drop his maul and a trophy", function() {
+				var bosses = mobsOf( variables.near.append( variables.river, true ).append( variables.far, true ) ).filter( ( mob ) => mob.level == 6 )
+				expect( bosses.len() ).toBe( 1 )
+				var boss = bosses[ 1 ]
+				expect( [ boss.name, boss.roomId ] ).toBe( [ "the Wreckmaster", "bridge:bridgehead" ] )
+				expect( room( "bridgehead" ).mobs.len() ).toBe( 1 )
+				expect( room( "bridgehead" ).exits ).withContext( "a path goes on over the slide" ).toBe( { north: "stagroad:slide", south: "bridge:farbank" } )
+				expect( room( "bridgehead" ).description ).toInclude( "buried" )
+				expect( boss.xp ).withContext( "between the bandit chief and the Barrow King" ).toBeBetween( 201, 249 )
+				var sure = boss.loot.filter( ( entry ) => entry.chance == 100 ).map( ( entry ) => variables.world.makeItem( entry.item ) )
+				expect( sure.len() ).toBe( 2 )
+				expect( sure.filter( ( item ) => item.type == "weapon" && item.damage == "2d4+1" && item.classes == [ "warrior", "cleric" ] ).len() ).toBe( 1 )
+				expect( sure.filter( ( item ) => item.type == "other" && item.value > 0 ).len() ).toBe( 1 )
+			} )
+
+			it( "puts each monster where the design does, at the strength the simulation settled", function() {
+				var found = {}
+				for ( var here in variables.rooms ) {
+					for ( var mob in here.mobs ) {
+						found[ here.id.listLast( ":" ) & " " & mob.name ] = [ mob.level, mob.hp, mob.ac, mob.damage, mob.aggressive ]
+					}
+				}
+				expect( found ).toBe( {
+					"northroad a water rat": [ 3, 15, 7, "1d5", false ],
+					"bank a river otter": [ 3, 20, 6, "1d6", false ],
+					"landing a drowned man": [ 4, 24, 6, "1d6+1", true ],
+					"shallows a snapping turtle": [ 4, 26, 4, "1d6", false ],
+					"pier a great pike": [ 5, 32, 6, "1d10", true ],
+					"farbank a scavenger": [ 5, 26, 5, "1d8", true ],
+					"camp a scavenger": [ 5, 26, 5, "1d8", true ],
+					"camp a camp mastiff": [ 5, 34, 6, "1d8", true ],
+					"bridgehead the Wreckmaster": [ 6, 60, 4, "2d5", true ]
+				} )
+			} )
+
+			it( "pays no more experience a level than the Greywood does", function() {
+				for ( var mob in mobsOf( variables.near.append( variables.river, true ).append( variables.far, true ) ).filter( ( mob ) => mob.level < 6 ) ) {
+					expect( mob.xp ).withContext( mob.name ).toBeLTE( mob.level * 25 )
+				}
+				for ( var mob in mobsOf( [ "pier", "farbank", "camp" ] ) ) {
+					expect( mob.xp ).withContext( "#mob.name#: a level 5 here pays what a level 6 does in the Barrows" ).toBe( 75 )
+				}
+			} )
+
+			it( "gives gear no better than the Greywood's, and no armour", function() {
+				var things = drops()
+				expect( things.len() ).toBe( 10 )
+				expect( things.filter( ( item ) => item.type == "armour" ) ).toBe( [] )
+				var weapons = {}
+				for ( var item in things.filter( ( item ) => item.type == "weapon" ) ) {
+					weapons[ item.templateId.listLast( ":" ) ] = item.damage
+				}
+				expect( weapons ).toBe( { jawknife: "1d7+1", boathook: "1d8+1", maul: "2d4+1" } )
+				expect( variables.world.makeItem( "bridge:jawknife" ).dagger ).toBeTrue()
+				for ( var item in things ) {
+					expect( item.value ).withContext( "#item.name# can be sold" ).toBeGT( 0 )
+					expect( item.value ).withContext( "#item.name# is not worth farming" ).toBeLTE( 70 )
+				}
+			} )
+
+			it( "gives its things words that mean nothing else a player may be carrying", function() {
+				var all = []
+				for ( var area in [ "village", "greywood", "barrows", "fen", "bridge" ] ) {
+					for ( var item in jsonDeserialize( fileRead( expandPath( "/areas/#area#/area.json" ) ) ).items ) {
+						all.append( { id: "#area#:#item.id#", keywords: item.keywords } )
+					}
+				}
+				for ( var mine in all.filter( ( item ) => item.id.left( 7 ) == "bridge:" ) ) {
+					for ( var other in all.filter( ( item ) => item.id != mine.id ) ) {
+						for ( var word in mine.keywords ) {
+							for ( var theirs in other.keywords ) {
+								var short = min( len( word ), len( theirs ) )
+								expect( left( word, short ) == left( theirs, short ) ).withContext( "#mine.id# '#word#' and #other.id# '#theirs#'" ).toBeFalse()
+							}
+						}
+					}
+				}
+			} )
+
+			it( "is named in the README", function() {
+				expect( fileRead( expandPath( "./README.md" ) ) ).toInclude( "Broken Bridge" )
+			} )
+
+		} )
+	}
+
+}

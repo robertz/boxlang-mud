@@ -1,0 +1,316 @@
+/**
+ * The road north of the Broken Bridge: what the Stag Road, Harrowdown
+ * and the Stagshorn promise about their shape, their danger and their
+ * gear. Each joins the one before it.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function plans() {
+		return [
+			{
+				id: "stagroad", name: "The Stag Road", from: "bridge:bridgehead", entry: "slide", way: "north",
+				tiers: [
+					{ rooms: [ "slide", "milestone", "copse", "tollhouse" ], levels: [ 6, 7 ], aggressive: "some" },
+					{ rooms: [ "waystation", "hollow", "gibbet" ], levels: [ 7, 8 ], aggressive: "all" },
+					{ rooms: [ "stakes", "yard", "hall" ], levels: [ 8, 9 ], aggressive: "all" }
+				],
+				safe: "fence", keeper: "the fence", sold: 2,
+				boss: { name: "the Road Captain", level: 9, room: "hall", xp: 240, sure: 2 },
+				best: { weapon: 11, armour: 3 },
+				pinned: {
+					"slide a hill rook": [ 6, 30, 6, "1d8", false ],
+					"milestone a lean wolf": [ 6, 40, 5, "2d4", true ],
+					"copse a roe buck": [ 6, 36, 6, "1d8", false ],
+					"tollhouse a toll-house squatter": [ 7, 46, 4, "2d5", true ],
+					"waystation an outlaw": [ 7, 42, 5, "1d8+2", true ],
+					"hollow an outlaw bowman": [ 8, 46, 4, "2d5", true ],
+					"gibbet a hanged man": [ 8, 60, 3, "2d6", true ],
+					"stakes an outlaw sentry": [ 8, 50, 4, "2d5+1", true ],
+					"yard a stockade hound": [ 8, 48, 5, "2d5", true ],
+					"hall the Road Captain": [ 9, 90, 2, "3d6", true ]
+				}
+			},
+			{
+				id: "harrowdown", name: "Harrowdown", from: "stagroad:hollow", entry: "drove", way: "north",
+				tiers: [
+					{ rooms: [ "drove", "sheepwalk", "combe" ], levels: [ 10 ], aggressive: "some" },
+					{ rooms: [ "lowerfold", "green", "chapel", "longhouse" ], levels: [ 11, 12 ], aggressive: "all" },
+					{ rooms: [ "highfold", "shed", "passroad", "circle" ], levels: [ 12, 13 ], aggressive: "all" }
+				],
+				safe: "bothy", keeper: "the old drover", sold: 0,
+				boss: { name: "Old Greyback", level: 13, room: "circle", xp: 325, sure: 2 },
+				best: { weapon: 13, armour: 4 },
+				pinned: {
+					"drove a shaggy hill bull": [ 10, 70, 5, "2d6", false ],
+					"sheepwalk a hill wolf": [ 10, 56, 3, "2d6+1", true ],
+					"combe a hill wolf": [ 10, 56, 3, "2d6+1", true ],
+					"lowerfold a hollow shepherd": [ 11, 85, 2, "2d8", true ],
+					"green a hollow villager": [ 11, 80, 2, "2d8+1", true ],
+					"chapel the hollow priest": [ 12, 110, 1, "2d8+2", true ],
+					"longhouse a hollow goodwife": [ 11, 78, 2, "2d7+2", true ],
+					"longhouse a hollow reaper": [ 12, 92, 1, "2d8+2", true ],
+					"highfold a black dog": [ 12, 85, 1, "2d8+1", true ],
+					"shed the hollow shearer": [ 12, 120, 1, "2d8+3", true ],
+					"passroad a grey pack-wolf": [ 12, 82, 2, "2d8+1", true ],
+					"circle Old Greyback": [ 13, 170, 0, "4d7+2", true ]
+				}
+			},
+			{
+				id: "stagshorn", name: "The Stagshorn", from: "harrowdown:passroad", entry: "foot", way: "north",
+				tiers: [
+					{ rooms: [ "foot", "scree", "pass", "ledge" ], levels: [ 14, 15 ], aggressive: "some" },
+					{ rooms: [ "gatetower", "towertop", "ward", "stables" ], levels: [ 15, 16 ], aggressive: "all" },
+					{ rooms: [ "keep", "armoury", "weir", "hall" ], levels: [ 17, 18 ], aggressive: "all" }
+				],
+				safe: "cave", keeper: "the hermit", sold: 1,
+				boss: { name: "the Stag Lord", level: 18, room: "hall", xp: 470, sure: 3 },
+				best: { weapon: 20, armour: 4 },
+				pinned: {
+					"foot a mountain ibex": [ 14, 110, 2, "2d8+2", false ],
+					"scree a snow cat": [ 14, 120, 0, "2d8+3", true ],
+					"pass a Hornman scout": [ 15, 130, 0, "2d9+3", true ],
+					"ledge a rock eagle": [ 15, 115, -1, "2d8+4", true ],
+					"gatetower a Hornman spearman": [ 15, 135, 0, "2d9+3", true ],
+					"towertop the Gatewarden": [ 16, 190, -1, "3d8+3", true ],
+					"ward a Hornman raider": [ 16, 135, -1, "2d9+3", true ],
+					"stables a war-dog": [ 15, 125, 0, "2d8+4", true ],
+					"keep a Hornman housecarl": [ 17, 150, -1, "2d10+2", true ],
+					"armoury the Hornman smith": [ 17, 185, -1, "2d10+5", true ],
+					"weir the weir-keeper": [ 17, 185, -1, "3d7+4", true ],
+					"hall the Stag Lord": [ 18, 260, -2, "4d10+4", true ]
+				}
+			}
+		]
+	}
+
+	function roomsOf( plan ) {
+		var prefix = arguments.plan.id & ":"
+		return variables.world.rooms().filter( ( room ) => room.id.left( prefix.len() ) == prefix )
+	}
+
+	function fighters( plan, ids ) {
+		var mobs = []
+		for ( var id in arguments.ids ) {
+			mobs.append( variables.world.getRoom( arguments.plan.id & ":" & id ).mobs.filter( ( mob ) => isSimpleValue( mob.shop ) ), true )
+		}
+		return mobs
+	}
+
+	function things( plan ) {
+		var seen = {}
+		var found = []
+		for ( var here in roomsOf( arguments.plan ) ) {
+			for ( var mob in here.mobs ) {
+				var ids = mob.loot.map( ( entry ) => entry.item )
+				if ( !isSimpleValue( mob.shop ) ) {
+					ids.append( mob.shop.sells, true )
+				}
+				for ( var id in ids ) {
+					if ( id.listFirst( ":" ) == arguments.plan.id && !seen.keyExists( id ) ) {
+						seen[ id ] = true
+						found.append( variables.world.makeItem( id ) )
+					}
+				}
+			}
+		}
+		return found
+	}
+
+	function run() {
+		describe( "the road north of the bridge", function() {
+
+			beforeEach( function() {
+				variables.world = new engine.World().load( expandPath( "/areas" ) )
+			} )
+
+			it( "is three areas, each entered north from the one before, and both sides say so", function() {
+				for ( var plan in plans() ) {
+					var ids = []
+					for ( var tier in plan.tiers ) {
+						ids.append( tier.rooms, true )
+					}
+					ids.append( plan.safe )
+					var rooms = roomsOf( plan )
+					expect( rooms.map( ( room ) => room.id.listLast( ":" ) ).sort( "text" ) ).withContext( plan.id ).toBe( ids.sort( "text" ) )
+					expect( rooms[ 1 ].area ).toBe( plan.name )
+					var entry = plan.id & ":" & plan.entry
+					expect( variables.world.getRoom( plan.from ).exits[ plan.way ] ).withContext( plan.id ).toBe( entry )
+					expect( variables.world.getRoom( entry ).exits.south ).withContext( plan.id ).toBe( plan.from )
+					expect( variables.world.getRoom( entry ).mobs.filter( ( mob ) => mob.aggressive ) ).withContext( "the way into #plan.id# is a place to turn back" ).toBe( [] )
+				}
+				expect( variables.world.getRoom( "stagshorn:hall" ).exits ).withContext( "the road ends at the top" ).toBe( { south: "stagshorn:keep" } )
+			} )
+
+			it( "names every way out of a room in its description, and no way that is not there", function() {
+				for ( var plan in plans() ) {
+					for ( var here in roomsOf( plan ) ) {
+						for ( var way in [ "north", "east", "south", "west", "up", "down" ] ) {
+							var named = reFindNoCase( "\b#way#(ward)?\b", here.description ) > 0
+							expect( named ).withContext( "#here.id# and its way #way#" ).toBe( here.exits.keyExists( way ) )
+						}
+					}
+				}
+			} )
+
+			it( "can be walked from the bridgehead to every room and back", function() {
+				var back = { north: "south", south: "north", east: "west", west: "east", up: "down", down: "up" }
+				var mine = [ "stagroad", "harrowdown", "stagshorn" ]
+				var reached = { "stagroad:slide": true }
+				var queue = [ "stagroad:slide" ]
+				while ( queue.len() ) {
+					var here = variables.world.getRoom( queue[ 1 ] )
+					queue.deleteAt( 1 )
+					for ( var way in here.exits ) {
+						var next = here.exits[ way ]
+						if ( !mine.find( next.listFirst( ":" ) ) ) {
+							continue
+						}
+						expect( variables.world.getRoom( next ).exits[ back[ way ] ] ?: "" ).withContext( "#here.id# #way# has no way straight back" ).toBe( here.id )
+						if ( !reached.keyExists( next ) ) {
+							reached[ next ] = true
+							queue.append( next )
+						}
+					}
+				}
+				expect( reached.count() ).toBe( 11 + 12 + 13 )
+			} )
+
+			it( "gets more dangerous in three tiers", function() {
+				for ( var plan in plans() ) {
+					for ( var tier in plan.tiers ) {
+						var mobs = fighters( plan, tier.rooms )
+						expect( mobs.len() ).withContext( "#plan.id# #tier.rooms[ 1 ]#" ).toBeGTE( 4 )
+						for ( var mob in mobs ) {
+							expect( tier.levels.find( mob.level ) ).withContext( "#plan.id# #mob.name# level #mob.level#" ).toBeGT( 0 )
+						}
+						var hostile = mobs.filter( ( mob ) => mob.aggressive ).len()
+						if ( tier.aggressive == "all" ) {
+							expect( hostile ).withContext( "#plan.id# #tier.rooms[ 1 ]#" ).toBe( mobs.len() )
+						} else {
+							expect( hostile > 0 && hostile < mobs.len() ).withContext( "#plan.id# #tier.rooms[ 1 ]#" ).toBeTrue()
+						}
+					}
+					for ( var here in roomsOf( plan ) ) {
+						expect( here.items ).withContext( "nothing lies free in #here.id#" ).toBe( [] )
+						expect( here.mobs.len() ).withContext( "no more than two at once in #here.id#" ).toBeLTE( 2 )
+					}
+				}
+			} )
+
+			it( "puts each monster where the design does, at the strength the simulation settled", function() {
+				for ( var plan in plans() ) {
+					var found = {}
+					for ( var here in roomsOf( plan ) ) {
+						for ( var mob in here.mobs.filter( ( mob ) => isSimpleValue( mob.shop ) ) ) {
+							found[ here.id.listLast( ":" ) & " " & mob.name ] = [ mob.level, mob.hp, mob.ac, mob.damage, mob.aggressive ]
+						}
+					}
+					expect( found ).withContext( plan.id ).toBe( plan.pinned )
+				}
+			} )
+
+			it( "has one safe room in each, whose keeper sells potions and nothing a monster drops", function() {
+				var help = fileRead( expandPath( "./help/help.json" ) )
+				for ( var needle in [ "fence at the burnt waystation", "old drover on Harrowdown", "hermit under the Stagshorn", "fence's lean-to", "drover's bothy", "hermit's cave" ] ) {
+					expect( help ).withContext( "help names the #needle#" ).toInclude( needle )
+				}
+				for ( var plan in plans() ) {
+					var safe = roomsOf( plan ).filter( ( room ) => room.safe )
+					expect( safe.map( ( room ) => room.id ) ).toBe( [ plan.id & ":" & plan.safe ] )
+					var keepers = safe[ 1 ].mobs.filter( ( mob ) => !isSimpleValue( mob.shop ) )
+					expect( keepers.map( ( mob ) => mob.name ) ).toBe( [ plan.keeper ] )
+					var sold = keepers[ 1 ].shop.sells
+					expect( sold.slice( 1, 2 ) ).toBe( [ "village:redpotion", "village:bluepotion" ] )
+					expect( sold.len() - 2 ).withContext( "#plan.keeper# sells this much gear" ).toBe( plan.sold )
+					for ( var mob in variables.world.mobs() ) {
+						for ( var entry in mob.loot ) {
+							expect( sold.find( entry.item ) ).withContext( "#mob.name# drops what #plan.keeper# sells" ).toBe( 0 )
+						}
+					}
+				}
+			} )
+
+			it( "ends each at a boss who is alone, worth more, and sure to drop", function() {
+				for ( var plan in plans() ) {
+					var top = fighters( plan, [ plan.boss.room ] )
+					expect( top.map( ( mob ) => mob.name ) ).toBe( [ plan.boss.name ] )
+					expect( [ top[ 1 ].level, top[ 1 ].xp, top[ 1 ].aggressive ] ).withContext( plan.boss.name ).toBe( [ plan.boss.level, plan.boss.xp, true ] )
+					var all = []
+					for ( var tier in plan.tiers ) {
+						all.append( fighters( plan, tier.rooms ), true )
+					}
+					expect( all.filter( ( mob ) => mob.level >= plan.boss.level ).len() ).withContext( "nothing else in #plan.id# is the boss's level" ).toBe( 1 )
+					var sure = top[ 1 ].loot.filter( ( entry ) => entry.chance == 100 ).map( ( entry ) => variables.world.makeItem( entry.item ) )
+					expect( sure.len() ).withContext( plan.boss.name ).toBe( plan.boss.sure )
+					expect( sure.filter( ( item ) => item.type == "other" && item.value > 0 ).len() ).withContext( "#plan.boss.name# drops one trophy" ).toBe( 1 )
+				}
+			} )
+
+			it( "locks the Antler Hall, and gives the key to the Gatewarden alone at the top of the gate tower", function() {
+				var way = variables.world.getRoom( "stagshorn:keep" ).doors.north
+				expect( [ way.closed, way.locked, way.key ] ).toBe( [ true, true, "stagshorn:hallkey" ] )
+				expect( way.inside ).withContext( "the hall is the inside, where the latch is" ).toBe( "stagshorn:hall" )
+				var top = variables.world.getRoom( "stagshorn:towertop" )
+				expect( top.exits.keyArray() ).toBe( [ "down" ] )
+				expect( top.mobs.map( ( mob ) => mob.name ) ).toBe( [ "the Gatewarden" ] )
+				expect( top.mobs[ 1 ].loot.filter( ( entry ) => entry.item == "stagshorn:hallkey" && entry.chance == 100 ).len() ).toBe( 1 )
+				expect( variables.world.itemTemplate( "stagshorn:hallkey" ).value ).withContext( "a key is not for selling" ).toBe( 0 )
+			} )
+
+			it( "gives gear a step at a time, and never more than the design allows", function() {
+				for ( var plan in plans() ) {
+					for ( var item in things( plan ) ) {
+						if ( item.type == "weapon" ) {
+							var dice = engine.Dice::parse( item.damage )
+							expect( dice.count * dice.sides + dice.bonus ).withContext( "#plan.id# #item.name#" ).toBeLTE( plan.best.weapon )
+						} else if ( item.type == "armour" ) {
+							expect( item.ac ).withContext( "#plan.id# #item.name#" ).toBeLTE( plan.best.armour )
+						}
+					}
+				}
+				var boss = variables.world.getRoom( "stagshorn:hall" ).mobs[ 1 ]
+				var sure = boss.loot.map( ( entry ) => variables.world.makeItem( entry.item ) ).reduce( ( total, item ) => total + item.value, 0 )
+				expect( sure ).withContext( "one kill of the Stag Lord does not pay for the hermit's ice-axe" ).toBeLT( variables.world.itemTemplate( "stagshorn:iceaxe" ).value )
+			} )
+
+			it( "pays about half the usual experience, as the Barrows and the Fen do, but for its bosses", function() {
+				for ( var plan in plans() ) {
+					for ( var tier in plan.tiers ) {
+						for ( var mob in fighters( plan, tier.rooms ).filter( ( mob ) => mob.name != plan.boss.name ) ) {
+							expect( mob.xp ).withContext( "#plan.id# #mob.name#" ).toBeLTE( mob.level * 15 )
+						}
+					}
+				}
+			} )
+
+			it( "gives its things words that mean nothing else a player may be carrying", function() {
+				var all = []
+				var mine = [ "stagroad", "harrowdown", "stagshorn" ]
+				for ( var area in [ "village", "greywood", "barrows", "fen", "bridge" ].append( mine, true ) ) {
+					for ( var item in jsonDeserialize( fileRead( expandPath( "/areas/#area#/area.json" ) ) ).items ) {
+						all.append( { id: "#area#:#item.id#", keywords: item.keywords } )
+					}
+				}
+				for ( var thing in all.filter( ( item ) => mine.find( item.id.listFirst( ":" ) ) > 0 ) ) {
+					for ( var other in all.filter( ( item ) => item.id != thing.id ) ) {
+						for ( var word in thing.keywords.filter( ( word ) => word != "pair" ) ) {
+							for ( var theirs in other.keywords ) {
+								var short = min( len( word ), len( theirs ) )
+								expect( left( word, short ) == left( theirs, short ) ).withContext( "#thing.id# '#word#' and #other.id# '#theirs#'" ).toBeFalse()
+							}
+						}
+					}
+				}
+			} )
+
+			it( "is named in the README", function() {
+				var readme = fileRead( expandPath( "./README.md" ) )
+				for ( var name in [ "Stag Road", "Harrowdown", "Stagshorn" ] ) {
+					expect( readme ).toInclude( name )
+				}
+			} )
+
+		} )
+	}
+
+}
