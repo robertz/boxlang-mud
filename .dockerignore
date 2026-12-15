@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+.claude
+.superpowers
+.bx-monitor
+boxlang_modules
+testbox
+tests/results
+docs
+production
+*.log

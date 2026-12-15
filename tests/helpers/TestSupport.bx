@@ -26,7 +26,8 @@ class {
 
 	static function db() {
 		if ( !static.CREATED ) {
-			new Db( TestSupport::datasource( "mysql" ) ).execute( "CREATE DATABASE IF NOT EXISTS #static.TEST_DATABASE#" )
+			// information_schema: any login may connect to it, so a test-only user needs no rights on "mysql"
+			new Db( TestSupport::datasource( "information_schema" ) ).execute( "CREATE DATABASE IF NOT EXISTS #static.TEST_DATABASE#" )
 			static.CREATED = true
 		}
 		return new Db( TestSupport::datasource() )

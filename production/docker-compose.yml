@@ -1,0 +1,90 @@
+# Production: boxlang-mud behind a Cloudflare Zero Trust tunnel.
+#
+# Not run from the repo. On the server, a deployment folder (e.g.
+# ~/Containers/boxlang-mud) holds just deploy.sh, .env and production.env;
+# deploy.sh pulls REPO_REF (main) into its src/ and runs this file from there,
+# with the deployment folder as the project directory, so src, .env and
+# production.env below are that folder's.
+#
+# No ports are published. cloudflared dials out to Cloudflare, and the tunnel's
+# public hostname (set in the Zero Trust dashboard) points at http://app:4000;
+# the websocket (/ws) goes through the same route. Cloudflare sends the
+# player's address in X-Forwarded-For, which MUD_TRUST_PROXY=1 reads.
+#
+# MySQL isn't started here. The app joins the network of the MySQL container
+# already running on this host (docker-mysql's do-mirror-mysql by default) and
+# reaches it by container name. MYSQL_NETWORK picks another network.
+
+name: boxlang-mud
+
+services:
+  app:
+    # deploy.sh's clone of the repo; the Dockerfile's last stage is the specs (deploy.sh runs them)
+    build:
+      context: src
+      target: app
+    image: boxlang-mud:latest
+    restart: unless-stopped
+    mem_limit: ${APP_MEMORY:-1g}
+    cpus: ${APP_CPUS:-1}
+    env_file: production.env
+    # it needs no Linux capabilities (4000 isn't a privileged port), and can't gain any
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      MUD_ENV: production
+      MUD_PORT: "4000"
+      MUD_RELOAD_ON_CHANGE: "false"
+      # one proxy in front: Cloudflare, through cloudflared
+      MUD_TRUST_PROXY: "1"
+      # only the server reports to the monitor (start.sh does the same locally)
+      BX_MONITOR_ENABLED: "true"
+    # SIGTERM saves every player before the server closes their connections
+    stop_grace_period: 30s
+    # bx-monitor's agent id, so a new container is the same server to the collector
+    volumes:
+      - monitor:/app/.bx-monitor
+    networks:
+      - tunnel
+      - mysql
+    healthcheck:
+      # the client page: the game has no /health of its own
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://127.0.0.1:4000/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      # BoxLang compiles on first start
+      start_period: 90s
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
+
+  cloudflared:
+    # pinned; Cloudflare stops supporting a connector about a year after its release,
+    # and the tunnel's page in Zero Trust flags it then
+    image: cloudflare/cloudflared:2026.10.1
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      # deploy.sh leaves cloudflared stopped until .env has it
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    networks:
+      - tunnel
+    depends_on:
+      app:
+        condition: service_healthy
+    logging: *logging
+
+volumes:
+  monitor: {}
+
+networks:
+  # just the app and cloudflared
+  tunnel: {}
+  mysql:
+    external: true
+    name: ${MYSQL_NETWORK:-docker-mysql_default}
