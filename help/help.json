@@ -457,13 +457,19 @@
 			"log",
 			"work"
 		],
-		"text": "quests\nquest log\n\nSome people have work for you: look tells you when someone in the room does. In the room with them, quest hears what they want and what they will pay, and accept takes it on. A quest asks you to kill something a number of times, or to bring something back; a kill counts for everyone who shares it. When it is done, go back and type quest again to be paid. What you bring is handed over.\n\nAnywhere else, quests lists the work you have taken and how far along it is, and quest log does so even where someone is offering more. A quest can be done once."
+		"text": "quests\n\nLists the work you have taken on, wherever you are, and how far along it is. quest does the same.\n\nSome people have work for you: look tells you when someone in the room does. In the room with them, talk hears what they want and what they will pay, and accept takes it on. A quest asks you to kill something a number of times, or to bring something back; a kill counts for everyone who shares it. When it is done, go back and talk to them again to be paid. What you bring is handed over. A quest can be done once."
+	},
+	{
+		"keywords": [
+			"talk"
+		],
+		"text": "talk\ntalk <someone>\n\nTalks to someone in the room who may have work for you. You hear what they want, take it with accept, and talk to them again when it is done to be paid. See quests. To speak to other players, use say or tell."
 	},
 	{
 		"keywords": [
 			"accept"
 		],
-		"text": "accept\n\nTakes the quest that someone in the room is offering you. Type quest first to hear what it is. See quests."
+		"text": "accept\n\nTakes the quest that someone in the room is offering you. Type talk first to hear what it is. See quests."
 	},
 	{
 		"keywords": [

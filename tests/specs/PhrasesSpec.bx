@@ -49,7 +49,7 @@ class extends="testbox.system.BaseSpec" {
 					[ "take off cap", "remove cap" ], [ "take cap off the corpse", "get cap off the corpse" ],
 					[ "loot", "get all corpses" ], [ "loot all", "get all corpses" ], [ "loot rat", "get all from rat" ],
 					[ "loot all the corpses", "get all from the corpses" ], [ "loot tail from rat", "get tail from rat" ],
-					[ "talk to the smith", "quests the smith" ], [ "run away", "flee" ], [ "run", "flee" ], [ "x rat", "look at rat" ],
+					[ "talk to the smith", "talk the smith" ], [ "run away", "flee" ], [ "run", "flee" ], [ "x rat", "look at rat" ],
 					[ "shout Hello  $1 \1 there", "gossip Hello  $1 \1 there" ],
 					[ "say take the sword", "say take the sword" ], [ "'go north", "'go north" ], [ "takes", "takes" ], [ "g sword", "g sword" ]
 				]

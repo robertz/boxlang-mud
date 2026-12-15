@@ -129,7 +129,8 @@ client is usually given a whole network to pick addresses from.
 | `score` (`sc`) | Your level, hit points, armour class, damage, experience and gold. |
 | `list`, `buy <item>` | In a shop: see what is for sale, and buy it. |
 | `sell <item>`, `sell all <thing>`, `value <item>` | In a shop: sell something you carry for half its worth, sell all of a kind, or ask what it would fetch. |
-| `quest`, `accept`, `quest log` | With someone who has work for you (`look` says who): hear the quest, take it, and come back to be paid. Anywhere else, `quest` lists the quests you have. |
+| `talk [someone]`, `accept` | With someone who has work for you (`look` says who): hear the quest, take it, and come back to be paid. |
+| `quests` | The quests you have taken, wherever you are. |
 | `pet <animal>` | Pet a tame animal. |
 | `skills` | The skills of your class, and the level each is learned at. |
 | `kick`, `bash`, `rescue <player>` | Warrior, in a fight: an extra attack, knock your opponent down for two rounds, or take the monsters off a group member. |
