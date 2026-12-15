@@ -1,0 +1,97 @@
+/**
+ * The names a new character may not take.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function names() {
+		return new engine.Names().load( expandPath( "/help/names.json" ) )
+	}
+
+	function ask( name ) {
+		var conn = variables.h.connect( createUUID() )
+		conn.clear()
+		variables.h.type( conn, arguments.name )
+		return conn.texts()[ 1 ]
+	}
+
+	function refusal( text ) {
+		var path = getTempFile( getTempDirectory(), "names" )
+		fileWrite( path, arguments.text )
+		try {
+			new engine.Names().load( path )
+		} catch ( "Mud.BadHelp" e ) {
+			return e.message
+		} finally {
+			fileDelete( path )
+		}
+		return ""
+	}
+
+	function run() {
+		describe( "forbidden names", function() {
+
+			it( "are refused at the name question, which is asked again", function() {
+				variables.h = new tests.helpers.MudHarness()
+				for ( var name in [ "Self", "ALL", "north", "Corpse", "Second", "Quit", "Boot", "Admin", "Sysadmin", "Him" ] ) {
+					expect( ask( name ) ).withContext( name ).toBe( "That name is not allowed here. By what name do you wish to be known?" )
+				}
+				var conn = variables.h.connect( "again" )
+				variables.h.type( conn, "Self" )
+				conn.clear()
+				variables.h.type( conn, "Bob" )
+				expect( conn.texts() ).toBe( [ "Did I get that right, Bob (Y/N)?" ] )
+			} )
+
+			it( "do not shut out a character who already has one", function() {
+				variables.h = new tests.helpers.MudHarness()
+				variables.h.store.create( { name: "Self", passwordHash: "x" } )
+				expect( ask( "self" ) ).toBe( "Password:" )
+			} )
+
+			it( "include everyone in the world there is only one of, but not its animals", function() {
+				var world = new engine.World().load( expandPath( "/areas" ) )
+				for ( var name in [ "Wreckmaster", "RatKing", "StagLord", "OldGreyback", "Greyback", "Smith", "Hermit" ] ) {
+					expect( names().forbids( name, world ) ).withContext( name ).toBeTrue()
+				}
+				for ( var name in [ "Wolf", "Raven", "Fox", "Cat", "Bandit" ] ) {
+					expect( names().forbids( name, world ) ).withContext( name ).toBeFalse()
+				}
+			} )
+
+			it( "catch a word inside a name and a letter held down, but spare honest names", function() {
+				var world = new engine.World()
+				for ( var name in [ "Fuckwit", "Fuuuuck", "Shiiit", "Aaadmin" ] ) {
+					expect( names().forbids( name, world ) ).withContext( name ).toBeTrue()
+				}
+				for ( var name in [ "Hancock", "Dickens", "Cassandra", "Harshit", "Draper", "Janus", "Spicer", "Nazim", "Allan", "Selfridge", "Godric", "Modred", "Northrop", "Aaron", "Bobby", "Robert", "Raymond" ] ) {
+					expect( names().forbids( name, world ) ).withContext( name ).toBeFalse()
+				}
+			} )
+
+			it( "come from a file that must make sense", function() {
+				expect( refusal( "not json" ) ).toInclude( "cannot be read" )
+				expect( refusal( '{ "whole": [] }' ) ).toInclude( "needs whole and within" )
+				expect( refusal( '{ "whole": [ "Two Words" ], "within": [] }' ) ).toInclude( "3 to 12 small letters" )
+			} )
+
+			it( "are read again by reload", function() {
+				var path = getTempFile( getTempDirectory(), "names" )
+				var dir = tests.helpers.TempAreas::copy()
+				try {
+					fileWrite( path, '{ "whole": [], "within": [] }' )
+					variables.h = new tests.helpers.MudHarness( options = { areasDir: dir, namesFile: path } )
+					var ann = variables.h.create( "a", "Ann" )
+					variables.h.sess( ann ).character.isAdmin = true
+					expect( ask( "Zork" ) ).toInclude( "Did I get that right" )
+					fileWrite( path, '{ "whole": [ "zork" ], "within": [] }' )
+					variables.h.type( ann, "reload" )
+					expect( ask( "Zork" ) ).toInclude( "not allowed" )
+				} finally {
+					fileDelete( path )
+					tests.helpers.TempAreas::remove( dir )
+				}
+			} )
+		} )
+	}
+
+}

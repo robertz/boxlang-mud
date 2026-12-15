@@ -84,6 +84,8 @@ class {
 				sess.waiting = false
 				if ( !isSimpleValue( error ) ) {
 					sess.send( static.DB_FAILURE )
+				} else if ( row.isEmpty() && game.nameForbidden( name ) ) {
+					sess.send( "That name is not allowed here. " & static.NAME_QUESTION )
 				} else if ( row.isEmpty() ) {
 					sess.scratch = { name: name }
 					sess.state = "confirmName"
