@@ -100,10 +100,17 @@ class {
 	}
 
 	/**
+	 * A shopkeeper, or someone who gives quests: not to be fought.
+	 */
+	static function civil( mob ) {
+		return !isSimpleValue( arguments.mob.shop ) || arguments.mob.giver
+	}
+
+	/**
 	 * True, having said so, for a monster nobody may fight.
 	 */
 	function shielded( sess, mob ) {
-		if ( isSimpleValue( arguments.mob.shop ) ) {
+		if ( !Combat::civil( arguments.mob ) ) {
 			return false
 		}
 		arguments.sess.send( "#Combat::cap( arguments.mob.name )# would not stand for that." )
@@ -333,6 +340,7 @@ class {
 		variables.game.getWorld().removeMob( mob )
 		variables.game.getLevels().award( mob, killers )
 		variables.game.getShops().pay( mob, killers )
+		variables.game.getQuests().killed( mob, killers )
 	}
 
 	function die( sess ) {

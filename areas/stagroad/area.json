@@ -633,5 +633,23 @@
 			"room": "hall",
 			"max": 1
 		}
+	],
+	"quests": [
+		{
+			"id": "warrant",
+			"name": "The reeve's warrant",
+			"giver": "fence",
+			"level": 7,
+			"offer": "The Road Captain carries a reeve's warrant, the real thing, seal and all. A paper like that opens doors. Fetch it for me and I will make it worth your while.",
+			"done": "Seal unbroken. You have a future in this trade.",
+			"goal": {
+				"fetch": "warrant",
+				"count": 1
+			},
+			"reward": {
+				"xp": 175,
+				"gold": 120
+			}
+		}
 	]
 }

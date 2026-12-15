@@ -41,6 +41,7 @@ class {
 		variables.spells = new Spells( this, dice )
 		variables.groups = new Groups( this )
 		variables.doors = new Doors( this )
+		variables.quests = new Quests( this )
 		variables.dbInline = arguments.options.dbInline ?: false
 		variables.queue = createObject( "java", "java.util.concurrent.ConcurrentLinkedQueue" ).init()
 		variables.accepting = createObject( "java", "java.util.concurrent.atomic.AtomicBoolean" ).init( true )
@@ -112,6 +113,10 @@ class {
 
 	function getLevels() {
 		return variables.levels
+	}
+
+	function getQuests() {
+		return variables.quests
 	}
 
 	function getDoors() {
@@ -619,6 +624,7 @@ class {
 		variables.items.equip( sess.character )
 		Aliases::load( sess.character )
 		Affects::load( sess.character )
+		Quests::load( sess.character )
 		sess.character.isAdmin = sess.character.isAdmin ?: false
 		sess.character.gold = javacast( "int", sess.character.gold ?: 0 )
 		sess.character.following = ""
@@ -863,7 +869,7 @@ class {
 
 	function snapshotOf( sess ) {
 		var c = arguments.sess.character
-		return { id: c.id, roomId: c.roomId, level: c.level, hp: c.hp, maxHp: c.maxHp, mp: c.mp, maxMp: c.maxMp, xp: c.xp, gold: c.gold, items: Items::saved( c ), aliases: Aliases::saved( c ), affects: Affects::saved( c ), rooms: c.visited.keyArray() }
+		return { id: c.id, roomId: c.roomId, level: c.level, hp: c.hp, maxHp: c.maxHp, mp: c.mp, maxMp: c.maxMp, xp: c.xp, gold: c.gold, items: Items::saved( c ), aliases: Aliases::saved( c ), affects: Affects::saved( c ), quests: Quests::saved( c ), rooms: c.visited.keyArray() }
 	}
 
 	function save( sess ) {

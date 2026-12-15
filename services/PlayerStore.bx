@@ -29,13 +29,17 @@ class {
 		for ( var row in variables.db.query( "SELECT name, seconds_left, amount FROM player_affects WHERE player_id = ? ORDER BY position", [ q.id ] ) ) {
 			affects.append( { name: row.name, seconds: row.seconds_left, amount: row.amount } )
 		}
+		var quests = []
+		for ( var row in variables.db.query( "SELECT quest, progress, done FROM player_quests WHERE player_id = ? ORDER BY quest", [ q.id ] ) ) {
+			quests.append( { quest: row.quest, progress: row.progress, done: row.done ? true : false } )
+		}
 		var rooms = []
 		for ( var row in variables.db.query( "SELECT room_id FROM player_rooms WHERE player_id = ?", [ q.id ] ) ) {
 			rooms.append( row.room_id )
 		}
 		return {
 			id: q.id, name: q.name, passwordHash: q.password_hash, roomId: q.room_id,
-			level: q.level, xp: q.xp, gold: q.gold, hp: q.hp, maxHp: q.max_hp, mp: q.mp, maxMp: q.max_mp, items: items, aliases: aliases, affects: affects, rooms: rooms,
+			level: q.level, xp: q.xp, gold: q.gold, hp: q.hp, maxHp: q.max_hp, mp: q.mp, maxMp: q.max_mp, items: items, aliases: aliases, affects: affects, quests: quests, rooms: rooms,
 			isAdmin: q.is_admin ? true : false, job: q.class_name
 		}
 	}
@@ -58,7 +62,7 @@ class {
 
 	/**
 	 * The player and everything they carry are saved together or not at
-	 * all. A snapshot without `items`, `aliases`, `affects`, `xp` or `gold` leaves the saved
+	 * all. A snapshot without `items`, `aliases`, `affects`, `quests`, `xp` or `gold` leaves the saved
 	 * ones alone. `rooms` only ever adds: a room once visited stays visited.
 	 */
 	function save( required struct player ) {
@@ -85,6 +89,15 @@ class {
 					variables.db.execute(
 						"INSERT INTO player_affects ( player_id, position, name, seconds_left, amount ) VALUES ( ?, ?, ?, ?, ? )",
 						[ p.id, ++place, row.name, row.seconds, row.amount ?: 0 ]
+					)
+				}
+			}
+			if ( p.keyExists( "quests" ) ) {
+				variables.db.execute( "DELETE FROM player_quests WHERE player_id = ?", [ p.id ] )
+				for ( var row in p.quests ) {
+					variables.db.execute(
+						"INSERT INTO player_quests ( player_id, quest, progress, done ) VALUES ( ?, ?, ?, ? )",
+						[ p.id, row.quest, row.progress, row.done ? 1 : 0 ]
 					)
 				}
 			}

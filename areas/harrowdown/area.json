@@ -608,5 +608,39 @@
 			"room": "circle",
 			"max": 1
 		}
+	],
+	"quests": [
+		{
+			"id": "wolves",
+			"name": "Wolves on the sheepwalk",
+			"giver": "drover",
+			"offer": "I had forty head once. The hill wolves have had most of them. Kill six, and the rest may think again.",
+			"done": "Six fewer. The beasts will sleep easier, and so will I.",
+			"goal": {
+				"kill": "hillwolf",
+				"count": 6
+			},
+			"reward": {
+				"xp": 250,
+				"gold": 150
+			}
+		},
+		{
+			"id": "greyback",
+			"name": "Old Greyback",
+			"giver": "drover",
+			"after": "wolves",
+			"level": 12,
+			"offer": "The pack has a master, an old grey brute that lairs in the stone circle. While he lives they will keep coming. Kill Old Greyback.",
+			"done": "I never thought to see the day. Here, all I can spare, and gladly.",
+			"goal": {
+				"kill": "greyback",
+				"count": 1
+			},
+			"reward": {
+				"xp": 325,
+				"gold": 300
+			}
+		}
 	]
 }

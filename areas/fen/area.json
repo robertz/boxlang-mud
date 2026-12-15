@@ -703,5 +703,23 @@
 			"room": "crypt",
 			"max": 1
 		}
+	],
+	"quests": [
+		{
+			"id": "signet",
+			"name": "The abbot's signet",
+			"giver": "fowler",
+			"level": 12,
+			"offer": "The abbot went under with his ring on his hand, and he has not lain quiet since. Bring me his signet and I will see it buried on dry ground.",
+			"done": "Cold as the mere. I will put it where he cannot follow.",
+			"goal": {
+				"fetch": "signet",
+				"count": 1
+			},
+			"reward": {
+				"xp": 300,
+				"gold": 300
+			}
+		}
 	]
 }

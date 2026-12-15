@@ -21,6 +21,7 @@ class {
 		this.xp = t.xp
 		this.gold = t.gold ?: ""
 		this.shop = t.shop ?: ""
+		this.giver = t.giver ?: false
 		this.wander = t.wander ?: 0
 		this.home = arguments.roomId
 		this.roomId = arguments.roomId

@@ -141,6 +141,10 @@ class {
 		return variables.game.getWorld().getRoom( arguments.sess.character.roomId )
 	}
 
+	static function maxCarry() {
+		return static.MAX_CARRY
+	}
+
 	function full( sess ) {
 		return arguments.sess.character.inventory.len() >= static.MAX_CARRY
 	}

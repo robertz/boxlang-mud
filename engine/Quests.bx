@@ -1,0 +1,287 @@
+/**
+ * Errands taken from someone in the world, done once and paid for.
+ * A character's journal holds each quest taken: how far along it is and
+ * whether it is finished. Everything here runs on the game thread.
+ */
+class {
+
+	static {
+		NL = char( 10 )
+		NO_WAY = "No way!  You are fighting for your life!"
+	}
+
+	function init( game ) {
+		variables.game = arguments.game
+		return this
+	}
+
+	static function load( character ) {
+		var journal = {}
+		for ( var row in arguments.character.quests ?: [] ) {
+			journal[ row.quest ] = { progress: javacast( "int", row.progress ?: 0 ), done: ( row.done ?: false ) ? true : false }
+		}
+		arguments.character.journal = journal
+	}
+
+	static function saved( character ) {
+		var journal = arguments.character.journal
+		return journal.keyArray().sort( "text" ).map( ( id ) => {
+			return { quest: id, progress: journal[ id ].progress, done: journal[ id ].done }
+		} )
+	}
+
+	function givers( sess ) {
+		return variables.game.getWorld().getRoom( arguments.sess.character.roomId ).mobs.filter( ( mob ) => mob.giver )
+	}
+
+	/**
+	 * Where a character stands with a giver: an offer to hear, a quest
+	 * under way (active) or ready to hand in, one for later, or none.
+	 */
+	function standing( sess, mob ) {
+		var c = arguments.sess.character
+		var later = ""
+		for ( var quest in variables.game.getWorld().questsFrom( arguments.mob.templateId ) ) {
+			if ( c.journal.keyExists( quest.id ) ) {
+				if ( c.journal[ quest.id ].done ) {
+					continue
+				}
+				return { kind: met( arguments.sess, quest ) ? "ready" : "active", quest: quest }
+			}
+			if ( len( quest.after ) && !( c.journal.keyExists( quest.after ) && c.journal[ quest.after ].done ) ) {
+				continue
+			}
+			if ( c.level < quest.level ) {
+				later = isSimpleValue( later ) ? quest : later
+				continue
+			}
+			return { kind: "offer", quest: quest }
+		}
+		return isSimpleValue( later ) ? { kind: "none", quest: "" } : { kind: "later", quest: later }
+	}
+
+	/**
+	 * The line look adds under someone with something to say, or "".
+	 */
+	function hint( sess, mob ) {
+		if ( !arguments.mob.giver ) {
+			return ""
+		}
+		var kind = standing( arguments.sess, arguments.mob ).kind
+		if ( kind == "offer" ) {
+			return "#Combat::cap( arguments.mob.name )# has work for you. Type quest to hear it."
+		}
+		if ( kind == "ready" ) {
+			return "#Combat::cap( arguments.mob.name )# is waiting to hear from you. Type quest."
+		}
+		return ""
+	}
+
+	function carried( sess, quest ) {
+		var wanted = arguments.quest.fetch
+		return arguments.sess.character.inventory.filter( ( item ) => compare( item.templateId, wanted ) == 0 ).len()
+	}
+
+	function met( sess, quest ) {
+		if ( len( arguments.quest.kill ) ) {
+			return arguments.sess.character.journal[ arguments.quest.id ].progress >= arguments.quest.count
+		}
+		return carried( arguments.sess, arguments.quest ) >= arguments.quest.count
+	}
+
+	function target( quest ) {
+		var world = variables.game.getWorld()
+		return len( arguments.quest.kill ) ? world.mobTemplate( arguments.quest.kill ).name : world.itemTemplate( arguments.quest.fetch ).name
+	}
+
+	function goal( quest ) {
+		var quest = arguments.quest
+		if ( len( quest.kill ) ) {
+			return "Kill #target( quest )#" & ( quest.count > 1 ? ", #quest.count# times" : "" ) & "."
+		}
+		return "Bring #target( quest )#" & ( quest.count > 1 ? ", #quest.count# of them" : "" ) & "."
+	}
+
+	function progress( sess, quest ) {
+		var quest = arguments.quest
+		var so = len( quest.kill ) ? arguments.sess.character.journal[ quest.id ].progress : carried( arguments.sess, quest )
+		return "#target( quest )# (#min( so, quest.count )# of #quest.count#)"
+	}
+
+	function reward( quest ) {
+		var parts = []
+		if ( arguments.quest.xp ) {
+			parts.append( "#arguments.quest.xp# experience" )
+		}
+		if ( arguments.quest.gold ) {
+			parts.append( Shops::coins( arguments.quest.gold ) )
+		}
+		if ( len( arguments.quest.item ) ) {
+			parts.append( variables.game.getWorld().itemTemplate( arguments.quest.item ).name )
+		}
+		return parts.len() ? parts.toList( ", " ) : "thanks"
+	}
+
+	/**
+	 * The giver here with the most to say: one waiting to be told, then
+	 * one with an offer, then any. Null if nobody here gives quests.
+	 */
+	function giverFor( sess ) {
+		var here = givers( arguments.sess )
+		for ( var kind in [ "ready", "offer", "active", "later" ] ) {
+			for ( var mob in here ) {
+				if ( standing( arguments.sess, mob ).kind == kind ) {
+					return mob
+				}
+			}
+		}
+		return here.len() ? here[ 1 ] : javacast( "null", "" )
+	}
+
+	function talk( sess ) {
+		var sess = arguments.sess
+		var mob = giverFor( sess )
+		if ( isNull( mob ) ) {
+			return listing( sess )
+		}
+		if ( !isSimpleValue( sess.fighting ) ) {
+			sess.send( static.NO_WAY )
+			return
+		}
+		var who = Combat::cap( mob.name )
+		var found = standing( sess, mob )
+		var quest = found.quest
+		switch ( found.kind ) {
+			case "offer":
+				sess.send( [
+					'#who# says, "#quest.offer#"',
+					"Quest: #quest.name#. #goal( quest )#",
+					"Reward: #reward( quest )#.",
+					"Type accept to take it."
+				].toList( static.NL ) )
+				return
+			case "active":
+				sess.send( "#who# is still waiting. #quest.name#: #progress( sess, quest )#." )
+				return
+			case "ready":
+				return finish( sess, mob, quest )
+			case "later":
+				sess.send( '#who# says, "Come back when you are level #quest.level#."' )
+				return
+		}
+		sess.send( "#who# has no work for you." )
+	}
+
+	function accept( sess ) {
+		var sess = arguments.sess
+		if ( !isSimpleValue( sess.fighting ) ) {
+			sess.send( static.NO_WAY )
+			return
+		}
+		for ( var mob in givers( sess ) ) {
+			var found = standing( sess, mob )
+			if ( found.kind == "offer" ) {
+				var quest = found.quest
+				sess.character.journal[ quest.id ] = { progress: javacast( "int", 0 ), done: false }
+				var lines = [ "You take the quest: #quest.name#. #goal( quest )#" ]
+				if ( met( sess, quest ) ) {
+					lines.append( "You already have what is asked for. Type quest to hand it over." )
+				}
+				sess.send( lines.toList( static.NL ) )
+				variables.game.save( sess )
+				return
+			}
+		}
+		var busy = givers( sess ).filter( ( mob ) => [ "active", "ready" ].find( standing( sess, mob ).kind ) > 0 )
+		sess.send( busy.len() ? "You already have work from #busy[ 1 ].name#. Type quest to see how it stands." : "Nobody here is offering you work." )
+	}
+
+	function finish( sess, mob, quest ) {
+		var sess = arguments.sess
+		var quest = arguments.quest
+		var c = sess.character
+		var who = Combat::cap( arguments.mob.name )
+		var handed = len( quest.fetch ) ? quest.count : 0
+		if ( len( quest.item ) && c.inventory.len() - handed >= Items::maxCarry() ) {
+			sess.send( "You can't carry what #arguments.mob.name# would give you. Make room and come back." )
+			return
+		}
+		if ( handed ) {
+			var kept = []
+			for ( var item in c.inventory ) {
+				if ( handed > 0 && compare( item.templateId, quest.fetch ) == 0 ) {
+					handed--
+				} else {
+					kept.append( item )
+				}
+			}
+			c.inventory = kept
+			sess.send( "You hand over #target( quest )#." )
+		}
+		c.journal[ quest.id ].done = true
+		sess.send( '#who# says, "#quest.done#"' & static.NL & "You have finished the quest: #quest.name#." )
+		if ( quest.gold ) {
+			c.gold = Shops::more( c.gold, quest.gold )
+			sess.send( "You receive #Shops::coins( quest.gold )#." )
+		}
+		if ( len( quest.item ) ) {
+			var prize = variables.game.getWorld().makeItem( quest.item )
+			c.inventory.append( prize )
+			sess.send( "#who# gives you #prize.name#." )
+		}
+		if ( quest.xp ) {
+			variables.game.getLevels().gain( sess, quest.xp )
+		}
+		if ( standing( sess, arguments.mob ).kind == "offer" ) {
+			sess.send( "#who# has more work for you. Type quest to hear it." )
+		}
+		variables.game.save( sess )
+	}
+
+	/**
+	 * A kill counts for everyone who shares it and has a quest for it.
+	 */
+	function killed( mob, killers ) {
+		var world = variables.game.getWorld()
+		for ( var quest in world.quests() ) {
+			if ( compare( quest.kill, arguments.mob.templateId ) != 0 ) {
+				continue
+			}
+			for ( var sess in arguments.killers ) {
+				var journal = sess.character.journal
+				if ( !journal.keyExists( quest.id ) || journal[ quest.id ].done || journal[ quest.id ].progress >= quest.count ) {
+					continue
+				}
+				journal[ quest.id ].progress = javacast( "int", journal[ quest.id ].progress + 1 )
+				var line = "Quest, #quest.name#: #progress( sess, quest )#."
+				if ( journal[ quest.id ].progress >= quest.count ) {
+					line &= " Go back to #world.mobTemplate( quest.giver ).name#."
+				}
+				sess.send( line )
+			}
+		}
+	}
+
+	function listing( sess ) {
+		var sess = arguments.sess
+		var journal = sess.character.journal
+		var world = variables.game.getWorld()
+		var known = world.quests().filter( ( quest ) => journal.keyExists( quest.id ) )
+		var open = known.filter( ( quest ) => !journal[ quest.id ].done )
+		var lines = []
+		if ( open.len() ) {
+			lines.append( "Your quests:" )
+			for ( var quest in open ) {
+				lines.append( "  #quest.name#: #progress( sess, quest )#, for #world.mobTemplate( quest.giver ).name#" )
+			}
+		} else {
+			lines.append( "You have no quests. Look for someone with work for you." )
+		}
+		var finished = known.len() - open.len()
+		if ( finished ) {
+			lines.append( "Finished: #finished#." )
+		}
+		sess.send( lines.toList( static.NL ) )
+	}
+
+}

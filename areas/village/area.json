@@ -825,5 +825,88 @@
 			"room": "temple",
 			"max": 1
 		}
+	],
+	"quests": [
+		{
+			"id": "rats",
+			"name": "Rats in the well",
+			"giver": "acolyte",
+			"offer": "The rats have come up out of the old well and into the temple stores. Go down and thin them out.",
+			"done": "Bless you. The candles may last the winter now.",
+			"goal": {
+				"kill": "gutterrat",
+				"count": 5
+			},
+			"reward": {
+				"xp": 60,
+				"gold": 10,
+				"item": "redpotion"
+			}
+		},
+		{
+			"id": "silk",
+			"name": "Thread for the outfitter",
+			"giver": "outfitter",
+			"offer": "Spider silk makes the best thread there is, and the spiders in the stable loft and the cellars spin plenty. Bring me three skeins.",
+			"done": "Fine stuff. Here, for your trouble.",
+			"goal": {
+				"fetch": "silk",
+				"count": 3
+			},
+			"reward": {
+				"xp": 50,
+				"gold": 20
+			}
+		},
+		{
+			"id": "rope",
+			"name": "Rope from the ferry",
+			"giver": "outfitter",
+			"after": "silk",
+			"level": 3,
+			"offer": "The scavengers across the river cut up the old ferry rope when the bridge fell. It is good hemp. Bring me two coils of it.",
+			"done": "Still sound, after all that water. I will pay well for it.",
+			"goal": {
+				"fetch": "bridge:ferryrope",
+				"count": 2
+			},
+			"reward": {
+				"xp": 75,
+				"gold": 40
+			}
+		},
+		{
+			"id": "chief",
+			"name": "The bandit chief",
+			"giver": "smith",
+			"level": 3,
+			"offer": "Bandits in the Greywood took a cartload of my iron, and their chief sits on the old tower laughing about it. Put an end to that.",
+			"done": "Then the road is worth a little more. Take this, and my thanks.",
+			"goal": {
+				"kill": "greywood:chief",
+				"count": 1
+			},
+			"reward": {
+				"xp": 125,
+				"gold": 60
+			}
+		},
+		{
+			"id": "wreckmaster",
+			"name": "The Wreckmaster",
+			"giver": "smith",
+			"after": "chief",
+			"level": 5,
+			"offer": "Nothing I send north arrives. A man they call the Wreckmaster holds the far end of the broken bridge and takes what he likes. Go and see to it.",
+			"done": "So the north road is open in earnest. That is worth real money to me.",
+			"goal": {
+				"kill": "bridge:wreckmaster",
+				"count": 1
+			},
+			"reward": {
+				"xp": 150,
+				"gold": 100
+			}
+		}
 	]
 }

@@ -187,6 +187,7 @@ class {
 			aliases: row.aliases ?: [],
 			rooms: row.rooms ?: [],
 			affects: row.affects ?: [],
+			quests: row.quests ?: [],
 			isAdmin: row.isAdmin ?: false
 		} )
 	}

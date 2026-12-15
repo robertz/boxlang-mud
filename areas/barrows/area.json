@@ -681,5 +681,23 @@
 			"room": "tomb",
 			"max": 1
 		}
+	],
+	"quests": [
+		{
+			"id": "torc",
+			"name": "The King's torc",
+			"giver": "pedlar",
+			"level": 8,
+			"offer": "They say the barrow king still wears his torc under the hill. I know a buyer who will not ask how I came by it. Bring it to me.",
+			"done": "Heavier than I thought. A pleasure doing business.",
+			"goal": {
+				"fetch": "torc",
+				"count": 1
+			},
+			"reward": {
+				"xp": 200,
+				"gold": 150
+			}
+		}
 	]
 }
