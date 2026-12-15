@@ -76,6 +76,18 @@ class {
 	}
 
 	/**
+	 * What is at work and the seconds each has left, for a client to
+	 * count down by itself. The stored seconds drop in steps, so the part
+	 * of a step already gone is taken off.
+	 */
+	function sendAffects( sess ) {
+		var gone = ( variables.game.ticks() % Game::AFFECT_TICKS ) * static.WEAR_SECONDS / Game::AFFECT_TICKS
+		arguments.sess.sendData( "Char.Affects", arguments.sess.character.affects.map( ( affect ) => {
+			return [ "name": affect.name, "seconds": javacast( "int", ceiling( affect.seconds - gone ) ), "amount": javacast( "int", affect.amount ?: 0 ) ]
+		} ) )
+	}
+
+	/**
 	 * Affects run down only while the character is in the game.
 	 */
 	function wearOff() {
@@ -89,7 +101,11 @@ class {
 					sess.send( Affects::ending( affect.name ) )
 				}
 			}
+			var ended = kept.len() < sess.character.affects.len()
 			sess.character.affects = kept
+			if ( ended ) {
+				sendAffects( sess )
+			}
 		}
 	}
 
@@ -220,6 +236,7 @@ class {
 				return
 			case "stone skin":
 				Affects::add( c, "stone skin", static.LASTS, Spells::stoneSkin( c.level ) )
+				sendAffects( sess )
 				return sess.send( "Your skin turns to stone." )
 			case "fireball":
 				return burn( sess )
@@ -324,6 +341,7 @@ class {
 
 	function bestow( sess, target, affect, toTarget, toCaster ) {
 		Affects::add( arguments.target.character, arguments.affect, static.LASTS )
+		sendAffects( arguments.target )
 		told( arguments.sess, arguments.target, arguments.toTarget, arguments.toCaster )
 	}
 

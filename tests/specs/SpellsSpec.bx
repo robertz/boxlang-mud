@@ -402,7 +402,7 @@ class extends="testbox.system.BaseSpec" {
 					variables.mia.clear()
 					variables.h.mud.getSpells().wearOff()
 					variables.h.settle()
-					expect( variables.mia.texts() ).toBe( [ "You feel less protected." ] )
+					expect( variables.mia.texts() ).toBe( [ engine.Looks::yellow( "Armor wears off. You feel less protected." ) ] )
 					expect( variables.m.affects ).toBeEmpty()
 					expect( Items::armourClass( variables.m ) ).toBe( 10 )
 					variables.h.type( variables.cal, "cast bless" )
@@ -410,7 +410,37 @@ class extends="testbox.system.BaseSpec" {
 					variables.cal.clear()
 					variables.h.mud.getSpells().wearOff()
 					variables.h.settle()
-					expect( variables.cal.texts() ).toBe( [ "You feel less righteous." ] )
+					expect( variables.cal.texts() ).toBe( [ engine.Looks::yellow( "Bless wears off. You feel less righteous." ) ] )
+				} )
+
+				it( "tells a client that shows them what is at work and for how long", function() {
+					var told = ( conn ) => conn.messages().filter( ( frame ) => frame.t == "Char.Affects" ).map( ( frame ) => frame.d )
+					variables.h.type( variables.mia, "cast armor" )
+					expect( told( variables.mia ) ).withContext( "not asked for" ).toBe( [] )
+					ready( variables.miaSess )
+					variables.miaSess.supports.append( "Char.Affects" )
+					variables.mia.clear()
+					variables.h.type( variables.cal, "cast bless mia" )
+					var both = told( variables.mia ).last()
+					expect( both.map( ( row ) => row.name ) ).toBe( [ "armor", "bless" ] )
+
+					// Told half way between two drops of the stored seconds.
+					variables.m.affects = [ { name: "armor", seconds: 200, amount: 0 } ]
+					while ( variables.h.mud.ticks() % 100 != 50 ) {
+						wait( 1 )
+					}
+					var stored = variables.m.affects[ 1 ].seconds
+					variables.mia.clear()
+					variables.h.mud.getSpells().sendAffects( variables.miaSess )
+					wait( 1 )
+					expect( told( variables.mia ).last()[ 1 ].seconds ).toBe( stored - 5 )
+
+					variables.m.affects[ 1 ].seconds = 10
+					variables.mia.clear()
+					wait( 100 )
+					expect( told( variables.mia ) ).toBe( [ [] ] )
+					wait( 100 )
+					expect( told( variables.mia ).len() ).withContext( "and says nothing more when nothing changes" ).toBe( 1 )
 				} )
 
 				it( "is saved with the character and comes back at login, dropping what it does not know", function() {

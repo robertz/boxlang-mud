@@ -58,6 +58,7 @@ class extends="testbox.system.BaseSpec" {
 				} )
 
 				it( "costs mana and soaks blows whole until it is used up", function() {
+					variables.miaSess.supports.append( "Char.Affects" )
 					variables.bob.clear()
 					expect( says( variables.mia, "cast stone skin" ) ).toBe( [ "Your skin turns to stone." ] )
 					expect( variables.m.mp ).toBe( 40 - Spells::cost( "stone skin" ) )
@@ -70,6 +71,7 @@ class extends="testbox.system.BaseSpec" {
 					expect( fightRound( variables.mia ) ).toBe( [ "You miss a large rat.", "A large rat grazes you.", "Your stone skin turns the blow." ] )
 					expect( variables.m.hp ).toBe( 60 )
 					expect( variables.m.affects[ 1 ].amount ).toBe( Spells::stoneSkin( 9 ) - 3 )
+					expect( variables.mia.messages().filter( ( frame ) => frame.t == "Char.Affects" ).last().d[ 1 ].amount ).toBe( Spells::stoneSkin( 9 ) - 3 )
 					expect( [ Spells::stoneSkin( 9 ), Spells::stoneSkin( 12 ), Spells::cost( "stone skin" ) ] ).toBe( [ 14, 17, 12 ] )
 				} )
 
@@ -80,7 +82,7 @@ class extends="testbox.system.BaseSpec" {
 					variables.h.rolls.push( 2 )
 					variables.h.type( variables.mia, "kill rat" )
 					variables.h.rolls.push( 2, 15, 3 )
-					expect( fightRound( variables.mia ) ).toBe( [ "You miss a large rat.", "A large rat grazes you.", "Your stone skin shatters." ] )
+					expect( fightRound( variables.mia ) ).toBe( [ "You miss a large rat.", "A large rat grazes you.", engine.Looks::yellow( "Your stone skin shatters." ) ] )
 					expect( variables.m.hp ).toBe( 59 )
 					expect( variables.m.affects ).toBeEmpty()
 					expect( variables.mia.messages().filter( ( frame ) => frame.t == "Char.Vitals" ).last().d.hp ).toBe( 59 )
@@ -109,7 +111,7 @@ class extends="testbox.system.BaseSpec" {
 					variables.mia.clear()
 					variables.h.mud.getSpells().wearOff()
 					variables.h.settle()
-					expect( variables.mia.texts() ).toBe( [ "Your skin softens." ] )
+					expect( variables.mia.texts() ).toBe( [ engine.Looks::yellow( "Stone skin wears off. Your skin softens." ) ] )
 				} )
 
 				it( "is saved with what it has left, and an armor saved before there were amounts still loads", function() {

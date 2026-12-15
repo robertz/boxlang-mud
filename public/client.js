@@ -111,6 +111,7 @@ const handlers = {
 		el( "xp-text" ).textContent = d.span > 0 ? d.tnl + " to go" : d.xp;
 		el( "xp-bar" ).style.width = ( d.span > 0 ? Math.max( 0, Math.min( 100, ( 1 - d.tnl / d.span ) * 100 ) ) : 100 ) + "%";
 	},
+	"Char.Affects": ( d ) => showEffects( Array.isArray( d ) ? d : [] ),
 	"Room.Info": ( d ) => {
 		el( "room-name" ).textContent = d.name;
 		el( "room-area" ).textContent = d.area;
@@ -121,6 +122,35 @@ const handlers = {
 	},
 	"Room.Map": drawMap
 };
+
+const ENDING_SECONDS = 30;
+let effects = [];
+
+function showEffects( list ) {
+	effects = list.map( ( d ) => ( { name: String( d.name ), amount: d.amount, until: Date.now() + d.seconds * 1000 } ) );
+	el( "effects" ).replaceChildren( ...effects.map( ( effect ) => {
+		const row = document.createElement( "li" );
+		const name = document.createElement( "span" );
+		effect.left = document.createElement( "span" );
+		effect.left.className = "left";
+		effect.row = row;
+		name.textContent = effect.name + ( effect.amount > 0 ? " (" + effect.amount + ")" : "" );
+		if ( effect.amount > 0 ) { name.title = "Takes " + effect.amount + " more damage for you"; }
+		row.append( name, effect.left );
+		return row;
+	} ) );
+	el( "no-effects" ).hidden = effects.length > 0;
+	countDown();
+}
+
+function countDown() {
+	for ( const effect of effects ) {
+		const seconds = Math.max( 0, Math.ceil( ( effect.until - Date.now() ) / 1000 ) );
+		effect.left.textContent = Math.floor( seconds / 60 ) + ":" + String( seconds % 60 ).padStart( 2, "0" );
+		effect.row.classList.toggle( "ending", seconds <= ENDING_SECONDS );
+	}
+}
+setInterval( countDown, 1000 );
 
 const STEP = { north: [ 0, -1 ], east: [ 1, 0 ], south: [ 0, 1 ], west: [ -1, 0 ] };
 const BACK = { north: "south", east: "west", south: "north", west: "east" };
@@ -269,7 +299,7 @@ function connect() {
 	setStatus( "connecting", resume ? "Reconnecting…" : "Connecting…" );
 	mine.onopen = () => {
 		if ( !resume ) { setStatus( "connected", "Connected" ); }
-		const hello = { client: "web", version: "1", supports: [ "Char.Vitals", "Room.Info", "Char.Status", "Room.Map", "Session.Resume" ] };
+		const hello = { client: "web", version: "1", supports: [ "Char.Vitals", "Room.Info", "Char.Status", "Char.Affects", "Room.Map", "Session.Resume" ] };
 		if ( resume ) { hello.resume = resume.token; }
 		mine.send( JSON.stringify( [ { t: "hello", d: hello } ] ) );
 		input.focus();
@@ -296,6 +326,7 @@ function lost() {
 	setMask( false );
 	el( "prompt" ).textContent = "";
 	for ( const button of el( "compass" ).querySelectorAll( "button" ) ) { button.disabled = true; }
+	showEffects( [] );
 	drawMap( null );
 	const resume = readResume();
 	if ( !lostAt ) {

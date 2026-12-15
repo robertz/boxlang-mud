@@ -802,6 +802,7 @@ class {
 		Looks::room( this, arguments.sess )
 		arguments.sess.sendData( "Char.Vitals", vitals( arguments.sess ) )
 		variables.levels.sendStatus( arguments.sess )
+		variables.spells.sendAffects( arguments.sess )
 		arguments.sess.sendData( "Room.Info", roomInfo( variables.world.getRoom( arguments.sess.character.roomId ) ) )
 		sendMap( arguments.sess )
 	}

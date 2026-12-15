@@ -294,7 +294,8 @@ class {
 		var damage = arguments.damage
 		if ( !target.isMob && Affects::has( hurt, "stone skin" ) ) {
 			damage -= Affects::soak( hurt, damage )
-			target.send( Affects::has( hurt, "stone skin" ) ? "Your stone skin turns the blow." : "Your stone skin shatters." )
+			target.send( Affects::has( hurt, "stone skin" ) ? "Your stone skin turns the blow." : Looks::yellow( "Your stone skin shatters." ) )
+			variables.game.getSpells().sendAffects( target )
 			if ( damage <= 0 ) {
 				return
 			}
