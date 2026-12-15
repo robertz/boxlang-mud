@@ -34,6 +34,10 @@ class {
 				return game.getItems().get( sess, arguments.args )
 			case "drop":
 				return game.getItems().drop( sess, arguments.args )
+			case "quests":
+				return lCase( trim( arguments.args ) ) == "log" ? game.getQuests().listing( sess ) : game.getQuests().talk( sess )
+			case "accept":
+				return game.getQuests().accept( sess )
 			case "list":
 				return game.getShops().list( sess )
 			case "buy":
@@ -177,6 +181,10 @@ class {
 			}
 			if ( !isSimpleValue( mob.shop ) ) {
 				lines.append( Combat::cap( mob.name ) & " keeps a shop here. Type list to see what is for sale." )
+			}
+			var work = arguments.game.getQuests().hint( sess, mob )
+			if ( len( work ) ) {
+				lines.append( work )
 			}
 		}
 		for ( var occupant in room.occupants ) {

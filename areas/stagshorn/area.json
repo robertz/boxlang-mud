@@ -707,5 +707,23 @@
 			"room": "hall",
 			"max": 1
 		}
+	],
+	"quests": [
+		{
+			"id": "wheelpin",
+			"name": "The sluice wheel-pin",
+			"giver": "hermit",
+			"level": 15,
+			"offer": "The Hornmen dammed my stream with their weir. Their weir-keeper holds the pin of the sluice wheel. Without it the wheel cannot be turned against me again. Bring it here.",
+			"done": "Then the water is its own master, and so am I. Take this.",
+			"goal": {
+				"fetch": "wheelpin",
+				"count": 1
+			},
+			"reward": {
+				"xp": 375,
+				"gold": 400
+			}
+		}
 	]
 }

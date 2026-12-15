@@ -9,6 +9,18 @@ class {
 		return dir
 	}
 
+	/**
+	 * Deletes a copy made here and nothing else. An empty path is the
+	 * directory the tests run from: directoryDelete( "", true ) once
+	 * emptied the project, and a module it links to.
+	 */
+	static function remove( dir ) {
+		var path = arguments.dir ?: ""
+		if ( find( "/mudspec-", path ) && directoryExists( path ) ) {
+			directoryDelete( path, true )
+		}
+	}
+
 	static function edit( dir, area, change ) {
 		var path = arguments.dir & "/" & arguments.area & "/area.json"
 		var data = jsonDeserialize( fileRead( path ) )

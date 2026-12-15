@@ -299,7 +299,7 @@ class {
 	 * What a fireball reaches: every monster here that may be fought.
 	 */
 	function burnable( sess ) {
-		return variables.game.getCombat().roomOf( arguments.sess ).mobs.filter( ( mob ) => isSimpleValue( mob.shop ) )
+		return variables.game.getCombat().roomOf( arguments.sess ).mobs.filter( ( mob ) => !Combat::civil( mob ) )
 	}
 
 	function burn( sess ) {

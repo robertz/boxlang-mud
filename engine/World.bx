@@ -18,6 +18,8 @@ class {
 		variables.doorPlans = []
 		variables.doors = []
 		variables.reaches = {}
+		variables.questPlans = []
+		variables.questsById = [:]
 		return this
 	}
 
@@ -97,6 +99,7 @@ class {
 				bad( "a reset puts #reset.item# in room #reset.room#, which does not exist" )
 			}
 		}
+		buildQuests()
 		resetAreas()
 		return this
 	}
@@ -150,6 +153,9 @@ class {
 		}
 		loadItems( area )
 		loadMobs( area )
+		for ( var questData in ( area.quests ?: [] ) ) {
+			variables.questPlans.append( { area: area, data: questData } )
+		}
 	}
 
 	function loadItems( area ) {
@@ -373,6 +379,7 @@ class {
 				xp: mobData.xp ?: mobData.level * 25,
 				gold: mobData.gold ?: "",
 				shop: shop,
+				giver: false,
 				loot: ( mobData.loot ?: [] ).map( ( entry ) => {
 					return { item: scoped( area, entry.item ), chance: entry.chance }
 				} )
@@ -432,6 +439,121 @@ class {
 
 	function itemValue( templateId ) {
 		return variables.itemTemplates.keyExists( arguments.templateId ) ? variables.itemTemplates[ arguments.templateId ].value : 0
+	}
+
+	/**
+	 * Quests are read last, since one may send a player to another
+	 * area's monster or thing.
+	 */
+	function buildQuests() {
+		var placed = {}
+		for ( var reset in variables.resets ) {
+			if ( reset.max > 0 ) {
+				placed[ reset.mob ] = true
+			}
+		}
+		var sold = {}
+		for ( var templateId in variables.mobTemplates ) {
+			var shop = variables.mobTemplates[ templateId ].shop
+			for ( var id in ( isSimpleValue( shop ) ? [] : shop.sells ) ) {
+				sold[ id ] = templateId
+			}
+		}
+		for ( var plan in variables.questPlans ) {
+			var data = plan.data
+			if ( !isStruct( data ) || !text( data.id ?: "" ) ) {
+				bad( "a quest in area #plan.area.id# has no id" )
+			}
+			var id = plan.area.id & ":" & data.id
+			if ( len( id ) > 64 ) {
+				bad( "quest #id# has an id longer than the 64 characters a saved quest can hold" )
+			}
+			if ( variables.questsById.keyExists( id ) ) {
+				bad( "duplicate quest id #id#" )
+			}
+			for ( var field in [ "name", "offer", "done", "giver" ] ) {
+				if ( !text( data[ field ] ?: "" ) ) {
+					bad( "quest #id# has no #field#" )
+				}
+			}
+			var giver = scoped( plan.area, data.giver )
+			if ( !variables.mobTemplates.keyExists( giver ) ) {
+				bad( "quest #id# is given by #giver#, which does not exist" )
+			}
+			if ( !placed.keyExists( giver ) ) {
+				bad( "quest #id# is given by #giver#, which no reset puts anywhere" )
+			}
+			if ( variables.mobTemplates[ giver ].aggressive ) {
+				bad( "quest #id# is given by #giver#, which is aggressive" )
+			}
+			if ( variables.mobTemplates[ giver ].wander > 0 ) {
+				bad( "quest #id# is given by #giver#, which wanders" )
+			}
+			var goal = isStruct( data.goal ?: "" ) ? data.goal : {}
+			var kill = text( goal.kill ?: "" ) ? scoped( plan.area, goal.kill ) : ""
+			var fetch = text( goal.fetch ?: "" ) ? scoped( plan.area, goal.fetch ) : ""
+			if ( len( kill ) == 0 == ( len( fetch ) == 0 ) ) {
+				bad( "quest #id# needs one goal: a monster to kill or a thing to fetch" )
+			}
+			if ( !whole( goal.count ?: 1, 1, 100 ) ) {
+				bad( "quest #id# has a count that is not a whole number from 1 to 100" )
+			}
+			if ( len( kill ) && !variables.mobTemplates.keyExists( kill ) ) {
+				bad( "quest #id# asks for the death of #kill#, which does not exist" )
+			}
+			if ( len( kill ) && !placed.keyExists( kill ) ) {
+				bad( "quest #id# asks for the death of #kill#, which no reset puts anywhere" )
+			}
+			if ( len( fetch ) && !variables.itemTemplates.keyExists( fetch ) ) {
+				bad( "quest #id# asks for #fetch#, which does not exist" )
+			}
+			if ( len( fetch ) && sold.keyExists( fetch ) ) {
+				bad( "quest #id# asks for #fetch#, which #sold[ fetch ]# sells" )
+			}
+			var reward = isStruct( data.reward ?: "" ) ? data.reward : {}
+			for ( var field in [ "xp", "gold" ] ) {
+				if ( !whole( reward[ field ] ?: 0, 0, 100000 ) ) {
+					bad( "quest #id# rewards #field# that is not a whole number from 0 to 100000" )
+				}
+			}
+			var prize = text( reward.item ?: "" ) ? scoped( plan.area, reward.item ) : ""
+			if ( len( prize ) && !variables.itemTemplates.keyExists( prize ) ) {
+				bad( "quest #id# rewards #prize#, which does not exist" )
+			}
+			if ( !whole( data.level ?: 1, 1, 100 ) ) {
+				bad( "quest #id# has a level that is not a whole number from 1 up" )
+			}
+			variables.questsById[ id ] = {
+				id: id, name: data.name, offer: data.offer, done: data.done, giver: giver,
+				kill: kill, fetch: fetch, count: goal.count ?: 1,
+				xp: reward.xp ?: 0, gold: reward.gold ?: 0, item: prize,
+				level: data.level ?: 1,
+				after: text( data.after ?: "" ) ? scoped( plan.area, data.after ) : ""
+			}
+			variables.mobTemplates[ giver ].giver = true
+		}
+		for ( var id in variables.questsById ) {
+			var quest = variables.questsById[ id ]
+			if ( len( quest.after ) && !variables.questsById.keyExists( quest.after ) ) {
+				bad( "quest #id# comes after #quest.after#, which does not exist" )
+			}
+			if ( len( quest.kill ) && ( variables.mobTemplates[ quest.kill ].giver || !isSimpleValue( variables.mobTemplates[ quest.kill ].shop ) ) ) {
+				bad( "quest #id# asks for the death of #quest.kill#, which cannot be fought" )
+			}
+		}
+	}
+
+	function quests() {
+		return variables.questsById.valueArray()
+	}
+
+	function questsFrom( giver ) {
+		var wanted = arguments.giver
+		return variables.questsById.valueArray().filter( ( quest ) => compare( quest.giver, wanted ) == 0 )
+	}
+
+	function mobTemplate( templateId ) {
+		return variables.mobTemplates[ arguments.templateId ]
 	}
 
 	function itemTemplate( templateId ) {

@@ -1,0 +1,398 @@
+import tests.helpers.TempAreas;
+
+/**
+ * Quests: errands taken from someone in the world, done once, paid for.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	/**
+	 * The fixture town with an elder in the plaza who wants two rats
+	 * dead and then, of anyone of level 2, two stones brought.
+	 */
+	function town( change = "" ) {
+		var extra = arguments.change
+		variables.dir = TempAreas::copy()
+		TempAreas::edit( variables.dir, "town", ( area ) => {
+			area.mobs.append( {
+				id: "elder", name: "the elder", keywords: [ "elder" ], long: "The elder sits on the plaza steps.",
+				level: 10, hp: 100, ac: 0, damage: "1d8"
+			} )
+			area.resets.append( { mob: "elder", room: "plaza", max: 1 } )
+			area.quests = [
+				{
+					id: "rats", name: "Rats in the hall", giver: "elder",
+					offer: "The hall is full of rats. Kill two of them.", done: "Quieter already.",
+					goal: { kill: "rat", count: 2 }, reward: { xp: 40, gold: 7 }
+				},
+				{
+					id: "stones", name: "Stones for the well", giver: "elder", after: "rats", level: 2,
+					offer: "Bring me two smooth stones.", done: "Just the size.",
+					goal: { fetch: "stone", count: 2 }, reward: { xp: 10, item: "cap" }
+				}
+			]
+			if ( !isSimpleValue( extra ) ) {
+				extra( area )
+			}
+		} )
+		return variables.dir
+	}
+
+	function play() {
+		variables.h = new tests.helpers.MudHarness( options = { areasDir: variables.dir } )
+		variables.bob = variables.h.create( "b", "Bob" )
+		variables.bobSess = variables.h.sess( variables.bob )
+		variables.c = variables.bobSess.character
+		variables.bob.clear()
+	}
+
+	function says( line, conn = variables.bob ) {
+		arguments.conn.clear()
+		variables.h.type( arguments.conn, arguments.line )
+		return arguments.conn.texts()
+	}
+
+	function give( templateId ) {
+		var item = variables.h.mud.getWorld().makeItem( arguments.templateId )
+		variables.c.inventory.append( item )
+		return item
+	}
+
+	function slay( conn = variables.bob ) {
+		variables.h.mobsIn( "town:hall" )[ 1 ].hp = 1
+		variables.h.rolls.push( 20, 4 )
+		return says( "kill rat", arguments.conn )
+	}
+
+	function ratsDone() {
+		says( "accept" )
+		variables.c.journal[ "town:rats" ].progress = 2
+		says( "quest" )
+	}
+
+	function refusal( change ) {
+		var dir = town( arguments.change )
+		try {
+			TempAreas::load( dir )
+		} catch ( "Mud.BadArea" e ) {
+			return e.message
+		} finally {
+			TempAreas::remove( dir )
+		}
+		return ""
+	}
+
+	function run() {
+		describe( "quests", function() {
+
+			afterEach( function() {
+				TempAreas::remove( variables.dir ?: "" )
+			} )
+
+			describe( "taking one", function() {
+
+				beforeEach( function() {
+					town()
+					play()
+				} )
+
+				it( "is pointed out by look, under whoever has the work", function() {
+					expect( says( "look" )[ 1 ] ).toInclude( [
+						"The elder sits on the plaza steps.",
+						"The elder has work for you. Type quest to hear it."
+					].toList( char( 10 ) ) )
+				} )
+
+				it( "is heard with quest: what is wanted, what it pays, and how to take it", function() {
+					expect( says( "quest" ) ).toBe( [ [
+						'The elder says, "The hall is full of rats. Kill two of them."',
+						"Quest: Rats in the hall. Kill a large rat, 2 times.",
+						"Reward: 40 experience, 7 gold coins.",
+						"Type accept to take it."
+					].toList( char( 10 ) ) ] )
+					expect( variables.c.journal ).withContext( "hearing is not taking" ).toBeEmpty()
+				} )
+
+				it( "is taken with accept, and then look says no more about it", function() {
+					expect( says( "accept" ) ).toBe( [ "You take the quest: Rats in the hall. Kill a large rat, 2 times." ] )
+					expect( says( "look" )[ 1 ] ).notToInclude( "work for you" )
+					expect( says( "accept" ) ).toBe( [ "You already have work from the elder. Type quest to see how it stands." ] )
+					expect( says( "quest" ) ).toBe( [ "The elder is still waiting. Rats in the hall: a large rat (0 of 2)." ] )
+				} )
+
+				it( "cannot be taken where nobody offers one", function() {
+					says( "n" )
+					expect( says( "accept" ) ).toBe( [ "Nobody here is offering you work." ] )
+				} )
+
+				it( "is listed by quest anywhere else, and by quest log anywhere at all", function() {
+					expect( says( "quest log" ) ).toBe( [ "You have no quests. Look for someone with work for you." ] )
+					says( "accept" )
+					var log = [ "Your quests:" & char( 10 ) & "  Rats in the hall: a large rat (0 of 2), for the elder" ]
+					expect( says( "quest log" ) ).toBe( log )
+					says( "n" )
+					expect( says( "quest" ) ).toBe( log )
+					expect( says( "quests" ) ).toBe( log )
+				} )
+
+			} )
+
+			describe( "a quest to kill", function() {
+
+				beforeEach( function() {
+					town()
+					play()
+				} )
+
+				it( "counts each kill, says so, and sends you back when there are enough", function() {
+					says( "accept" )
+					says( "n" )
+					expect( slay().last() ).toBe( "Quest, Rats in the hall: a large rat (1 of 2)." )
+					variables.bobSess.busyUntil = 0
+					expect( slay().last() ).toBe( "Quest, Rats in the hall: a large rat (2 of 2). Go back to the elder." )
+					expect( variables.c.journal[ "town:rats" ] ).toBe( { progress: 2, done: false } )
+				} )
+
+				it( "counts nothing for a quest not taken", function() {
+					says( "n" )
+					expect( slay().last() ).notToInclude( "Quest" )
+					expect( variables.c.journal ).toBeEmpty()
+				} )
+
+				it( "counts for everyone who shares the kill", function() {
+					variables.ann = variables.h.create( "a", "Ann" )
+					says( "accept" )
+					says( "accept", variables.ann )
+					says( "n" )
+					says( "n", variables.ann )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.ann, "kill rat" )
+					variables.ann.clear()
+					slay()
+					expect( variables.h.sess( variables.ann ).character.journal[ "town:rats" ].progress ).toBe( 1 )
+					expect( variables.ann.texts().last() ).toBe( "Quest, Rats in the hall: a large rat (1 of 2)." )
+				} )
+
+				it( "is paid for back with the giver, once", function() {
+					says( "accept" )
+					variables.c.journal[ "town:rats" ].progress = 2
+					expect( says( "look" )[ 1 ] ).toInclude( "The elder is waiting to hear from you. Type quest." )
+					var before = variables.c.xp
+					expect( says( "quest" ) ).toBe( [
+						'The elder says, "Quieter already."' & char( 10 ) & "You have finished the quest: Rats in the hall.",
+						"You receive 7 gold coins.",
+						"You receive 40 experience points."
+					] )
+					expect( [ variables.c.gold, variables.c.xp - before ] ).toBe( [ 7, 40 ] )
+					expect( variables.c.journal[ "town:rats" ].done ).toBeTrue()
+					expect( says( "quest" ) ).withContext( "the next quest needs level 2" ).toBe( [ 'The elder says, "Come back when you are level 2."' ] )
+					expect( says( "quest log" ) ).toBe( [ "You have no quests. Look for someone with work for you." & char( 10 ) & "Finished: 1." ] )
+				} )
+
+			} )
+
+			describe( "a quest to fetch", function() {
+
+				beforeEach( function() {
+					town()
+					play()
+					variables.c.level = 2
+					ratsDone()
+				} )
+
+				it( "is offered only after the one before it, and at its level", function() {
+					expect( says( "quest" )[ 1 ] ).toInclude( "Quest: Stones for the well. Bring a smooth stone, 2 of them." ).toInclude( "Reward: 10 experience, a leather cap." )
+				} )
+
+				it( "tells whoever finishes one quest that there is another", function() {
+					TempAreas::remove( variables.dir )
+					town()
+					play()
+					variables.c.level = 2
+					says( "accept" )
+					variables.c.journal[ "town:rats" ].progress = 2
+					expect( says( "quest" ).last() ).toBe( "The elder has more work for you. Type quest to hear it." )
+				} )
+
+				it( "counts what is carried, and takes it when the quest is handed in", function() {
+					says( "accept" )
+					give( "town:stone" )
+					expect( says( "quest" ) ).toBe( [ "The elder is still waiting. Stones for the well: a smooth stone (1 of 2)." ] )
+					give( "town:stone" )
+					give( "town:stone" )
+					expect( says( "quest" ).slice( 1, 3 ) ).toBe( [
+						"You hand over a smooth stone.",
+						'The elder says, "Just the size."' & char( 10 ) & "You have finished the quest: Stones for the well.",
+						"The elder gives you a leather cap."
+					] )
+					expect( variables.c.inventory.map( ( item ) => item.templateId ).sort( "text" ) ).withContext( "two stones gone, one kept, a cap gained" ).toBe( [ "town:cap", "town:stone" ] )
+					expect( says( "quest" ) ).toBe( [ "The elder has no work for you." ] )
+				} )
+
+				it( "says so at once when you already carry what is asked for", function() {
+					give( "town:stone" )
+					give( "town:stone" )
+					expect( says( "accept" ) ).toBe( [ "You take the quest: Stones for the well. Bring a smooth stone, 2 of them." & char( 10 ) & "You already have what is asked for. Type quest to hand it over." ] )
+				} )
+
+				it( "waits when there is no room for the reward", function() {
+					says( "accept" )
+					for ( var i = 1; i <= 2; i++ ) {
+						give( "town:stone" )
+					}
+					for ( var i = 1; i <= 18; i++ ) {
+						give( "town:dagger" )
+					}
+					expect( says( "quest" ) ).withContext( "two stones go and a cap comes: 19 carried" ).toInclude( "The elder gives you a leather cap." )
+					TempAreas::remove( variables.dir )
+					town( ( area ) => { area.quests[ 2 ].goal = { kill: "rat", count: 1 } } )
+					play()
+					variables.c.level = 2
+					ratsDone()
+					says( "accept" )
+					variables.c.journal[ "town:stones" ].progress = 1
+					for ( var i = 1; i <= 20; i++ ) {
+						give( "town:dagger" )
+					}
+					expect( says( "quest" ) ).toBe( [ "You can't carry what the elder would give you. Make room and come back." ] )
+					expect( variables.c.journal[ "town:stones" ].done ).toBeFalse()
+				} )
+
+			} )
+
+			describe( "the giver", function() {
+
+				beforeEach( function() {
+					town()
+					play()
+				} )
+
+				it( "cannot be attacked, sized up, or burnt", function() {
+					expect( says( "kill elder" ) ).toBe( [ "The elder would not stand for that." ] )
+					expect( says( "consider elder" ) ).toBe( [ "The elder would not stand for that." ] )
+					var mia = variables.h.create( "m", "Mia", "secret1", "mage" )
+					variables.h.sess( mia ).character.level = 7
+					expect( says( "cast fireball", mia ) ).toBe( [ "There is nothing here to burn." ] )
+				} )
+
+				it( "does no business with someone in a fight", function() {
+					variables.bobSess.fighting = variables.h.mobsIn( "town:hall" )[ 1 ]
+					for ( var typed in [ "quest", "accept" ] ) {
+						expect( says( typed ) ).withContext( typed ).toBe( [ "No way!  You are fighting for your life!" ] )
+					}
+				} )
+
+			} )
+
+			describe( "the journal", function() {
+
+				beforeEach( function() {
+					town()
+					play()
+				} )
+
+				it( "is saved with the character and comes back at login", function() {
+					says( "accept" )
+					variables.c.journal[ "town:rats" ].progress = 1
+					says( "save" )
+					expect( variables.h.store.rows[ "bob" ].quests ).toBe( [ { quest: "town:rats", progress: 1, done: false } ] )
+					variables.h.leave( variables.bob )
+					var again = variables.h.login( "b2", "Bob" )
+					expect( variables.h.sess( again ).character.journal ).toBe( { "town:rats": { progress: 1, done: false } } )
+					expect( says( "quest log", again )[ 1 ] ).toInclude( "a large rat (1 of 2)" )
+				} )
+
+				it( "is saved as soon as a quest is taken or finished", function() {
+					var saves = variables.h.store.saves
+					says( "accept" )
+					expect( variables.h.store.saves ).toBe( saves + 1 )
+					expect( variables.h.store.rows[ "bob" ].quests.len() ).toBe( 1 )
+				} )
+
+				it( "keeps a quest the files no longer have, and says nothing of it", function() {
+					variables.c.journal[ "town:gone" ] = { progress: 3, done: false }
+					expect( says( "quest log" ) ).toBe( [ "You have no quests. Look for someone with work for you." ] )
+					says( "save" )
+					expect( variables.h.store.rows[ "bob" ].quests ).toBe( [ { quest: "town:gone", progress: 3, done: false } ] )
+				} )
+
+			} )
+
+			describe( "the commands", function() {
+
+				it( "leave the old abbreviations alone", function() {
+					town()
+					var parser = new engine.CommandParser( engine.CommandParser::defaultVerbs() )
+					var expected = [ "a": "alias", "af": "affects", "ac": "accept", "que": "quests", "quest": "quests", "o": "open", "l": "look" ]
+					for ( var typed in expected ) {
+						expect( parser.parse( typed ).verb ).withContext( typed ).toBe( expected[ typed ] )
+					}
+					expect( parser.parse( "qu" ).kind ).withContext( "qu is still most of quit" ).toBe( "needFull" )
+				} )
+
+				it( "are explained in help", function() {
+					town()
+					play()
+					for ( var topic in [ "quests", "quest", "accept" ] ) {
+						expect( says( "help " & topic )[ 1 ] ).withContext( topic ).notToInclude( "no help" ).toInclude( "accept" )
+					}
+				} )
+
+			} )
+
+			describe( "the loader", function() {
+
+				it( "refuses quests that make no sense", function() {
+					var cases = {
+						"has no name": ( area ) => { area.quests[ 1 ].delete( "name" ) },
+						"has no offer": ( area ) => { area.quests[ 1 ].offer = "" },
+						"town:nobody, which does not exist": ( area ) => { area.quests[ 1 ].giver = "nobody" },
+						"which no reset puts anywhere": ( area ) => { area.resets = area.resets.filter( ( reset ) => ( reset.mob ?: "" ) != "elder" ) },
+						"which is aggressive": ( area ) => { area.mobs[ area.mobs.len() ].aggressive = true },
+						"which wanders": ( area ) => { area.mobs[ area.mobs.len() ].wander = 1 },
+						"needs one goal": ( area ) => { area.quests[ 1 ].goal = {} },
+						"needs one goal: a monster": ( area ) => { area.quests[ 1 ].goal = { kill: "rat", fetch: "stone" } },
+						"a count that is not": ( area ) => { area.quests[ 1 ].goal.count = 0 },
+						"death of town:wolf, which does not exist": ( area ) => { area.quests[ 1 ].goal.kill = "wolf" },
+						"death of town:elder, which cannot be fought": ( area ) => { area.quests[ 1 ].goal.kill = "elder" },
+						"asks for town:pebble, which does not exist": ( area ) => { area.quests[ 2 ].goal.fetch = "pebble" },
+						"rewards xp that is not": ( area ) => { area.quests[ 1 ].reward.xp = -1 },
+						"rewards gold that is not": ( area ) => { area.quests[ 1 ].reward.gold = "7" },
+						"rewards town:crown, which does not exist": ( area ) => { area.quests[ 2 ].reward.item = "crown" },
+						"a level that is not": ( area ) => { area.quests[ 2 ].level = 0 },
+						"comes after town:cats, which does not exist": ( area ) => { area.quests[ 2 ].after = "cats" },
+						"duplicate quest id town:rats": ( area ) => { area.quests[ 2 ].id = "rats" },
+						"which town:elder sells": ( area ) => {
+							area.items[ 3 ].value = 5
+							area.resets = area.resets.filter( ( reset ) => ( reset.item ?: "" ) != "stone" )
+							area.mobs[ area.mobs.len() ].shop = { sells: [ "stone" ] }
+						}
+					}
+					for ( var expected in cases ) {
+						expect( refusal( cases[ expected ] ) ).withContext( expected ).toInclude( expected )
+					}
+					expect( refusal( "" ) ).withContext( "the fixture itself is sound" ).toBe( "" )
+				} )
+
+				it( "loads the shipped quests: every giver in a room, every reward within reason", function() {
+					var world = new engine.World().load( expandPath( "/areas" ) )
+					var quests = world.quests()
+					expect( quests.len() ).toBeGTE( 10 )
+					for ( var quest in quests ) {
+						var giver = world.mobs().filter( ( mob ) => mob.templateId == quest.giver )
+						expect( giver.len() ).withContext( quest.id ).toBe( 1 )
+						expect( giver[ 1 ].giver ).withContext( quest.id ).toBeTrue()
+						expect( quest.xp + quest.gold ).withContext( "#quest.id# pays something" ).toBeGT( 0 )
+						var level = len( quest.kill ) ? world.mobTemplate( quest.kill ).level : quest.level
+						expect( quest.xp ).withContext( "#quest.id# pays no more than a quarter of a level" ).toBeLTE( max( 60, 25 * max( level, quest.level ) ) )
+						if ( len( quest.fetch ) ) {
+							expect( quest.gold ).withContext( "#quest.id# pays at least what a shop would for what it takes" ).toBeGTE( int( world.itemTemplate( quest.fetch ).value / 2 ) * quest.count )
+						}
+					}
+				} )
+
+			} )
+
+		} )
+	}
+
+}

@@ -20,7 +20,8 @@ class {
 			{ name: "rest" }, { name: "stand" },
 			{ name: "follow" }, { name: "group" }, { name: "gtell" },
 			{ name: "map" }, { name: "quaff" },
-			{ name: "open" }, { name: "close" }, { name: "lock" }, { name: "unlock" }
+			{ name: "open" }, { name: "close" }, { name: "lock" }, { name: "unlock" },
+			{ name: "quests" }, { name: "accept" }
 		]
 	}
 

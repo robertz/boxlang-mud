@@ -124,6 +124,7 @@ client is usually given a whole network to pick addresses from.
 | `score` (`sc`) | Your level, hit points, armour class, damage, experience and gold. |
 | `list`, `buy <item>` | In a shop: see what is for sale, and buy it. |
 | `sell <item>`, `value <item>` | In a shop: sell something you carry for half its worth, or ask what it would fetch. |
+| `quest`, `accept`, `quest log` | With someone who has work for you (`look` says who): hear the quest, take it, and come back to be paid. Anywhere else, `quest` lists the quests you have. |
 | `skills` | The skills of your class, and the level each is learned at. |
 | `kick`, `bash`, `rescue <player>` | Warrior, in a fight: an extra attack, knock your opponent down for two rounds, or take the monsters off a group member. |
 | `cast <spell> [target]` | Mage or cleric: cast a spell. The name may be shortened and needs no quotes. |
@@ -272,6 +273,27 @@ two rooms from the room its reset puts it in (at most 10), one step at
 a time: one chance in four every half minute while it is not fighting.
 It never leaves its own area, respawn counts it at its home wherever it
 has got to, and a shopkeeper cannot wander.
+
+An area may list `"quests"`. Each has an `id`, a `name`, the `giver` (a
+monster), what the giver says as the `offer` and when it is `done`, one
+`goal` and a `reward`:
+
+```json
+{ "id": "rats", "name": "Rats in the well", "giver": "acolyte",
+  "offer": "Go down and thin them out.", "done": "Bless you.",
+  "goal": { "kill": "gutterrat", "count": 5 },
+  "reward": { "xp": 60, "gold": 10, "item": "redpotion" } }
+```
+
+The goal is `kill` (a monster) or `fetch` (an item, which is handed
+over), with a `count` of 1 if none is given. `"level": 3` keeps a quest
+from anyone lower, and `"after": "rats"` until that quest is finished.
+A giver offers its quests in the order listed, one at a time, and each
+character can do each once. Whoever gives a quest cannot be attacked,
+and so cannot be aggressive or wander; what is fetched cannot be
+something a shop sells. A monster, item or quest of another area is
+named in full (`greywood:chief`). Progress is saved by the quest's id,
+so renaming a quest starts everyone on it afresh.
 
 `reload` reads `area.json` and `help.json` again, and builds every room
 afresh. With BoxLang's default settings (`trustedCache` off) that also
