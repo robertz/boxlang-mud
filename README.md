@@ -82,9 +82,13 @@ many open, get only so many passwords wrong, and create only so many
 characters. Past the first the socket is refused with a 429; past the
 others the player is told why and disconnected. A character that has
 lost its link does not count as a connection. The counts are kept in
-memory, so a restart clears them. Nothing is counted by character
-name: wrong passwords typed at your character from elsewhere do not
-lock you out.
+memory, so a restart clears them.
+
+Wrong passwords are also counted by character, from any address: ten in
+10 minutes (`MUD_MAX_FAILED_LOGINS_PER_CHARACTER`) shut that character
+to new logins until the window passes, even with the right password.
+Someone else can therefore lock you out for a while, but not put you
+out of the game if you are already playing.
 
 **Behind a reverse proxy, set `MUD_TRUST_PROXY=1`** (the number of
 proxies in front) and have the proxy send `X-Forwarded-For`. Without
