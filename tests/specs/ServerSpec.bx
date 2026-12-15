@@ -110,6 +110,7 @@ class extends="testbox.system.BaseSpec" {
 			it( "tells the browser what the client page may load, and that nothing may frame it", function() {
 				var result = new tests.helpers.HttpClient().get( "http://localhost:#variables.port#/" )
 				var policy = result.getHeader( "Content-Security-Policy" )
+				expect( result.getHeader( "Cache-Control" ) ).toBe( "no-cache" )
 				expect( policy ).toInclude( "default-src 'none'" ).toInclude( "script-src 'self'" ).toInclude( "frame-ancestors 'none'" )
 				expect( result.getHeader( "X-Frame-Options" ) ).toBe( "DENY" )
 				expect( result.getHeader( "X-Content-Type-Options" ) ).toBe( "nosniff" )
