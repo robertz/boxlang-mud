@@ -157,9 +157,15 @@
 	},
 	{
 		"keywords": [
+			"compare"
+		],
+		"text": "compare <item>\ncompare <item> with <item>\n\nSets a weapon or a piece of armour beside what you are using in the same place, and says which is better and by how much. It looks at what is for sale where you stand, then at what you carry. Name a second thing to set the two beside each other instead: compare steel dagger with rusty dagger.\n\nDamage is given as dice and as the average of a blow. More armour means a lower armour class in score, and fewer blows that land."
+	},
+	{
+		"keywords": [
 			"list"
 		],
-		"text": "list\n\nIn a shop, shows what is for sale and what each thing costs. To buy one, type buy and its name."
+		"text": "list\n\nIn a shop, shows what is for sale, what each thing costs, and how much damage it does or armour it gives. It marks what your class may not use. To buy one, type buy and its name; to see whether it beats what you have, type compare and its name."
 	},
 	{
 		"keywords": [

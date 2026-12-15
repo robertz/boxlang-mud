@@ -43,6 +43,8 @@ class {
 				return game.getShops().sell( sess, arguments.args )
 			case "value":
 				return game.getShops().value( sess, arguments.args )
+			case "compare":
+				return Gear::compare( game, sess, arguments.args )
 			case "inventory":
 				return game.getItems().inventory( sess )
 			case "equipment":

@@ -1,0 +1,154 @@
+import tests.helpers.TempAreas;
+
+/**
+ * The numbers in a shop's list, and setting one thing beside another.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function says( line ) {
+		variables.conn.clear()
+		variables.h.type( variables.conn, arguments.line )
+		return variables.conn.texts()
+	}
+
+	function lines( expected ) {
+		return [ arguments.expected.toList( char( 10 ) ) ]
+	}
+
+	function give( id ) {
+		variables.c.inventory.append( variables.h.mud.getWorld().makeItem( "town:" & arguments.id ) )
+	}
+
+	function play( job = "warrior" ) {
+		variables.conn = variables.h.create( left( arguments.job, 1 ), "Bo" & arguments.job, "secret12", arguments.job )
+		variables.c = variables.h.sess( variables.conn ).character
+		variables.c.inventory = []
+		variables.c.equipment = {}
+	}
+
+	function run() {
+		describe( "comparing gear", function() {
+
+			beforeEach( function() {
+				variables.dir = TempAreas::copy()
+				TempAreas::edit( variables.dir, "town", ( area ) => {
+					area.items[ 1 ].dagger = true
+					area.items[ 2 ].value = 10
+					var sword = { id: "sword", name: "a great sword", keywords: [ "sword", "great" ], long: "A sword.", type: "weapon", damage: "1d8+1", value: 50, classes: [ "warrior" ] }
+					var knife = { id: "knife", name: "a keen knife", keywords: [ "knife", "keen" ], long: "A knife.", type: "weapon", damage: "1d7", value: 30, dagger: true }
+					var helm = { id: "helm", name: "an iron helm", keywords: [ "helm", "iron" ], long: "A helm.", type: "armour", slot: "head", ac: 3, value: 40 }
+					var red = { id: "red", name: "a red potion", keywords: [ "red", "potion" ], long: "A potion.", type: "potion", hp: "2d8", value: 9 }
+					area.items.append( [ sword, knife, helm, red ], true )
+					area.resets = area.resets.filter( ( reset ) => ( reset.item ?: "" ) != "cap" )
+					area.mobs.append( {
+						id: "smith", name: "the smith", keywords: [ "smith" ], long: "The smith works here.",
+						level: 10, hp: 100, ac: 0, damage: "1d8", shop: { sells: [ "sword", "knife", "cap", "red" ] }
+					} )
+					area.resets.append( { mob: "smith", room: "plaza", max: 1 } )
+				} )
+				variables.h = new tests.helpers.MudHarness( options = { areasDir: variables.dir } )
+			} )
+
+			afterEach( function() {
+				if ( len( variables.dir ?: "" ) && directoryExists( variables.dir ) ) {
+					directoryDelete( variables.dir, true )
+				}
+			} )
+
+			it( "has a shop's list give the numbers, and what your class may not use", function() {
+				play()
+				expect( says( "list" )[ 1 ].listToArray( char( 10 ) ).slice( 2, 4 ) ).toBe( [
+					"  a great sword  50 gold  1d8+1 damage",
+					"  a keen knife   30 gold  1d7 damage",
+					"  a leather cap  10 gold  1 armour, head",
+					"  a red potion    9 gold  2d8 hit points"
+				] )
+				play( "thief" )
+				expect( says( "list" )[ 1 ] ).toInclude( "1d8+1 damage  (not for a thief)" ).toInclude( "1d7 damage, dagger" )
+			} )
+
+			it( "sets a thing for sale beside what is wielded", function() {
+				play()
+				give( "dagger" )
+				says( "wield dagger" )
+				expect( says( "compare sword" ) ).toBe( lines( [
+					"A great sword (for sale): 1d8+1 damage, 5.5 a blow on average.",
+					"A rusty dagger (in use): 1d6 damage, 3.5 a blow on average.",
+					"A great sword is better by 2 a blow."
+				] ) )
+				expect( says( "compare the keen knife with mine" )[ 1 ] ).toInclude( "A keen knife is better by 0.5 a blow." )
+			} )
+
+			it( "sets a thing beside bare hands or a bare head", function() {
+				play()
+				expect( says( "compare knife" ) ).toBe( lines( [
+					"A keen knife (for sale): 1d7 damage, 4 a blow on average.",
+					"Your bare hands: 1d4 damage, 2.5 a blow on average.",
+					"A keen knife is better by 1.5 a blow."
+				] ) )
+				expect( says( "compare cap" ) ).toBe( lines( [
+					"A leather cap (for sale): 1 armour.",
+					"Nothing on your head: 0 armour.",
+					"A leather cap is better by 1."
+				] ) )
+			} )
+
+			it( "says when what you have is better, or as good", function() {
+				play()
+				give( "helm" )
+				says( "wear helm" )
+				expect( says( "compare cap" )[ 1 ] ).toInclude( "An iron helm is better by 2." )
+				give( "helm" )
+				expect( says( "compare helm" ) ).toBe( lines( [
+					"An iron helm (carried): 3 armour.",
+					"An iron helm (in use): 3 armour.",
+					"There is nothing to choose between them."
+				] ) )
+			} )
+
+			it( "sets any two things beside each other", function() {
+				play()
+				give( "dagger" )
+				expect( says( "compare rusty dagger with the great sword" ) ).toBe( lines( [
+					"A rusty dagger (carried): 1d6 damage, 3.5 a blow on average.",
+					"A great sword (for sale): 1d8+1 damage, 5.5 a blow on average.",
+					"A great sword is better by 2 a blow."
+				] ) )
+				expect( says( "compare the sword with my rusty dagger" )[ 1 ] ).toInclude( "A rusty dagger (carried)" )
+				expect( says( "compare sword to cap" ) ).toBe( [ "A great sword and a leather cap are not used in the same place, so there is nothing to compare." ] )
+				expect( says( "compare sword with spoon" ) ).toBe( [ "You see nothing like spoon, carried or for sale here." ] )
+			} )
+
+			it( "warns of what you cannot use, and what a thief cannot backstab with", function() {
+				play( "mage" )
+				expect( says( "compare sword" )[ 1 ] ).toInclude( "You are not trained to use a great sword." )
+				variables.h.mud.getWorld().itemTemplate( "town:sword" ).classes = []
+				play( "thief" )
+				expect( says( "compare sword" )[ 1 ] ).toInclude( "You can't backstab or circle with a great sword: it is not a dagger." )
+				expect( says( "compare knife" )[ 1 ] ).notToInclude( "backstab" )
+			} )
+
+			it( "works on what you carry away from any shop, and on nothing else", function() {
+				play()
+				give( "cap" )
+				variables.h.type( variables.conn, "n" )
+				expect( says( "compare cap" )[ 1 ] ).toInclude( "A leather cap (carried): 1 armour." )
+				expect( says( "compare sword" ) ).toBe( [ "You see nothing like that, carried or for sale here." ] )
+				says( "wear cap" )
+				expect( says( "compare cap" ) ).toBe( lines( [ "A leather cap: 1 armour.", "You are using it now." ] ) )
+				give( "red" )
+				expect( says( "compare potion" ) ).toBe( [ "A red potion is neither worn nor wielded, so there is nothing to compare." ] )
+				expect( says( "compare" ) ).toBe( [ "Compare what? Name something you carry, or something for sale here." ] )
+				expect( says( "compare with" ) ).toBe( [ "You see nothing like that, carried or for sale here." ] )
+			} )
+
+			it( "leaves consider's abbreviations alone, and has help", function() {
+				play()
+				expect( says( "con smith" )[ 1 ] ).notToInclude( "nothing like" )
+				expect( says( "co smith" )[ 1 ] ).notToInclude( "nothing like" )
+				expect( says( "help compare" )[ 1 ] ).toInclude( "compare <item> with <item>" )
+			} )
+		} )
+	}
+
+}
