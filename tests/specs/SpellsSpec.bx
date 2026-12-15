@@ -34,8 +34,8 @@ class extends="testbox.system.BaseSpec" {
 
 			beforeEach( function() {
 				variables.h = new tests.helpers.MudHarness()
-				variables.mia = variables.h.create( "m", "Mia", "secret1", "mage" )
-				variables.cal = variables.h.create( "c", "Cal", "secret1", "cleric" )
+				variables.mia = variables.h.create( "m", "Mia", "secret12", "mage" )
+				variables.cal = variables.h.create( "c", "Cal", "secret12", "cleric" )
 				variables.bob = variables.h.create( "b", "Bob" )
 				variables.miaSess = variables.h.sess( variables.mia )
 				variables.calSess = variables.h.sess( variables.cal )
@@ -52,8 +52,8 @@ class extends="testbox.system.BaseSpec" {
 					var conn = variables.h.connect( "z" )
 					variables.h.type( conn, "Zed" )
 					variables.h.type( conn, "y" )
-					variables.h.type( conn, "secret1" )
-					expect( says( conn, "secret1" ) ).toBe( [ "Choose a class: warrior, thief, mage or cleric." ] )
+					variables.h.type( conn, "secret12" )
+					expect( says( conn, "secret12" ) ).toBe( [ "Choose a class: warrior, thief, mage or cleric." ] )
 					expect( says( conn, "druid" ) ).toBe( [ "That is not a class. Choose a class: warrior, thief, mage or cleric." ] )
 					variables.h.type( conn, "m" )
 					expect( variables.h.sess( conn ).character.job ).toBe( "mage" )

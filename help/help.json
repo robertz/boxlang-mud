@@ -35,7 +35,7 @@
 		"keywords": [
 			"gossip"
 		],
-		"text": "gossip <text>\n\nSpeak to everyone in the game."
+		"text": "gossip <text>\n\nSpeak to everyone in the game.\n\nSay, tell, reply and gossip share one limit: six lines in ten seconds."
 	},
 	{
 		"keywords": [
@@ -117,7 +117,7 @@
 		"keywords": [
 			"save"
 		],
-		"text": "save\n\nSaves your character now. The game also saves you every few minutes and when you quit."
+		"text": "save\n\nSaves your character now. The game also saves you every few minutes and when you quit.\n\nYou can save once every ten seconds."
 	},
 	{
 		"keywords": [
@@ -464,5 +464,12 @@
 			"accept"
 		],
 		"text": "accept\n\nTakes the quest that someone in the room is offering you. Type quest first to hear what it is. See quests."
+	},
+	{
+		"keywords": [
+			"password",
+			"passwd"
+		],
+		"text": "password\n\nChanges your password. Type password on its own: you are asked for the one you have now, then twice for the new one, and none of them shows as you type. Entering nothing at any of the three leaves it as it is. A password is at least 8 characters and cannot be your name.\n\nUse one you use nowhere else. Too many wrong passwords for a character, from anywhere, shut it to logins for a few minutes."
 	}
 ]

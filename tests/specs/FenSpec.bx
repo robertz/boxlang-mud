@@ -148,7 +148,7 @@ class extends="testbox.system.BaseSpec" {
 					game.tick()
 					return conn.texts().toList( " " )
 				}
-				for ( var line in [ "Keyholder", "y", "secret1", "secret1", "warrior" ] ) {
+				for ( var line in [ "Keyholder", "y", "secret12", "secret12", "warrior" ] ) {
 					say( line )
 				}
 				var c = game.sessionFor( "k1" ).character

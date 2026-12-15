@@ -32,8 +32,8 @@ class extends="testbox.system.BaseSpec" {
 		var conn = from( arguments.address )
 		variables.h.type( conn, arguments.name )
 		variables.h.type( conn, "y" )
-		variables.h.type( conn, "secret1" )
-		variables.h.type( conn, "secret1" )
+		variables.h.type( conn, "secret12" )
+		variables.h.type( conn, "secret12" )
 		variables.h.type( conn, "warrior" )
 		return conn
 	}
@@ -76,7 +76,7 @@ class extends="testbox.system.BaseSpec" {
 					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Ann" ] )
 					var again = from( "10.0.0.1" )
 					variables.h.type( again, "Ann" )
-					variables.h.type( again, "secret1" )
+					variables.h.type( again, "secret12" )
 					expect( again.texts() ).toInclude( "Reconnecting." )
 				} )
 
@@ -134,7 +134,7 @@ class extends="testbox.system.BaseSpec" {
 						conn.clear()
 						return conn
 					} )
-					var passwords = [ "wrong-password", "secret1", "secret1" ]
+					var passwords = [ "wrong-password", "secret12", "secret12" ]
 					waiting.each( ( conn, i ) => variables.h.mud.enqueue( { type: "input", connectionId: conn.id, frame: jsonSerialize( [ [ "t": "cmd", "d": passwords[ i ] ] ] ) } ) )
 					variables.h.settle()
 					for ( var conn in waiting ) {
@@ -148,7 +148,7 @@ class extends="testbox.system.BaseSpec" {
 					[ 1, 2, 3, 4 ].each( ( n ) => guess( "10.0.0.1" ) )
 					var ann = from( "10.0.0.1" )
 					variables.h.type( ann, "Ann" )
-					variables.h.type( ann, "secret1" )
+					variables.h.type( ann, "secret12" )
 					variables.h.leave( ann )
 					var again = from( "10.0.0.1" )
 					variables.h.type( again, "Ann" )
@@ -181,7 +181,7 @@ class extends="testbox.system.BaseSpec" {
 					[ 1, 2, 3, 4, 5 ].each( ( n ) => guess( "10.0.0.1" ) )
 					var ann = from( "10.0.0.2" )
 					variables.h.type( ann, "Ann" )
-					variables.h.type( ann, "secret1" )
+					variables.h.type( ann, "secret12" )
 					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Ann" ] )
 				} )
 
@@ -189,7 +189,7 @@ class extends="testbox.system.BaseSpec" {
 					[ 1, 2, 3, 4 ].each( ( n ) => guess( "10.0.0.1" ) )
 					var ann = from( "10.0.0.1" )
 					variables.h.type( ann, "Ann" )
-					variables.h.type( ann, "secret1" )
+					variables.h.type( ann, "secret12" )
 					variables.h.leave( ann )
 					expect( guess( "10.0.0.1" ).last() ).toInclude( "Too many failed logins" )
 				} )
@@ -248,7 +248,7 @@ class extends="testbox.system.BaseSpec" {
 					}
 					var ann = from( "10.0.0.1" )
 					variables.h.type( ann, "Ann" )
-					variables.h.type( ann, "secret1" )
+					variables.h.type( ann, "secret12" )
 					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Ann" ] )
 				} )
 

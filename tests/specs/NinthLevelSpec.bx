@@ -27,9 +27,9 @@ class extends="testbox.system.BaseSpec" {
 			beforeEach( function() {
 				variables.h = new tests.helpers.MudHarness()
 				variables.bob = variables.h.create( "b", "Bob" )
-				variables.tia = variables.h.create( "t", "Tia", "secret1", "thief" )
-				variables.mia = variables.h.create( "m", "Mia", "secret1", "mage" )
-				variables.cal = variables.h.create( "c", "Cal", "secret1", "cleric" )
+				variables.tia = variables.h.create( "t", "Tia", "secret12", "thief" )
+				variables.mia = variables.h.create( "m", "Mia", "secret12", "mage" )
+				variables.cal = variables.h.create( "c", "Cal", "secret12", "cleric" )
 				variables.bobSess = variables.h.sess( variables.bob )
 				variables.tiaSess = variables.h.sess( variables.tia )
 				variables.miaSess = variables.h.sess( variables.mia )
@@ -290,7 +290,7 @@ class extends="testbox.system.BaseSpec" {
 					variables.h.rolls.push( 4, 5 )
 					expect( says( variables.cal, "cast all" ) ).toBe( [ "You heal Tia.", "You feel better." ] )
 					expect( variables.h.rolls.asked.slice( asked + 1 ) ).toBe( [ 8, 8 ] )
-					var dee = variables.h.create( "d", "Dee", "secret1", "cleric" )
+					var dee = variables.h.create( "d", "Dee", "secret12", "cleric" )
 					var d = variables.h.sess( dee ).character
 					d.level = 9
 					d.mp = 40

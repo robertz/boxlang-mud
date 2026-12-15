@@ -24,6 +24,11 @@ class {
 		THROTTLE_PRUNE_TICKS = 600
 		TOO_MANY_CONNECTIONS = "Too many connections from your address."
 		TOO_MANY_FAILED_LOGINS = "Too many failed logins from your address. Try again in a few minutes."
+		TOO_MANY_CHARACTER_FAILURES = "Too many wrong passwords for that character. Try again in a few minutes."
+		LOGIN_TICKS = 1800
+		CHAT_LINES = 6
+		CHAT_TICKS = 100
+		SAVE_TICKS = 100
 		TOO_MANY_NEW_CHARACTERS = "Too many new characters from your address. Try again later."
 	}
 
@@ -65,6 +70,10 @@ class {
 		var game = this
 		onPulse( static.THROTTLE_PRUNE_TICKS, () => game.getThrottle().prune( game.ticks() ) )
 		onPulse( static.LINK_CHECK_TICKS, () => game.reapLinkDead() )
+		variables.loginTicks = arguments.options.loginTicks ?: static.LOGIN_TICKS
+		variables.chatLines = arguments.options.chatLines ?: static.CHAT_LINES
+		variables.saveTicks = arguments.options.saveTicks ?: static.SAVE_TICKS
+		onPulse( static.LINK_CHECK_TICKS, () => game.reapSlowLogins() )
 		onPulse( arguments.options.autosaveTicks ?: static.AUTOSAVE_TICKS, () => game.saveAll() )
 		onPulse( arguments.options.roomTickTicks ?: static.ROOM_TICK_TICKS, () => game.tickRooms() )
 		onPulse( arguments.options.combatTicks ?: static.COMBAT_TICKS, () => game.getCombat().round() )
@@ -328,6 +337,7 @@ class {
 		switch ( arguments.event.type ) {
 			case "connect":
 				var sess = new Session( arguments.event.connectionId, arguments.event.connection )
+				sess.since = variables.tickCount
 				var crowded = tooManyHeld( sess )
 				variables.sessionsById[ sess.id ] = sess
 				if ( crowded ) {
@@ -413,6 +423,72 @@ class {
 		tellRoom( variables.world.getRoom( sess.character.roomId ), "#sess.character.name# has lost their link.", sess )
 	}
 
+	/**
+	 * Nobody may sit at the login prompt for ever: each one holds a
+	 * connection, and one of its address's places.
+	 */
+	function reapSlowLogins() {
+		for ( var sess in sessions() ) {
+			if ( !sess.isPlaying() && sess.state != "closed" && !sess.waiting && variables.tickCount - sess.since >= variables.loginTicks ) {
+				sess.send( "You took too long. Come back when you are ready." )
+				disconnect( sess )
+			}
+		}
+	}
+
+	/**
+	 * True, having said so, for a character's name that has had too
+	 * many wrong passwords, whatever addresses they came from.
+	 */
+	function lockedOut( sess, name ) {
+		if ( !variables.throttle.reached( "characterFailures", lCase( arguments.name ), variables.tickCount ) ) {
+			return false
+		}
+		arguments.sess.send( static.TOO_MANY_CHARACTER_FAILURES )
+		return true
+	}
+
+	function countWrong( sess, name ) {
+		count( "failedLogins", arguments.sess )
+		variables.throttle.record( "characterFailures", lCase( arguments.name ), variables.tickCount )
+	}
+
+	function uncountWrong( sess, name ) {
+		uncount( "failedLogins", arguments.sess )
+		variables.throttle.forget( "characterFailures", lCase( arguments.name ) )
+	}
+
+	/**
+	 * True, having said so, for someone talking faster than anyone
+	 * reads: what is said to all is paid for by all.
+	 */
+	function tooChatty( sess ) {
+		var c = arguments.sess.character
+		var oldest = variables.tickCount - static.CHAT_TICKS
+		c.spoke = ( c.spoke ?: [] ).filter( ( at ) => at > oldest )
+		if ( c.spoke.len() >= variables.chatLines ) {
+			arguments.sess.send( "You are talking too fast. Take a breath." )
+			return true
+		}
+		c.spoke.append( variables.tickCount )
+		return false
+	}
+
+	/**
+	 * The save command, at most once in a while: each is a transaction
+	 * on the one database thread that logins wait on too.
+	 */
+	function saveAsked( sess ) {
+		var c = arguments.sess.character
+		if ( c.keyExists( "savedAt" ) && variables.tickCount - c.savedAt < variables.saveTicks ) {
+			arguments.sess.send( "You saved a moment ago." )
+			return
+		}
+		c.savedAt = variables.tickCount
+		save( arguments.sess )
+		arguments.sess.send( "Saved." )
+	}
+
 	function reapLinkDead() {
 		for ( var sess in playing() ) {
 			if ( sess.linkDead && isSimpleValue( sess.fighting ) && variables.tickCount - sess.linkDeadAt >= variables.linkDeadTicks ) {
@@ -460,6 +536,10 @@ class {
 	}
 
 	function playLine( sess, line ) {
+		if ( arguments.sess.scratch.keyExists( "changing" ) ) {
+			Login::onChange( this, arguments.sess, arguments.line )
+			return
+		}
 		var typed = Aliases::expand( arguments.sess.character, Protocol::visible( arguments.line ) )
 		var parsed = variables.parser.parse( typed )
 		if ( parsed.kind == "unknown" && arguments.sess.character.isAdmin ) {

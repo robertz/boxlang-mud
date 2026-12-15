@@ -193,7 +193,7 @@ class extends="testbox.system.BaseSpec" {
 				} )
 
 				it( "leaves passwords exactly as typed", function() {
-					var odd = "abc" & char( 8205 ) & "de"
+					var odd = "abcd" & char( 8205 ) & "efg"
 					var zed = variables.h.create( "z", "Zed", odd )
 					expect( variables.h.names( "town:plaza" ) ).toInclude( "Zed" )
 					variables.h.leave( zed )

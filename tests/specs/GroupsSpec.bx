@@ -22,8 +22,8 @@ class extends="testbox.system.BaseSpec" {
 			beforeEach( function() {
 				variables.h = new tests.helpers.MudHarness()
 				variables.bob = variables.h.create( "b", "Bob" )
-				variables.tia = variables.h.create( "t", "Tia", "secret1", "thief" )
-				variables.cal = variables.h.create( "c", "Cal", "secret1", "cleric" )
+				variables.tia = variables.h.create( "t", "Tia", "secret12", "thief" )
+				variables.cal = variables.h.create( "c", "Cal", "secret12", "cleric" )
 				variables.bobSess = variables.h.sess( variables.bob )
 				variables.tiaSess = variables.h.sess( variables.tia )
 				variables.calSess = variables.h.sess( variables.cal )

@@ -139,6 +139,10 @@ class {
 		return variables.db.query( "SELECT name FROM players WHERE is_admin = 1 ORDER BY name" ).reduce( ( names, row ) => names.append( row.name ), [] )
 	}
 
+	function setPassword( required numeric id, required string passwordHash ) {
+		variables.db.execute( "UPDATE players SET password_hash = ? WHERE id = ?", [ arguments.passwordHash, arguments.id ] )
+	}
+
 	function touchLogin( required numeric id ) {
 		variables.db.execute( "UPDATE players SET last_login_at = UTC_TIMESTAMP() WHERE id = ?", [ arguments.id ] )
 	}

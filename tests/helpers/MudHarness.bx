@@ -61,7 +61,7 @@ class {
 		type( arguments.conn, "quit" )
 	}
 
-	function create( id, name, password = "secret1", job = "warrior" ) {
+	function create( id, name, password = "secret12", job = "warrior" ) {
 		var conn = connect( arguments.id )
 		type( conn, arguments.name )
 		type( conn, "y" )
@@ -71,7 +71,7 @@ class {
 		return conn
 	}
 
-	function login( id, name, password = "secret1" ) {
+	function login( id, name, password = "secret12" ) {
 		var conn = connect( arguments.id )
 		type( conn, arguments.name )
 		type( conn, arguments.password )

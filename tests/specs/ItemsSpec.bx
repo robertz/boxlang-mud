@@ -173,7 +173,7 @@ class extends="testbox.system.BaseSpec" {
 				}
 				var second = variables.h.connect( "b2" )
 				variables.h.type( second, "Bob" )
-				variables.h.type( second, "secret1" )
+				variables.h.type( second, "secret12" )
 				expect( held.len() ).toBe( 1 )
 				variables.h.type( variables.bob, "drop dagger" )
 				variables.h.type( variables.bob, "quit" )

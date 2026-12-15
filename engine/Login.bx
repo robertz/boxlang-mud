@@ -8,8 +8,9 @@ class {
 	static {
 		NAME_QUESTION = "By what name do you wish to be known?"
 		DB_FAILURE = "The world's memory is failing. Try again in a moment."
-		MIN_PASSWORD = 6
+		MIN_PASSWORD = 8
 		MAX_TRIES = 3
+		MAX_NAMES = 10
 	}
 
 	static function greet( game, sess ) {
@@ -43,6 +44,13 @@ class {
 		}
 		if ( !reFind( "^[A-Za-z]{3,12}$", typed ) ) {
 			sess.send( "Names are 3 to 12 letters. " & static.NAME_QUESTION )
+			return
+		}
+		// Every name asked about is a read of the database by someone
+		// who has shown no password.
+		if ( ++sess.namesTried > static.MAX_NAMES ) {
+			sess.send( "Too many names. Come back when you have decided." )
+			game.disconnect( sess )
 			return
 		}
 		var name = uCase( typed.left( 1 ) ) & lCase( mid( typed, 2, len( typed ) ) )
@@ -80,9 +88,13 @@ class {
 		if ( game.refused( "failedLogins", sess ) ) {
 			return
 		}
+		if ( game.lockedOut( sess, name ) ) {
+			game.disconnect( sess )
+			return
+		}
 		// Counted as a failure now and taken back if it is right: several
 		// connections guessing at once would otherwise all get past the check.
-		game.count( "failedLogins", sess )
+		game.countWrong( sess, name )
 		sess.waiting = true
 		// Read again now: the row from the name step may be minutes old,
 		// and the character may have played and saved since.
@@ -94,7 +106,7 @@ class {
 				}
 				if ( !isSimpleValue( error ) || row.isEmpty() ) {
 					sess.waiting = false
-					game.uncount( "failedLogins", sess )
+					game.uncountWrong( sess, name )
 					Login::backToName( sess, static.DB_FAILURE )
 					return
 				}
@@ -106,12 +118,12 @@ class {
 						}
 						sess.waiting = false
 						if ( !isSimpleValue( verifyError ) ) {
-							game.uncount( "failedLogins", sess )
+							game.uncountWrong( sess, name )
 							Login::backToName( sess, static.DB_FAILURE )
 							return
 						}
 						if ( matched ) {
-							game.uncount( "failedLogins", sess )
+							game.uncountWrong( sess, name )
 							Login::admitFresh( game, sess, name )
 							return
 						}
@@ -213,8 +225,9 @@ class {
 
 	static function onNewPassword( game, sess, line ) {
 		var sess = arguments.sess
-		if ( len( arguments.line ) < static.MIN_PASSWORD ) {
-			sess.send( "Passwords are at least #static.MIN_PASSWORD# characters. Give me a password for #sess.scratch.name#:" )
+		var fault = Login::weak( sess.scratch.name, arguments.line )
+		if ( len( fault ) ) {
+			sess.send( "#fault# Give me a password for #sess.scratch.name#:" )
 			return
 		}
 		sess.scratch.password = arguments.line
@@ -291,6 +304,144 @@ class {
 				)
 			}
 		)
+	}
+
+	/**
+	 * What is wrong with a password, or "" if nothing is.
+	 */
+	static function weak( name, password ) {
+		if ( len( arguments.password ) < static.MIN_PASSWORD ) {
+			return "Passwords are at least #static.MIN_PASSWORD# characters."
+		}
+		if ( compareNoCase( arguments.password, arguments.name ) == 0 ) {
+			return "Your password cannot be your name."
+		}
+		return ""
+	}
+
+	/**
+	 * The password command. It asks, as login does, so that nothing
+	 * typed is shown or kept in the client's history.
+	 */
+	static function startChange( game, sess, args ) {
+		var sess = arguments.sess
+		if ( len( trim( arguments.args ) ) ) {
+			sess.send( "Type password on its own: you will be asked for the old one and the new, and neither will show." )
+			return
+		}
+		if ( !isSimpleValue( sess.fighting ) ) {
+			sess.send( "No way!  You are fighting for your life!" )
+			return
+		}
+		sess.scratch = { changing: "old" }
+		sess.sendData( "input", { "mask": true } )
+		sess.send( "Your password now (or nothing, to leave it as it is):" )
+	}
+
+	static function endChange( sess, message ) {
+		arguments.sess.scratch = {}
+		arguments.sess.waiting = false
+		arguments.sess.sendData( "input", { "mask": false } )
+		arguments.sess.send( arguments.message )
+	}
+
+	static function onChange( game, sess, line ) {
+		var sess = arguments.sess
+		var game = arguments.game
+		var typed = arguments.line
+		var name = sess.character.name
+		var id = sess.character.id
+		var players = game.getPlayers()
+		var unchanged = " Your password is unchanged."
+		if ( !len( typed ) ) {
+			Login::endChange( sess, "Your password is unchanged." )
+			return
+		}
+		switch ( sess.scratch.changing ) {
+			case "old":
+				if ( game.lockedOut( sess, name ) ) {
+					Login::endChange( sess, "Your password is unchanged." )
+					return
+				}
+				if ( game.getThrottle().reached( "failedLogins", sess.addressKey, game.ticks() ) ) {
+					Login::endChange( sess, "Too many wrong passwords." & unchanged )
+					return
+				}
+				game.countWrong( sess, name )
+				sess.waiting = true
+				game.runDb(
+					() => players.findByName( name ),
+					( row, error ) => {
+						if ( !Login::stillHere( game, sess ) ) {
+							return
+						}
+						if ( !isSimpleValue( error ) || row.isEmpty() ) {
+							game.uncountWrong( sess, name )
+							Login::endChange( sess, static.DB_FAILURE & unchanged )
+							return
+						}
+						game.runSlow(
+							() => services.Passwords::verify( typed, row.passwordHash ),
+							( matched, verifyError ) => {
+								if ( !Login::stillHere( game, sess ) ) {
+									return
+								}
+								if ( !isSimpleValue( verifyError ) ) {
+									game.uncountWrong( sess, name )
+									Login::endChange( sess, static.DB_FAILURE & unchanged )
+								} else if ( !matched ) {
+									Login::endChange( sess, "Wrong password." & unchanged )
+								} else {
+									game.uncountWrong( sess, name )
+									sess.waiting = false
+									sess.scratch = { changing: "new" }
+									sess.send( "Your new password:" )
+								}
+							}
+						)
+					}
+				)
+				return
+			case "new":
+				var fault = Login::weak( name, typed )
+				if ( len( fault ) ) {
+					sess.send( fault & " Your new password:" )
+					return
+				}
+				sess.scratch = { changing: "again", password: typed }
+				sess.send( "Please retype password:" )
+				return
+			case "again":
+				if ( compare( typed, sess.scratch.password ) != 0 ) {
+					sess.scratch = { changing: "new" }
+					sess.send( "Passwords don't match. Your new password:" )
+					return
+				}
+				sess.scratch = { changing: "saving" }
+				sess.waiting = true
+				game.runSlow(
+					() => services.Passwords::hash( typed ),
+					( passwordHash, hashError ) => {
+						if ( !Login::stillHere( game, sess ) ) {
+							return
+						}
+						if ( !isSimpleValue( hashError ) ) {
+							Login::endChange( sess, static.DB_FAILURE & unchanged )
+							return
+						}
+						game.runDb(
+							() => players.setPassword( id, passwordHash ),
+							( result, error ) => {
+								if ( !Login::stillHere( game, sess ) ) {
+									return
+								}
+								Login::endChange( sess, isSimpleValue( error ) ? "Your password is changed." : static.DB_FAILURE & unchanged )
+							}
+						)
+					}
+				)
+				return
+		}
 	}
 
 	static function backToName( sess, message ) {

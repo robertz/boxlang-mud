@@ -25,9 +25,9 @@ class extends="testbox.system.BaseSpec" {
 				variables.h.type( conn, "y" )
 				expect( conn.texts().last() ).toBe( "Give me a password for Bob:" )
 				expect( masks( conn ) ).toBe( [ true ] )
-				variables.h.type( conn, "secret1" )
+				variables.h.type( conn, "secret12" )
 				expect( conn.texts().last() ).toBe( "Please retype password:" )
-				variables.h.type( conn, "secret1" )
+				variables.h.type( conn, "secret12" )
 				expect( conn.texts().last() ).toBe( "Choose a class: warrior, thief, mage or cleric." )
 				expect( masks( conn ) ).toBe( [ true, false ] )
 				variables.h.type( conn, "warrior" )
@@ -37,8 +37,8 @@ class extends="testbox.system.BaseSpec" {
 				expect( variables.h.names( "town:plaza" ) ).toBe( [ "Bob" ] )
 				var row = variables.h.store.rows.bob
 				expect( [ row.name, row.roomId, row.level, row.hp, row.maxHp, row.mp, row.maxMp ] ).toBe( [ "Bob", "town:plaza", 1, 20, 20, 10, 10 ] )
-				expect( row.passwordHash ).notToInclude( "secret1" )
-				expect( services.Passwords::verify( "secret1", row.passwordHash ) ).toBeTrue()
+				expect( row.passwordHash ).notToInclude( "secret12" )
+				expect( services.Passwords::verify( "secret12", row.passwordHash ) ).toBeTrue()
 				expect( sess.scratch ).withContext( "the typed password is not kept" ).toBe( {} )
 			} )
 
@@ -65,13 +65,15 @@ class extends="testbox.system.BaseSpec" {
 				expect( variables.h.mud.sessionFor( "c1" ).state ).toBe( "name" )
 			} )
 
-			it( "wants a password of at least 6 characters, typed the same twice", function() {
+			it( "wants a password of at least 8 characters that is not the name, typed the same twice", function() {
 				var conn = variables.h.connect( "c1" )
 				variables.h.type( conn, "bob" )
 				variables.h.type( conn, "y" )
 				variables.h.type( conn, "short" )
-				expect( conn.texts().last() ).toBe( "Passwords are at least 6 characters. Give me a password for Bob:" )
+				expect( conn.texts().last() ).toBe( "Passwords are at least 8 characters. Give me a password for Bob:" )
 				variables.h.type( conn, "secret1" )
+				expect( conn.texts().last() ).toBe( "Passwords are at least 8 characters. Give me a password for Bob:" )
+				variables.h.type( conn, "secret12" )
 				variables.h.type( conn, "secret2" )
 				expect( conn.texts().last() ).toBe( "Passwords don't match. Give me a password for Bob:" )
 				expect( variables.h.mud.sessionFor( "c1" ).state ).toBe( "newPassword" )
@@ -85,7 +87,7 @@ class extends="testbox.system.BaseSpec" {
 				variables.h.type( conn, "BOB" )
 				expect( conn.texts().last() ).toBe( "Password:" )
 				expect( masks( conn ) ).toBe( [ true ] )
-				variables.h.type( conn, "secret1" )
+				variables.h.type( conn, "secret12" )
 				expect( masks( conn ) ).toBe( [ true, false ] )
 				expect( variables.h.names( "town:hall" ) ).toBe( [ "Bob" ] )
 				expect( variables.h.names( "town:plaza" ) ).toBe( [] )
@@ -149,8 +151,8 @@ class extends="testbox.system.BaseSpec" {
 				var conn = variables.h.connect( "c1" )
 				variables.h.type( conn, "bob" )
 				variables.h.type( conn, "y" )
-				variables.h.type( conn, "secret1" )
-				variables.h.mud.enqueue( { type: "input", connectionId: "c1", frame: '[{"t":"cmd","d":"secret1"}]' } )
+				variables.h.type( conn, "secret12" )
+				variables.h.mud.enqueue( { type: "input", connectionId: "c1", frame: '[{"t":"cmd","d":"secret12"}]' } )
 				variables.h.mud.tick()
 				var framesBefore = conn.sent.len()
 				variables.h.mud.disconnect( variables.h.mud.sessionFor( "c1" ) )
@@ -163,12 +165,12 @@ class extends="testbox.system.BaseSpec" {
 			it( "sends the second of two players creating the same name back to choose another", function() {
 				var one = variables.h.connect( "c1" )
 				var two = variables.h.connect( "c2" )
-				for ( var line in [ "bob", "y", "secret1" ] ) {
+				for ( var line in [ "bob", "y", "secret12" ] ) {
 					variables.h.type( one, line )
 					variables.h.type( two, line )
 				}
-				variables.h.type( one, "secret1" )
-				variables.h.type( two, "secret1" )
+				variables.h.type( one, "secret12" )
+				variables.h.type( two, "secret12" )
 				variables.h.type( one, "warrior" )
 				variables.h.type( two, "warrior" )
 				expect( variables.h.mud.sessionFor( "c1" ).state ).toBe( "playing" )
@@ -203,7 +205,7 @@ class extends="testbox.system.BaseSpec" {
 				var waiting = variables.h.connect( "c1" )
 				variables.h.type( waiting, "bob" )
 				variables.h.store.rows.bob.roomId = "town:hall"
-				variables.h.type( waiting, "secret1" )
+				variables.h.type( waiting, "secret12" )
 				expect( variables.h.names( "town:hall" ) ).toBe( [ "Bob" ] )
 			} )
 

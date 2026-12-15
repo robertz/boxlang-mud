@@ -64,15 +64,15 @@ class {
 			case "quaff":
 				return game.getItems().quaff( sess, arguments.args )
 			case "say":
-				return Commands::say( game, sess, arguments.args )
+				return game.tooChatty( sess ) ? "" : Commands::say( game, sess, arguments.args )
 			case "who":
 				return Commands::who( game, sess )
 			case "tell":
-				return Commands::tell( game, sess, arguments.args )
+				return game.tooChatty( sess ) ? "" : Commands::tell( game, sess, arguments.args )
 			case "reply":
-				return Commands::reply( game, sess, arguments.args )
+				return game.tooChatty( sess ) ? "" : Commands::reply( game, sess, arguments.args )
 			case "gossip":
-				return Commands::gossip( game, sess, arguments.args )
+				return game.tooChatty( sess ) ? "" : Commands::gossip( game, sess, arguments.args )
 			case "help":
 				return game.getHelp().show( sess, arguments.args )
 			case "alias":
@@ -80,9 +80,9 @@ class {
 			case "unalias":
 				return Aliases::unalias( game, sess, arguments.args )
 			case "save":
-				game.save( sess )
-				sess.send( "Saved." )
-				return
+				return game.saveAsked( sess )
+			case "password":
+				return Login::startChange( game, sess, arguments.args )
 			case "kill":
 			case "hit":
 				return game.getCombat().kill( sess, arguments.args )
