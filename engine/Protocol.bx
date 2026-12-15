@@ -50,10 +50,14 @@ class {
 						supports.append( toString( offered[ n ] ) )
 					}
 				}
-				messages.append( { "t": "hello", "d": { "client": toString( data.client ?: "" ), "version": toString( data.version ?: "" ), "supports": supports } } )
+				messages.append( { "t": "hello", "d": { "client": toString( data.client ?: "" ), "version": toString( data.version ?: "" ), "supports": supports, "resume": Protocol::token( data.resume ?: "" ) } } )
 			}
 		}
 		return messages
+	}
+
+	static function token( value ) {
+		return isSimpleValue( arguments.value ) && reFind( "^[0-9a-f]{64}$", toString( arguments.value ) ) ? toString( arguments.value ) : ""
 	}
 
 	/**

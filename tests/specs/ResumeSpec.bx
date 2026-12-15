@@ -1,0 +1,254 @@
+/**
+ * Picking a character up again after the connection drops, without the
+ * password, and the note of why each connection ended.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function open( id, token = "" ) {
+		var conn = new tests.helpers.FakeConnection( arguments.id )
+		var hello = [ "client": "spec", "version": "1", "supports": [ "Session.Resume" ] ]
+		if ( len( arguments.token ) ) {
+			hello[ "resume" ] = arguments.token
+		}
+		variables.h.mud.enqueue( { type: "connect", connectionId: arguments.id, connection: conn } )
+		variables.h.mud.enqueue( { type: "input", connectionId: arguments.id, frame: jsonSerialize( [ [ "t": "hello", "d": hello ] ] ) } )
+		variables.h.settle()
+		return conn
+	}
+
+	function offers( conn ) {
+		return arguments.conn.messages().filter( ( m ) => m.t == "Session.Resume" ).map( ( m ) => m.d )
+	}
+
+	function tokenOf( conn ) {
+		var all = offers( arguments.conn )
+		return all.len() ? all[ all.len() ].token : "none"
+	}
+
+	function login( id, password = "secret12" ) {
+		var conn = open( arguments.id )
+		variables.h.type( conn, "Bob" )
+		variables.h.type( conn, arguments.password )
+		return conn
+	}
+
+	function begin( options = {} ) {
+		variables.h = new tests.helpers.MudHarness( options = arguments.options )
+		variables.h.create( "first", "Bob" )
+		variables.h.type( { id: "first" }, "quit" )
+		variables.bob = login( "b" )
+		variables.token = tokenOf( variables.bob )
+	}
+
+	function wait( ticks ) {
+		for ( var i = 1; i <= arguments.ticks; i++ ) {
+			variables.h.mud.tick()
+		}
+	}
+
+	function playing( conn ) {
+		var sess = variables.h.sess( arguments.conn )
+		return !isNull( sess ) && sess.isPlaying()
+	}
+
+	function run() {
+		describe( "resuming", function() {
+
+			it( "gives a token on the way in, before anything else it says", function() {
+				begin()
+				expect( variables.token ).toMatch( "^[0-9a-f]{64}$" )
+				var types = variables.bob.messages().map( ( m ) => m.t )
+				expect( types.find( "Session.Resume" ) ).toBeLT( types.len() )
+				expect( offers( variables.bob )[ 1 ].seconds ).toBe( 1800 )
+			} )
+
+			it( "gives none to a client that did not say it could use one", function() {
+				begin()
+				var plain = variables.h.create( "a", "Ann" )
+				expect( offers( plain ) ).toBe( [] )
+			} )
+
+			it( "takes the character back while it still stands in the world", function() {
+				begin()
+				variables.h.type( variables.bob, "north" )
+				variables.h.drop( variables.bob )
+				var back = open( "b2", variables.token )
+				expect( playing( back ) ).toBeTrue()
+				expect( variables.h.sess( back ).character.roomId ).toBe( "town:hall" )
+				expect( back.texts() ).toInclude( "Reconnecting." )
+				expect( tokenOf( back ) ).toBe( variables.token )
+				expect( variables.h.names( "town:hall" ) ).toBe( [ "Bob" ] )
+			} )
+
+			it( "brings the character back after it has left the world", function() {
+				begin( { linkDeadTicks: 10 } )
+				variables.h.type( variables.bob, "north" )
+				variables.h.drop( variables.bob )
+				wait( 30 )
+				expect( variables.h.names( "town:hall" ) ).toBe( [] )
+				var back = open( "b2", variables.token )
+				expect( playing( back ) ).toBeTrue()
+				expect( variables.h.names( "town:hall" ) ).toBe( [ "Bob" ] )
+			} )
+
+			it( "takes over from a connection the server has not yet noticed is dead", function() {
+				begin()
+				var back = open( "b2", variables.token )
+				expect( playing( back ) ).toBeTrue()
+				expect( variables.bob.closed ).toBeTrue()
+				expect( tokenOf( variables.bob ) ).withContext( "or the two would take it from each other for ever" ).toBe( "" )
+				expect( variables.h.names( "town:plaza" ) ).toBe( [ "Bob" ] )
+			} )
+
+			it( "works again and again, until the player has been away too long", function() {
+				begin( { linkDeadTicks: 10, resumes: { away: 40, longest: 100000 } } )
+				var conn = variables.bob
+				for ( var i = 1; i <= 3; i++ ) {
+					wait( 60 )
+					variables.h.drop( conn )
+					wait( 20 )
+					conn = open( "again#i#", variables.token )
+					expect( playing( conn ) ).withContext( "time " & i ).toBeTrue()
+				}
+				variables.h.drop( conn )
+				wait( 50 )
+				var late = open( "late", variables.token )
+				expect( playing( late ) ).toBeFalse()
+				expect( tokenOf( late ) ).toBe( "" )
+				variables.h.type( late, "Bob" )
+				variables.h.type( late, "secret12" )
+				expect( playing( late ) ).withContext( "the password still works on the same connection" ).toBeTrue()
+			} )
+
+			it( "asks for the password in the end, however steadily it is used", function() {
+				begin( { resumes: { away: 100000, longest: 50 } } )
+				wait( 60 )
+				variables.h.drop( variables.bob )
+				expect( playing( open( "b2", variables.token ) ) ).toBeFalse()
+			} )
+
+			it( "refuses a token that is made up, misshapen or offered late", function() {
+				begin()
+				variables.h.drop( variables.bob )
+				for ( var wrong in [ repeatString( "a", 64 ), "short", uCase( variables.token ) & "G" ] ) {
+					expect( playing( open( createUUID(), wrong ) ) ).withContext( wrong ).toBeFalse()
+				}
+				var slow = open( "slow" )
+				variables.h.type( slow, "Bob" )
+				variables.h.mud.enqueue( { type: "input", connectionId: "slow", frame: jsonSerialize( [ [ "t": "hello", "d": [ "supports": [ "Session.Resume" ], "resume": variables.token ] ] ] ) } )
+				variables.h.settle()
+				expect( playing( slow ) ).toBeFalse()
+			} )
+
+			it( "gives one try to a connection", function() {
+				begin()
+				variables.h.drop( variables.bob )
+				var guess = open( "guess", repeatString( "a", 64 ) )
+				variables.h.mud.enqueue( { type: "input", connectionId: "guess", frame: jsonSerialize( [ [ "t": "hello", "d": [ "supports": [ "Session.Resume" ], "resume": variables.token ] ] ] ) } )
+				variables.h.settle()
+				expect( playing( guess ) ).toBeFalse()
+			} )
+
+			it( "ends with quit, with boot, and with a login elsewhere", function() {
+				begin()
+				variables.h.type( variables.bob, "quit" )
+				expect( tokenOf( variables.bob ) ).toBe( "" )
+				expect( playing( open( "q", variables.token ) ) ).toBeFalse()
+
+				var second = login( "b3" )
+				var old = tokenOf( second )
+				var third = login( "b4" )
+				expect( tokenOf( second ) ).toBe( "" )
+				expect( playing( open( "e", old ) ) ).toBeFalse()
+
+				var held = tokenOf( third )
+				var ann = variables.h.create( "a", "Ann" )
+				variables.h.sess( ann ).character.isAdmin = true
+				variables.h.drop( third )
+				variables.h.type( ann, "boot bob" )
+				expect( playing( open( "x", held ) ) ).withContext( "booted while link-dead" ).toBeFalse()
+			} )
+
+			it( "is refused if it is ended while the character is being looked up", function() {
+				begin()
+				variables.h.drop( variables.bob )
+				var back = open( "b2" )
+				engine.Login::resume( variables.h.mud, variables.h.sess( back ), variables.token )
+				variables.h.mud.getResumes().revoke( variables.h.store.findByName( "Bob" ).id )
+				variables.h.settle()
+				expect( playing( back ) ).toBeFalse()
+				expect( tokenOf( back ) ).toBe( "" )
+			} )
+
+			it( "changes with the password", function() {
+				begin()
+				for ( var line in [ "password", "secret12", "another-one", "another-one" ] ) {
+					variables.h.type( variables.bob, line )
+				}
+				var fresh = tokenOf( variables.bob )
+				expect( fresh ).toMatch( "^[0-9a-f]{64}$" )
+				expect( fresh ).notToBe( variables.token )
+				variables.h.drop( variables.bob )
+				expect( playing( open( "o", variables.token ) ) ).toBeFalse()
+				expect( playing( open( "n", fresh ) ) ).toBeTrue()
+			} )
+
+			it( "falls back to the password when the database fails", function() {
+				begin()
+				variables.h.drop( variables.bob )
+				variables.h.store.failNext = true
+				var back = open( "b2", variables.token )
+				expect( playing( back ) ).toBeFalse()
+				expect( tokenOf( back ) ).toBe( "" )
+				variables.h.type( back, "Bob" )
+				variables.h.type( back, "secret12" )
+				expect( playing( back ) ).toBeTrue()
+			} )
+
+			it( "forgets tokens that have run out", function() {
+				var resumes = new engine.Resumes( 10, 100 )
+				resumes.issue( { id: 1, name: "Bob" }, 0 )
+				resumes.issue( { id: 2, name: "Ann" }, 0 )
+				resumes.lost( 1, 5 )
+				resumes.prune( 14 )
+				expect( resumes.count() ).toBe( 2 )
+				resumes.prune( 15 )
+				expect( resumes.count() ).toBe( 1 )
+				resumes.prune( 100 )
+				expect( resumes.count() ).toBe( 0 )
+			} )
+		} )
+
+		describe( "the note of why a connection closed", function() {
+
+			it( "says who, how long and why", function() {
+				begin()
+				variables.h.journal.clear()
+				wait( 100 )
+				variables.h.mud.enqueue( { type: "disconnect", connectionId: "b", code: 1006, reason: "idle timeout" } )
+				variables.h.settle()
+				expect( variables.h.journal.len() ).toBe( 1 )
+				expect( variables.h.journal[ 1 ] ).toMatch( "^closed: Bob, connected 1[0-9]s: idle timeout \(1006\)$" )
+			} )
+
+			it( "tells a goodbye, and a stranger, from a lost link, once each", function() {
+				begin()
+				variables.h.journal.clear()
+				variables.h.type( variables.bob, "quit" )
+				variables.h.drop( variables.bob )
+				expect( variables.h.journal.len() ).toBe( 1 )
+				expect( variables.h.journal[ 1 ] ).toInclude( "closed: Bob" ).toInclude( ": quit" )
+				var silent = open( "n" )
+				variables.h.mud.enqueue( { type: "disconnect", connectionId: "n", code: 1000, reason: "" } )
+				variables.h.settle()
+				expect( variables.h.journal[ 2 ] ).toInclude( ": the client closed it, giving no reason (1000)" )
+				var stranger = open( "s" )
+				variables.h.mud.enqueue( { type: "disconnect", connectionId: "s", code: 1000, reason: "x" & char( 10 ) & "[mud] forged" & repeatString( "y", 200 ) } )
+				variables.h.settle()
+				expect( variables.h.journal[ 3 ] ).toInclude( "someone not logged in" ).notToInclude( char( 10 ) )
+				expect( variables.h.journal[ 3 ].len() ).toBeLT( 160 )
+			} )
+		} )
+	}
+
+}

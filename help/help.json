@@ -123,7 +123,7 @@
 		"keywords": [
 			"quit"
 		],
-		"text": "quit\n\nSave and leave the game. It has to be typed in full, and not while you are fighting. If you lose your connection instead, your character stands where it was for a minute and can still be attacked."
+		"text": "quit\n\nSave and leave the game. It has to be typed in full, and not while you are fighting. If you lose your connection instead, your character stands where it was for a minute and can still be attacked. The web client gets you back by itself, without your password, for half an hour after it loses you, unless the game has been restarted."
 	},
 	{
 		"keywords": [

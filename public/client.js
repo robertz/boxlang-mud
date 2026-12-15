@@ -39,6 +39,27 @@ let historyAt = 0;
 let masked = false;
 let socket = null;
 
+// The token outlives a reload or a tab the phone threw away, not the tab itself.
+const RESUME_KEY = "mud.resume";
+const RETRY_SECONDS = [ 1, 2, 5, 10, 20, 30 ];
+const ASLEEP_MS = 90000;
+let resuming = false;
+let held = [];
+let tries = 0;
+let retryTimer = 0;
+let lostAt = 0;
+
+function readResume() {
+	try { return JSON.parse( sessionStorage.getItem( RESUME_KEY ) ) || null; } catch ( e ) { return null; }
+}
+
+function keepResume( data ) {
+	try {
+		if ( data ) { sessionStorage.setItem( RESUME_KEY, JSON.stringify( data ) ); }
+		else { sessionStorage.removeItem( RESUME_KEY ); }
+	} catch ( e ) { /* storage turned off: the player logs in by hand */ }
+}
+
 function append( html ) {
 	const pinned = output.scrollHeight - output.scrollTop - output.clientHeight < 40;
 	const line = document.createElement( "div" );
@@ -63,7 +84,25 @@ function setBar( name, value, max ) {
 }
 
 const handlers = {
-	"text": ( d ) => append( ansiToHtml( String( d ) ) ),
+	"text": ( d ) => {
+		// The greeting and the question of a name are for someone logging in.
+		if ( resuming ) { held.push( d ); } else { append( ansiToHtml( String( d ) ) ); }
+	},
+	"Session.Resume": ( d ) => {
+		const answered = resuming;
+		resuming = false;
+		if ( d.token ) {
+			keepResume( { token: d.token, seconds: d.seconds } );
+			tries = 0;
+			lostAt = 0;
+		} else {
+			keepResume( null );
+			if ( answered ) { append( '<span class="system">*** Please log in again ***</span>' ); }
+			for ( const text of held ) { append( ansiToHtml( String( text ) ) ); }
+		}
+		held = [];
+		if ( answered ) { setStatus( "connected", "Connected" ); }
+	},
 	"prompt": ( d ) => { el( "prompt" ).textContent = String( d ); },
 	"input": ( d ) => setMask( !!( d && d.mask ) ),
 	"Char.Vitals": ( d ) => { setBar( "hp", d.hp, d.maxhp ); setBar( "mp", d.mp, d.maxmp ); },
@@ -201,11 +240,12 @@ function drawMap( map ) {
 function setStatus( state, text ) {
 	el( "status" ).dataset.state = state;
 	el( "status" ).textContent = text;
-	el( "banner" ).hidden = state !== "disconnected";
+	el( "banner" ).hidden = state !== "disconnected" && state !== "waiting";
+	el( "banner-text" ).textContent = state === "waiting" ? "The connection was lost. Trying to get you back…" : "You are disconnected.";
 }
 
 function submit( line ) {
-	if ( !socket || socket.readyState !== WebSocket.OPEN ) { return; }
+	if ( resuming || !socket || socket.readyState !== WebSocket.OPEN ) { return; }
 	if ( !masked ) {
 		append( '<span class="echo">' + escapeHtml( el( "prompt" ).textContent + line ) + "</span>" );
 		if ( line.trim() && history[ history.length - 1 ] !== line ) {
@@ -219,14 +259,22 @@ function submit( line ) {
 }
 
 function connect() {
-	setStatus( "connecting", "Connecting…" );
-	socket = new WebSocket( ( location.protocol === "https:" ? "wss://" : "ws://" ) + location.host + "/ws" );
-	socket.onopen = () => {
-		setStatus( "connected", "Connected" );
-		socket.send( JSON.stringify( [ { t: "hello", d: { client: "web", version: "1", supports: [ "Char.Vitals", "Room.Info", "Char.Status", "Room.Map" ] } } ] ) );
+	clearTimeout( retryTimer );
+	if ( socket && socket.readyState <= WebSocket.OPEN ) { return; }
+	const resume = readResume();
+	const mine = new WebSocket( ( location.protocol === "https:" ? "wss://" : "ws://" ) + location.host + "/ws" );
+	socket = mine;
+	resuming = !!resume;
+	held = [];
+	setStatus( "connecting", resume ? "Reconnecting…" : "Connecting…" );
+	mine.onopen = () => {
+		if ( !resume ) { setStatus( "connected", "Connected" ); }
+		const hello = { client: "web", version: "1", supports: [ "Char.Vitals", "Room.Info", "Char.Status", "Room.Map", "Session.Resume" ] };
+		if ( resume ) { hello.resume = resume.token; }
+		mine.send( JSON.stringify( [ { t: "hello", d: hello } ] ) );
 		input.focus();
 	};
-	socket.onmessage = ( event ) => {
+	mine.onmessage = ( event ) => {
 		let messages;
 		try { messages = JSON.parse( event.data ); } catch ( e ) { return; }
 		if ( !Array.isArray( messages ) ) { return; }
@@ -235,16 +283,57 @@ function connect() {
 			if ( handler ) { handler( message.d ); }
 		}
 	};
-	socket.onclose = () => {
-		input.value = "";
-		setMask( false );
-		el( "prompt" ).textContent = "";
-		setStatus( "disconnected", "Disconnected" );
-		for ( const button of el( "compass" ).querySelectorAll( "button" ) ) { button.disabled = true; }
-		drawMap( null );
-		append( '<span class="system">*** Disconnected ***</span>' );
-	};
+	mine.onclose = () => { if ( socket === mine ) { lost(); } };
 }
+
+function lost() {
+	socket = null;
+	// What was held back unanswered is why the server closed: say it.
+	for ( const text of held ) { append( ansiToHtml( String( text ) ) ); }
+	held = [];
+	resuming = false;
+	input.value = "";
+	setMask( false );
+	el( "prompt" ).textContent = "";
+	for ( const button of el( "compass" ).querySelectorAll( "button" ) ) { button.disabled = true; }
+	drawMap( null );
+	const resume = readResume();
+	if ( !lostAt ) {
+		lostAt = Date.now();
+		append( '<span class="system">*** ' + ( resume ? "Connection lost" : "Disconnected" ) + " ***</span>" );
+	}
+	// Away longer than the token lasts still gets one try, to be told so.
+	if ( !resume || ( tries > 0 && Date.now() - lostAt > resume.seconds * 1000 ) ) {
+		lostAt = 0;
+		tries = 0;
+		setStatus( "disconnected", "Disconnected" );
+		return;
+	}
+	setStatus( "waiting", "Reconnecting…" );
+	retryTimer = setTimeout( connect, RETRY_SECONDS[ Math.min( tries++, RETRY_SECONDS.length - 1 ) ] * 1000 );
+}
+
+function retryNow() {
+	if ( !socket && readResume() ) { connect(); }
+}
+
+// A computer that slept wakes with a socket that looks open and is not, and
+// may take minutes to find out. The server gave it up after one.
+let lastBeat = Date.now();
+setInterval( () => {
+	const slept = Date.now() - lastBeat > ASLEEP_MS;
+	lastBeat = Date.now();
+	if ( slept && socket && readResume() ) {
+		const stale = socket;
+		socket = null;
+		stale.onclose = null;
+		stale.close();
+		lost();
+		connect();
+	}
+}, 5000 );
+window.addEventListener( "online", retryNow );
+document.addEventListener( "visibilitychange", () => { if ( !document.hidden ) { retryNow(); } } );
 
 input.addEventListener( "keydown", ( event ) => {
 	if ( event.key === "Enter" ) {

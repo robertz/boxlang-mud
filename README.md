@@ -226,6 +226,18 @@ If your connection drops, your character stands where it was for a
 minute, or until the fight it is in is over, and can still be hurt. Log
 in again and you are back in it.
 
+The web client reconnects by itself. At login it is given a token, which
+it keeps for as long as the tab is open, and which gets the character
+back without the password for half an hour after the connection is lost
+and twelve hours after the password was typed. Quitting, changing the
+password, being booted or logging in somewhere else ends it. Tokens are
+kept in memory, so after a restart everyone types a password again.
+
+Each connection that closes is logged with who it was, how long it was
+open and why: `idle timeout (1006)` is a player whose computer went to
+sleep or whose network vanished, since the server gives up on a
+connection that has not answered it for a minute.
+
 ## Building and running the world
 
 Some characters are admins. Only the command line can make one, and it

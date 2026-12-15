@@ -103,7 +103,7 @@ class {
 			var conn = new engine.WsConnection( webSocket, req.ip ?: "" )
 			game.enqueue( { type: "connect", connectionId: conn.id, connection: conn } )
 			webSocket.onMessage( ( text ) => game.enqueue( { type: "input", connectionId: conn.id, frame: text } ) )
-			webSocket.onClose( ( code, reason ) => game.enqueue( { type: "disconnect", connectionId: conn.id } ) )
+			webSocket.onClose( ( code, reason ) => game.enqueue( { type: "disconnect", connectionId: conn.id, code: code ?: 0, reason: reason ?: "" } ) )
 		}, { use: onUpgrade } )
 		app.onShutdown( () => game.stop() )
 

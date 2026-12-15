@@ -18,6 +18,25 @@ class {
 		arguments.sess.send( static.NAME_QUESTION )
 	}
 
+	/**
+	 * A client back from a lost connection, with the token it was given.
+	 * One try to a connection, and only before anything else is typed.
+	 */
+	static function resume( game, sess, token ) {
+		var sess = arguments.sess
+		if ( !len( arguments.token ) || sess.resumeTried || sess.state != "name" || sess.waiting ) {
+			return
+		}
+		sess.resumeTried = true
+		var name = arguments.game.getResumes().nameFor( arguments.token, arguments.game.ticks() )
+		if ( !len( name ) ) {
+			arguments.game.denyResume( sess )
+			return
+		}
+		sess.resume = arguments.token
+		Login::admitFresh( arguments.game, sess, name )
+	}
+
 	static function handle( game, sess, line ) {
 		switch ( arguments.sess.state ) {
 			case "name":
@@ -50,7 +69,7 @@ class {
 		// who has shown no password.
 		if ( ++sess.namesTried > static.MAX_NAMES ) {
 			sess.send( "Too many names. Come back when you have decided." )
-			game.disconnect( sess )
+			game.disconnect( sess, "too many names" )
 			return
 		}
 		var name = uCase( typed.left( 1 ) ) & lCase( mid( typed, 2, len( typed ) ) )
@@ -89,7 +108,7 @@ class {
 			return
 		}
 		if ( game.lockedOut( sess, name ) ) {
-			game.disconnect( sess )
+			game.disconnect( sess, "#name# is locked out" )
 			return
 		}
 		// Counted as a failure now and taken back if it is right: several
@@ -132,7 +151,7 @@ class {
 						}
 						if ( ++sess.scratch.tries >= static.MAX_TRIES ) {
 							sess.send( "Too many tries." )
-							game.disconnect( sess )
+							game.disconnect( sess, "too many wrong passwords for #name#" )
 						} else {
 							sess.send( "Wrong password." )
 							sess.send( "Password:" )
@@ -165,7 +184,15 @@ class {
 				}
 				if ( !isSimpleValue( error ) || row.isEmpty() ) {
 					sess.waiting = false
+					if ( len( sess.resume ) ) {
+						game.denyResume( sess )
+					}
 					Login::backToName( sess, static.DB_FAILURE )
+				} else if ( len( sess.resume ) && !len( game.getResumes().nameFor( sess.resume, game.ticks() ) ) ) {
+					// Booted, or the password changed, since the token was shown.
+					sess.waiting = false
+					game.denyResume( sess )
+					Login::backToName( sess, static.NAME_QUESTION )
 				} else if ( game.getSavesQueued() != savesSeen ) {
 					Login::admitFresh( game, sess, name )
 				} else {
@@ -434,6 +461,11 @@ class {
 							( result, error ) => {
 								if ( !Login::stillHere( game, sess ) ) {
 									return
+								}
+								if ( isSimpleValue( error ) ) {
+									// Whoever has the old password may have a token from it.
+									sess.resume = ""
+									game.grantResume( sess )
 								}
 								Login::endChange( sess, isSimpleValue( error ) ? "Your password is changed." : static.DB_FAILURE & unchanged )
 							}

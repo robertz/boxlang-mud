@@ -1,0 +1,91 @@
+/**
+ * Tokens that let a client whose connection dropped pick its character up
+ * again without the password. A character has at most one, good until a
+ * while after the connection is lost, and never long after the password
+ * was last typed. Kept in memory only: a restart asks for passwords again.
+ */
+class {
+
+	static {
+		// In ticks: half an hour after the link is lost, twelve hours in all.
+		AWAY = 18000
+		LONGEST = 432000
+	}
+
+	function init( away = static.AWAY, longest = static.LONGEST ) {
+		variables.away = arguments.away
+		variables.longest = arguments.longest
+		variables.byToken = [:]
+		variables.random = createObject( "java", "java.security.SecureRandom" ).init()
+		return this
+	}
+
+	function awaySeconds() {
+		return int( variables.away / 10 )
+	}
+
+	function issue( character, now ) {
+		revoke( arguments.character.id )
+		var bytes = createObject( "java", "java.math.BigInteger" ).init( javacast( "int", 256 ), variables.random ).toString( javacast( "int", 16 ) )
+		var token = right( repeatString( "0", 64 ) & bytes, 64 )
+		variables.byToken[ token ] = { id: arguments.character.id, name: arguments.character.name, issued: arguments.now, lostAt: -1 }
+		return token
+	}
+
+	/**
+	 * The name of the character a token is for, or "".
+	 */
+	function nameFor( token, now ) {
+		if ( !variables.byToken.keyExists( arguments.token ) ) {
+			return ""
+		}
+		var held = variables.byToken[ arguments.token ]
+		if ( expired( held, arguments.now ) ) {
+			variables.byToken.delete( arguments.token )
+			return ""
+		}
+		return held.name
+	}
+
+	function expired( held, now ) {
+		return arguments.now - arguments.held.issued >= variables.longest || ( arguments.held.lostAt >= 0 && arguments.now - arguments.held.lostAt >= variables.away )
+	}
+
+	/**
+	 * The character has a connection again, so the token waits until that
+	 * one is lost. The same token serves: a reply carrying a new one could
+	 * itself be lost, on just the sort of network that needs this.
+	 */
+	function resumed( token ) {
+		variables.byToken[ arguments.token ].lostAt = -1
+	}
+
+	function lost( characterId, now ) {
+		for ( var token in variables.byToken ) {
+			if ( variables.byToken[ token ].id == arguments.characterId ) {
+				variables.byToken[ token ].lostAt = arguments.now
+			}
+		}
+	}
+
+	function revoke( characterId ) {
+		for ( var token in variables.byToken.keyArray() ) {
+			if ( variables.byToken[ token ].id == arguments.characterId ) {
+				variables.byToken.delete( token )
+			}
+		}
+	}
+
+	function prune( now ) {
+		for ( var token in variables.byToken.keyArray() ) {
+			if ( expired( variables.byToken[ token ], arguments.now ) ) {
+				variables.byToken.delete( token )
+			}
+		}
+	}
+
+	function count() {
+		return variables.byToken.count()
+	}
+
+}
