@@ -102,11 +102,11 @@ client is usually given a whole network to pick addresses from.
 | Command | |
 |---|---|
 | `north` `east` `south` `west` `up` `down` | Move. `n`, `e`, `s`, `w`, `u`, `d` work too. |
-| `look` | Look at the room. |
+| `look`, `look at <thing>` | Look at the room, or at someone or something in it, something you have, something for sale, or a door. |
 | `say <text>` or `'<text>` | Talk to the room. |
 | `tell <player> <text>` (`t`) | Talk to one player, wherever they are. |
 | `reply <text>` (`rep`) | Answer whoever last told you something. |
-| `gossip <text>` (`go`) | Talk to everyone in the game. |
+| `gossip <text>` (`gos`) | Talk to everyone in the game. |
 | `who` | See who is online. |
 | `help`, `help <word>` | List the commands, or read about one. |
 | `alias <name> <text>`, `alias`, `unalias <name>` | Your own short words for things you type often, saved with your character. |
@@ -114,17 +114,17 @@ client is usually given a whole network to pick addresses from.
 | `kill <target>` or `hit <target>` | Attack a monster in the room, by any word of its name. |
 | `consider <target>` (`con`) | Judge a monster against your level before you fight it. |
 | `flee` | Run from a fight. It works three times in four, and avoids rooms with aggressive monsters when it can. |
-| `get <item>`, `get all` | Pick something up. `get <item> corpse` and `get all corpse` loot a corpse. |
-| `drop <item>`, `drop all` | Put something down. |
+| `get <item>`, `get all` | Pick something up. `get <item> corpse` and `get all corpse` loot a corpse; `loot` empties every corpse here. `get all <thing>` takes all of a kind. |
+| `drop <item>`, `drop all`, `drop all <thing>` | Put something down. |
 | `inventory` (`i`) | What you are carrying, up to 20 things, and your gold. |
 | `equipment` (`eq`) | What you are wearing and wielding. |
 | `wield <item>` | Fight with a weapon you are carrying. |
-| `wear <item>` | Put on a piece of armour. |
-| `remove <item>` | Take off something you are using. |
+| `wear <item>`, `wear all` | Put on a piece of armour, or whatever fits. |
+| `remove <item>`, `remove all` | Take off something you are using. |
 | `look in corpse` | See what a corpse holds. |
 | `score` (`sc`) | Your level, hit points, armour class, damage, experience and gold. |
 | `list`, `buy <item>` | In a shop: see what is for sale, and buy it. |
-| `sell <item>`, `value <item>` | In a shop: sell something you carry for half its worth, or ask what it would fetch. |
+| `sell <item>`, `sell all <thing>`, `value <item>` | In a shop: sell something you carry for half its worth, sell all of a kind, or ask what it would fetch. |
 | `quest`, `accept`, `quest log` | With someone who has work for you (`look` says who): hear the quest, take it, and come back to be paid. Anywhere else, `quest` lists the quests you have. |
 | `skills` | The skills of your class, and the level each is learned at. |
 | `kick`, `bash`, `rescue <player>` | Warrior, in a fight: an extra attack, knock your opponent down for two rounds, or take the monsters off a group member. |
@@ -211,6 +211,12 @@ and monsters return a few minutes after they are killed.
 Commands can be shortened to any prefix; the first match in the verb table
 wins, so `l` is `look` and `sa` is `say`.
 
+Plainer English works too: `pick up the silver ring`, `go north`,
+`attack the second rat`, `loot it`. A thing can be named by several
+words, by its place (`second rat` or `2.rat`), or as `it`, meaning the
+last thing you named. These other ways of saying a command are listed in
+`help/phrases.json` and at the foot of each command's help.
+
 If your connection drops, your character stands where it was for a
 minute, or until the fight it is in is over, and can still be hurt. Log
 in again and you are back in it.
@@ -255,6 +261,15 @@ An item with `"classes": [ "warrior", "cleric" ]` can be worn or wielded
 only by those classes, and a weapon with `"dagger": true` can be used to
 backstab or circle.
 
+A monster or an item may have a `description`, which `look at` shows;
+without one it shows the `long` line.
+
+`help/phrases.json` holds `moves` (words like `go` that take a
+direction), `phrases` (what a player may `say` and the command it
+`means`, with `*` for the words in between, as in `pick * up`) and
+`hints` (what to answer to a word that is no command). A phrase must
+mean a real command and cannot be a word that is already short for one.
+
 An item of type `potion` has `"hp"` or `"mp"` (or both) as dice, which
 `quaff` gives back.
 
@@ -296,7 +311,7 @@ something a shop sells. A monster, item or quest of another area is
 named in full (`greywood:chief`). Progress is saved by the quest's id,
 so renaming a quest starts everyone on it afresh.
 
-`reload` reads `area.json` and `help.json` again, and builds every room
+`reload` reads `area.json`, `help.json` and `phrases.json` again, and builds every room
 afresh. With BoxLang's default settings (`trustedCache` off) that also
 picks up a changed or new room class: BoxLang recompiles a `.bx` file
 that has changed when it is next used. With `trustedCache` on, a

@@ -12,6 +12,7 @@ class {
 		CORPSE_TICKS = 1800
 		BASE_AC = 10
 		BARE_HANDS = "1d4"
+		OUT_OF = [ "from", "off", "in", "inside", "out" ]
 		SLOTS = [
 			"wield": "<wielded>",
 			"head": "<worn on head>",
@@ -46,47 +47,36 @@ class {
 	}
 
 	/**
-	 * Index of the first thing in a list with a keyword starting with
-	 * word, or 0.
-	 */
-	static function indexOf( things, word ) {
-		var wanted = lCase( arguments.word )
-		return arguments.things.find( ( thing ) => thing.keywords.some(
-			( keyword ) => keyword.len() >= wanted.len() && compare( lCase( keyword ).left( wanted.len() ), wanted ) == 0
-		) )
-	}
-
-	/**
-	 * The first thing that all of the words name, as a player might
-	 * type them off a list: by keyword if any thing answers to them
-	 * all, and failing that by keyword or a word of its name.
-	 */
-	static function named( things, words ) {
-		var wanted = arguments.words.map( ( word ) => lCase( word ) )
-		var begins = ( candidates, word ) => candidates.some( ( candidate ) => candidate.len() >= word.len() && compare( lCase( candidate ).left( word.len() ), word ) == 0 )
-		var byKeyword = arguments.things.find( ( thing ) => wanted.every( ( word ) => begins( thing.keywords, word ) ) )
-		if ( byKeyword ) {
-			return byKeyword
-		}
-		return arguments.things.find( ( thing ) => {
-			var known = thing.keywords.merge( thing.name.listToArray( " " ) )
-			return wanted.every( ( word ) => begins( known, word ) )
-		} )
-	}
-
-	/**
-	 * The corpse a word means: one with something in it if there is
+	 * The corpse some words mean: one with something in it if there is
 	 * one, so an emptied corpse never hides a full one. Null if none.
 	 */
-	static function corpseIn( things, word ) {
+	static function corpseIn( things, words, sess = "" ) {
 		var corpses = arguments.things.filter( ( thing ) => thing.isCorpse )
 		var full = corpses.filter( ( corpse ) => corpse.contents.len() )
-		var at = Items::indexOf( full, arguments.word )
+		var at = Targets::pick( full, arguments.words, arguments.sess )
 		if ( at ) {
 			return full[ at ]
 		}
-		at = Items::indexOf( corpses, arguments.word )
+		at = Targets::pick( corpses, arguments.words, arguments.sess )
 		return at ? corpses[ at ] : javacast( "null", "" )
+	}
+
+	/**
+	 * "silver ring from the corpse" as what is wanted and where it is.
+	 * from is empty when the player did not say.
+	 */
+	static function parted( words ) {
+		var words = arguments.words
+		var at = Targets::joinedAt( words, static.OUT_OF )
+		if ( !at || at == words.len() ) {
+			return { what: words, from: [] }
+		}
+		var what = words.slice( 1, at - 1 )
+		var from = words.slice( at + 1 )
+		if ( lCase( words[ at ] ) == "out" && from.len() > 1 && lCase( from[ 1 ] ) == "of" ) {
+			from = from.slice( 2 )
+		}
+		return { what: what, from: from }
 	}
 
 	static function fits( item, slot ) {
@@ -156,67 +146,125 @@ class {
 
 	function get( sess, args ) {
 		var sess = arguments.sess
-		var words = arguments.args.listToArray( " " )
-		if ( words.len() == 3 && words[ 2 ] == "from" ) {
-			words.deleteAt( 2 )
-		}
+		var words = Targets::words( arguments.args )
 		if ( !words.len() ) {
 			sess.send( "Get what?" )
 			return
 		}
 		var room = roomOf( sess )
-		if ( words.len() > 1 ) {
-			var corpse = Items::corpseIn( room.items, words[ 2 ] )
-			if ( isNull( corpse ) ) {
-				sess.send( "You don't see that here." )
-				return
-			}
-			loot( sess, room, corpse, words[ 1 ] )
+		var asked = Items::parted( words )
+		if ( asked.from.len() ) {
+			lootFrom( sess, room, asked.what, asked.from )
 			return
 		}
+		var loose = room.items.filter( ( item ) => !item.isCorpse )
 		if ( words[ 1 ] == "all" ) {
-			var loose = room.items.filter( ( item ) => !item.isCorpse )
-			if ( !loose.len() ) {
-				var full = room.items.some( ( item ) => item.isCorpse && item.contents.len() )
-				sess.send( full ? "There is nothing loose here to take. Try get all corpse." : "There is nothing here to take." )
+			var which = words.len() > 1 ? words.slice( 2 ) : []
+			if ( which.len() && ( Items::everyCorpse( which ) || !isNull( Items::corpseIn( room.items, which ) ) ) ) {
+				lootFrom( sess, room, [ "all" ], which )
+				return
 			}
-			for ( var item in loose ) {
+			var taking = which.len() ? Targets::every( loose, which ) : loose
+			if ( !taking.len() ) {
+				var full = room.items.some( ( item ) => item.isCorpse && item.contents.len() )
+				sess.send( which.len() ? "You don't see that here." : ( full ? "There is nothing loose here to take. Try get all corpse." : "There is nothing here to take." ) )
+			}
+			for ( var item in taking ) {
 				if ( !pickUp( sess, room, item ) ) {
 					return
 				}
 			}
 			return
 		}
-		var loose = room.items.filter( ( item ) => !item.isCorpse )
-		var at = Items::indexOf( loose, words[ 1 ] )
+		var at = Targets::pick( loose, words, sess )
 		if ( at ) {
 			pickUp( sess, room, loose[ at ] )
-		} else if ( Items::indexOf( room.items, words[ 1 ] ) ) {
-			sess.send( "You can't take that." )
-		} else {
-			sess.send( "You don't see that here." )
+			return
 		}
-	}
-
-	function loot( sess, room, corpse, word ) {
-		var corpse = arguments.corpse
-		if ( arguments.word == "all" ) {
-			if ( !corpse.contents.len() ) {
-				arguments.sess.send( "There is nothing in #corpse.name#." )
-			}
-			for ( var item in corpse.contents ) {
-				if ( !pickUp( arguments.sess, arguments.room, item, corpse ) ) {
+		// Nothing loose, so perhaps the last words name a corpse.
+		var searched = ""
+		for ( var count = 1; count < words.len(); count++ ) {
+			var corpse = Items::corpseIn( room.items, words.slice( count + 1 ) )
+			if ( !isNull( corpse ) ) {
+				searched = isSimpleValue( searched ) ? corpse : searched
+				if ( takeFrom( sess, room, words.slice( 1, count ), words.slice( count + 1 ) ) ) {
 					return
 				}
 			}
+		}
+		if ( Targets::pick( room.items, words, sess ) ) {
+			sess.send( "You can't take that." )
+		} else {
+			sess.send( isSimpleValue( searched ) ? "You don't see that here." : "You don't see that in #searched.name#." )
+		}
+	}
+
+	static function everyCorpse( words ) {
+		return lCase( arguments.words[ arguments.words.len() ] ) == "corpses" && ( arguments.words.len() == 1 || ( arguments.words.len() == 2 && arguments.words[ 1 ] == "all" ) )
+	}
+
+	function lootFrom( sess, room, what, from ) {
+		var sess = arguments.sess
+		var what = arguments.what
+		if ( what[ 1 ] != "all" ) {
+			if ( !takeFrom( sess, arguments.room, what, arguments.from ) ) {
+				var searched = Items::corpseIn( arguments.room.items, arguments.from, sess )
+				sess.send( isNull( searched ) ? "You don't see that here." : "You don't see that in #searched.name#." )
+			}
 			return
 		}
-		var at = Items::indexOf( corpse.contents, arguments.word )
-		if ( !at ) {
-			arguments.sess.send( "You don't see that in #corpse.name#." )
-			return
+		var corpses = []
+		if ( Items::everyCorpse( arguments.from ) ) {
+			var lying = arguments.room.items.filter( ( item ) => item.isCorpse )
+			corpses = lying.filter( ( corpse ) => corpse.contents.len() )
+			if ( !corpses.len() ) {
+				sess.send( lying.len() ? "There is nothing left to loot." : "There are no corpses here." )
+				return
+			}
+		} else {
+			var one = Items::corpseIn( arguments.room.items, arguments.from, sess )
+			if ( isNull( one ) ) {
+				sess.send( "You don't see that here." )
+				return
+			}
+			if ( !one.contents.len() ) {
+				sess.send( "There is nothing in #one.name#." )
+				return
+			}
+			corpses = [ one ]
 		}
-		pickUp( arguments.sess, arguments.room, corpse.contents[ at ], corpse )
+		var found = false
+		for ( var corpse in corpses ) {
+			for ( var item in ( what.len() > 1 ? Targets::every( corpse.contents, what.slice( 2 ) ) : corpse.contents ) ) {
+				found = true
+				if ( !pickUp( sess, arguments.room, item, corpse ) ) {
+					return
+				}
+			}
+		}
+		if ( !found ) {
+			sess.send( "You don't see that in #corpses.len() == 1 ? corpses[ 1 ].name : 'any of them'#." )
+		}
+	}
+
+	/**
+	 * Takes one thing from whichever of the corpses meant holds it.
+	 * False if none does.
+	 */
+	function takeFrom( sess, room, what, from ) {
+		var corpses = Targets::every( arguments.room.items.filter( ( item ) => item.isCorpse ), arguments.from )
+		if ( !corpses.len() ) {
+			var one = Items::corpseIn( arguments.room.items, arguments.from, arguments.sess )
+			corpses = isNull( one ) ? [] : [ one ]
+		}
+		for ( var corpse in corpses ) {
+			var at = Targets::pick( corpse.contents, arguments.what, arguments.sess )
+			if ( at ) {
+				pickUp( arguments.sess, arguments.room, corpse.contents[ at ], corpse )
+				return true
+			}
+		}
+		return false
 	}
 
 	/**
@@ -251,12 +299,12 @@ class {
 		}
 		var dropping = []
 		if ( words[ 1 ] == "all" ) {
-			dropping = c.inventory
+			dropping = words.len() > 1 ? Targets::every( c.inventory, words.slice( 2 ) ) : c.inventory
 			if ( !dropping.len() ) {
-				sess.send( "You aren't carrying anything." )
+				sess.send( words.len() > 1 ? "You don't have that." : "You aren't carrying anything." )
 			}
 		} else {
-			var at = Items::indexOf( c.inventory, words[ 1 ] )
+			var at = Targets::pick( c.inventory, words, sess )
 			if ( !at ) {
 				sess.send( "You don't have that." )
 				return
@@ -289,7 +337,11 @@ class {
 			sess.send( wielding ? "Wield what?" : "Wear what?" )
 			return
 		}
-		var at = Items::indexOf( c.inventory, words[ 1 ] )
+		if ( words[ 1 ] == "all" && words.len() == 1 && !wielding ) {
+			wearAll( sess )
+			return
+		}
+		var at = Targets::pick( c.inventory, words, sess )
 		if ( !at ) {
 			sess.send( "You don't have that." )
 			return
@@ -308,10 +360,32 @@ class {
 			sess.send( wielding ? "You are already wielding something." : "You are already wearing something there." )
 			return
 		}
-		c.inventory = without( c.inventory, item )
-		c.equipment[ slot ] = item
-		sess.send( "You #arguments.verb# #item.name#." )
-		variables.game.tellRoom( roomOf( sess ), "#c.name# #arguments.verb#s #item.name#.", sess )
+		don( sess, item, slot, arguments.verb )
+	}
+
+	function don( sess, item, slot, verb ) {
+		var c = arguments.sess.character
+		c.inventory = without( c.inventory, arguments.item )
+		c.equipment[ arguments.slot ] = arguments.item
+		arguments.sess.send( "You #arguments.verb# #arguments.item.name#." )
+		variables.game.tellRoom( roomOf( arguments.sess ), "#c.name# #arguments.verb#s #arguments.item.name#.", arguments.sess )
+	}
+
+	/**
+	 * Fills every bare slot with the first thing carried that fits it.
+	 */
+	function wearAll( sess ) {
+		var c = arguments.sess.character
+		var worn = 0
+		for ( var item in c.inventory ) {
+			if ( item.type == "armour" && !c.equipment.keyExists( item.slot ) && ( !item.classes.len() || item.classes.find( c.job ) ) ) {
+				don( arguments.sess, item, item.slot, "wear" )
+				worn++
+			}
+		}
+		if ( !worn ) {
+			arguments.sess.send( "You have nothing more you can wear." )
+		}
 	}
 
 	function quaff( sess, args ) {
@@ -323,9 +397,9 @@ class {
 			return
 		}
 		var potions = c.inventory.filter( ( item ) => item.type == "potion" )
-		var at = Items::indexOf( potions, words[ 1 ] )
+		var at = Targets::pick( potions, words, sess )
 		if ( !at ) {
-			sess.send( Items::indexOf( c.inventory, words[ 1 ] ) ? "You can't drink that." : "You don't have that." )
+			sess.send( Targets::pick( c.inventory, words, sess ) ? "You can't drink that." : "You don't have that." )
 			return
 		}
 		var potion = potions[ at ]
@@ -358,21 +432,42 @@ class {
 			sess.send( "Remove what?" )
 			return
 		}
-		for ( var slot in static.SLOTS ) {
-			if ( c.equipment.keyExists( slot ) && Items::indexOf( [ c.equipment[ slot ] ], words[ 1 ] ) ) {
-				if ( full( sess ) ) {
-					sess.send( "You can't carry any more." )
+		var slots = static.SLOTS.keyArray().filter( ( slot ) => c.equipment.keyExists( slot ) )
+		if ( words[ 1 ] == "all" && words.len() == 1 ) {
+			if ( !slots.len() ) {
+				sess.send( "You aren't using anything." )
+			}
+			for ( var slot in slots ) {
+				if ( !takeOff( sess, slot ) ) {
 					return
 				}
-				var item = c.equipment[ slot ]
-				c.equipment.delete( slot )
-				c.inventory.append( item )
-				sess.send( "You stop using #item.name#." )
-				variables.game.tellRoom( roomOf( sess ), "#c.name# stops using #item.name#.", sess )
-				return
 			}
+			return
 		}
-		sess.send( "You aren't using that." )
+		var at = Targets::pick( slots.map( ( slot ) => c.equipment[ slot ] ), words, sess )
+		if ( !at ) {
+			sess.send( "You aren't using that." )
+			return
+		}
+		takeOff( sess, slots[ at ] )
+	}
+
+	/**
+	 * False when the character's hands are full.
+	 */
+	function takeOff( sess, slot ) {
+		var sess = arguments.sess
+		var c = sess.character
+		if ( full( sess ) ) {
+			sess.send( "You can't carry any more." )
+			return false
+		}
+		var item = c.equipment[ arguments.slot ]
+		c.equipment.delete( arguments.slot )
+		c.inventory.append( item )
+		sess.send( "You stop using #item.name#." )
+		variables.game.tellRoom( roomOf( sess ), "#c.name# stops using #item.name#.", sess )
+		return true
 	}
 
 	function inventory( sess ) {
@@ -384,23 +479,32 @@ class {
 	}
 
 	function equipment( sess ) {
-		var worn = arguments.sess.character.equipment
-		var lines = [ "You are using:" ]
+		arguments.sess.send( listing( [ "You are using:" ].append( worn( arguments.sess.character ), true ) ) )
+	}
+
+	function worn( character ) {
+		var worn = arguments.character.equipment
+		var lines = []
 		for ( var slot in static.SLOTS ) {
 			if ( worn.keyExists( slot ) ) {
 				lines.append( left( static.SLOTS[ slot ] & repeatString( " ", 20 ), 20 ) & worn[ slot ].name )
 			}
 		}
-		arguments.sess.send( listing( lines ) )
+		return lines
 	}
 
-	function lookIn( sess, word ) {
+	function lookIn( sess, words ) {
 		var items = roomOf( arguments.sess ).items
-		var corpse = Items::corpseIn( items, arguments.word )
+		var corpse = Items::corpseIn( items, arguments.words, arguments.sess )
 		if ( isNull( corpse ) ) {
-			arguments.sess.send( Items::indexOf( items, arguments.word ) ? "You can't look inside that." : "You don't see that here." )
+			arguments.sess.send( Targets::pick( items, arguments.words, arguments.sess ) ? "You can't look inside that." : "You don't see that here." )
 			return
 		}
+		showInside( arguments.sess, corpse )
+	}
+
+	function showInside( sess, corpse ) {
+		var corpse = arguments.corpse
 		var lines = [ "#Combat::cap( corpse.name )# holds:" ]
 		for ( var item in corpse.contents ) {
 			lines.append( "  " & item.name )
@@ -428,6 +532,7 @@ class {
 			type: "corpse"
 		} )
 		corpse.isCorpse = true
+		corpse.of = mob.id
 		corpse.decayAt = variables.game.ticks() + static.CORPSE_TICKS
 		for ( var entry in mob.loot ) {
 			if ( variables.dice.chance( entry.chance ) ) {

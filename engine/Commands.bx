@@ -5,7 +5,6 @@
 class {
 
 	static {
-		ESC = char( 27 )
 		NL = char( 10 )
 		DIRECTIONS = [ "north", "east", "south", "west", "up", "down" ]
 		NO_WAY = "No way!  You are fighting for your life!"
@@ -23,11 +22,7 @@ class {
 		}
 		switch ( arguments.verb ) {
 			case "look":
-				var words = arguments.args.listToArray( " " )
-				if ( words.len() > 1 && words[ 1 ] == "in" ) {
-					return game.getItems().lookIn( sess, words[ 2 ] )
-				}
-				return Commands::look( game, sess )
+				return Looks::run( game, sess, arguments.args )
 			case "score":
 				return game.getLevels().score( sess )
 			case "get":
@@ -156,47 +151,6 @@ class {
 		var destination = room.exits[ arguments.direction ]
 		arguments.game.moveTo( arguments.sess, destination, arguments.direction )
 		arguments.game.getGroups().bring( arguments.sess, room, arguments.direction, destination )
-	}
-
-	static function look( game, sess ) {
-		var sess = arguments.sess
-		var room = arguments.game.getWorld().getRoom( sess.character.roomId )
-		var exits = room.exits.keyArray().map( ( way ) => room.shut( way ) ? "(#way#)" : way )
-		var lines = [
-			static.ESC & "[1;36m" & room.name & static.ESC & "[0m",
-			room.description,
-			static.ESC & "[32m[Exits: " & ( exits.len() ? exits.toList( " " ) : "none" ) & "]" & static.ESC & "[0m"
-		]
-		if ( room.safe ) {
-			lines.append( "You feel safe here." )
-		}
-		for ( var item in room.items ) {
-			lines.append( item.long )
-		}
-		for ( var mob in room.mobs ) {
-			if ( isSimpleValue( mob.fighting ) ) {
-				lines.append( mob.long )
-			} else {
-				lines.append( Combat::cap( mob.name ) & " is here, fighting " & ( Combat::same( mob.fighting, sess ) ? "you" : mob.fighting.character.name ) & "." )
-			}
-			if ( !isSimpleValue( mob.shop ) ) {
-				lines.append( Combat::cap( mob.name ) & " keeps a shop here. Type list to see what is for sale." )
-			}
-			var work = arguments.game.getQuests().hint( sess, mob )
-			if ( len( work ) ) {
-				lines.append( work )
-			}
-		}
-		for ( var occupant in room.occupants ) {
-			if ( occupant.id != sess.id ) {
-				if ( occupant.linkDead ) {
-					lines.append( occupant.character.name & " is here, staring into space." )
-				} else {
-					lines.append( occupant.character.name & ( occupant.resting ? " is resting here" : " is here" ) & ( isSimpleValue( occupant.fighting ) ? "" : ", fighting " & occupant.fighting.name ) & "." )
-				}
-			}
-		}
-		sess.send( lines.toList( static.NL ) )
 	}
 
 	static function say( game, sess, text ) {

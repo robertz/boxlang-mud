@@ -12,7 +12,7 @@ class {
 		MOST_GOLD = 1000000000
 		SEE_LIST = "Type list to see what is for sale."
 		SEE_INVENTORY = "Type inventory to see what you carry."
-		ARTICLES = [ "a", "an", "the", "some" ]
+		SELL_ALL = "Sell all of what? Name a thing, as in sell all tails."
 	}
 
 	function init( game, dice ) {
@@ -31,10 +31,6 @@ class {
 
 	static function more( gold, amount ) {
 		return javacast( "int", min( static.MOST_GOLD, arguments.gold + arguments.amount ) )
-	}
-
-	static function asked( args ) {
-		return arguments.args.listToArray( " " ).filter( ( word ) => !static.ARTICLES.findNoCase( word ) )
 	}
 
 	/**
@@ -114,13 +110,13 @@ class {
 		if ( isNull( keeper ) ) {
 			return
 		}
-		var words = Shops::asked( arguments.args )
+		var words = Targets::words( arguments.args )
 		if ( !words.len() ) {
 			sess.send( "Buy what? " & static.SEE_LIST )
 			return
 		}
 		var forSale = stock( keeper )
-		var at = Items::named( forSale, words )
+		var at = Targets::pick( forSale, words )
 		if ( !at ) {
 			sess.send( "#Combat::cap( keeper.name )# doesn't sell that. " & static.SEE_LIST )
 			return
@@ -136,7 +132,9 @@ class {
 			return
 		}
 		c.gold = javacast( "int", c.gold - template.value )
-		c.inventory.append( variables.game.getWorld().makeItem( template.templateId ) )
+		var bought = variables.game.getWorld().makeItem( template.templateId )
+		c.inventory.append( bought )
+		sess.it = bought.id
 		sess.send( "You buy #template.name# for #Shops::coins( template.value )#." )
 		variables.game.tellRoom( variables.game.getWorld().getRoom( c.roomId ), "#c.name# buys #template.name#.", sess )
 	}
@@ -147,19 +145,19 @@ class {
 	 */
 	function wanted( sess, keeper, args, askWhat ) {
 		var sess = arguments.sess
-		var words = Shops::asked( arguments.args )
+		var words = Targets::words( arguments.args )
 		if ( !words.len() ) {
 			sess.send( arguments.askWhat & " " & static.SEE_INVENTORY )
 			return javacast( "null", "" )
 		}
 		var carried = sess.character.inventory
-		if ( !Items::named( carried, words ) ) {
+		if ( !Targets::pick( carried, words, sess ) ) {
 			sess.send( "You don't have that. " & static.SEE_INVENTORY )
 			return javacast( "null", "" )
 		}
 		var shops = this
 		var sellable = carried.filter( ( item ) => shops.offer( item ) > 0 )
-		var at = Items::named( sellable, words )
+		var at = Targets::pick( sellable, words, sess )
 		if ( !at ) {
 			sess.send( "#Combat::cap( arguments.keeper.name )# has no use for that." )
 			return javacast( "null", "" )
@@ -173,10 +171,44 @@ class {
 		if ( isNull( keeper ) ) {
 			return
 		}
-		var item = wanted( sess, keeper, arguments.args, "Sell what?" )
-		if ( isNull( item ) ) {
+		var words = Targets::words( arguments.args )
+		if ( words.len() && words[ 1 ] == "all" ) {
+			sellAll( sess, keeper, words )
 			return
 		}
+		var item = wanted( sess, keeper, arguments.args, "Sell what?" )
+		if ( !isNull( item ) ) {
+			part( sess, item )
+		}
+	}
+
+	/**
+	 * Never everything at once: what is sold cannot be had back.
+	 */
+	function sellAll( sess, keeper, words ) {
+		var sess = arguments.sess
+		if ( arguments.words.len() == 1 ) {
+			sess.send( static.SELL_ALL )
+			return
+		}
+		var meant = Targets::every( sess.character.inventory, arguments.words.slice( 2 ) )
+		if ( !meant.len() ) {
+			sess.send( "You don't have that. " & static.SEE_INVENTORY )
+			return
+		}
+		var shops = this
+		var sellable = meant.filter( ( item ) => shops.offer( item ) > 0 )
+		if ( !sellable.len() ) {
+			sess.send( "#Combat::cap( arguments.keeper.name )# has no use for that." )
+		}
+		for ( var item in sellable ) {
+			part( sess, item )
+		}
+	}
+
+	function part( sess, item ) {
+		var sess = arguments.sess
+		var item = arguments.item
 		var c = sess.character
 		var price = offer( item )
 		c.inventory = variables.game.getItems().without( c.inventory, item )

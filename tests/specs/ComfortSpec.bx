@@ -78,7 +78,7 @@ class extends="testbox.system.BaseSpec" {
 					expect( says( variables.bob, "gossip anyone on?" ) ).toBe( [ "You gossip, 'anyone on?'" ] )
 					expect( variables.ann.texts() ).toBe( [ "Bob gossips, 'anyone on?'" ] )
 					expect( variables.cy.texts() ).toBe( [ "Bob gossips, 'anyone on?'" ] )
-					expect( says( variables.bob, "go" ) ).toBe( [ "Gossip what?" ] )
+					expect( says( variables.bob, "gos" ) ).toBe( [ "Gossip what?" ] )
 				} )
 
 				it( "never passes control or direction-override characters on", function() {
@@ -116,7 +116,7 @@ class extends="testbox.system.BaseSpec" {
 				} )
 
 				it( "reads a short word the way the game would run it", function() {
-					var same = [ "c": "consider", "co": "consider", "f": "flee", "g": "get", "r": "remove", "re": "remove", "s": "south", "sa": "say", "go": "gossip", "dea": "death" ]
+					var same = [ "c": "consider", "co": "consider", "f": "flee", "g": "get", "r": "remove", "re": "remove", "s": "south", "sa": "say", "gos": "gossip", "dea": "death" ]
 					for ( var typed in same ) {
 						expect( says( variables.bob, "help " & typed ) ).withContext( typed ).toBe( says( variables.bob, "help " & same[ typed ] ) )
 					}
@@ -152,13 +152,13 @@ class extends="testbox.system.BaseSpec" {
 				it( "replaces the first word typed and keeps the rest of the line", function() {
 					variables.h.type( variables.bob, "alias gs gossip well," )
 					expect( says( variables.bob, "GS hello all" ) ).toBe( [ "You gossip, 'well, hello all'" ] )
-					expect( says( variables.bob, "gsx hello" ) ).toBe( [ "Huh?" ] )
+					expect( says( variables.bob, "gsx hello" ) ).toBe( [ "Huh? Type help for a list of commands." ] )
 				} )
 
 				it( "does not expand what an alias expands to", function() {
 					variables.h.type( variables.bob, "alias one two" )
 					variables.h.type( variables.bob, "alias two look" )
-					expect( says( variables.bob, "one" ) ).toBe( [ "Huh?" ] )
+					expect( says( variables.bob, "one" ) ).toBe( [ "Huh? Type help for a list of commands." ] )
 				} )
 
 				it( "wins over a command of the same name, but never over alias and unalias", function() {

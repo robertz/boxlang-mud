@@ -15,19 +15,30 @@ class {
 	}
 
 	/**
-	 * The direction of the door a word means: a direction or the start
-	 * of one, or the start of one of a door's keywords.
+	 * The direction of the door some words mean: a direction or the
+	 * start of one, or words that its keywords, its name and the way it
+	 * lies in begin with.
 	 */
-	static function wayOf( room, word ) {
-		var typed = lCase( arguments.word )
+	static function wayOf( room, words ) {
+		var words = arguments.words.filter( ( word, i ) => i == 1 || lCase( word ) != "to" )
+		var room = arguments.room
+		var typed = lCase( words[ 1 ] )
 		for ( var way in static.WAYS ) {
-			if ( arguments.room.doors.keyExists( way ) && way.left( typed.len() ) == typed ) {
+			if ( words.len() == 1 && room.doors.keyExists( way ) && way.left( typed.len() ) == typed ) {
 				return way
 			}
 		}
 		for ( var way in static.WAYS ) {
-			if ( arguments.room.doors.keyExists( way ) && arguments.room.doors[ way ].keywords.some( ( keyword ) => lCase( keyword ).left( typed.len() ) == typed ) ) {
+			if ( room.doors.keyExists( way ) && words.every( ( word ) => Targets::begins( room.doors[ way ].keywords, word ) ) ) {
 				return way
+			}
+		}
+		for ( var way in static.WAYS ) {
+			if ( room.doors.keyExists( way ) ) {
+				var known = [ way, "door" ].append( room.doors[ way ].keywords, true ).append( room.doors[ way ].name.listToArray( " " ), true )
+				if ( words.every( ( word ) => Targets::begins( known, word ) ) ) {
+					return way
+				}
 			}
 		}
 		return ""
@@ -43,7 +54,7 @@ class {
 		}
 		var world = variables.game.getWorld()
 		var room = world.getRoom( sess.character.roomId )
-		var way = Doors::wayOf( room, words[ 1 ] )
+		var way = Doors::wayOf( room, words )
 		if ( !len( way ) ) {
 			sess.send( "You see no door there." )
 			return

@@ -120,7 +120,7 @@ class extends="testbox.system.BaseSpec" {
 				variables.h.type( variables.bob, "" )
 				expect( variables.bob.messages() ).toBe( [ { t: "prompt", d: "<20hp 10mp> " } ] )
 				variables.h.type( variables.bob, "xyzzy" )
-				expect( variables.bob.texts() ).toBe( [ "Huh?" ] )
+				expect( variables.bob.texts() ).toBe( [ "Huh? Type help for a list of commands." ] )
 			} )
 
 

@@ -132,6 +132,7 @@
 				"black"
 			],
 			"long": "A black feather lies here.",
+			"description": "A long black flight feather with an oily green shine.",
 			"type": "other",
 			"value": 3
 		},
@@ -143,6 +144,7 @@
 				"boar"
 			],
 			"long": "A yellowed boar tusk lies here.",
+			"description": "A curved tusk, chipped at the point and yellow as old cheese.",
 			"type": "other",
 			"value": 6
 		},
@@ -154,6 +156,7 @@
 				"wolf"
 			],
 			"long": "A grey wolf pelt lies in a heap.",
+			"description": "Thick grey fur with the winter coat still in it. Somebody would pay for this.",
 			"type": "other",
 			"value": 10
 		},
@@ -167,6 +170,7 @@
 				"pair"
 			],
 			"long": "A pair of fox-fur mittens lies here.",
+			"description": "Soft fur inside and out, with the paws left on as a joke.",
 			"type": "armour",
 			"slot": "hands",
 			"ac": 1,
@@ -180,6 +184,7 @@
 				"short"
 			],
 			"long": "A short sword lies here, pitted but sound.",
+			"description": "A soldier's sword once. The pits in the blade have been oiled and kept from spreading.",
 			"type": "weapon",
 			"damage": "1d8",
 			"value": 24
@@ -192,6 +197,7 @@
 				"hide"
 			],
 			"long": "A hide jerkin lies crumpled here.",
+			"description": "Raw hide with the hair scraped off in most places.",
 			"type": "armour",
 			"slot": "body",
 			"ac": 2,
@@ -205,6 +211,7 @@
 				"notched"
 			],
 			"long": "A notched hatchet lies here.",
+			"description": "A woodsman's hatchet with a row of small notches in the haft. You count eleven.",
 			"type": "weapon",
 			"damage": "1d8+1",
 			"value": 30
@@ -218,6 +225,7 @@
 				"pair"
 			],
 			"long": "A pair of leather greaves lies here.",
+			"description": "Boiled leather shaped to the shin, with one buckle replaced by wire.",
 			"type": "armour",
 			"slot": "legs",
 			"ac": 1,
@@ -231,6 +239,7 @@
 				"iron"
 			],
 			"long": "An iron helm lies on its side.",
+			"description": "A plain iron bowl with a nose-piece, dented over the left ear.",
 			"type": "armour",
 			"slot": "head",
 			"ac": 2,
@@ -244,6 +253,7 @@
 				"battered"
 			],
 			"long": "A battered buckler lies face down.",
+			"description": "A small round shield, its boss beaten flat by long use.",
 			"type": "armour",
 			"slot": "shield",
 			"ac": 2,
@@ -261,6 +271,7 @@
 				"chief"
 			],
 			"long": "A heavy falchion lies here, its edge bright.",
+			"description": "A heavy chopping blade, wide near the point. The chief kept it better than he kept his men.",
 			"type": "weapon",
 			"damage": "2d4+1",
 			"value": 60,
@@ -278,6 +289,7 @@
 				"carrion"
 			],
 			"long": "A carrion crow watches you from a low branch.",
+			"description": "Its beak is stained, and it hops no farther off than it must.",
 			"level": 2,
 			"hp": 10,
 			"ac": 7,
@@ -298,6 +310,7 @@
 				"wild"
 			],
 			"long": "A wild boar roots about here, snorting.",
+			"description": "A wedge of muscle and bristle behind two yellow tusks. Its eyes are small and cross.",
 			"level": 2,
 			"hp": 18,
 			"ac": 8,
@@ -319,6 +332,7 @@
 				"grey"
 			],
 			"long": "A grey fox pads by, one eye on you.",
+			"description": "Lean and ash-coloured, with a white tip to its brush. It is already planning which way to run.",
 			"level": 2,
 			"hp": 14,
 			"ac": 7,
@@ -341,6 +355,7 @@
 				"snake"
 			],
 			"long": "A forest adder lies coiled in the leaves, almost invisible.",
+			"description": "A zigzag of dark scales runs down its back, the very pattern of dead leaves.",
 			"level": 3,
 			"hp": 16,
 			"ac": 6,
@@ -355,6 +370,7 @@
 				"great"
 			],
 			"long": "A great stag stands here, antlers like a winter tree.",
+			"description": "Taller at the shoulder than you are, and old. Moss hangs from one tine.",
 			"level": 3,
 			"hp": 26,
 			"ac": 7,
@@ -376,6 +392,7 @@
 				"grey"
 			],
 			"long": "A grey wolf circles you, lips drawn back.",
+			"description": "Its coat is the grey of the trees. It looks past you now and then, as if to others.",
 			"level": 3,
 			"hp": 14,
 			"ac": 7,
@@ -399,6 +416,7 @@
 				"bandit"
 			],
 			"long": "A bandit looks up from the fire and reaches for a weapon.",
+			"description": "Unshaven, in mismatched leather, with a rope burn round his neck that he does not talk about.",
 			"level": 4,
 			"hp": 20,
 			"ac": 6,
@@ -424,6 +442,7 @@
 				"bandit"
 			],
 			"long": "A bandit lookout steps out from behind the crates.",
+			"description": "Young, sharp-eyed and bored, with a horn at his belt that he is meant to blow.",
 			"level": 4,
 			"hp": 24,
 			"ac": 5,
@@ -449,6 +468,7 @@
 				"bandit"
 			],
 			"long": "The bandit chief rises from his chair, unhurried, falchion in hand.",
+			"description": "A big man gone grey at the temples. His boots are good, and they were not made for him.",
 			"level": 5,
 			"hp": 40,
 			"ac": 5,

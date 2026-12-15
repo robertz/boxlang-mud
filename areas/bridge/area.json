@@ -94,6 +94,7 @@
 				"water"
 			],
 			"long": "A water rat sits washing its face at the edge of a puddle.",
+			"description": "Sleek, brown and round-eared. It would rather swim than fight, but it can do both.",
 			"level": 3,
 			"hp": 15,
 			"ac": 7,
@@ -115,6 +116,7 @@
 				"river"
 			],
 			"long": "A river otter slides along the bank, watching you sideways.",
+			"description": "Wet fur, bright eyes and a set of teeth made for holding on to fish.",
 			"level": 3,
 			"hp": 20,
 			"ac": 6,
@@ -136,6 +138,7 @@
 				"man"
 			],
 			"long": "A drowned man stands dripping on the planks, his face turned to the water.",
+			"description": "His clothes are in the fashion of your grandfather's day. River water runs from his sleeves and does not stop.",
 			"level": 4,
 			"hp": 24,
 			"ac": 6,
@@ -157,6 +160,7 @@
 				"snapping"
 			],
 			"long": "A snapping turtle the size of a cartwheel lies among the stones.",
+			"description": "Weed grows on its shell. Its beak could take off a hand, and has the look of having done so.",
 			"level": 4,
 			"hp": 26,
 			"ac": 4,
@@ -177,6 +181,7 @@
 				"great"
 			],
 			"long": "Something long and mottled hangs in the green pool: a great pike.",
+			"description": "As long as a man, barred green and gold, and entirely still except for the gills.",
 			"level": 5,
 			"hp": 32,
 			"ac": 6,
@@ -197,6 +202,7 @@
 				"scavenger"
 			],
 			"long": "A scavenger straightens from a heap of salvage, a boathook in his fist.",
+			"description": "He wears three coats, none of them his. Coils of wire and bits of brass hang from his belt.",
 			"level": 5,
 			"hp": 26,
 			"ac": 5,
@@ -223,6 +229,7 @@
 				"camp"
 			],
 			"long": "A camp mastiff gets to its feet, growling low.",
+			"description": "Broad in the chest and slobbering, with a spiked collar and nobody holding it.",
 			"level": 5,
 			"hp": 34,
 			"ac": 6,
@@ -243,6 +250,7 @@
 				"wreckmaster"
 			],
 			"long": "The Wreckmaster leans on a maul beside the last arch, counting stones.",
+			"description": "A slab of a man, white with stone dust. He has been taking the bridge down one arch at a time, and he means to finish.",
 			"level": 6,
 			"hp": 60,
 			"ac": 4,
@@ -271,6 +279,7 @@
 				"webbed"
 			],
 			"long": "A small webbed paw lies here.",
+			"description": "A small paw with skin stretched between the toes.",
 			"type": "other",
 			"value": 5
 		},
@@ -282,6 +291,7 @@
 				"river"
 			],
 			"long": "A river pearl gleams dully in the mud.",
+			"description": "Small, grey and not quite round, but a pearl.",
 			"type": "other",
 			"value": 12
 		},
@@ -293,6 +303,7 @@
 				"brass"
 			],
 			"long": "A brass button lies here, green at the rim.",
+			"description": "A coat button with a stag on it, as the toll-keepers wore.",
 			"type": "other",
 			"value": 14
 		},
@@ -304,6 +315,7 @@
 				"turtle"
 			],
 			"long": "A turtle shell lies here like an upturned bowl.",
+			"description": "A domed shell, heavy as a pot lid and patterned like dried mud.",
 			"type": "other",
 			"value": 14
 		},
@@ -316,6 +328,7 @@
 				"ferry"
 			],
 			"long": "A coil of tarred rope lies here.",
+			"description": "Good thick hemp, black with tar, the kind that once drew the ferry across.",
 			"type": "other",
 			"value": 15
 		},
@@ -327,6 +340,7 @@
 				"spiked"
 			],
 			"long": "A spiked leather collar lies here.",
+			"description": "Wide leather set with iron spikes, so that nothing can take the wearer by the throat.",
 			"type": "other",
 			"value": 20
 		},
@@ -339,6 +353,7 @@
 				"pike"
 			],
 			"long": "A knife made from a pike's jaw lies here, all teeth.",
+			"description": "Half a pike's jaw lashed to a handle. Every tooth points backwards.",
 			"type": "weapon",
 			"damage": "1d7+1",
 			"dagger": true,
@@ -351,6 +366,7 @@
 				"boathook"
 			],
 			"long": "A boathook lies here, its iron point bright from use.",
+			"description": "A long ash pole with a spike and a hook, meant for fending off boats.",
 			"type": "weapon",
 			"damage": "1d8+1",
 			"value": 30
@@ -363,6 +379,7 @@
 				"wreckmaster"
 			],
 			"long": "A long-handled maul lies here, its head chipped by stone.",
+			"description": "A stonebreaker's hammer. The head is chipped, and so is everything it has met.",
 			"type": "weapon",
 			"damage": "2d4+1",
 			"classes": [
@@ -379,6 +396,7 @@
 				"toll-keeper"
 			],
 			"long": "A lead seal lies here, stamped with a stag.",
+			"description": "A disc of lead stamped with a stag on a bridge. It once meant that somebody had paid.",
 			"type": "other",
 			"value": 45
 		}

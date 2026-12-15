@@ -1,0 +1,255 @@
+/**
+ * Turns the way people say things into the commands the game knows:
+ * "pick up the sword" into "get the sword". Only whole words count, so
+ * nothing here changes what an abbreviation means.
+ */
+class {
+
+	static {
+		DIRECTIONS = [ "north", "east", "south", "west", "up", "down" ]
+		ARTICLES = [ "a", "an", "the", "my", "some" ]
+		TOWARDS = [ "to", "toward", "towards", "through", "the" ]
+		WHERE = "Go where? Type a direction, such as north."
+		HUH = "Huh? Type help for a list of commands."
+		TARGETED = [ "get", "drop", "wear", "wield", "remove", "quaff", "kill", "hit", "consider", "backstab", "look", "buy", "sell", "value", "open", "close", "lock", "unlock", "rescue", "follow", "group" ]
+		// Where the thing meant ends and the rest of the sentence begins.
+		TAILS = {
+			kill: [ "with", "using" ], hit: [ "with", "using" ], backstab: [ "with", "using" ],
+			open: [ "with", "using" ], close: [ "with", "using" ], lock: [ "with", "using" ], unlock: [ "with", "using" ],
+			buy: [ "from" ], sell: [ "to" ], value: [ "to" ]
+		}
+	}
+
+	function load( path, verbs ) {
+		var data = ""
+		try {
+			data = jsonDeserialize( fileRead( arguments.path ) )
+		} catch ( any e ) {
+			bad( "The phrase file #arguments.path# cannot be read: #e.message#" )
+		}
+		if ( !isStruct( data ) || !isArray( data.moves ?: "" ) || !isArray( data.phrases ?: "" ) || !isArray( data.hints ?: "" ) ) {
+			bad( "The phrase file #arguments.path# needs moves, phrases and hints" )
+		}
+		variables.verbs = arguments.verbs.map( ( verb ) => verb.name )
+		variables.moves = data.moves
+		variables.byFirst = {}
+		variables.synonyms = []
+		variables.hints = {}
+		var seen = {}
+		for ( var move in variables.moves ) {
+			if ( !plainWord( move ) ) {
+				bad( "The phrase file has a move that is not a word" )
+			}
+		}
+		for ( var entry in data.phrases ) {
+			if ( !isStruct( entry ) || !isSimpleValue( entry.means ?: {} ) || !isArray( entry.say ?: "" ) ) {
+				bad( "Every phrase needs means and a list to say" )
+			}
+			var verb = entry.means.listFirst( " " )
+			if ( !variables.verbs.find( verb ) ) {
+				bad( "The phrase file means #entry.means#, and #verb# is not a command" )
+			}
+			for ( var said in entry.say ) {
+				if ( !isSimpleValue( said ) || !reFind( "^[a-z]+( ([a-z]+|\*))*$", said ) ) {
+					bad( "The phrase for #entry.means# must be plain small words" )
+				}
+				if ( seen.keyExists( said ) ) {
+					bad( "The phrase #said# is given twice" )
+				}
+				seen[ said ] = true
+				var stars = said.listToArray( " " ).filter( ( word ) => word == "*" ).len()
+				if ( stars != entry.means.listToArray( " " ).filter( ( word ) => word == "*" ).len() ) {
+					bad( "The phrase #said# and what it means, #entry.means#, must have as many * as each other" )
+				}
+				if ( !said.find( " " ) && shortens( said ) ) {
+					bad( "The phrase #said# is already short for a command" )
+				}
+				add( said, entry.means, stars )
+				if ( !stars ) {
+					variables.synonyms.append( { said: said, verb: verb } )
+				}
+			}
+		}
+		for ( var hint in data.hints ) {
+			if ( !isStruct( hint ) || !isArray( hint.words ?: "" ) || !isSimpleValue( hint.text ?: {} ) || hint.words.some( ( word ) => !plainWord( word ) ) ) {
+				bad( "Every hint needs words and text" )
+			}
+			for ( var word in hint.words ) {
+				variables.hints[ word ] = hint.text
+			}
+		}
+		// The most words said wins, and of those one that asks for more.
+		for ( var first in variables.byFirst ) {
+			variables.byFirst[ first ].sort( ( a, b ) => b.weight - a.weight )
+		}
+		return this
+	}
+
+	function bad( message ) {
+		throw( type = "Mud.BadHelp", message = arguments.message )
+	}
+
+	function plainWord( word ) {
+		return isSimpleValue( arguments.word ) && reFind( "^[a-z]+$", arguments.word ) > 0
+	}
+
+	function shortens( word ) {
+		var word = arguments.word
+		return variables.verbs.some( ( name ) => name.len() >= word.len() && compare( name.left( word.len() ), word ) == 0 )
+	}
+
+	function add( said, means, stars ) {
+		var words = arguments.said.listToArray( " " )
+		var pattern = "^" & words.map( ( word ) => word == "*" ? "(.+?)" : word ).toList( "\s+" ) & ( arguments.stars ? "$" : "(?=\s|$)" )
+		var becomes = arguments.means
+		for ( var i = 1; i <= arguments.stars; i++ ) {
+			becomes = replace( becomes, "*", "\#i#", "one" )
+		}
+		if ( !variables.byFirst.keyExists( words[ 1 ] ) ) {
+			variables.byFirst[ words[ 1 ] ] = []
+		}
+		variables.byFirst[ words[ 1 ] ].append( { pattern: pattern, becomes: becomes, weight: ( words.len() - arguments.stars ) * 10 + arguments.stars } )
+	}
+
+	/**
+	 * The line to run in place of the one typed, or, when say is not
+	 * empty, what to answer instead of running anything.
+	 */
+	function rewrite( line ) {
+		var typed = trim( arguments.line )
+		var words = lCase( typed ).listToArray( " " )
+		if ( !words.len() ) {
+			return { line: typed, say: "" }
+		}
+		var moving = variables.moves.find( words[ 1 ] ) > 0
+		if ( moving ) {
+			var way = directionIn( words )
+			if ( len( way ) ) {
+				return { line: way, say: "" }
+			}
+		}
+		for ( var phrase in ( variables.byFirst.keyExists( words[ 1 ] ) ? variables.byFirst[ words[ 1 ] ] : [] ) ) {
+			if ( reFindNoCase( phrase.pattern, typed ) ) {
+				return { line: reReplaceNoCase( typed, phrase.pattern, phrase.becomes, "one" ), say: "" }
+			}
+		}
+		return { line: typed, say: moving ? static.WHERE : "" }
+	}
+
+	function directionIn( words ) {
+		var rest = arguments.words.filter( ( word, i ) => i > 1 && !static.TOWARDS.find( word ) )
+		return rest.len() ? Phrases::direction( rest[ 1 ] ) : ""
+	}
+
+	/**
+	 * The direction a word is: its name or its first letter.
+	 */
+	static function direction( word ) {
+		var word = lCase( arguments.word )
+		var at = static.DIRECTIONS.find( ( way ) => compare( way, word ) == 0 || compare( way.left( 1 ), word ) == 0 )
+		return at ? static.DIRECTIONS[ at ] : ""
+	}
+
+	/**
+	 * What a command was given, less the words that only make it
+	 * English. Commands that carry somebody's own words are left alone.
+	 */
+	static function plain( verb, args ) {
+		if ( !static.TARGETED.find( arguments.verb ) ) {
+			return arguments.args
+		}
+		var words = arguments.args.listToArray( " " )
+		var tails = static.TAILS.keyExists( arguments.verb ) ? static.TAILS[ arguments.verb ] : []
+		var cut = Targets::joinedAt( words, tails )
+		if ( cut ) {
+			words = words.slice( 1, cut - 1 )
+		}
+		var kept = words.filter( ( word ) => !static.ARTICLES.findNoCase( word ) )
+		return kept.map( ( word ) => lCase( word ) == "everything" ? "all" : word ).toList( " " )
+	}
+
+	/**
+	 * What to say to a line that is no command: how the thing is done
+	 * here, or the command it is nearest to.
+	 */
+	function unknown( line ) {
+		var word = lCase( trim( arguments.line ) ).listFirst( " " )
+		if ( variables.hints.keyExists( word ) ) {
+			return variables.hints[ word ]
+		}
+		var near = nearest( word )
+		return len( near ) ? "Huh? Did you mean #near#?" : static.HUH
+	}
+
+	function nearest( word ) {
+		var word = arguments.word
+		if ( word.len() < 3 || word.len() > 12 ) {
+			return ""
+		}
+		var known = variables.verbs.merge( variables.synonyms.map( ( entry ) => entry.said ).filter( ( said ) => !said.find( " " ) ) ).merge( variables.moves )
+		var begun = known.find( ( name ) => name.len() > word.len() && compare( name.left( word.len() ), word ) == 0 )
+		if ( begun ) {
+			return known[ begun ]
+		}
+		var best = ""
+		var least = ( word.len() > 5 ? 2 : 1 ) * 2 + 2
+		for ( var name in known ) {
+			if ( abs( name.len() - word.len() ) <= 2 ) {
+				var score = Phrases::apart( name, word ) * 2 + ( compare( name.left( 1 ), word.left( 1 ) ) == 0 ? 0 : 1 )
+				if ( score < least ) {
+					least = score
+					best = name
+				}
+			}
+		}
+		return best
+	}
+
+	/**
+	 * How many slips of the finger lie between two words: a letter
+	 * missed, added or wrong, or two swapped.
+	 */
+	static function apart( from, into ) {
+		var a = arguments.from
+		var b = arguments.into
+		var rows = []
+		for ( var i = 0; i <= a.len(); i++ ) {
+			var row = []
+			for ( var j = 0; j <= b.len(); j++ ) {
+				if ( i == 0 || j == 0 ) {
+					row.append( i + j )
+					continue
+				}
+				var same = compare( mid( a, i, 1 ), mid( b, j, 1 ) ) == 0
+				var cost = min( min( rows[ i ][ j + 1 ] + 1, row[ j ] + 1 ), rows[ i ][ j ] + ( same ? 0 : 1 ) )
+				if ( i > 1 && j > 1 && compare( mid( a, i, 1 ), mid( b, j - 1, 1 ) ) == 0 && compare( mid( a, i - 1, 1 ), mid( b, j, 1 ) ) == 0 ) {
+					cost = min( cost, rows[ i - 1 ][ j - 1 ] + 1 )
+				}
+				row.append( cost )
+			}
+			rows.append( row )
+		}
+		return rows[ a.len() + 1 ][ b.len() + 1 ]
+	}
+
+	/**
+	 * The command a word is another word for, or "".
+	 */
+	function verbOf( word ) {
+		var word = lCase( arguments.word )
+		var at = variables.synonyms.find( ( entry ) => compare( entry.said, word ) == 0 )
+		if ( at ) {
+			return variables.synonyms[ at ].verb
+		}
+		return variables.moves.find( word ) ? "north" : ""
+	}
+
+	function synonymsOf( verb ) {
+		var verb = arguments.verb
+		if ( verb == "north" ) {
+			return variables.moves.map( ( move ) => move & " north" )
+		}
+		return variables.synonyms.filter( ( entry ) => entry.verb == verb ).map( ( entry ) => entry.said )
+	}
+
+}

@@ -11,6 +11,7 @@ class {
 		this.name = t.name
 		this.keywords = t.keywords
 		this.long = t.long
+		this.description = t.description ?: ""
 		this.level = t.level
 		this.hp = t.hp
 		this.maxHp = t.hp

@@ -1,0 +1,274 @@
+import tests.helpers.TempAreas;
+
+/**
+ * Saying things the long way round: phrases, several words for one
+ * thing, looking at things, and what is said to a line nobody follows.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function phrases() {
+		return new engine.Phrases().load( expandPath( "/help/phrases.json" ), engine.CommandParser::defaultVerbs() )
+	}
+
+	function says( line, conn = variables.bob ) {
+		arguments.conn.clear()
+		variables.h.type( arguments.conn, arguments.line )
+		return arguments.conn.texts()
+	}
+
+	function give( templateId ) {
+		var item = variables.h.mud.getWorld().makeItem( arguments.templateId )
+		variables.c.inventory.append( item )
+		return item
+	}
+
+	function corpse( name, keyword, holds ) {
+		var world = variables.h.mud.getWorld()
+		var lying = new engine.Item( { templateId: "", name: "the corpse of #arguments.name#", keywords: [ "corpse", arguments.keyword ], long: "A corpse.", type: "corpse" } )
+		lying.isCorpse = true
+		lying.decayAt = 100000000
+		for ( var id in arguments.holds ) {
+			lying.contents.append( world.makeItem( id ) )
+		}
+		variables.h.room( "town:plaza" ).items.append( lying )
+		return lying
+	}
+
+	function carried() {
+		return variables.c.inventory.map( ( item ) => item.name )
+	}
+
+	function run() {
+		describe( "the phrase list", function() {
+
+			it( "rewrites whole words and keeps the rest as typed", function() {
+				var p = phrases()
+				var cases = [
+					[ "take Sword", "get Sword" ], [ "pick up the sword", "get the sword" ], [ "pick the sword up", "get the sword" ],
+					[ "PUT ON cap", "wear cap" ], [ "put the cap on", "wear the cap" ], [ "take the cap off", "remove the cap" ],
+					[ "take off cap", "remove cap" ], [ "take cap off the corpse", "get cap off the corpse" ],
+					[ "loot", "get all corpses" ], [ "loot all", "get all corpses" ], [ "loot rat", "get all from rat" ],
+					[ "loot all the corpses", "get all from the corpses" ], [ "loot tail from rat", "get tail from rat" ],
+					[ "talk to the smith", "quests the smith" ], [ "run away", "flee" ], [ "run", "flee" ], [ "x rat", "look at rat" ],
+					[ "shout Hello  $1 \1 there", "gossip Hello  $1 \1 there" ],
+					[ "say take the sword", "say take the sword" ], [ "'go north", "'go north" ], [ "takes", "takes" ], [ "g sword", "g sword" ]
+				]
+				for ( var pair in cases ) {
+					expect( p.rewrite( pair[ 1 ] ).line ).withContext( pair[ 1 ] ).toBe( pair[ 2 ] )
+				}
+			} )
+
+			it( "walks where it is told, and never gossips it", function() {
+				var p = phrases()
+				for ( var typed in [ "go north", "go n", "walk to the north", "run north", "head north" ] ) {
+					expect( p.rewrite( typed ).line ).withContext( typed ).toBe( "north" )
+				}
+				for ( var typed in [ "go", "go home", "walk" ] ) {
+					expect( p.rewrite( typed ).say ).withContext( typed ).toInclude( "Go where?" )
+				}
+				expect( p.rewrite( "gos hello" ).say ).toBe( "" )
+			} )
+
+			it( "drops small words from what is aimed at, and none from speech", function() {
+				expect( engine.Phrases::plain( "kill", "the large rat with my sword" ) ).toBe( "large rat" )
+				expect( engine.Phrases::plain( "kill", "rat with sword" ) ).toBe( "rat" )
+				expect( engine.Phrases::plain( "buy", "a cap from the smith" ) ).toBe( "cap" )
+				expect( engine.Phrases::plain( "get", "everything" ) ).toBe( "all" )
+				expect( engine.Phrases::plain( "get", "the" ) ).toBe( "" )
+				expect( engine.Phrases::plain( "say", "the cat sat with a dog" ) ).toBe( "the cat sat with a dog" )
+				expect( engine.Phrases::plain( "cast", "missile at the rat" ) ).toBe( "missile at the rat" )
+			} )
+
+			it( "never takes over an abbreviation, apart from go", function() {
+				var parser = new engine.CommandParser( engine.CommandParser::defaultVerbs() )
+				var p = phrases()
+				for ( var verb in engine.CommandParser::defaultVerbs() ) {
+					for ( var i = 1; i <= verb.name.len(); i++ ) {
+						var short = verb.name.left( i )
+						if ( short != "go" ) {
+							expect( p.rewrite( short & " thing" ).line ).withContext( short ).toBe( short & " thing" )
+						}
+					}
+				}
+				expect( parser.parse( "go" ).verb ).toBe( "gossip" )
+			} )
+
+			it( "refuses a file that makes no sense", function() {
+				var path = getTempFile( getTempDirectory(), "phrases" )
+				var wrong = [
+					{ moves: [], phrases: [ { means: "dance", say: [ "jig" ] } ], hints: [] },
+					{ moves: [], phrases: [ { means: "get", say: [ "look" ] } ], hints: [] },
+					{ moves: [], phrases: [ { means: "get", say: [ "take" ] }, { means: "drop", say: [ "take" ] } ], hints: [] },
+					{ moves: [], phrases: [ { means: "get *", say: [ "take" ] } ], hints: [] },
+					{ moves: [], phrases: [ { means: "get", say: [ "ta.*ke" ] } ], hints: [] },
+					{ moves: [], phrases: [] }
+				]
+				for ( var data in wrong ) {
+					fileWrite( path, jsonSerialize( data ) )
+					expect( () => new engine.Phrases().load( path, engine.CommandParser::defaultVerbs() ) ).toThrow( "Mud.BadHelp" )
+				}
+				fileDelete( path )
+			} )
+
+			it( "suggests the nearest command", function() {
+				var p = phrases()
+				expect( p.unknown( "atack rat" ) ).toBe( "Huh? Did you mean attack?" )
+				expect( p.unknown( "inventroy" ) ).toBe( "Huh? Did you mean inventory?" )
+				expect( p.unknown( "examin rat" ) ).toBe( "Huh? Did you mean examine?" )
+				expect( p.unknown( "zzzzzz" ) ).toBe( "Huh? Type help for a list of commands." )
+				expect( p.unknown( "give sword to ann" ) ).toInclude( "Drop it" )
+			} )
+		} )
+
+		describe( "playing in plain words", function() {
+
+			beforeEach( function() {
+				variables.dir = TempAreas::copy()
+				TempAreas::edit( variables.dir, "town", ( area ) => {
+					area.items[ 1 ].description = "Brown with rust."
+					area.items[ 2 ].value = 10
+					area.items[ 3 ].value = 5
+					area.items.append( { id: "silver", name: "a silver ring", keywords: [ "ring", "silver" ], long: "A silver ring lies here.", type: "other", value: 8 } )
+					area.items.append( { id: "gold", name: "a gold ring", keywords: [ "ring", "gold" ], long: "A gold ring lies here.", type: "other", value: 20 } )
+					area.mobs[ 1 ].description = "It has a bald tail."
+					area.mobs.append( {
+						id: "smith", name: "the smith", keywords: [ "smith" ], long: "The smith works the bellows here.",
+						level: 10, hp: 100, ac: 0, damage: "1d8", shop: { sells: [ "cap", "stone" ] }
+					} )
+					area.resets = area.resets.filter( ( reset ) => !( [ "cap", "stone" ].find( reset.item ?: "" ) ) )
+					area.resets.append( { mob: "smith", room: "plaza", max: 1 } )
+					area.rooms[ 1 ].doors = { north: { name: "the oak door", keywords: [ "oak" ] } }
+				} )
+				variables.h = new tests.helpers.MudHarness( options = { areasDir: variables.dir } )
+				variables.bob = variables.h.create( "b", "Bob" )
+				variables.ann = variables.h.create( "a", "Ann" )
+				variables.sess = variables.h.sess( variables.bob )
+				variables.c = variables.sess.character
+				variables.bob.clear()
+				variables.ann.clear()
+			} )
+
+			afterEach( function() {
+				TempAreas::remove( variables.dir )
+			} )
+
+			it( "goes north without telling the whole game", function() {
+				says( "go north" )
+				expect( variables.c.roomId ).toBe( "town:hall" )
+				expect( variables.ann.texts() ).toBe( [ "Bob leaves north." ] )
+			} )
+
+			it( "tells two rings apart", function() {
+				give( "town:silver" )
+				give( "town:gold" )
+				expect( says( "drop the gold ring" ) ).toBe( [ "You drop a gold ring." ] )
+				expect( says( "pick up the gold ring" ) ).toBe( [ "You get a gold ring." ] )
+				expect( says( "drop second ring" ) ).toBe( [ "You drop a gold ring." ] )
+				expect( says( "get it" ) ).toBe( [ "You get a gold ring." ] )
+				expect( says( "drop 2.ring" ) ).toBe( [ "You drop a gold ring." ] )
+				expect( says( "drop third ring" ) ).toBe( [ "You don't have that." ] )
+				expect( says( "drop bronze ring" ) ).toBe( [ "You don't have that." ] )
+			} )
+
+			it( "loots every corpse, one corpse, or one thing", function() {
+				corpse( "a rat", "rat", [ "town:silver", "town:stone" ] )
+				corpse( "a wolf", "wolf", [ "town:gold" ] )
+				expect( says( "take the silver ring from the rat" ) ).toBe( [ "You get a silver ring from the corpse of a rat." ] )
+				expect( says( "get gold ring corpse" ) ).toBe( [ "You get a gold ring from the corpse of a wolf." ] )
+				expect( says( "loot wolf" ) ).toBe( [ "There is nothing in the corpse of a wolf." ] )
+				corpse( "a crow", "crow", [ "town:stone" ] )
+				expect( says( "loot all" ) ).toBe( [ "You get a smooth stone from the corpse of a rat.", "You get a smooth stone from the corpse of a crow." ] )
+				expect( says( "loot" ) ).toBe( [ "There is nothing left to loot." ] )
+				variables.h.room( "town:plaza" ).items = []
+				expect( says( "loot" ) ).toBe( [ "There are no corpses here." ] )
+			} )
+
+			it( "takes and drops all of one kind", function() {
+				for ( var id in [ "town:stone", "town:cap", "town:stone" ] ) {
+					give( id )
+				}
+				expect( says( "drop all stones" ) ).toBe( [ "You drop a smooth stone.", "You drop a smooth stone." ] )
+				expect( says( "take all the stones" ) ).toBe( [ "You get a smooth stone.", "You get a smooth stone." ] )
+				expect( says( "drop everything" ).len() ).toBe( 3 )
+				expect( says( "take all" ).len() ).toBe( 3 )
+			} )
+
+			it( "wears and takes off all", function() {
+				give( "town:cap" )
+				give( "town:cap" )
+				give( "town:dagger" )
+				expect( says( "put on everything" ) ).toBe( [ "You wear a leather cap." ] )
+				expect( says( "wear all" ) ).toBe( [ "You have nothing more you can wear." ] )
+				says( "wield dagger" )
+				expect( says( "remove all" ) ).toBe( [ "You stop using a rusty dagger.", "You stop using a leather cap." ] )
+				expect( says( "remove all" ) ).toBe( [ "You aren't using anything." ] )
+			} )
+
+			it( "sells all of a kind, and never simply all", function() {
+				for ( var id in [ "town:silver", "town:gold", "town:cap" ] ) {
+					give( id )
+				}
+				expect( says( "sell all" )[ 1 ] ).toInclude( "Sell all of what?" )
+				expect( says( "sell everything" )[ 1 ] ).toInclude( "Sell all of what?" )
+				expect( carried().len() ).toBe( 3 )
+				expect( says( "sell all rings to the smith" ) ).toBe( [ "You sell a silver ring for 4 gold coins.", "You sell a gold ring for 10 gold coins." ] )
+				expect( variables.c.gold ).toBe( 14 )
+				expect( carried() ).toBe( [ "a leather cap" ] )
+			} )
+
+			it( "looks at whatever is in sight", function() {
+				give( "town:dagger" )
+				expect( says( "look at my dagger" ) ).toBe( [ "Brown with rust." ] )
+				expect( says( "examine the smith" )[ 1 ] ).toInclude( "The smith works the bellows here." ).toInclude( "keeps a shop" )
+				expect( says( "look at leather cap" )[ 1 ] ).toInclude( "wants 10 gold coins for it" )
+				expect( says( "look at Ann" )[ 1 ] ).toBe( "Ann is a level 1 warrior." )
+				expect( says( "look at north" ) ).toBe( [ "The oak door north is open." ] )
+				expect( says( "look at oak door" ) ).toBe( [ "The oak door north is open." ] )
+				expect( says( "look up" ) ).toBe( [ "There is no way up." ] )
+				expect( says( "look at dragon" ) ).toBe( [ "You don't see that here." ] )
+				expect( says( "look around" )[ 1 ] ).toInclude( "The Plaza" )
+				says( "go north" )
+				expect( says( "x large rat" ) ).toBe( [ "It has a bald tail." ] )
+			} )
+
+			it( "opens a door by any of its words", function() {
+				expect( says( "close the oak door" ) ).toBe( [ "You close the oak door." ] )
+				expect( says( "open the door to the north" ) ).toBe( [ "You open the oak door." ] )
+			} )
+
+			it( "attacks what was looked at, then loots it as it", function() {
+				says( "go north" )
+				says( "look at second rat" )
+				var second = variables.h.mobsIn( "town:hall" )[ 2 ]
+				says( "attack it" )
+				expect( variables.sess.fighting.id ).toBe( second.id )
+				variables.h.combat.hurt( second, 1000 )
+				variables.h.settle()
+				expect( says( "loot it" ) ).toBe( [ "There is nothing in the corpse of a large rat." ] )
+			} )
+
+			it( "finds help under the other words, and lists them", function() {
+				expect( says( "help loot" )[ 1 ] ).toInclude( "get <item>" ).toInclude( "You can also say:" ).toInclude( "grab" )
+				expect( says( "help go" )[ 1 ] ).toInclude( "Walk through an exit" )
+			} )
+
+			it( "lets a player's own alias come first", function() {
+				says( "alias loot say mine" )
+				expect( says( "loot" ) ).toBe( [ "You say, 'mine'" ] )
+			} )
+		} )
+
+		describe( "the shipped world", function() {
+
+			it( "describes every monster and thing", function() {
+				for ( var dir in directoryList( expandPath( "/areas" ), false, "path" ) ) {
+					var area = jsonDeserialize( fileRead( dir & "/area.json" ) )
+					for ( var thing in area.mobs.merge( area.items ) ) {
+						expect( len( thing.description ?: "" ) ).withContext( "#area.id#:#thing.id#" ).toBeGT( 0 )
+					}
+				}
+			} )
+		} )
+	}
+
+}

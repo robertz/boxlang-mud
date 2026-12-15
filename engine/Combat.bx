@@ -137,25 +137,22 @@ class {
 	}
 
 	/**
-	 * The mob in the room that the first word of args names. If there
+	 * The mob in the room that args names. If there
 	 * is none it tells the player why and returns null.
 	 */
 	function mobNamed( sess, args, askWhom ) {
 		var sess = arguments.sess
-		var words = arguments.args.listToArray( " " )
+		var words = Targets::words( arguments.args )
 		if ( !words.len() ) {
 			sess.send( arguments.askWhom )
 			return javacast( "null", "" )
 		}
-		var word = lCase( words[ 1 ] )
 		var room = roomOf( sess )
-		var startsWith = ( text ) => text.len() >= word.len() && compare( lCase( text ).left( word.len() ), word ) == 0
-		for ( var mob in room.mobs ) {
-			if ( mob.keywords.some( startsWith ) ) {
-				return mob
-			}
+		var at = Targets::pick( room.mobs, words, sess )
+		if ( at ) {
+			return room.mobs[ at ]
 		}
-		sess.send( room.occupants.some( ( other ) => startsWith( other.character.name ) ) ? "You can't attack other players." : "They aren't here." )
+		sess.send( room.occupants.some( ( other ) => Targets::begins( [ other.character.name ], words[ 1 ] ) ) ? "You can't attack other players." : "They aren't here." )
 		return javacast( "null", "" )
 	}
 

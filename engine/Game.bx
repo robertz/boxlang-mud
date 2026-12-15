@@ -62,7 +62,9 @@ class {
 		variables.parser = new CommandParser( CommandParser::defaultVerbs() )
 		variables.adminParser = new CommandParser( CommandParser::adminVerbs() )
 		variables.helpFile = arguments.options.helpFile ?: getDirectoryFromPath( getCurrentTemplatePath() ) & "../help/help.json"
-		variables.help = new Help().load( variables.helpFile, CommandParser::defaultVerbs(), CommandParser::adminVerbs() )
+		variables.phrasesFile = arguments.options.phrasesFile ?: getDirectoryFromPath( getCurrentTemplatePath() ) & "../help/phrases.json"
+		variables.phrases = new Phrases().load( variables.phrasesFile, CommandParser::defaultVerbs() )
+		variables.help = new Help().load( variables.helpFile, CommandParser::defaultVerbs(), CommandParser::adminVerbs(), variables.phrases )
 		variables.worldLoader = arguments.options.worldLoader ?: ""
 		variables.reloading = false
 		variables.linkDeadTicks = arguments.options.linkDeadTicks ?: static.LINK_DEAD_TICKS
@@ -184,13 +186,15 @@ class {
 		var game = this
 		var loader = variables.worldLoader
 		var helpFile = variables.helpFile
+		var phrasesFile = variables.phrasesFile
 		var startRoomId = variables.startRoomId
 		var respawnRoomId = variables.respawnRoomId
 		game.runSlow(
 			() => {
 				var fresh = loader()
 				Game::validate( fresh, startRoomId, respawnRoomId )
-				return { world: fresh, help: new Help().load( helpFile, CommandParser::defaultVerbs(), CommandParser::adminVerbs() ) }
+				var said = new Phrases().load( phrasesFile, CommandParser::defaultVerbs() )
+				return { world: fresh, phrases: said, help: new Help().load( helpFile, CommandParser::defaultVerbs(), CommandParser::adminVerbs(), said ) }
 			},
 			( loaded, error ) => game.finishReload( sess, loaded, error )
 		)
@@ -202,6 +206,7 @@ class {
 			arguments.sess.send( "Reload failed: #arguments.error.message#" )
 			return
 		}
+		variables.phrases = arguments.loaded.phrases
 		swapWorld( arguments.loaded.world, arguments.loaded.help )
 		var counts = variables.world.summary()
 		arguments.sess.send( "Reloaded: #counts.rooms# rooms, #counts.mobs# kinds of monster, #counts.items# kinds of item, #variables.help.count()# help entries." )
@@ -229,7 +234,7 @@ class {
 		for ( var sess in everyone ) {
 			try {
 				sess.send( "The world shimmers." )
-				Commands::look( this, sess )
+				Looks::room( this, sess )
 				sess.sendData( "Room.Info", roomInfo( variables.world.getRoom( sess.character.roomId ) ) )
 				sendMap( sess )
 			} catch ( any e ) {
@@ -541,7 +546,12 @@ class {
 			return
 		}
 		var typed = Aliases::expand( arguments.sess.character, Protocol::visible( arguments.line ) )
-		var parsed = variables.parser.parse( typed )
+		var meant = variables.phrases.rewrite( typed )
+		if ( len( meant.say ) ) {
+			arguments.sess.send( meant.say )
+			return
+		}
+		var parsed = variables.parser.parse( meant.line )
 		if ( parsed.kind == "unknown" && arguments.sess.character.isAdmin ) {
 			var asAdmin = variables.adminParser.parse( typed )
 			if ( asAdmin.kind == "command" ) {
@@ -552,13 +562,13 @@ class {
 		}
 		switch ( parsed.kind ) {
 			case "command":
-				Commands::run( this, arguments.sess, parsed.verb, parsed.args )
+				Commands::run( this, arguments.sess, parsed.verb, Phrases::plain( parsed.verb, parsed.args ) )
 				break
 			case "needFull":
 				arguments.sess.send( "You have to type #parsed.verb# - no less, to #parsed.verb#!" )
 				break
 			case "unknown":
-				arguments.sess.send( "Huh?" )
+				arguments.sess.send( variables.phrases.unknown( typed ) )
 				break
 		}
 	}
@@ -599,7 +609,7 @@ class {
 		to.occupants.append( sess )
 		sess.character.roomId = to.id
 		sess.character.visited[ to.id ] = true
-		Commands::look( this, sess )
+		Looks::room( this, sess )
 		sess.sendData( "Room.Info", roomInfo( to ) )
 		sendMap( sess )
 		hook( to, "onEnter", sess )
@@ -731,7 +741,7 @@ class {
 	}
 
 	function afterEnter( sess ) {
-		Commands::look( this, arguments.sess )
+		Looks::room( this, arguments.sess )
 		arguments.sess.sendData( "Char.Vitals", vitals( arguments.sess ) )
 		variables.levels.sendStatus( arguments.sess )
 		arguments.sess.sendData( "Room.Info", roomInfo( variables.world.getRoom( arguments.sess.character.roomId ) ) )

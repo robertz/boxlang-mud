@@ -170,6 +170,7 @@ class {
 				name: itemData.name,
 				keywords: itemData.keywords,
 				long: itemData.long,
+				description: itemData.description ?: "",
 				type: itemData.type,
 				value: itemData.value ?: 0
 			}
@@ -370,6 +371,7 @@ class {
 				name: mobData.name,
 				keywords: mobData.keywords,
 				long: mobData.long,
+				description: mobData.description ?: "",
 				level: mobData.level,
 				hp: mobData.hp,
 				ac: mobData.ac,
@@ -655,6 +657,9 @@ class {
 			if ( !text( arguments.data[ field ] ?: "" ) ) {
 				bad( "#arguments.kind# #arguments.templateId# has no #field#" )
 			}
+		}
+		if ( named( arguments.data, "description" ) && !text( arguments.data.description ?: "" ) ) {
+			bad( "#arguments.kind# #arguments.templateId# has a description that is not text" )
 		}
 		var keywords = arguments.data.keywords ?: ""
 		if ( !isArray( keywords ) || !keywords.len() ) {

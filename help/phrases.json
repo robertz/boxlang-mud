@@ -1,0 +1,43 @@
+{
+	"moves": [ "go", "walk", "head", "run", "travel", "move", "climb" ],
+	"phrases": [
+		{ "means": "get", "say": [ "take", "grab", "collect", "pick up" ] },
+		{ "means": "get *", "say": [ "pick * up" ] },
+		{ "means": "get all corpses", "say": [ "loot", "loot all", "loot everything", "loot corpses" ] },
+		{ "means": "get all from *", "say": [ "loot *", "loot all *", "loot all from *" ] },
+		{ "means": "get * from *", "say": [ "loot * from *" ] },
+		{ "means": "drop", "say": [ "put down", "throw away", "discard", "get rid of" ] },
+		{ "means": "drop *", "say": [ "put * down", "throw * away" ] },
+		{ "means": "wear", "say": [ "put on", "don" ] },
+		{ "means": "wear *", "say": [ "put * on" ] },
+		{ "means": "remove", "say": [ "take off" ] },
+		{ "means": "remove *", "say": [ "take * off" ] },
+		{ "means": "quaff", "say": [ "drink", "sip", "swallow" ] },
+		{ "means": "kill", "say": [ "attack", "fight", "slay", "strike" ] },
+		{ "means": "flee", "say": [ "run", "run away", "escape", "retreat" ] },
+		{ "means": "consider", "say": [ "size up" ] },
+		{ "means": "look at", "say": [ "examine", "inspect", "study", "x" ] },
+		{ "means": "look in", "say": [ "look inside", "search" ] },
+		{ "means": "look", "say": [ "look around", "where am i", "exits" ] },
+		{ "means": "score", "say": [ "stats", "status" ] },
+		{ "means": "rest", "say": [ "sit", "sit down", "sleep", "lie down" ] },
+		{ "means": "stand", "say": [ "stand up", "get up", "wake", "wake up" ] },
+		{ "means": "list", "say": [ "browse" ] },
+		{ "means": "buy", "say": [ "purchase" ] },
+		{ "means": "value", "say": [ "appraise", "price" ] },
+		{ "means": "quests", "say": [ "talk", "talk to", "talk with", "speak to", "speak with" ] },
+		{ "means": "accept", "say": [ "take quest", "take the quest" ] },
+		{ "means": "tell", "say": [ "whisper", "whisper to" ] },
+		{ "means": "gossip", "say": [ "shout", "yell" ] },
+		{ "means": "quit", "say": [ "logout", "log out" ] }
+	],
+	"hints": [
+		{ "words": [ "use" ], "text": "Quaff a potion, wield a weapon, wear armour." },
+		{ "words": [ "give", "hand" ], "text": "You can't hand things over. Drop it for them to get; a quest takes what it wants when you type quest." },
+		{ "words": [ "put" ], "text": "Put on armour with wear, put something down with drop." },
+		{ "words": [ "eat" ], "text": "There is nothing to eat. Rest to mend, or quaff a potion." },
+		{ "words": [ "exit", "leave", "enter" ], "text": "Type a direction, such as north, to leave a room, or quit to leave the game." },
+		{ "words": [ "read" ], "text": "Try look at and its name." },
+		{ "words": [ "ask", "greet" ], "text": "Type quest to hear whether anyone here has work for you, or say to speak." }
+	]
+}
