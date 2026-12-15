@@ -67,10 +67,13 @@ class {
 		variables.help = new Help().load( variables.helpFile, CommandParser::defaultVerbs(), CommandParser::adminVerbs(), variables.phrases )
 		variables.worldLoader = arguments.options.worldLoader ?: ""
 		variables.reloading = false
+		variables.resumes = new Resumes( argumentCollection = arguments.options.resumes ?: {} )
+		variables.journalTo = arguments.options.journalTo ?: ( ( text ) => println( "[mud] " & text ) )
 		variables.linkDeadTicks = arguments.options.linkDeadTicks ?: static.LINK_DEAD_TICKS
 		variables.throttle = new Throttle( arguments.options.limits ?: {} )
 		var game = this
 		onPulse( static.THROTTLE_PRUNE_TICKS, () => game.getThrottle().prune( game.ticks() ) )
+		onPulse( static.THROTTLE_PRUNE_TICKS, () => game.getResumes().prune( game.ticks() ) )
 		onPulse( static.LINK_CHECK_TICKS, () => game.reapLinkDead() )
 		variables.loginTicks = arguments.options.loginTicks ?: static.LOGIN_TICKS
 		variables.chatLines = arguments.options.chatLines ?: static.CHAT_LINES
@@ -247,6 +250,46 @@ class {
 		return variables.throttle
 	}
 
+	function getResumes() {
+		return variables.resumes
+	}
+
+	/**
+	 * Hands the client what it needs to pick this character up again if
+	 * the connection drops. Sent before anything else on the way in: it
+	 * is how a client that asked to resume learns that it has.
+	 */
+	function grantResume( sess ) {
+		var sess = arguments.sess
+		var c = sess.character
+		if ( len( sess.resume ) && len( variables.resumes.nameFor( sess.resume, variables.tickCount ) ) ) {
+			variables.resumes.resumed( sess.resume )
+		} else {
+			sess.resume = variables.resumes.issue( c, variables.tickCount )
+		}
+		sess.sendData( "Session.Resume", [ "token": sess.resume, "seconds": variables.resumes.awaySeconds() ] )
+	}
+
+	/**
+	 * Tells the client there is nothing to resume, so that it asks for a
+	 * password rather than trying again.
+	 */
+	function denyResume( sess ) {
+		arguments.sess.resume = ""
+		arguments.sess.sendData( "Session.Resume", [ "token": "", "seconds": 0 ] )
+	}
+
+	/**
+	 * Why a connection ended, for whoever has to answer "I got
+	 * disconnected". The reason can be the client's own words.
+	 */
+	function noteClosed( sess, why ) {
+		var sess = arguments.sess
+		var who = len( sess.character.name ?: "" ) ? sess.character.name : "someone not logged in"
+		var seconds = int( ( variables.tickCount - sess.since ) / 10 )
+		variables.journalTo( "closed: #who#, connected #seconds#s: #Protocol::visible( arguments.why ).left( 80 )#" )
+	}
+
 	function addressOf( sess ) {
 		return arguments.sess.connection.address ?: ""
 	}
@@ -273,7 +316,7 @@ class {
 			return false
 		}
 		arguments.sess.send( arguments.kind == "failedLogins" ? static.TOO_MANY_FAILED_LOGINS : static.TOO_MANY_NEW_CHARACTERS )
-		disconnect( arguments.sess )
+		disconnect( arguments.sess, "address over its limit of #arguments.kind#" )
 		return true
 	}
 
@@ -347,7 +390,7 @@ class {
 				variables.sessionsById[ sess.id ] = sess
 				if ( crowded ) {
 					sess.send( static.TOO_MANY_CONNECTIONS )
-					disconnect( sess )
+					disconnect( sess, "too many connections from its address" )
 				} else {
 					onConnect( sess )
 				}
@@ -363,6 +406,8 @@ class {
 				if ( isNull( sess ) || sess.linkDead ) {
 					break
 				}
+				var reason = len( arguments.event.reason ?: "" ) ? arguments.event.reason : "the client closed it, giving no reason"
+				noteClosed( sess, "#reason.left( 60 )# (#arguments.event.code ?: 0#)" )
 				if ( sess.isPlaying() ) {
 					loseLink( sess )
 				} else {
@@ -385,6 +430,7 @@ class {
 		for ( var message in Protocol::parse( arguments.frame ) ) {
 			if ( message.t == "hello" ) {
 				arguments.sess.supports = message.d.supports
+				Login::resume( this, arguments.sess, message.d.resume )
 			} else if ( arguments.sess.busyUntil > variables.tickCount && arguments.sess.pending.len() >= static.MAX_AHEAD ) {
 				// A held queue must not grow into the flood limit below.
 				arguments.sess.send( "You can't think that far ahead." )
@@ -403,9 +449,10 @@ class {
 	 */
 	function kick( sess ) {
 		if ( !arguments.sess.isPlaying() ) {
-			disconnect( arguments.sess )
+			disconnect( arguments.sess, "flooding" )
 			return
 		}
+		noteClosed( arguments.sess, "flooding" )
 		loseLink( arguments.sess )
 		arguments.sess.connection.close()
 	}
@@ -421,6 +468,7 @@ class {
 		}
 		sess.linkDead = true
 		sess.linkDeadAt = variables.tickCount
+		variables.resumes.lost( sess.character.id, variables.tickCount )
 		sess.pending = []
 		sess.buffer = []
 		sess.needsPrompt = false
@@ -436,7 +484,7 @@ class {
 		for ( var sess in sessions() ) {
 			if ( !sess.isPlaying() && sess.state != "closed" && !sess.waiting && variables.tickCount - sess.since >= variables.loginTicks ) {
 				sess.send( "You took too long. Come back when you are ready." )
-				disconnect( sess )
+				disconnect( sess, "too long at the login prompt" )
 			}
 		}
 	}
@@ -688,11 +736,20 @@ class {
 	}
 
 	/**
-	 * Server-side goodbye: whatever is buffered is sent first.
+	 * Server-side goodbye: whatever is buffered is sent first. One that
+	 * still has its connection was let go on purpose, and must not come
+	 * straight back.
 	 */
-	function disconnect( sess ) {
+	function disconnect( sess, why = "closed by the game" ) {
 		if ( !variables.sessionsById.keyExists( arguments.sess.id ) ) {
 			return
+		}
+		if ( !arguments.sess.linkDead ) {
+			noteClosed( arguments.sess, arguments.why )
+			if ( arguments.sess.isPlaying() ) {
+				variables.resumes.revoke( arguments.sess.character.id )
+			}
+			denyResume( arguments.sess )
 		}
 		leaveGame( arguments.sess )
 		arguments.sess.needsPrompt = false
@@ -732,6 +789,7 @@ class {
 		}
 		sess.character.visited[ sess.character.roomId ] = true
 		sess.state = "playing"
+		grantResume( sess )
 		sess.sendData( "input", { "mask": false } )
 		var room = variables.world.getRoom( sess.character.roomId )
 		tellRoom( room, "#sess.character.name# has entered the game." )
@@ -770,13 +828,14 @@ class {
 		fresh.state = "playing"
 		variables.combat.transfer( old, fresh )
 		room.occupants[ room.occupants.find( old ) ] = fresh
-		old.character = {}
+		old.character = { name: fresh.character.name }
 		old.state = "closed"
 		old.send( "Someone else has taken over this character." )
-		disconnect( old )
+		disconnect( old, "the character was taken over by another connection" )
 		if ( old.linkDead ) {
 			tellRoom( room, "#fresh.character.name# has reconnected.", fresh )
 		}
+		grantResume( fresh )
 		fresh.sendData( "input", { "mask": false } )
 		fresh.send( "Reconnecting." )
 		afterEnter( fresh )

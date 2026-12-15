@@ -7,6 +7,8 @@ class {
 	function init( areas = "good", startRoomId = "town:plaza", options = {} ) {
 		this.store = new tests.helpers.FakePlayerStore()
 		this.rolls = new tests.helpers.ScriptedRolls()
+		this.journal = []
+		var journal = this.journal
 		var rolls = this.rolls
 		var settings = {
 			dice: new engine.Dice( ( sides ) => rolls.next( sides ) ),
@@ -25,7 +27,8 @@ class {
 			worldLoader: worldLoader,
 			players: this.store,
 			startRoomId: arguments.startRoomId,
-			dbInline: true
+			dbInline: true,
+			journalTo: ( text ) => journal.append( text )
 		} )
 		this.mud = new engine.Game( settings )
 		this.combat = this.mud.getCombat()

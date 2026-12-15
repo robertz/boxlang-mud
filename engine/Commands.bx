@@ -131,7 +131,7 @@ class {
 					return
 				}
 				sess.send( "Goodbye." )
-				game.disconnect( sess )
+				game.disconnect( sess, "quit" )
 				return
 		}
 	}

@@ -155,7 +155,8 @@ class {
 		} else {
 			var name = target.character.name
 			target.send( "You have been booted." )
-			arguments.game.disconnect( target )
+			arguments.game.getResumes().revoke( target.character.id )
+			arguments.game.disconnect( target, "booted by #sess.character.name#" )
 			sess.send( "#name# has been booted." )
 		}
 	}

@@ -11,6 +11,8 @@ class {
 		this.state = "name"
 		this.since = 0
 		this.namesTried = 0
+		this.resume = ""
+		this.resumeTried = false
 		this.it = ""
 		this.supports = []
 		this.pending = []
