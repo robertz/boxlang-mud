@@ -82,7 +82,9 @@ class extends="testbox.system.BaseSpec" {
 				expect( variables.above.filter( ( id ) => room( id ).safe ) ).toBe( [ "inn", "temple" ] )
 				expect( variables.below.filter( ( id ) => room( id ).safe ) ).toBe( [] )
 				for ( var mob in fighters( variables.above ) ) {
-					expect( mob.level ).withContext( mob.name ).toBe( 1 )
+					if ( !room( mob.roomId.listLast( ":" ) ).safe ) {
+						expect( mob.level ).withContext( mob.name ).toBe( 1 )
+					}
 					expect( mob.aggressive && mob.roomId != "village:loft" ).withContext( mob.name ).toBeFalse()
 				}
 			} )

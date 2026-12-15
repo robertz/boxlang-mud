@@ -32,6 +32,8 @@ class {
 		this.braced = 0
 		this.blind = 0
 		this.wary = 0
+		this.chilled = 0
+		this.thawing = 0
 		this.struck = -1
 		return this
 	}

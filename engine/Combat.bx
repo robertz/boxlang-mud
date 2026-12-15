@@ -10,6 +10,7 @@ class {
 		SNEAK_PERCENT = 75
 		SECOND_PERCENT = 20
 		DODGE_PERCENT = 15
+		RIPOSTE_PERCENT = 33
 		BLIND_PERCENT = 75
 		BRACED_ROUNDS = 2
 		PEACE = "Not here. This is a place of peace."
@@ -264,6 +265,7 @@ class {
 				variables.game.tellRoom( roomOf( attacker ), "#Combat::cap( attacker.name )# blinks its eyes clear." )
 			}
 			if ( wide ) {
+				riposte( target, attacker, static.RIPOSTE_PERCENT )
 				return
 			}
 		}
@@ -271,16 +273,40 @@ class {
 			if ( !caughtResting && !target.isMob && Classes::knows( target.character, "dodge" ) && variables.dice.chance( static.DODGE_PERCENT ) ) {
 				target.send( "You dodge #sheet( attacker ).name#'s attack." )
 				variables.game.tellRoom( roomOf( target ), "#target.character.name# dodges #sheet( attacker ).name#'s attack.", target )
+				riposte( target, attacker, 100 )
 				return
 			}
 			damage = max( 1, variables.dice.roll( attacker.isMob ? attacker.damage : Items::weaponDice( attacker.character ) ) )
+			if ( attacker.isMob && attacker.chilled > 0 ) {
+				damage = max( 1, int( damage / 2 ) )
+				attacker.chilled--
+				if ( !attacker.chilled ) {
+					attacker.thawing = Spells::THAW_ROUNDS
+					variables.game.tellRoom( roomOf( attacker ), "#Combat::cap( attacker.name )# shakes off the cold." )
+				}
+			}
 		}
 		announce( attacker, target, damage )
 		if ( damage ) {
 			hurt( target, damage )
+		} else {
+			riposte( target, attacker, static.RIPOSTE_PERCENT )
 		}
 		if ( caughtResting && target.resting ) {
 			stand( target, "You scramble to your feet." )
+		}
+	}
+
+	/**
+	 * A thief who has been taught it answers a blow that did not land.
+	 */
+	function riposte( thief, mob, percent ) {
+		if ( arguments.thief.isMob || !arguments.mob.isMob || !Classes::knows( arguments.thief.character, "riposte" ) ) {
+			return
+		}
+		if ( arguments.percent >= 100 || variables.dice.chance( arguments.percent ) ) {
+			arguments.thief.send( "You strike back!" )
+			attack( arguments.thief, arguments.mob )
 		}
 	}
 
@@ -462,6 +488,9 @@ class {
 			}
 			if ( mob.wary > 0 ) {
 				mob.wary--
+			}
+			if ( mob.thawing > 0 ) {
+				mob.thawing--
 			}
 			if ( mob.struck == variables.game.ticks() ) {
 				continue

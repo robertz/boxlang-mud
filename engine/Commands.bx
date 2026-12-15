@@ -97,6 +97,8 @@ class {
 				return game.getSkills().circle( sess )
 			case "gouge":
 				return game.getSkills().gouge( sess )
+			case "cleave":
+				return game.getSkills().cleave( sess )
 			case "rescue":
 				return game.getSkills().rescue( sess, arguments.args )
 			case "sneak":

@@ -21,6 +21,7 @@ class {
 		BLIND_BLOWS = 4
 		WARY_ROUNDS = 4
 		RESCUE_TICKS = 40
+		CLEAVE_TICKS = 40
 	}
 
 	static function backstabTimes( level ) {
@@ -63,7 +64,7 @@ class {
 		}
 		var lines = [ "#Combat::cap( job.name )# skills:" ]
 		for ( var entry in job.skills ) {
-			lines.append( "  " & entry.name & repeatString( " ", 15 - len( entry.name ) ) & " level " & entry.level & ( c.level >= entry.level ? "" : "  (not yet)" ) )
+			lines.append( "  " & entry.name & repeatString( " ", 15 - len( entry.name ) ) & " level " & entry.level & variables.game.getQuests().wanting( c, entry ) )
 		}
 		arguments.sess.send( lines.toList( static.NL ) )
 	}
@@ -199,6 +200,27 @@ class {
 		}
 		mob.blind = static.BLIND_BLOWS
 		tell( sess, "You rake at #mob.name#'s eyes.", "#c.name# rakes at #mob.name#'s eyes." )
+	}
+
+	/**
+	 * One ordinary blow at everything fighting the warrior.
+	 */
+	function cleave( sess ) {
+		var sess = arguments.sess
+		if ( !can( sess, "cleave" ) || !fightingSomething( sess ) ) {
+			return
+		}
+		var combat = variables.game.getCombat()
+		var foes = combat.roomOf( sess ).mobs.filter( ( mob ) => Combat::same( mob.fighting, sess ) || Combat::same( sess.fighting, mob ) )
+		if ( foes.len() < 2 ) {
+			sess.send( "There is only one of them. Cleave is for a crowd." )
+			return
+		}
+		variables.game.busy( sess, static.CLEAVE_TICKS )
+		tell( sess, "You swing in a great arc.", "#sess.character.name# swings in a great arc." )
+		for ( var mob in foes ) {
+			combat.attack( sess, mob )
+		}
 	}
 
 	function rescue( sess, args ) {

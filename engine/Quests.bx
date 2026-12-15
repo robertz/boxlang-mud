@@ -108,7 +108,7 @@ class {
 		return "#target( quest )# (#min( so, quest.count )# of #quest.count#)"
 	}
 
-	function reward( quest ) {
+	function reward( sess, quest ) {
 		var parts = []
 		if ( arguments.quest.xp ) {
 			parts.append( "#arguments.quest.xp# experience" )
@@ -119,7 +119,30 @@ class {
 		if ( len( arguments.quest.item ) ) {
 			parts.append( variables.game.getWorld().itemTemplate( arguments.quest.item ).name )
 		}
+		var lesson = Classes::taughtBy( arguments.sess.character.job, arguments.quest.id )
+		if ( len( lesson ) ) {
+			parts.append( "you learn #lesson#" )
+		}
 		return parts.len() ? parts.toList( ", " ) : "thanks"
+	}
+
+	/**
+	 * What the list of skills or spells adds to one a character has not
+	 * got: whom to ask, once it is only the quest that is wanting.
+	 */
+	function wanting( character, entry ) {
+		if ( Classes::has( arguments.character, arguments.entry ) ) {
+			return ""
+		}
+		if ( arguments.character.level >= arguments.entry.level ) {
+			var world = variables.game.getWorld()
+			var id = arguments.entry.quest
+			var found = world.quests().filter( ( quest ) => quest.id == id )
+			if ( found.len() ) {
+				return "  (ask #world.mobTemplate( found[ 1 ].giver ).name#)"
+			}
+		}
+		return "  (not yet)"
 	}
 
 	/**
@@ -165,7 +188,7 @@ class {
 				sess.send( [
 					'#who# says, "#quest.offer#"',
 					"Quest: #quest.name#. #goal( quest )#",
-					"Reward: #reward( quest )#.",
+					"Reward: #reward( sess, quest )#.",
 					"Type accept to take it."
 				].toList( static.NL ) )
 				return
@@ -229,6 +252,10 @@ class {
 		}
 		c.journal[ quest.id ].done = true
 		sess.send( '#who# says, "#quest.done#"' & static.NL & "You have finished the quest: #quest.name#." )
+		var lesson = Classes::taughtBy( c.job, quest.id )
+		if ( len( lesson ) ) {
+			sess.send( Looks::yellow( "You have learned #lesson#! Type help #lesson# to read about it." ) )
+		}
 		if ( quest.gold ) {
 			c.gold = Shops::more( c.gold, quest.gold )
 			sess.send( "You receive #Shops::coins( quest.gold )#." )
