@@ -45,6 +45,15 @@ class {
 		}
 	}
 
+	function setPassword( required numeric id, required string passwordHash ) {
+		maybeFail()
+		for ( var key in this.rows ) {
+			if ( this.rows[ key ].id == arguments.id ) {
+				this.rows[ key ].passwordHash = arguments.passwordHash
+			}
+		}
+	}
+
 	function touchLogin( required numeric id ) {
 		maybeFail()
 	}

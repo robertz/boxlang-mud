@@ -63,9 +63,9 @@ class extends="testbox.system.BaseSpec" {
 		readUntil( client, "Did I get that right" )
 		type( client, "y" )
 		readUntil( client, "Give me a password" )
-		type( client, "secret1" )
+		type( client, "secret12" )
 		readUntil( client, "retype" )
-		type( client, "secret1" )
+		type( client, "secret12" )
 		readUntil( client, "Choose a class" )
 		type( client, "warrior" )
 		return { client: client, entered: readUntil( client, "Village Square" ) }
@@ -105,6 +105,14 @@ class extends="testbox.system.BaseSpec" {
 				var result = new tests.helpers.HttpClient().get( "http://localhost:#variables.port#/" )
 				expect( result.statusCode ).toBe( 200 )
 				expect( result.body ).toInclude( "client.js" )
+			} )
+
+			it( "tells the browser what the client page may load, and that nothing may frame it", function() {
+				var result = new tests.helpers.HttpClient().get( "http://localhost:#variables.port#/" )
+				var policy = result.getHeader( "Content-Security-Policy" )
+				expect( policy ).toInclude( "default-src 'none'" ).toInclude( "script-src 'self'" ).toInclude( "frame-ancestors 'none'" )
+				expect( result.getHeader( "X-Frame-Options" ) ).toBe( "DENY" )
+				expect( result.getHeader( "X-Content-Type-Options" ) ).toBe( "nosniff" )
 			} )
 
 			it( "lets a player create a character, look around, and be heard by another", function() {
@@ -210,6 +218,7 @@ class extends="testbox.system.BaseSpec" {
 				expect( settings.maxConnectsPerMinute ).toBe( 20 )
 				expect( settings.maxConnections ).toBe( 5 )
 				expect( settings.maxFailedLogins ).toBe( 5 )
+				expect( settings.maxFailedLoginsPerCharacter ).toBe( 10 )
 				expect( settings.maxNewCharacters ).toBe( 3 )
 				expect( settings.trustProxy ).toBe( 0 )
 				expect( () => Bootstrap::whole( "MUD_MAX_CONNECTIONS", "five" ) ).toThrow( "Mud.BadSetting" )

@@ -24,9 +24,9 @@ class extends="testbox.system.BaseSpec" {
 			beforeEach( function() {
 				variables.h = new tests.helpers.MudHarness()
 				variables.bob = variables.h.create( "b", "Bob" )
-				variables.tia = variables.h.create( "t", "Tia", "secret1", "thief" )
-				variables.mia = variables.h.create( "m", "Mia", "secret1", "mage" )
-				variables.cal = variables.h.create( "c", "Cal", "secret1", "cleric" )
+				variables.tia = variables.h.create( "t", "Tia", "secret12", "thief" )
+				variables.mia = variables.h.create( "m", "Mia", "secret12", "mage" )
+				variables.cal = variables.h.create( "c", "Cal", "secret12", "cleric" )
 				variables.rats = variables.h.mobsIn( "town:hall" )
 				for ( var rat in variables.rats ) {
 					rat.hp = 100

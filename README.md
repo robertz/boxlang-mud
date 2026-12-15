@@ -55,11 +55,12 @@ Copy `.env.example` to `.env` and fill in the database settings:
 | `MUD_MAX_CONNECTS_PER_MINUTE` | `20` | Connections one address may open a minute; `0` for no limit |
 | `MUD_MAX_CONNECTIONS` | `5` | Connections one address may hold open; `0` for no limit |
 | `MUD_MAX_FAILED_LOGINS` | `5` | Wrong passwords from one address in 10 minutes; `0` for no limit |
+| `MUD_MAX_FAILED_LOGINS_PER_CHARACTER` | `10` | Wrong passwords for one character in 10 minutes, from any address; `0` for no limit |
 | `MUD_MAX_NEW_CHARACTERS` | `3` | Characters one address may create an hour; `0` for no limit |
 | `MUD_DB_HOST` | `127.0.0.1` | |
 | `MUD_DB_PORT` | `3306` | |
 | `MUD_DB_NAME` | `boxlang_mud` | |
-| `MUD_DB_USER` | `root` | |
+| `MUD_DB_USER` | `root` | For anything but local play, a user with rights on this database only |
 | `MUD_DB_PASSWORD` | | |
 
 ## Run

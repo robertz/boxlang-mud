@@ -5,10 +5,12 @@
 class {
 
 	function init( limits = {} ) {
-		variables.limits = { held: 0, failedLogins: 0, failedLoginTicks: 6000, newCharacters: 0, newCharacterTicks: 36000 }
+		variables.limits = { held: 0, failedLogins: 0, failedLoginTicks: 6000, characterFailures: 0, newCharacters: 0, newCharacterTicks: 36000 }
 		variables.limits.append( arguments.limits )
 		variables.kinds = {
 			failedLogins: { max: variables.limits.failedLogins, ticks: variables.limits.failedLoginTicks, seen: newMap() },
+			// Counted by character, not address: many addresses guessing at one name.
+			characterFailures: { max: variables.limits.characterFailures, ticks: variables.limits.failedLoginTicks, seen: newMap() },
 			newCharacters: { max: variables.limits.newCharacters, ticks: variables.limits.newCharacterTicks, seen: newMap() }
 		}
 		return this
@@ -75,7 +77,7 @@ class {
 	}
 
 	function tracked() {
-		return variables.kinds.failedLogins.seen.size() + variables.kinds.newCharacters.seen.size()
+		return variables.kinds.failedLogins.seen.size() + variables.kinds.characterFailures.seen.size() + variables.kinds.newCharacters.seen.size()
 	}
 
 }

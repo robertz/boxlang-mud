@@ -9,6 +9,8 @@ class {
 		this.connection = arguments.connection
 		this.addressKey = Address::key( arguments.connection.address ?: "" )
 		this.state = "name"
+		this.since = 0
+		this.namesTried = 0
 		this.supports = []
 		this.pending = []
 		this.buffer = []

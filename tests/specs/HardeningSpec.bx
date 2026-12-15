@@ -1,0 +1,213 @@
+/**
+ * Limits that are not counted by address: guesses at one character,
+ * talk, saves, time at the login prompt. And changing a password.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function harness( options = {} ) {
+		var all = { limits: { held: 0, failedLogins: 0, characterFailures: 3, failedLoginTicks: 6000 } }
+		all.append( arguments.options )
+		variables.h = new tests.helpers.MudHarness( options = all )
+		variables.next = 0
+		return variables.h
+	}
+
+	function says( conn, line ) {
+		arguments.conn.clear()
+		variables.h.type( arguments.conn, arguments.line )
+		return arguments.conn.texts()
+	}
+
+	function guess( address, password = "wrong-password" ) {
+		var conn = variables.h.connect( "g" & ++variables.next, arguments.address )
+		variables.h.type( conn, "Ann" )
+		variables.h.type( conn, arguments.password )
+		return conn
+	}
+
+	function run() {
+		describe( "hardening", function() {
+
+			describe( "wrong passwords for one character", function() {
+
+				beforeEach( function() {
+					harness()
+					variables.h.leave( variables.h.create( "a", "Ann" ) )
+				} )
+
+				it( "shut the character after three, whatever addresses they came from", function() {
+					for ( var n = 1; n <= 3; n++ ) {
+						expect( guess( "10.0.0.#n#" ).texts() ).withContext( n ).toInclude( "Wrong password." )
+					}
+					var fourth = guess( "10.0.0.4" )
+					expect( fourth.texts().last() ).toInclude( "Too many wrong passwords for that character. Try again in a few minutes." )
+					expect( fourth.closed ).toBeTrue()
+				} )
+
+				it( "refuse the right password too while shut, and leave other characters alone", function() {
+					for ( var n = 1; n <= 3; n++ ) {
+						guess( "10.0.0.#n#" )
+					}
+					expect( guess( "10.0.0.9", "secret12" ).closed ).toBeTrue()
+					expect( variables.h.names( "town:plaza" ) ).notToInclude( "Ann" )
+					variables.h.create( "b", "Bob" )
+					expect( variables.h.names( "town:plaza" ) ).toInclude( "Bob" )
+				} )
+
+				it( "do not count a right password, and lift when the window has passed", function() {
+					guess( "10.0.0.1" )
+					guess( "10.0.0.2" )
+					variables.h.leave( guess( "10.0.0.3", "secret12" ) )
+					variables.h.leave( guess( "10.0.0.3", "secret12" ) )
+					guess( "10.0.0.4" )
+					expect( guess( "10.0.0.5" ).closed ).withContext( "the third wrong one has been made" ).toBeTrue()
+					for ( var n = 1; n <= 6001; n++ ) {
+						variables.h.mud.tick()
+					}
+					guess( "10.0.0.6", "secret12" )
+					expect( variables.h.names( "town:plaza" ) ).toInclude( "Ann" )
+				} )
+
+				it( "are off at 0", function() {
+					harness( { limits: { held: 0, failedLogins: 0, characterFailures: 0 } } )
+					variables.h.leave( variables.h.create( "a", "Ann" ) )
+					for ( var n = 1; n <= 6; n++ ) {
+						guess( "10.0.0.#n#" )
+					}
+					guess( "10.0.0.7", "secret12" )
+					expect( variables.h.names( "town:plaza" ) ).toInclude( "Ann" )
+				} )
+
+			} )
+
+			describe( "the password command", function() {
+
+				beforeEach( function() {
+					harness()
+					variables.ann = variables.h.create( "a", "Ann" )
+					variables.ann.clear()
+				} )
+
+				it( "asks for the old one and the new one twice, masked, and changes it", function() {
+					expect( says( variables.ann, "password" ) ).toBe( [ "Your password now (or nothing, to leave it as it is):" ] )
+					expect( variables.ann.messages().filter( ( message ) => message.t == "input" ).last().d.mask ).toBeTrue()
+					expect( says( variables.ann, "secret12" ) ).toBe( [ "Your new password:" ] )
+					expect( says( variables.ann, "look at this 1" ) ).toBe( [ "Please retype password:" ] )
+					expect( says( variables.ann, "look at this 1" ) ).toBe( [ "Your password is changed." ] )
+					expect( variables.ann.messages().filter( ( message ) => message.t == "input" ).last().d.mask ).toBeFalse()
+					expect( says( variables.ann, "look" )[ 1 ] ).withContext( "and typing is commands again" ).toInclude( "Plaza" )
+					variables.h.leave( variables.ann )
+					expect( guess( "", "secret12" ).texts() ).toInclude( "Wrong password." )
+					guess( "", "look at this 1" )
+					expect( variables.h.names( "town:plaza" ) ).toInclude( "Ann" )
+				} )
+
+				it( "changes nothing on a wrong old password, and counts it", function() {
+					var before = variables.h.store.rows.ann.passwordHash
+					says( variables.ann, "password" )
+					expect( says( variables.ann, "not-it-at-all" ) ).toBe( [ "Wrong password. Your password is unchanged." ] )
+					expect( variables.h.store.rows.ann.passwordHash ).toBe( before )
+					for ( var n = 1; n <= 2; n++ ) {
+						says( variables.ann, "password" )
+						says( variables.ann, "not-it-at-all" )
+					}
+					says( variables.ann, "password" )
+					expect( says( variables.ann, "secret12" ).toList( " " ) ).toInclude( "Too many wrong passwords for that character." ).toInclude( "unchanged" )
+				} )
+
+				it( "wants a new password that is long enough, not the name, and typed the same twice", function() {
+					says( variables.ann, "password" )
+					says( variables.ann, "secret12" )
+					expect( says( variables.ann, "short" ) ).toBe( [ "Passwords are at least 8 characters. Your new password:" ] )
+					says( variables.ann, "longenough" )
+					expect( says( variables.ann, "longenuff" ) ).toBe( [ "Passwords don't match. Your new password:" ] )
+					expect( says( variables.ann, "" ) ).toBe( [ "Your password is unchanged." ] )
+					expect( engine.Login::weak( "Annabelle", "annabelle" ) ).toBe( "Your password cannot be your name." )
+					expect( engine.Login::weak( "Ann", "annabelle" ) ).toBe( "" )
+				} )
+
+				it( "takes nothing on the command line, where it would show", function() {
+					expect( says( variables.ann, "password hunter22" )[ 1 ] ).toInclude( "Type password on its own" )
+					expect( says( variables.ann, "look" )[ 1 ] ).toInclude( "Plaza" )
+				} )
+
+				it( "is saved by the real store", function() {
+					var store = new services.PlayerStore( tests.helpers.TestSupport::db() )
+					tests.helpers.TestSupport::resetDatabase()
+					var id = store.create( { name: "Pat", passwordHash: "one", roomId: "village:inn", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10 } )
+					store.setPassword( id, "two" )
+					expect( store.findByName( "Pat" ).passwordHash ).toBe( "two" )
+				} )
+
+			} )
+
+			describe( "talking and saving", function() {
+
+				beforeEach( function() {
+					harness()
+					variables.ann = variables.h.create( "a", "Ann" )
+					variables.bob = variables.h.create( "b", "Bob" )
+				} )
+
+				it( "lets six lines through in ten seconds, across say, tell and gossip, and then no more", function() {
+					for ( var line in [ "say one", "gossip two", "tell bob three", "say four", "gossip five", "say six" ] ) {
+						expect( says( variables.ann, line )[ 1 ] ).withContext( line ).notToInclude( "too fast" )
+					}
+					variables.bob.clear()
+					expect( says( variables.ann, "gossip seven" ) ).toBe( [ "You are talking too fast. Take a breath." ] )
+					expect( variables.bob.texts() ).toBeEmpty()
+					expect( says( variables.bob, "say I can still talk" )[ 1 ] ).toInclude( "You say" )
+					for ( var n = 1; n <= 100; n++ ) {
+						variables.h.mud.tick()
+					}
+					expect( says( variables.ann, "gossip eight" )[ 1 ] ).toInclude( "You gossip" )
+				} )
+
+				it( "saves on asking once in ten seconds", function() {
+					var saves = variables.h.store.saves
+					expect( says( variables.ann, "save" ) ).toBe( [ "Saved." ] )
+					expect( says( variables.ann, "save" ) ).toBe( [ "You saved a moment ago." ] )
+					expect( variables.h.store.saves ).toBe( saves + 1 )
+					for ( var n = 1; n <= 100; n++ ) {
+						variables.h.mud.tick()
+					}
+					expect( says( variables.ann, "save" ) ).toBe( [ "Saved." ] )
+				} )
+
+			} )
+
+			describe( "the login prompt", function() {
+
+				it( "closes on someone who has not logged in after three minutes, and leaves players alone", function() {
+					harness( { loginTicks: 50 } )
+					var ann = variables.h.create( "a", "Ann" )
+					var idler = variables.h.connect( "i" )
+					variables.h.type( idler, "Ann" )
+					for ( var n = 1; n <= 60; n++ ) {
+						variables.h.mud.tick()
+					}
+					expect( idler.texts().last() ).toInclude( "You took too long." )
+					expect( idler.closed ).toBeTrue()
+					expect( ann.closed ).toBeFalse()
+					expect( engine.Game::LOGIN_TICKS ).toBe( 1800 )
+				} )
+
+				it( "answers for ten names and no more", function() {
+					harness()
+					var conn = variables.h.connect( "n" )
+					for ( var n = 1; n <= 10; n++ ) {
+						variables.h.type( conn, "Name" & char( 96 + n ) )
+						variables.h.type( conn, "n" )
+					}
+					expect( conn.closed ).toBeFalse()
+					variables.h.type( conn, "Another" )
+					expect( conn.texts().last() ).toInclude( "Too many names." )
+					expect( conn.closed ).toBeTrue()
+				} )
+
+			} )
+
+		} )
+	}
+
+}

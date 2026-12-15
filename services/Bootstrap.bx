@@ -17,6 +17,7 @@ class {
 			maxConnectsPerMinute: Bootstrap::whole( "MUD_MAX_CONNECTS_PER_MINUTE", getSystemSetting( "MUD_MAX_CONNECTS_PER_MINUTE", "20" ) ),
 			maxConnections: Bootstrap::whole( "MUD_MAX_CONNECTIONS", getSystemSetting( "MUD_MAX_CONNECTIONS", "5" ) ),
 			maxFailedLogins: Bootstrap::whole( "MUD_MAX_FAILED_LOGINS", getSystemSetting( "MUD_MAX_FAILED_LOGINS", "5" ) ),
+			maxFailedLoginsPerCharacter: Bootstrap::whole( "MUD_MAX_FAILED_LOGINS_PER_CHARACTER", getSystemSetting( "MUD_MAX_FAILED_LOGINS_PER_CHARACTER", "10" ) ),
 			maxNewCharacters: Bootstrap::whole( "MUD_MAX_NEW_CHARACTERS", getSystemSetting( "MUD_MAX_NEW_CHARACTERS", "3" ) ),
 			datasource: "mud",
 			areasDir: static.ROOT & "/areas",
@@ -61,6 +62,7 @@ class {
 			limits: {
 				held: arguments.settings.maxConnections,
 				failedLogins: arguments.settings.maxFailedLogins,
+				characterFailures: arguments.settings.maxFailedLoginsPerCharacter,
 				newCharacters: arguments.settings.maxNewCharacters
 			}
 		} )
@@ -88,6 +90,12 @@ class {
 				keyGenerator: ( req ) => engine.Address::key( req.ip ?: "" )
 			} ) )
 		}
+		// The client is one page, one script and one stylesheet from here,
+		// and a websocket back to here: nothing else may load or frame it.
+		app.use( boxExpressHelmet( {
+			frameOptions: "DENY",
+			contentSecurityPolicy: "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' ws: wss:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		} ) )
 		app.use( boxExpressStatic( arguments.settings.publicDir ) )
 		// This handler and its callbacks run on BoxExpress's threads: they
 		// only enqueue. The game thread does the rest.

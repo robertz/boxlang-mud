@@ -269,7 +269,7 @@ class extends="testbox.system.BaseSpec" {
 				it( "cannot be attacked, sized up, or burnt", function() {
 					expect( says( "kill elder" ) ).toBe( [ "The elder would not stand for that." ] )
 					expect( says( "consider elder" ) ).toBe( [ "The elder would not stand for that." ] )
-					var mia = variables.h.create( "m", "Mia", "secret1", "mage" )
+					var mia = variables.h.create( "m", "Mia", "secret12", "mage" )
 					variables.h.sess( mia ).character.level = 7
 					expect( says( "cast fireball", mia ) ).toBe( [ "There is nothing here to burn." ] )
 				} )
