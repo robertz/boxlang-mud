@@ -87,6 +87,18 @@ class {
 		return arguments.keeper.shop.sells.map( ( id ) => world.itemTemplate( id ) )
 	}
 
+	/**
+	 * What is for sale where a player stands, which may be nothing.
+	 */
+	function onSale( sess ) {
+		for ( var mob in variables.game.getWorld().getRoom( arguments.sess.character.roomId ).mobs ) {
+			if ( !isSimpleValue( mob.shop ) ) {
+				return stock( mob )
+			}
+		}
+		return []
+	}
+
 	function list( sess ) {
 		var keeper = keeperFor( arguments.sess )
 		if ( isNull( keeper ) ) {
@@ -96,10 +108,18 @@ class {
 		var nameWidth = forSale.reduce( ( widest, template ) => max( widest, len( template.name ) ), 0 )
 		var priceWidth = forSale.reduce( ( widest, template ) => max( widest, len( template.value ) ), 0 )
 		var lines = [ "#Combat::cap( keeper.name )# sells:" ]
+		var gear = []
 		for ( var template in forSale ) {
-			lines.append( "  " & template.name & repeatString( " ", nameWidth - len( template.name ) + 2 + priceWidth - len( template.value ) ) & template.value & " gold" )
+			var about = Gear::brief( template, arguments.sess.character )
+			lines.append( "  " & template.name & repeatString( " ", nameWidth - len( template.name ) + 2 + priceWidth - len( template.value ) ) & template.value & " gold" & ( len( about ) ? "  " & about : "" ) )
+			if ( len( Gear::slotOf( template ) ) ) {
+				gear.append( template )
+			}
 		}
 		lines.append( "To buy something, type buy and its name: buy #forSale[ 1 ].keywords[ 1 ]#." )
+		if ( gear.len() ) {
+			lines.append( "To check it against your own, type compare and its name: compare #gear[ 1 ].keywords[ 1 ]#." )
+		}
 		lines.append( "To sell something you carry, type sell and its name. value asks what it would fetch." )
 		arguments.sess.send( lines.toList( static.NL ) )
 	}

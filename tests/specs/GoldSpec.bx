@@ -172,9 +172,10 @@ class extends="testbox.system.BaseSpec" {
 				it( "lists what it sells with prices", function() {
 					expect( says( "list" ) ).toBe( [ [
 						"The smith sells:",
-						"  a leather cap   10 gold",
+						"  a leather cap   10 gold  1 armour, head",
 						"  a smooth stone   5 gold",
 						"To buy something, type buy and its name: buy cap.",
+						"To check it against your own, type compare and its name: compare cap.",
 						"To sell something you carry, type sell and its name. value asks what it would fetch."
 					].toList( char( 10 ) ) ] )
 				} )
@@ -224,7 +225,7 @@ class extends="testbox.system.BaseSpec" {
 					world.itemTemplate( "town:cap" ).name = "a very long-winded leather cap"
 					world.itemTemplate( "town:stone" ).value = 120
 					expect( says( "list" )[ 1 ].listToArray( char( 10 ) ).slice( 2, 2 ) ).toBe( [
-						"  a very long-winded leather cap   10 gold",
+						"  a very long-winded leather cap   10 gold  1 armour, head",
 						"  a smooth stone                  120 gold"
 					] )
 				} )

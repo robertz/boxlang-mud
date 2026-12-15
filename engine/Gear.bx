@@ -1,0 +1,184 @@
+/**
+ * What weapons and armour are worth to whoever might use them: the
+ * numbers in a shop's list, and setting one thing beside another.
+ */
+class {
+
+	static {
+		NL = char( 10 )
+		JOINTS = [ "with", "to", "against", "and" ]
+		MINE = [ "mine", "what" ]
+		SKIP = [ "a", "an", "the", "my" ]
+		BARE = {
+			wield: "Your bare hands",
+			head: "Nothing on your head",
+			body: "Nothing on your body",
+			legs: "Nothing on your legs",
+			feet: "Nothing on your feet",
+			hands: "Nothing on your hands",
+			shield: "No shield"
+		}
+	}
+
+	/**
+	 * A few words for a shop's list, or "" for a thing with no numbers.
+	 * Takes an item or its template, like everything here.
+	 */
+	static function brief( thing, character ) {
+		var about = ""
+		switch ( arguments.thing.type ) {
+			case "weapon":
+				about = arguments.thing.damage & " damage"
+				if ( arguments.character.job == "thief" && ( arguments.thing.dagger ?: false ) ) {
+					about &= ", dagger"
+				}
+				break
+			case "armour":
+				about = "#arguments.thing.ac# armour, #arguments.thing.slot#"
+				break
+			case "potion":
+				var gives = []
+				if ( len( arguments.thing.hp ?: "" ) ) {
+					gives.append( arguments.thing.hp & " hit points" )
+				}
+				if ( len( arguments.thing.mp ?: "" ) ) {
+					gives.append( arguments.thing.mp & " mana" )
+				}
+				about = gives.toList( ", " )
+		}
+		return about & ( Gear::usable( arguments.thing, arguments.character ) ? "" : "  (not for a #arguments.character.job#)" )
+	}
+
+	static function usable( thing, character ) {
+		var classes = arguments.thing.classes ?: []
+		return !classes.len() || classes.find( arguments.character.job ) > 0
+	}
+
+	/**
+	 * Where a thing is used, or "" if it is neither worn nor wielded.
+	 */
+	static function slotOf( thing ) {
+		return arguments.thing.type == "weapon" ? "wield" : arguments.thing.type == "armour" ? arguments.thing.slot : ""
+	}
+
+	static function average( dice ) {
+		var parsed = Dice::parse( arguments.dice )
+		return Gear::plain( parsed.count * ( parsed.sides + 1 ) / 2 + parsed.bonus )
+	}
+
+	static function plain( number ) {
+		return arguments.number == int( arguments.number ) ? int( arguments.number ) : arguments.number
+	}
+
+	static function worth( thing ) {
+		return arguments.thing.type == "weapon" ? Gear::average( arguments.thing.damage ) : arguments.thing.ac
+	}
+
+	static function numbers( thing ) {
+		return arguments.thing.type == "weapon"
+			? "#arguments.thing.damage# damage, #Gear::average( arguments.thing.damage )# a blow on average"
+			: "#arguments.thing.ac# armour"
+	}
+
+	/**
+	 * The first thing the words name, looking through each place in turn.
+	 * What a shop sells has no id, so it can never be "it".
+	 */
+	static function seek( places, words, sess ) {
+		for ( var place in arguments.places ) {
+			var at = Targets::pick( place.things, arguments.words, place.where == "for sale" ? "" : arguments.sess )
+			if ( at ) {
+				return { thing: place.things[ at ], where: place.where }
+			}
+		}
+		return javacast( "null", "" )
+	}
+
+	static function compare( game, sess, args ) {
+		var sess = arguments.sess
+		var c = sess.character
+		var words = Targets::words( arguments.args )
+		if ( !words.len() ) {
+			sess.send( "Compare what? Name something you carry, or something for sale here." )
+			return
+		}
+		var other = []
+		var at = Targets::joinedAt( words, static.JOINTS )
+		if ( at ) {
+			other = words.slice( at + 1 ).filter( ( word ) => !static.SKIP.findNoCase( word ) )
+			words = words.slice( 1, at - 1 )
+			if ( other.len() && static.MINE.findNoCase( other[ 1 ] ) ) {
+				other = []
+			}
+		}
+		var shop = { where: "for sale", things: arguments.game.getShops().onSale( sess ) }
+		var carried = { where: "carried", things: c.inventory }
+		var using = { where: "in use", things: c.equipment.valueArray() }
+		var one = Gear::seek( [ shop, carried, using ], words, sess )
+		if ( isNull( one ) ) {
+			sess.send( "You see nothing like that, carried or for sale here." )
+			return
+		}
+		var slot = Gear::slotOf( one.thing )
+		if ( !len( slot ) ) {
+			sess.send( "#Combat::cap( one.thing.name )# is neither worn nor wielded, so there is nothing to compare." )
+			return
+		}
+		var two = { thing: "", where: "" }
+		if ( other.len() ) {
+			two = Gear::seek( [ using, carried, shop ], other, sess )
+			if ( isNull( two ) ) {
+				sess.send( "You see nothing like #other.toList( ' ' )#, carried or for sale here." )
+				return
+			}
+			if ( Gear::slotOf( two.thing ) != slot ) {
+				sess.send( "#Combat::cap( one.thing.name )# and #two.thing.name# are not used in the same place, so there is nothing to compare." )
+				return
+			}
+		} else if ( one.where == "in use" ) {
+			sess.send( "#Combat::cap( one.thing.name )#: #Gear::numbers( one.thing )#." & static.NL & "You are using it now." )
+			return
+		} else if ( c.equipment.keyExists( slot ) ) {
+			two = { thing: c.equipment[ slot ], where: "in use" }
+		}
+		sess.send( Gear::verdict( c, one, two, slot ) )
+	}
+
+	static function verdict( character, one, two, slot ) {
+		var c = arguments.character
+		var bare = isSimpleValue( arguments.two.thing )
+		var lines = [ Gear::line( arguments.one ) ]
+		var first = Gear::worth( arguments.one.thing )
+		var second = 0
+		if ( !bare ) {
+			lines.append( Gear::line( arguments.two ) )
+			second = Gear::worth( arguments.two.thing )
+		} else if ( arguments.slot == "wield" ) {
+			second = Gear::average( Items::BARE_HANDS )
+			lines.append( "#static.BARE.wield#: #Items::BARE_HANDS# damage, #second# a blow on average." )
+		} else {
+			lines.append( "#static.BARE[ arguments.slot ]#: 0 armour." )
+		}
+		var unit = arguments.slot == "wield" ? " a blow" : ""
+		if ( first == second ) {
+			lines.append( "There is nothing to choose between them." )
+		} else {
+			var better = first > second ? arguments.one.thing.name : bare ? "what you have" : arguments.two.thing.name
+			lines.append( "#Combat::cap( better )# is better by #Gear::plain( abs( first - second ) )##unit#." )
+		}
+		var things = bare ? [ arguments.one.thing ] : [ arguments.one.thing, arguments.two.thing ]
+		for ( var thing in things ) {
+			if ( !Gear::usable( thing, c ) ) {
+				lines.append( "You are not trained to use #thing.name#." )
+			} else if ( c.job == "thief" && thing.type == "weapon" && !( thing.dagger ?: false ) ) {
+				lines.append( "You can't backstab or circle with #thing.name#: it is not a dagger." )
+			}
+		}
+		return lines.toList( static.NL )
+	}
+
+	static function line( found ) {
+		return "#Combat::cap( arguments.found.thing.name )# (#arguments.found.where#): #Gear::numbers( arguments.found.thing )#."
+	}
+
+}
