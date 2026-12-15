@@ -69,10 +69,10 @@ class {
 		}
 		var kind = standing( arguments.sess, arguments.mob ).kind
 		if ( kind == "offer" ) {
-			return "#Combat::cap( arguments.mob.name )# has work for you. Type quest to hear it."
+			return "#Combat::cap( arguments.mob.name )# has work for you. Type talk to hear it."
 		}
 		if ( kind == "ready" ) {
-			return "#Combat::cap( arguments.mob.name )# is waiting to hear from you. Type quest."
+			return "#Combat::cap( arguments.mob.name )# is waiting to hear from you. Type talk."
 		}
 		return ""
 	}
@@ -138,14 +138,23 @@ class {
 		return here.len() ? here[ 1 ] : javacast( "null", "" )
 	}
 
-	function talk( sess ) {
+	function talk( sess, args = "" ) {
 		var sess = arguments.sess
-		var mob = giverFor( sess )
-		if ( isNull( mob ) ) {
-			return listing( sess )
-		}
 		if ( !isSimpleValue( sess.fighting ) ) {
 			sess.send( static.NO_WAY )
+			return
+		}
+		var words = Targets::words( reReplaceNoCase( arguments.args, "^(to|with)\s+", "" ) )
+		var room = variables.game.getWorld().getRoom( sess.character.roomId )
+		var at = Targets::pick( room.mobs, words, sess )
+		if ( words.len() && !at ) {
+			var person = room.occupants.some( ( other ) => Targets::begins( [ other.character.name ], words[ 1 ] ) )
+			sess.send( person ? "Use say or tell to talk to another player." : "They aren't here." )
+			return
+		}
+		var mob = at ? room.mobs[ at ] : giverFor( sess )
+		if ( isNull( mob ) ) {
+			sess.send( "Nobody here has work for you. Type quests to see what you have taken on." )
 			return
 		}
 		var who = Combat::cap( mob.name )
@@ -185,7 +194,7 @@ class {
 				sess.character.journal[ quest.id ] = { progress: javacast( "int", 0 ), done: false }
 				var lines = [ "You take the quest: #quest.name#. #goal( quest )#" ]
 				if ( met( sess, quest ) ) {
-					lines.append( "You already have what is asked for. Type quest to hand it over." )
+					lines.append( "You already have what is asked for. Type talk to hand it over." )
 				}
 				sess.send( lines.toList( static.NL ) )
 				variables.game.save( sess )
@@ -193,7 +202,7 @@ class {
 			}
 		}
 		var busy = givers( sess ).filter( ( mob ) => [ "active", "ready" ].find( standing( sess, mob ).kind ) > 0 )
-		sess.send( busy.len() ? "You already have work from #busy[ 1 ].name#. Type quest to see how it stands." : "Nobody here is offering you work." )
+		sess.send( busy.len() ? "You already have work from #busy[ 1 ].name#. Type quests to see how it stands." : "Nobody here is offering you work." )
 	}
 
 	function finish( sess, mob, quest ) {
@@ -233,7 +242,7 @@ class {
 			variables.game.getLevels().gain( sess, quest.xp )
 		}
 		if ( standing( sess, arguments.mob ).kind == "offer" ) {
-			sess.send( "#who# has more work for you. Type quest to hear it." )
+			sess.send( "#who# has more work for you. Type talk to hear it." )
 		}
 		variables.game.save( sess )
 	}
@@ -280,6 +289,12 @@ class {
 		var finished = known.len() - open.len()
 		if ( finished ) {
 			lines.append( "Finished: #finished#." )
+		}
+		for ( var mob in givers( sess ) ) {
+			var waiting = hint( sess, mob )
+			if ( len( waiting ) ) {
+				lines.append( waiting )
+			}
 		}
 		sess.send( lines.toList( static.NL ) )
 	}

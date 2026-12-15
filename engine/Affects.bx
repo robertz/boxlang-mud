@@ -22,7 +22,7 @@ class {
 	}
 
 	static function ending( name ) {
-		return static.KINDS[ arguments.name ].ends
+		return Looks::yellow( "#Combat::cap( arguments.name )# wears off. #static.KINDS[ arguments.name ].ends#" )
 	}
 
 	/**

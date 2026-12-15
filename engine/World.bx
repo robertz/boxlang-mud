@@ -567,6 +567,11 @@ class {
 		return variables.mobTemplates[ arguments.templateId ]
 	}
 
+	function mobNames() {
+		var templates = variables.mobTemplates
+		return templates.keyArray().map( ( id ) => templates[ id ].name )
+	}
+
 	function itemTemplate( templateId ) {
 		return variables.itemTemplates[ arguments.templateId ]
 	}

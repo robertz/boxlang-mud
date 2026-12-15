@@ -25,7 +25,8 @@
 		{ "means": "list", "say": [ "browse" ] },
 		{ "means": "buy", "say": [ "purchase" ] },
 		{ "means": "value", "say": [ "appraise", "price" ] },
-		{ "means": "quests", "say": [ "talk", "talk to", "talk with", "speak to", "speak with" ] },
+		{ "means": "talk", "say": [ "talk to", "talk with", "speak", "speak to", "speak with" ] },
+		{ "means": "quests", "say": [ "journal", "my quests", "list quests", "show quests" ] },
 		{ "means": "accept", "say": [ "take quest", "take the quest" ] },
 		{ "means": "pet", "say": [ "pat", "stroke" ] },
 		{ "means": "tell", "say": [ "whisper", "whisper to" ] },
@@ -34,11 +35,11 @@
 	],
 	"hints": [
 		{ "words": [ "use" ], "text": "Quaff a potion, wield a weapon, wear armour." },
-		{ "words": [ "give", "hand" ], "text": "You can't hand things over. Drop it for them to get; a quest takes what it wants when you type quest." },
+		{ "words": [ "give", "hand" ], "text": "You can't hand things over. Drop it for them to get; a quest takes what it wants when you type talk." },
 		{ "words": [ "put" ], "text": "Put on armour with wear, put something down with drop." },
 		{ "words": [ "eat" ], "text": "There is nothing to eat. Rest to mend, or quaff a potion." },
 		{ "words": [ "exit", "leave", "enter" ], "text": "Type a direction, such as north, to leave a room, or quit to leave the game." },
 		{ "words": [ "read" ], "text": "Try look at and its name." },
-		{ "words": [ "ask", "greet" ], "text": "Type quest to hear whether anyone here has work for you, or say to speak." }
+		{ "words": [ "ask", "greet" ], "text": "Type talk to hear whether anyone here has work for you, or say to speak." }
 	]
 }

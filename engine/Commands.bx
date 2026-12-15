@@ -30,7 +30,9 @@ class {
 			case "drop":
 				return game.getItems().drop( sess, arguments.args )
 			case "quests":
-				return lCase( trim( arguments.args ) ) == "log" ? game.getQuests().listing( sess ) : game.getQuests().talk( sess )
+				return game.getQuests().listing( sess )
+			case "talk":
+				return game.getQuests().talk( sess, arguments.args )
 			case "accept":
 				return game.getQuests().accept( sess )
 			case "list":

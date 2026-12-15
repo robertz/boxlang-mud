@@ -21,7 +21,7 @@ class {
 			{ name: "follow" }, { name: "group" }, { name: "gtell" },
 			{ name: "map" }, { name: "quaff" },
 			{ name: "open" }, { name: "close" }, { name: "lock" }, { name: "unlock" },
-			{ name: "quests" }, { name: "accept" }, { name: "password" }, { name: "pet" }
+			{ name: "quests" }, { name: "accept" }, { name: "password" }, { name: "pet" }, { name: "talk" }
 		]
 	}
 

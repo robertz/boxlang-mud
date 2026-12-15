@@ -63,6 +63,8 @@ class {
 		variables.adminParser = new CommandParser( CommandParser::adminVerbs() )
 		variables.helpFile = arguments.options.helpFile ?: getDirectoryFromPath( getCurrentTemplatePath() ) & "../help/help.json"
 		variables.phrasesFile = arguments.options.phrasesFile ?: getDirectoryFromPath( getCurrentTemplatePath() ) & "../help/phrases.json"
+		variables.namesFile = arguments.options.namesFile ?: getDirectoryFromPath( getCurrentTemplatePath() ) & "../help/names.json"
+		variables.names = new Names().load( variables.namesFile )
 		variables.phrases = new Phrases().load( variables.phrasesFile, CommandParser::defaultVerbs() )
 		variables.help = new Help().load( variables.helpFile, CommandParser::defaultVerbs(), CommandParser::adminVerbs(), variables.phrases )
 		variables.worldLoader = arguments.options.worldLoader ?: ""
@@ -190,6 +192,7 @@ class {
 		var loader = variables.worldLoader
 		var helpFile = variables.helpFile
 		var phrasesFile = variables.phrasesFile
+		var namesFile = variables.namesFile
 		var startRoomId = variables.startRoomId
 		var respawnRoomId = variables.respawnRoomId
 		game.runSlow(
@@ -197,7 +200,7 @@ class {
 				var fresh = loader()
 				Game::validate( fresh, startRoomId, respawnRoomId )
 				var said = new Phrases().load( phrasesFile, CommandParser::defaultVerbs() )
-				return { world: fresh, phrases: said, help: new Help().load( helpFile, CommandParser::defaultVerbs(), CommandParser::adminVerbs(), said ) }
+				return { world: fresh, names: new Names().load( namesFile ), phrases: said, help: new Help().load( helpFile, CommandParser::defaultVerbs(), CommandParser::adminVerbs(), said ) }
 			},
 			( loaded, error ) => game.finishReload( sess, loaded, error )
 		)
@@ -210,6 +213,7 @@ class {
 			return
 		}
 		variables.phrases = arguments.loaded.phrases
+		variables.names = arguments.loaded.names
 		swapWorld( arguments.loaded.world, arguments.loaded.help )
 		var counts = variables.world.summary()
 		arguments.sess.send( "Reloaded: #counts.rooms# rooms, #counts.mobs# kinds of monster, #counts.items# kinds of item, #variables.help.count()# help entries." )
@@ -244,6 +248,10 @@ class {
 				logError( "showing #sess.character.name# the reloaded world", e )
 			}
 		}
+	}
+
+	function nameForbidden( name ) {
+		return variables.names.forbids( arguments.name, variables.world )
 	}
 
 	function getThrottle() {
@@ -802,6 +810,7 @@ class {
 		Looks::room( this, arguments.sess )
 		arguments.sess.sendData( "Char.Vitals", vitals( arguments.sess ) )
 		variables.levels.sendStatus( arguments.sess )
+		variables.spells.sendAffects( arguments.sess )
 		arguments.sess.sendData( "Room.Info", roomInfo( variables.world.getRoom( arguments.sess.character.roomId ) ) )
 		sendMap( arguments.sess )
 	}

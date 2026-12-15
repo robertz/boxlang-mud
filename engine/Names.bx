@@ -1,0 +1,60 @@
+/**
+ * The names a new character may not take: words the game reads as
+ * something else, people who live in the world, and the list in
+ * help/names.json. Characters made before a name was listed keep it.
+ */
+class {
+
+	function load( path ) {
+		var data = ""
+		try {
+			data = jsonDeserialize( fileRead( arguments.path ) )
+		} catch ( any e ) {
+			bad( "The name file #arguments.path# cannot be read: #e.message#" )
+		}
+		if ( !isStruct( data ) || !isArray( data.whole ?: "" ) || !isArray( data.within ?: "" ) ) {
+			bad( "The name file #arguments.path# needs whole and within" )
+		}
+		for ( var word in data.whole.merge( data.within ) ) {
+			if ( !isSimpleValue( word ) || !reFind( "^[a-z]{3,12}$", word ) ) {
+				bad( "Every name in the name file must be 3 to 12 small letters" )
+			}
+		}
+		variables.within = data.within
+		variables.whole = data.whole
+			.merge( Targets::PRONOUNS ).merge( Targets::ARTICLES ).merge( Targets::ORDINALS )
+			.merge( Phrases::DIRECTIONS ).merge( Looks::SELF ).merge( Looks::ROUND ).merge( Looks::INSIDE )
+			.merge( CommandParser::defaultVerbs().map( ( verb ) => verb.name ) )
+			.merge( CommandParser::adminVerbs().map( ( verb ) => verb.name ) )
+		return this
+	}
+
+	function bad( message ) {
+		throw( type = "Mud.BadHelp", message = arguments.message )
+	}
+
+	function forbids( name, world ) {
+		var name = lCase( arguments.name )
+		if ( variables.whole.find( name ) || Names::inhabitants( arguments.world ).find( name ) ) {
+			return true
+		}
+		// A letter held down hides a word from a plain search: once and
+		// twice, since some of the words have a double letter of their own.
+		var once = reReplace( name, "(.)\1{2,}", "\1", "all" )
+		var twice = reReplace( name, "(.)\1{2,}", "\1\1", "all" )
+		return variables.whole.find( once ) > 0 || variables.whole.find( twice ) > 0
+			|| variables.within.some( ( word ) => name.find( word ) > 0 || once.find( word ) > 0 || twice.find( word ) > 0 )
+	}
+
+	/**
+	 * Everyone there is only one of: "the Rat King", "Old Greyback".
+	 * Run together, since a player's name has no spaces. "a grey wolf"
+	 * is nobody in particular, and Wolf is a fair name.
+	 */
+	static function inhabitants( world ) {
+		return arguments.world.mobNames()
+			.filter( ( name ) => !reFindNoCase( "^an? ", name ) )
+			.map( ( name ) => lCase( reReplace( reReplaceNoCase( name, "^the ", "" ), "[^A-Za-z]", "", "all" ) ) )
+	}
+
+}

@@ -12,6 +12,10 @@ class {
 		INSIDE = [ "in", "inside", "into" ]
 	}
 
+	static function yellow( text ) {
+		return static.ESC & "[33m" & arguments.text & static.ESC & "[0m"
+	}
+
 	static function run( game, sess, args ) {
 		var words = Targets::words( arguments.args )
 		if ( words.len() && static.INSIDE.findNoCase( words[ 1 ] ) ) {

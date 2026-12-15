@@ -11,7 +11,7 @@ class {
 		TOWARDS = [ "to", "toward", "towards", "through", "the" ]
 		WHERE = "Go where? Type a direction, such as north."
 		HUH = "Huh? Type help for a list of commands."
-		TARGETED = [ "get", "drop", "wear", "wield", "remove", "quaff", "kill", "hit", "consider", "backstab", "look", "buy", "sell", "value", "open", "close", "lock", "unlock", "rescue", "follow", "group", "pet" ]
+		TARGETED = [ "get", "drop", "wear", "wield", "remove", "quaff", "kill", "hit", "consider", "backstab", "look", "buy", "sell", "value", "open", "close", "lock", "unlock", "rescue", "follow", "group", "pet", "talk" ]
 		// Where the thing meant ends and the rest of the sentence begins.
 		TAILS = {
 			kill: [ "with", "using" ], hit: [ "with", "using" ], backstab: [ "with", "using" ],

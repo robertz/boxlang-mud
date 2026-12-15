@@ -1,0 +1,19 @@
+{
+	"whole": [
+		"self", "myself", "yourself", "himself", "herself", "you", "your", "they", "she", "his", "hers", "its",
+		"all", "any", "none", "other", "others", "everything", "nothing", "something", "anything",
+		"someone", "somebody", "anyone", "anybody", "everyone", "everybody", "nobody", "noone",
+		"corpse", "corpses", "gold", "and", "for", "from", "with",
+		"system", "server", "console", "game", "root", "sysop", "staff", "mod", "mods", "operator", "support", "owner", "god",
+		"implementor", "immortal", "null", "undefined", "unknown", "player", "monster",
+		"greyback", "captain", "stagbridge",
+		"ass", "arse", "shit", "shits", "shitty", "shithead", "shitface", "bullshit", "cock", "cocks", "dick", "dicks", "tit", "tits", "titties",
+		"cum", "anus", "anal", "porn", "rape", "raper", "twat", "wank", "fag", "fags", "dyke", "homo", "nazi", "nazis", "himmler", "goebbels",
+		"kike", "spic", "chink", "gook", "coon", "paki", "wog", "negro", "pedo", "paedo"
+	],
+	"within": [
+		"admin", "moderator", "gamemaster",
+		"fuck", "cunt", "bitch", "whore", "slut", "asshole", "arsehole", "dickhead", "cocksuck", "wanker", "penis", "vagina", "pussy", "dildo", "jizz",
+		"nigger", "nigga", "faggot", "tranny", "retard", "rapist", "pedophile", "paedophile", "molest", "hitler"
+	]
+}
