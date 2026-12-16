@@ -272,6 +272,21 @@
 					"chance": 100
 				}
 			]
+		},
+		{
+			"id": "ferryman",
+			"name": "the ferryman",
+			"keywords": [
+				"ferryman"
+			],
+			"long": "The ferryman stands with his hands in his armpits, looking at his own landing from a safe distance.",
+			"description": "Broad, wet and unhurried. He charges a penny over and nothing back, since so few ask.",
+			"level": 10,
+			"hp": 120,
+			"ac": 2,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0
 		}
 	],
 	"items": [
@@ -450,6 +465,46 @@
 			"mob": "wreckmaster",
 			"room": "bridgehead",
 			"max": 1
+		},
+		{
+			"mob": "ferryman",
+			"room": "bank",
+			"max": 1
+		}
+	],
+	"quests": [
+		{
+			"id": "drowned",
+			"name": "The ones who missed the boat",
+			"giver": "ferryman",
+			"level": 3,
+			"offer": "I row the living. The others stand on my landing and will not get in, and they will not get off it either. Three of them, if you can, so I can work.",
+			"done": "Gone under, have they? That is all they wanted. Here is your fare back.",
+			"goal": {
+				"kill": "drowned",
+				"count": 3
+			},
+			"reward": {
+				"xp": 85,
+				"gold": 25
+			}
+		},
+		{
+			"id": "scavengers",
+			"name": "Thieves on the far bank",
+			"giver": "ferryman",
+			"after": "drowned",
+			"level": 4,
+			"offer": "The scavengers over the water have had my spare oars, my lantern and my lunch. Teach five of them to leave a working man alone.",
+			"done": "I can see an oar floating down from here. That will do nicely.",
+			"goal": {
+				"kill": "scavenger",
+				"count": 5
+			},
+			"reward": {
+				"xp": 115,
+				"gold": 60
+			}
 		}
 	]
 }

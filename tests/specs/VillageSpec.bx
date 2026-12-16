@@ -35,7 +35,7 @@ class extends="testbox.system.BaseSpec" {
 				expect( room( "nstreet" ).exits ).toBe( { north: "village:ngate", east: "village:inn", south: "village:square", west: "village:outfitter" } )
 				expect( room( "wstreet" ).exits ).toBe( { east: "village:square", south: "village:yard", west: "village:temple" } )
 				expect( room( "estreet" ).exits ).toBe( { east: "village:egate", south: "village:stable", west: "village:square" } )
-				expect( room( "egate" ).exits ).toBe( { south: "village:smithy", west: "village:estreet" } )
+				expect( room( "egate" ).exits ).toBe( { east: "tithe:eastroad", south: "village:smithy", west: "village:estreet" } )
 				expect( room( "lane" ).exits ).toBe( { north: "village:square", east: "village:stable", south: "village:gate", west: "village:yard" } )
 				expect( room( "inn" ).exits ).toBe( { west: "village:nstreet", up: "village:loft" } )
 			} )
@@ -55,26 +55,21 @@ class extends="testbox.system.BaseSpec" {
 			} )
 
 			it( "names every way out of a room in its description, and no way that is not there", function() {
-				var closed = { egate: "east" }
 				for ( var id in duplicate( variables.above ).append( variables.below, true ) ) {
 					var here = room( id )
 					for ( var way in [ "north", "east", "south", "west" ] ) {
 						var named = reFindNoCase( "\b#way#(ward)?\b", here.description ) > 0
-						if ( here.exits.keyExists( way ) ) {
-							expect( named ).withContext( "#id# does not mention its way #way#" ).toBeTrue()
-						} else if ( ( closed[ id ] ?: "" ) != way ) {
-							expect( named ).withContext( "#id# mentions #way#, which is no way out" ).toBeFalse()
-						}
+						expect( named ).withContext( "#id# and its way #way#" ).toBe( here.exits.keyExists( way ) )
 					}
 				}
 				expect( room( "culvert" ).description & room( "rootcellar" ).description ).withContext( "steps on one level invite up and down" ).notToInclude( "steps" )
 			} )
 
-			it( "has a north gate that stands open on the river road, and an east gate that leads nowhere yet and says so", function() {
+			it( "has a north gate that stands open on the river road, and an east gate that stands open in spite of the reeve", function() {
 				expect( room( "ngate" ).exits ).toBe( { north: "bridge:northroad", south: "village:nstreet" } )
 				expect( room( "ngate" ).description ).withContext( "a chained gate invites nobody north" ).notToInclude( "chained" )
 				expect( room( "ngate" ).description ).withContext( "the gate warns" ).toInclude( "NO BRIDGE" )
-				expect( room( "egate" ).description ).toInclude( "barred" )
+				expect( room( "egate" ).description ).withContext( "the gate warns" ).toInclude( "ROAD CLOSED BY ORDER" )
 				expect( room( "gate" ).exits.south ).toBe( "greywood:road" )
 			} )
 

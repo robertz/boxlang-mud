@@ -1,0 +1,822 @@
+{
+	"id": "crownlight",
+	"name": "The Crown Light",
+	"start": "causeway",
+	"rooms": [
+		{
+			"id": "causeway",
+			"name": "The Sea Causeway",
+			"description": "A road of fitted stone runs straight across the water, a hand's breadth above it, with the sea sliding by on both sides. The warm stone is polished in places where heavy things haul out to sleep. The tower at the far end is so tall that it seems to lean over you. The shore is west, and the light is east.",
+			"exits": {
+				"west": "strand:seawall",
+				"east": "landing"
+			}
+		},
+		{
+			"id": "landing",
+			"name": "The Landing",
+			"description": "The causeway ends at a shelf of rock with iron rings in it for ships that stopped coming three hundred years ago. Every stone is cut with the Old Crown's mark, and here it is not worn at all. A chapel door stands on the south side, a reef runs out to the north, a fortress gate opens to the east, and the causeway leads west.",
+			"exits": {
+				"west": "causeway",
+				"north": "skerry",
+				"south": "chapel",
+				"east": "watergate"
+			}
+		},
+		{
+			"id": "skerry",
+			"name": "The Skerry",
+			"description": "A spine of rock, white with droppings and loud with wings. Birds fly into the light at night and fall here, and other birds have grown very large on them. The landing is back to the south.",
+			"exits": {
+				"south": "landing"
+			}
+		},
+		{
+			"id": "chapel",
+			"name": "The Keeper's Chapel",
+			"description": "A small plain room cut into the rock, with a door carved on the far wall that has no handle and no keyhole. There is one candle in it, and its light is yellow and ordinary. The other light stops at the threshold, and so do those who serve it. The landing is to the north.",
+			"exits": {
+				"north": "landing"
+			},
+			"safe": true
+		},
+		{
+			"id": "watergate",
+			"name": "The Water Gate",
+			"description": "A vaulted passage with a portcullis hung in the roof, its spikes as long as your leg. The garrison of the Old Crown stood here until the Crown fell, and something has been found to stand here again. The landing is west, and a courtyard opens to the east.",
+			"exits": {
+				"west": "landing",
+				"east": "court"
+			}
+		},
+		{
+			"id": "court",
+			"name": "The Bright Court",
+			"description": "There are no shadows in this courtyard, not even under your own feet. Grass grows between the flagstones, white as paper. A counting-house stands to the north and a barracks to the south, the water gate is west, and the foot of the tower fills the whole east side.",
+			"exits": {
+				"west": "watergate",
+				"north": "countinghouse",
+				"south": "barracks",
+				"east": "stairfoot"
+			}
+		},
+		{
+			"id": "countinghouse",
+			"name": "The Counting-House",
+			"description": "Ledgers are stacked to the ceiling, and in each are names, farm by farm and house by house: everyone who has come, and everyone who has not come yet. The ink on the last page is wet. It is written in the hand that signed the order on the village gate. The court is to the south.",
+			"exits": {
+				"south": "court"
+			}
+		},
+		{
+			"id": "barracks",
+			"name": "The Barracks",
+			"description": "Forty beds, made tight enough to bounce a coin. Forty suits of old mail hung on forty stands, until lately; most of the stands are bare. The court is to the north.",
+			"exits": {
+				"north": "court"
+			}
+		},
+		{
+			"id": "stairfoot",
+			"name": "The Foot of the Stair",
+			"description": "The tower is hollow, and a stair winds round the inside of it, hundreds of steps, with the light pouring through the middle like water into a well. An oil store lies to the north, a pair of bronze doors stands wide to the south, and the court is west. The stair goes up.",
+			"exits": {
+				"west": "court",
+				"north": "oilstore",
+				"south": "crownroom",
+				"up": "gallery"
+			}
+		},
+		{
+			"id": "oilstore",
+			"name": "The Oil Store",
+			"description": "Vats as tall as houses, all of them dry. They ran out of oil the first week, by the tally on the wall. It does not say what has been burned since, only how many. The stair is to the south.",
+			"exits": {
+				"south": "stairfoot"
+			}
+		},
+		{
+			"id": "crownroom",
+			"name": "The Crown Room",
+			"description": "A round room under the stair, lined with the banners of the Old Crown, every one unfaded. A plinth stands in the middle with a hollow in the top, the size of a crown, and nothing in it. The bronze doors are to the north.",
+			"exits": {
+				"north": "stairfoot"
+			}
+		},
+		{
+			"id": "gallery",
+			"name": "The Gallery",
+			"description": "An iron gallery runs round the outside of the tower at the top of the stair, and from it you can see the strand, the smoke, the fields and the roofs of Stagbridge, all as small as toys. Great pale wings beat against the glass overhead. The stair goes down, and a door of crystal leads up into the lamp.",
+			"exits": {
+				"down": "stairfoot",
+				"up": "lamp"
+			},
+			"doors": {
+				"up": {
+					"name": "the crystal door",
+					"keywords": [
+						"door",
+						"crystal"
+					],
+					"closed": true,
+					"locked": true,
+					"key": "lampkey"
+				}
+			}
+		},
+		{
+			"id": "lamp",
+			"name": "The Lamp",
+			"description": "A room made of lenses, ring inside ring, all turning. There is no flame in the middle of them. There is a crown, a thin gold one, hanging in the air and burning without being burned, and looking at it is the easiest thing you have ever done. The crystal door is in the floor, and leads down.",
+			"exits": {
+				"down": "gallery"
+			}
+		}
+	],
+	"mobs": [
+		{
+			"id": "seal",
+			"name": "a bull seal",
+			"keywords": [
+				"seal",
+				"bull"
+			],
+			"long": "A bull seal lies here like a wet boulder, and opens one eye.",
+			"description": "A ton of blubber and scars. He is the only creature here with his back to the light.",
+			"level": 16,
+			"hp": 135,
+			"ac": 1,
+			"damage": "2d9+2",
+			"aggressive": false,
+			"xp": 208,
+			"wander": 1,
+			"arrives": "A bull seal hauls himself into view, grunting.",
+			"leaves": "A bull seal slumps and slides off *.",
+			"loot": [
+				{
+					"item": "whisker",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "sentry",
+			"name": "a lamplit sentry",
+			"keywords": [
+				"sentry",
+				"lamplit"
+			],
+			"long": "A lamplit sentry levels an old spear at you.",
+			"description": "A shepherd's face in a dead man's helmet. The light comes out through the eye-slits.",
+			"level": 16,
+			"hp": 150,
+			"ac": -1,
+			"damage": "2d10+3",
+			"aggressive": true,
+			"xp": 208,
+			"gold": "12d10",
+			"loot": [
+				{
+					"item": "cockade",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "skua",
+			"name": "a great skua",
+			"keywords": [
+				"skua",
+				"great"
+			],
+			"long": "A great skua spreads its wings and screams.",
+			"description": "Brown, hook-billed and as tall as your chest. It kills by standing on things.",
+			"level": 16,
+			"hp": 130,
+			"ac": -1,
+			"damage": "2d9+4",
+			"aggressive": true,
+			"xp": 208,
+			"loot": [
+				{
+					"item": "pinion",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "halberdier",
+			"name": "a lamplit halberdier",
+			"keywords": [
+				"halberdier",
+				"lamplit"
+			],
+			"long": "A lamplit halberdier steps out of an alcove, and another takes the place.",
+			"description": "The mail is three hundred years old and polished like a mirror. The man inside used to keep bees.",
+			"level": 17,
+			"hp": 160,
+			"ac": -1,
+			"damage": "2d10+4",
+			"aggressive": true,
+			"xp": 221,
+			"gold": "14d10",
+			"loot": [
+				{
+					"item": "epaulet",
+					"chance": 40
+				},
+				{
+					"item": "halberd",
+					"chance": 10
+				}
+			]
+		},
+		{
+			"id": "guardsman",
+			"name": "a lamplit guardsman",
+			"keywords": [
+				"guardsman",
+				"lamplit"
+			],
+			"long": "A lamplit guardsman marches the length of the court, turns, and sees you.",
+			"description": "He casts no shadow, and neither does his sword.",
+			"level": 17,
+			"hp": 160,
+			"ac": -2,
+			"damage": "2d10+5",
+			"aggressive": true,
+			"xp": 221,
+			"gold": "14d10",
+			"loot": [
+				{
+					"item": "gorget",
+					"chance": 40
+				}
+			]
+		},
+		{
+			"id": "sergeant",
+			"name": "a lamplit sergeant",
+			"keywords": [
+				"sergeant",
+				"lamplit"
+			],
+			"long": "A lamplit sergeant inspects you, and finds you wanting.",
+			"description": "This one is no farmer. He has been standing in that mail since before the farms.",
+			"level": 18,
+			"hp": 175,
+			"ac": -2,
+			"damage": "2d10+6",
+			"aggressive": true,
+			"xp": 234,
+			"gold": "16d10",
+			"loot": [
+				{
+					"item": "baton",
+					"chance": 40
+				},
+				{
+					"item": "stiletta",
+					"chance": 10
+				}
+			]
+		},
+		{
+			"id": "reeve",
+			"name": "the reeve of Stagbridge",
+			"keywords": [
+				"reeve",
+				"stagbridge"
+			],
+			"long": "The reeve of Stagbridge looks over a ledger at you, and dips a pen.",
+			"description": "The reeve sealed the gate so that nobody else should see the light, and then went out alone to see what it was. The chain of office is still polished every morning.",
+			"level": 18,
+			"hp": 290,
+			"ac": -2,
+			"damage": "3d9+8",
+			"aggressive": true,
+			"xp": 260,
+			"gold": "20d10",
+			"loot": [
+				{
+					"item": "lampkey",
+					"chance": 100
+				},
+				{
+					"item": "livery",
+					"chance": 100
+				},
+				{
+					"item": "vambrace",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "crownknight",
+			"name": "a knight of the Old Crown",
+			"keywords": [
+				"knight",
+				"crown"
+			],
+			"long": "A knight of the Old Crown bars the stair, visor down.",
+			"description": "There is nothing behind the visor but brightness. The sword salutes you first.",
+			"level": 19,
+			"hp": 175,
+			"ac": -2,
+			"damage": "2d10+6",
+			"aggressive": true,
+			"xp": 247,
+			"gold": "18d10",
+			"loot": [
+				{
+					"item": "spur",
+					"chance": 40
+				}
+			]
+		},
+		{
+			"id": "oiler",
+			"name": "the lamp-feeder",
+			"keywords": [
+				"lamp-feeder",
+				"feeder"
+			],
+			"long": "The lamp-feeder wipes both hands on an apron and looks you over for size.",
+			"description": "Round, cheerful and entirely mad. There is always something that will burn.",
+			"level": 18,
+			"hp": 290,
+			"ac": -2,
+			"damage": "3d9+8",
+			"aggressive": true,
+			"xp": 234,
+			"gold": "16d10",
+			"loot": [
+				{
+					"item": "funnel",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "herald",
+			"name": "the Crown Herald",
+			"keywords": [
+				"herald"
+			],
+			"long": "The Crown Herald unrolls a scroll and reads out your name.",
+			"description": "The tabard has not faded, and nor has the voice. It has announced every king of a line that is dust, and is waiting to announce one more.",
+			"level": 19,
+			"hp": 300,
+			"ac": -3,
+			"damage": "4d8+8",
+			"aggressive": true,
+			"xp": 247,
+			"gold": "18d10",
+			"loot": [
+				{
+					"item": "scroll",
+					"chance": 100
+				}
+			]
+		},
+		{
+			"id": "moth",
+			"name": "a lamp moth",
+			"keywords": [
+				"moth",
+				"lamp"
+			],
+			"long": "A lamp moth as wide as a sail beats against the glass, then folds towards you.",
+			"description": "Furred like a bear, with eyes like dinner plates. It wants the light. You are in front of it.",
+			"level": 18,
+			"hp": 170,
+			"ac": -3,
+			"damage": "2d10+5",
+			"aggressive": true,
+			"xp": 234,
+			"loot": [
+				{
+					"item": "wingdust",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "lampwright",
+			"name": "the Lampwright",
+			"keywords": [
+				"lampwright"
+			],
+			"long": "The Lampwright stands with both hands in the light, turning the great lenses.",
+			"description": "A glazier from some inland town, who found a crown in a ditch and thought it only wanted a proper setting. The face is gone now, worn to a smooth brightness, but the hands are still clever.",
+			"level": 20,
+			"hp": 370,
+			"ac": -3,
+			"damage": "4d10+9",
+			"aggressive": true,
+			"xp": 520,
+			"gold": "35d10+200",
+			"loot": [
+				{
+					"item": "greatsword",
+					"chance": 100
+				},
+				{
+					"item": "shard",
+					"chance": 100
+				},
+				{
+					"item": "glory",
+					"chance": 100
+				}
+			]
+		},
+		{
+			"id": "ringer",
+			"name": "the bell-ringer",
+			"keywords": [
+				"bell-ringer",
+				"ringer"
+			],
+			"long": "The bell-ringer sits under the silent bell with a rope in one hand.",
+			"description": "Deaf as the rock, and gentle, with the flat loud voice of someone who has not heard it in years. It was the bells that did it, and the bells, they will tell you, that keep the light out of their head.",
+			"level": 20,
+			"hp": 240,
+			"ac": 0,
+			"damage": "2d8",
+			"aggressive": false,
+			"xp": 0,
+			"shop": {
+				"sells": [
+					"village:redpotion",
+					"village:bluepotion",
+					"boarspear"
+				]
+			}
+		}
+	],
+	"items": [
+		{
+			"id": "whisker",
+			"name": "a bull seal's whisker",
+			"keywords": [
+				"whisker"
+			],
+			"long": "A whisker as thick as wire lies here.",
+			"description": "Stiff, white and as long as your forearm.",
+			"type": "other",
+			"value": 120
+		},
+		{
+			"id": "cockade",
+			"name": "a faded cockade",
+			"keywords": [
+				"cockade"
+			],
+			"long": "A ribbon cockade lies here.",
+			"description": "The Old Crown's colours. They are brighter on the side that faced the tower.",
+			"type": "other",
+			"value": 120
+		},
+		{
+			"id": "pinion",
+			"name": "a skua's pinion",
+			"keywords": [
+				"pinion",
+				"skua"
+			],
+			"long": "A brown flight feather as long as a sword lies here.",
+			"description": "It would make an archer very happy.",
+			"type": "other",
+			"value": 120
+		},
+		{
+			"id": "epaulet",
+			"name": "a silver epaulet",
+			"keywords": [
+				"epaulet"
+			],
+			"long": "A tarnished epaulet lies here.",
+			"description": "Solid silver. The Old Crown did not stint.",
+			"type": "other",
+			"value": 150
+		},
+		{
+			"id": "gorget",
+			"name": "a guardsman's gorget",
+			"keywords": [
+				"gorget"
+			],
+			"long": "A small curved plate lies here, engraved with a crown.",
+			"description": "Too small to stop anything. It was for show.",
+			"type": "other",
+			"value": 150
+		},
+		{
+			"id": "baton",
+			"name": "a sergeant's baton",
+			"keywords": [
+				"baton"
+			],
+			"long": "An ebony baton lies here, capped with gold.",
+			"description": "There are forty notches in it, and one more begun.",
+			"type": "other",
+			"value": 170
+		},
+		{
+			"id": "livery",
+			"name": "the reeve's livery-collar",
+			"keywords": [
+				"livery-collar"
+			],
+			"long": "A heavy gold collar of office lies here.",
+			"description": "Stags and bridges, link by link, and on the clasp: STAGBRIDGE.",
+			"type": "other",
+			"value": 200
+		},
+		{
+			"id": "spur",
+			"name": "a knight's golden rowel",
+			"keywords": [
+				"rowel"
+			],
+			"long": "The golden rowel of a spur lies here.",
+			"description": "There has been no horse on this rock in three centuries.",
+			"type": "other",
+			"value": 180
+		},
+		{
+			"id": "funnel",
+			"name": "a feeder's funnel",
+			"keywords": [
+				"funnel"
+			],
+			"long": "A wide tin funnel lies here.",
+			"description": "It is clean. That is somehow the worst of it.",
+			"type": "other",
+			"value": 170
+		},
+		{
+			"id": "scroll",
+			"name": "the Herald's scroll",
+			"keywords": [
+				"scroll",
+				"herald"
+			],
+			"long": "A long scroll lies here.",
+			"description": "A list of kings, with dates. Under the last is a space, and the ink there is yours to imagine.",
+			"type": "other",
+			"value": 180
+		},
+		{
+			"id": "wingdust",
+			"name": "a vial of wing-dust",
+			"keywords": [
+				"wing-dust",
+				"vial"
+			],
+			"long": "A drift of shining dust lies here in a curl of wing.",
+			"description": "It glows faintly. Apothecaries weigh it against gold.",
+			"type": "other",
+			"value": 170
+		},
+		{
+			"id": "glory",
+			"name": "a dead lens",
+			"keywords": [
+				"lens"
+			],
+			"long": "A thick round lens lies here, gone dark.",
+			"description": "The heart of the great lamp. You can look through it now, and see only what is there.",
+			"type": "other",
+			"value": 280
+		},
+		{
+			"id": "lampkey",
+			"name": "a glass-bitted key",
+			"keywords": [
+				"lampkey",
+				"bitted"
+			],
+			"long": "A key with bits of cut glass lies here.",
+			"description": "Made by a glazier. It throws a small rainbow on your palm.",
+			"type": "other"
+		},
+		{
+			"id": "halberd",
+			"name": "an Old Crown halberd",
+			"keywords": [
+				"halberd"
+			],
+			"long": "A long halberd lies here.",
+			"description": "Axe, hook and spike, and all three have been kept sharp for nobody.",
+			"type": "weapon",
+			"damage": "2d8+1",
+			"value": 480
+		},
+		{
+			"id": "stiletta",
+			"name": "a sergeant's poniard",
+			"keywords": [
+				"poniard"
+			],
+			"long": "A slim poniard lies here.",
+			"description": "Four-sided, for finding the gaps in mail.",
+			"type": "weapon",
+			"damage": "1d12+2",
+			"value": 480,
+			"dagger": true
+		},
+		{
+			"id": "boarspear",
+			"name": "a chapel partisan",
+			"keywords": [
+				"partisan"
+			],
+			"long": "A broad-headed partisan lies here.",
+			"description": "It hung over the chapel door for three hundred years. The ringer has kept the edge on it, to have something to do.",
+			"type": "weapon",
+			"damage": "2d8+2",
+			"value": 2600
+		},
+		{
+			"id": "greatsword",
+			"name": "the sword Coronal",
+			"keywords": [
+				"coronal"
+			],
+			"long": "A great bright sword lies here, a crown for its pommel.",
+			"description": "The kings of the Old Crown were made with it, and some were unmade. It weighs nothing until it lands.",
+			"type": "weapon",
+			"damage": "2d10+2",
+			"value": 900,
+			"classes": [
+				"warrior",
+				"cleric"
+			]
+		},
+		{
+			"id": "shard",
+			"name": "a shard of the Light",
+			"keywords": [
+				"shard"
+			],
+			"long": "A long splinter of crystal lies here, shining.",
+			"description": "It broke from the innermost ring. The edge goes on for some way after the crystal stops.",
+			"type": "weapon",
+			"damage": "1d12+4",
+			"value": 650,
+			"dagger": true
+		},
+		{
+			"id": "vambrace",
+			"name": "a pair of crowned armguards",
+			"keywords": [
+				"armguards"
+			],
+			"long": "A pair of crowned armguards lies here.",
+			"description": "Old steel, blue with age, a small gold crown at each wrist.",
+			"type": "armour",
+			"slot": "hands",
+			"ac": 4,
+			"value": 480
+		}
+	],
+	"resets": [
+		{
+			"mob": "seal",
+			"room": "causeway",
+			"max": 2
+		},
+		{
+			"mob": "sentry",
+			"room": "landing",
+			"max": 1
+		},
+		{
+			"mob": "skua",
+			"room": "skerry",
+			"max": 2
+		},
+		{
+			"mob": "ringer",
+			"room": "chapel",
+			"max": 1
+		},
+		{
+			"mob": "halberdier",
+			"room": "watergate",
+			"max": 2
+		},
+		{
+			"mob": "guardsman",
+			"room": "court",
+			"max": 2
+		},
+		{
+			"mob": "reeve",
+			"room": "countinghouse",
+			"max": 1
+		},
+		{
+			"mob": "sergeant",
+			"room": "barracks",
+			"max": 2
+		},
+		{
+			"mob": "crownknight",
+			"room": "stairfoot",
+			"max": 2
+		},
+		{
+			"mob": "oiler",
+			"room": "oilstore",
+			"max": 1
+		},
+		{
+			"mob": "herald",
+			"room": "crownroom",
+			"max": 1
+		},
+		{
+			"mob": "moth",
+			"room": "gallery",
+			"max": 2
+		},
+		{
+			"mob": "lampwright",
+			"room": "lamp",
+			"max": 1
+		}
+	],
+	"quests": [
+		{
+			"id": "skuas",
+			"name": "Birds on the skerry",
+			"giver": "ringer",
+			"level": 16,
+			"offer": "Speak up! No, never mind, I will talk. Some who reach the landing still have the sense to turn back, and the great birds on the skerry take them. Four fewer, please.",
+			"done": "I watched from the door. Two people walked home today. Two! Thank you.",
+			"goal": {
+				"kill": "skua",
+				"count": 4
+			},
+			"reward": {
+				"xp": 400,
+				"gold": 300
+			}
+		},
+		{
+			"id": "livery",
+			"name": "The reeve of Stagbridge",
+			"giver": "ringer",
+			"level": 17,
+			"offer": "The reeve of your village came here to stop this, and stayed to count for it. Bring me the collar of office. A name should be laid to rest, even that one.",
+			"done": "I will lay it here, before the Keeper's door. Now there is one name fewer in the book.",
+			"goal": {
+				"fetch": "livery",
+				"count": 1
+			},
+			"reward": {
+				"xp": 425,
+				"gold": 450
+			},
+			"after": "skuas"
+		},
+		{
+			"id": "moths",
+			"name": "Wings at the glass",
+			"giver": "ringer",
+			"after": "livery",
+			"level": 18,
+			"offer": "Moths come to any lamp. These have come a long way, and grown. They crowd the gallery, and nobody can get near the door. Put down four.",
+			"done": "You have dust on your shoulder. No, leave it, it is pretty. Now the door can be reached.",
+			"goal": {
+				"kill": "moth",
+				"count": 4
+			},
+			"reward": {
+				"xp": 450,
+				"gold": 500
+			}
+		},
+		{
+			"id": "putitout",
+			"name": "Put out the Light",
+			"giver": "ringer",
+			"after": "moths",
+			"level": 19,
+			"offer": "The one who turns the lenses is not wicked, I think. Only looking. The reeve's key opens the crystal door at the top. Go up, and make it dark.",
+			"done": "There are stars. Do you see? I had forgotten that there were stars. Cover your ears, now. I am going to ring the bell.",
+			"goal": {
+				"kill": "lampwright",
+				"count": 1
+			},
+			"reward": {
+				"xp": 500,
+				"gold": 600
+			}
+		}
+	]
+}

@@ -16,7 +16,14 @@ breaking up what is left on the far side. Past them the Stag Road
 (levels 6 to 9) runs through outlaw country to Harrowdown (levels 10 to
 13), a hill village whose people are still standing on the green, and
 on up to the Stagshorn (levels 14 to 17), the mountain hold that sent
-the flood down, with a locked hall at the top of it. Quit, and you come back where you left off.
+the flood down, with a locked hall at the top of it. East of the village
+is the road the reeve closed: the Tithe Fields (levels 3 to 6), farms
+whose people all got up and walked the same way; the Smoulder (levels 6
+to 9), a wood the charcoal burners keep full of smoke; the Grey Strand
+(levels 10 to 13), where the farmers are raking salt; and the Crown
+Light (levels 16 to 19), the lighthouse they were looking at, with the
+hardest fight in the game behind a locked door at the top. Quit, and you
+come back where you left off.
 
 ## Requirements
 
@@ -205,7 +212,8 @@ run down only while the character is in the game, and are saved with it.
 Out of a fight, hit points and mana come back a tenth at a time every
 half minute. In a safe room (the village inn and temple, the
 woodcutter's hut in the Greywood, the pedlar's camp in the Barrows, and
-the fowler's hut in the Drowned Fen)
+the fowler's hut in the Drowned Fen, and one room in each area on the
+north and east roads but the first)
 they come back twice as fast, nothing can be attacked, and aggressive
 monsters neither attack nor wander in.
 Some monsters roam a few rooms from where they live. `rest` speeds it
@@ -351,8 +359,9 @@ monster), what the giver says as the `offer` and when it is `done`, one
 The goal is `kill` (a monster) or `fetch` (an item, which is handed
 over), with a `count` of 1 if none is given. `"level": 3` keeps a quest
 from anyone lower, and `"after": "rats"` until that quest is finished.
-A giver offers its quests in the order listed, one at a time, and each
-character can do each once. Whoever gives a quest cannot be attacked,
+A giver offers its quests in the order listed, one at a time (one
+already taken comes before any new offer), and each character can do
+each once. Whoever gives a quest cannot be attacked,
 and so cannot be aggressive or wander; what is fetched cannot be
 something a shop sells. A monster, item or quest of another area is
 named in full (`greywood:chief`). Progress is saved by the quest's id,

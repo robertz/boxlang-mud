@@ -1,0 +1,717 @@
+{
+	"id": "smoulder",
+	"name": "The Smoulder",
+	"start": "singed",
+	"rooms": [
+		{
+			"id": "singed",
+			"name": "The Singed Wood",
+			"description": "The trees begin, and every one of them is brown on the side that faces away from the village. Ash comes through the branches like a thin snow that does not melt. Barn End lies open to the west, and a ride has been cut through the wood to the east.",
+			"exits": {
+				"west": "tithe:barnend",
+				"east": "ride"
+			}
+		},
+		{
+			"id": "ride",
+			"name": "The Cinder Ride",
+			"description": "A broad ride, laid with cinders that crunch underfoot. The footprints that came through the fields are here too, but some of them stop at the edge of the trees, where there are drag marks instead. The singed wood is west, a stand of birches shows pale to the north, and the sound of a saw comes from the east.",
+			"exits": {
+				"west": "singed",
+				"east": "sawpit",
+				"north": "birches"
+			}
+		},
+		{
+			"id": "birches",
+			"name": "The White Birches",
+			"description": "A stand of birches the burners have not reached yet, the one clean thing in the wood. Deer have gathered here because there is nowhere else for them to go. The cinder ride is back to the south.",
+			"exits": {
+				"south": "ride"
+			}
+		},
+		{
+			"id": "sawpit",
+			"name": "The Saw-Pit",
+			"description": "A trench the length of a tree, with a trunk laid over it and a two-man saw left in the cut. The sawdust at the bottom is dark in places. The ride runs west, and a yard of stacked timber lies to the east.",
+			"exits": {
+				"west": "ride",
+				"east": "cordyard"
+			}
+		},
+		{
+			"id": "cordyard",
+			"name": "The Cord Yard",
+			"description": "Cordwood is stacked here in walls higher than a house, with alleys between them and a hundred places to wait in. Boots, belts and bundles have been sorted into neat heaps by the gate. The saw-pit is west, the smoke is thickest to the east, and a low turf door is let into the bank on the south side.",
+			"exits": {
+				"west": "sawpit",
+				"east": "smokeway",
+				"south": "dugout"
+			}
+		},
+		{
+			"id": "dugout",
+			"name": "The Lye-Wife's Dugout",
+			"description": "A turf room dug into the bank, hung with wet blankets against the smoke and lined with crocks of lye, soap and things in stoppered bottles. The burners need her for their burns, so they leave her door alone, and anyone who is behind it. The cord yard is to the north.",
+			"exits": {
+				"north": "cordyard"
+			},
+			"safe": true
+		},
+		{
+			"id": "smokeway",
+			"name": "The Smoke Way",
+			"description": "The road runs through the smoke here like a tunnel, and the burners mean it to: from the sea you would see nothing but brown, and from here you can see nothing of the sea. They say that is the point. A field of ash opens to the north, red light pulses to the south, the cord yard is west, and to the east the air is cleaner and smells of salt.",
+			"exits": {
+				"west": "cordyard",
+				"north": "ashfield",
+				"south": "clamps",
+				"east": "strand:dunes"
+			}
+		},
+		{
+			"id": "ashfield",
+			"name": "The Ash Field",
+			"description": "Where the spent clamps are raked out. The ash lies in drifts, grey and soft, over a floor that is still hot underneath, and in places it has kept the shape of what was burned. The way back is south.",
+			"exits": {
+				"south": "smokeway"
+			}
+		},
+		{
+			"id": "clamps",
+			"name": "The Clamps",
+			"description": "Turf-covered mounds as big as cottages stand in a row, each with a ring of red holes round its foot, breathing. They have not been let go out in living memory, and lately they have been fed with more than wood. The smoke way is north, and a trodden path leads east between the mounds.",
+			"exits": {
+				"north": "smokeway",
+				"east": "ring"
+			}
+		},
+		{
+			"id": "ring",
+			"name": "The Hearth Ring",
+			"description": "A circle of bare black ground in the middle of the clamps, where the burners eat and sleep and keep their dogs. A list of names is chalked on a board, with a stroke beside each. The clamps are west, and on the south side a hut of charred logs stands with its door ajar.",
+			"exits": {
+				"west": "clamps",
+				"south": "masterhut"
+			}
+		},
+		{
+			"id": "masterhut",
+			"name": "The Master's Hut",
+			"description": "One room, black from floor to roof, and hot as a bread oven. The windows on the seaward side have been bricked in, twice. A chair made from a single burnt stump faces the door, which opens north onto the ring.",
+			"exits": {
+				"north": "ring"
+			}
+		}
+	],
+	"mobs": [
+		{
+			"id": "jackdaw",
+			"name": "a sooty jackdaw",
+			"keywords": [
+				"jackdaw",
+				"sooty"
+			],
+			"long": "A sooty jackdaw hops about, shaking out its feathers.",
+			"description": "Jackdaws are grey at the neck. This one is black all over, and leaves a smudge wherever it sits.",
+			"level": 6,
+			"hp": 30,
+			"ac": 6,
+			"damage": "1d8",
+			"aggressive": false,
+			"xp": 75,
+			"wander": 1,
+			"arrives": "A sooty jackdaw flutters into view.",
+			"leaves": "A sooty jackdaw flaps off *, shedding soot.",
+			"loot": [
+				{
+					"item": "trinket",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "lynx",
+			"name": "a scorched lynx",
+			"keywords": [
+				"lynx",
+				"scorched"
+			],
+			"long": "A scorched lynx crouches low, its tufted ears flat.",
+			"description": "The fur is gone from one flank and the skin beneath is pink and tight. It has learned to hate anything that smells of smoke, and by now you do.",
+			"level": 6,
+			"hp": 40,
+			"ac": 5,
+			"damage": "2d4",
+			"aggressive": true,
+			"xp": 75,
+			"wander": 1,
+			"arrives": "A scorched lynx slides into view on silent feet.",
+			"leaves": "A scorched lynx limps away *.",
+			"loot": [
+				{
+					"item": "tuft",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "doe",
+			"name": "a smoke-blind doe",
+			"keywords": [
+				"doe",
+				"smoke-blind"
+			],
+			"long": "A smoke-blind doe turns an ear towards you.",
+			"description": "Her eyes are white. She knows exactly where you are.",
+			"level": 6,
+			"hp": 36,
+			"ac": 6,
+			"damage": "1d8",
+			"aggressive": false,
+			"xp": 75,
+			"loot": [
+				{
+					"item": "hide",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "sawyer",
+			"name": "a pit-sawyer",
+			"keywords": [
+				"sawyer",
+				"pit-sawyer"
+			],
+			"long": "A pit-sawyer climbs out of the trench, grey with dust.",
+			"description": "He works the bottom of the saw, where everything falls on you. It has not improved him.",
+			"level": 7,
+			"hp": 46,
+			"ac": 4,
+			"damage": "2d5",
+			"aggressive": true,
+			"xp": 90,
+			"gold": "3d10",
+			"loot": [
+				{
+					"item": "sawtooth",
+					"chance": 40
+				},
+				{
+					"item": "clinkers",
+					"chance": 20
+				}
+			]
+		},
+		{
+			"id": "burner",
+			"name": "a charcoal burner",
+			"keywords": [
+				"burner",
+				"charcoal"
+			],
+			"long": "A charcoal burner steps out from between the stacks with a mattock.",
+			"description": "Black to the eyes, and the eyes are red. He looks at you the way he looks at timber.",
+			"level": 7,
+			"hp": 42,
+			"ac": 5,
+			"damage": "1d8+2",
+			"aggressive": true,
+			"xp": 90,
+			"gold": "4d10",
+			"loot": [
+				{
+					"item": "charcoal",
+					"chance": 40
+				},
+				{
+					"item": "mattock",
+					"chance": 12
+				}
+			]
+		},
+		{
+			"id": "watcher",
+			"name": "a smoke-watcher",
+			"keywords": [
+				"watcher",
+				"smoke-watcher"
+			],
+			"long": "A smoke-watcher stands in the brown air with a wet cloth over his mouth.",
+			"description": "His work is to see that nobody looks out to sea. He has a long pole and a short temper.",
+			"level": 8,
+			"hp": 46,
+			"ac": 4,
+			"damage": "2d5",
+			"aggressive": true,
+			"xp": 100,
+			"gold": "4d10",
+			"loot": [
+				{
+					"item": "cloth",
+					"chance": 40
+				},
+				{
+					"item": "gaiters",
+					"chance": 15
+				}
+			]
+		},
+		{
+			"id": "cinderman",
+			"name": "a cinder man",
+			"keywords": [
+				"cinder",
+				"man"
+			],
+			"long": "A cinder man gets to his feet, and the ash does not fall off him.",
+			"description": "There is a red glow in the cracks of him when he moves. He went into a clamp, and he has come out of it.",
+			"level": 8,
+			"hp": 60,
+			"ac": 3,
+			"damage": "2d6",
+			"aggressive": true,
+			"xp": 100,
+			"gold": "5d10",
+			"loot": [
+				{
+					"item": "ember",
+					"chance": 50
+				},
+				{
+					"item": "awl",
+					"chance": 15
+				}
+			]
+		},
+		{
+			"id": "tender",
+			"name": "a clamp-tender",
+			"keywords": [
+				"tender",
+				"clamp-tender"
+			],
+			"long": "A clamp-tender turns from the mound with a smoking rake.",
+			"description": "His eyebrows went years ago. He is humming, quite contentedly, and he does not stop.",
+			"level": 8,
+			"hp": 50,
+			"ac": 4,
+			"damage": "2d5+1",
+			"aggressive": true,
+			"xp": 100,
+			"gold": "5d10",
+			"loot": [
+				{
+					"item": "damper",
+					"chance": 40
+				},
+				{
+					"item": "skullcap",
+					"chance": 15
+				}
+			]
+		},
+		{
+			"id": "soothound",
+			"name": "a soot hound",
+			"keywords": [
+				"hound",
+				"soot"
+			],
+			"long": "A soot hound rises from the warm ground, teeth very white.",
+			"description": "It sleeps against the clamps and has no hair left to singe. It will eat anything that is cooked.",
+			"level": 8,
+			"hp": 48,
+			"ac": 5,
+			"damage": "2d5",
+			"aggressive": true,
+			"xp": 100,
+			"loot": [
+				{
+					"item": "clinker",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "collier",
+			"name": "the Master Collier",
+			"keywords": [
+				"collier",
+				"master"
+			],
+			"long": "The Master Collier sits in the burnt chair, an iron poker glowing in his fist.",
+			"description": "He saw the light once, for as long as it takes to blink, and it took four men to hold him. He has kept it from everyone since, by whatever means came to hand.",
+			"level": 9,
+			"hp": 90,
+			"ac": 2,
+			"damage": "3d6",
+			"aggressive": true,
+			"xp": 240,
+			"gold": "8d10+30",
+			"loot": [
+				{
+					"item": "poker",
+					"chance": 100
+				},
+				{
+					"item": "firesteel",
+					"chance": 100
+				}
+			]
+		},
+		{
+			"id": "lyewife",
+			"name": "the lye-wife",
+			"keywords": [
+				"lye-wife",
+				"wife"
+			],
+			"long": "The lye-wife stirs a crock with a long stick and keeps her sleeves well back.",
+			"description": "Her hands are scalded smooth and her eyes miss nothing. She has patched every burner in this wood, and she counts the ones who should be burned.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"shop": {
+				"sells": [
+					"village:redpotion",
+					"village:bluepotion",
+					"hood",
+					"firemitts"
+				]
+			}
+		}
+	],
+	"items": [
+		{
+			"id": "trinket",
+			"name": "a jackdaw's trinket",
+			"keywords": [
+				"trinket"
+			],
+			"long": "Something small glitters here.",
+			"description": "A bead, a pin and half a buckle, wound together with hair.",
+			"type": "other",
+			"value": 20
+		},
+		{
+			"id": "tuft",
+			"name": "a lynx's ear-tuft",
+			"keywords": [
+				"tuft",
+				"lynx"
+			],
+			"long": "A black tuft of fur lies here.",
+			"description": "Hunters wear them for luck. The lynx had little.",
+			"type": "other",
+			"value": 22
+		},
+		{
+			"id": "hide",
+			"name": "a doe's pale buckskin",
+			"keywords": [
+				"buckskin"
+			],
+			"long": "A pale buckskin lies here.",
+			"description": "Soft, and smelling of smoke already, which saves the tanner a step.",
+			"type": "other",
+			"value": 22
+		},
+		{
+			"id": "sawtooth",
+			"name": "a broken saw-blade",
+			"keywords": [
+				"saw-blade"
+			],
+			"long": "A length of broken saw-blade lies here.",
+			"description": "Good steel. The smith would take it.",
+			"type": "other",
+			"value": 30
+		},
+		{
+			"id": "charcoal",
+			"name": "a lump of fine charcoal",
+			"keywords": [
+				"charcoal"
+			],
+			"long": "A lump of charcoal lies here.",
+			"description": "It rings like glass when you tap it. Best not to ask what it was.",
+			"type": "other",
+			"value": 35
+		},
+		{
+			"id": "cloth",
+			"name": "a watcher's wet-cloth",
+			"keywords": [
+				"wet-cloth"
+			],
+			"long": "A square of damp cloth lies here.",
+			"description": "Soaked in vinegar. It keeps out the smoke, and perhaps other things.",
+			"type": "other",
+			"value": 30
+		},
+		{
+			"id": "ember",
+			"name": "a living ember",
+			"keywords": [
+				"ember"
+			],
+			"long": "An ember glows here, though nothing feeds it.",
+			"description": "It beats slowly, dull and bright, dull and bright.",
+			"type": "other",
+			"value": 45
+		},
+		{
+			"id": "damper",
+			"name": "a clay damper",
+			"keywords": [
+				"damper"
+			],
+			"long": "A clay plug lies here, baked hard.",
+			"description": "It stops the air-hole of a clamp. There is a thumb print in it.",
+			"type": "other",
+			"value": 30
+		},
+		{
+			"id": "clinker",
+			"name": "a glassy slag",
+			"keywords": [
+				"slag"
+			],
+			"long": "A lump of glassy slag lies here.",
+			"description": "Green-black and sharp. The hounds carry them about like bones.",
+			"type": "other",
+			"value": 30
+		},
+		{
+			"id": "firesteel",
+			"name": "the Master's fire-steel",
+			"keywords": [
+				"fire-steel"
+			],
+			"long": "A worn fire-steel lies here.",
+			"description": "It lit the first clamp, they say, and no clamp in the wood can be let die while it is kept.",
+			"type": "other",
+			"value": 55
+		},
+		{
+			"id": "mattock",
+			"name": "a burner's mattock",
+			"keywords": [
+				"mattock"
+			],
+			"long": "A heavy mattock lies here.",
+			"description": "Half axe, half hoe, for cutting turf and roots and arguments.",
+			"type": "weapon",
+			"damage": "2d4+1",
+			"value": 110
+		},
+		{
+			"id": "awl",
+			"name": "a blackened awl",
+			"keywords": [
+				"awl"
+			],
+			"long": "A long awl lies here, burnt black.",
+			"description": "The handle is charcoal and ought to crumble. It does not.",
+			"type": "weapon",
+			"damage": "1d8+1",
+			"value": 150,
+			"dagger": true
+		},
+		{
+			"id": "poker",
+			"name": "the Master's poker",
+			"keywords": [
+				"poker"
+			],
+			"long": "An iron poker lies here, its tip still red.",
+			"description": "Four feet of square iron with a hook at the end. It has never once been cold.",
+			"type": "weapon",
+			"damage": "2d5+1",
+			"value": 220,
+			"classes": [
+				"warrior",
+				"cleric"
+			]
+		},
+		{
+			"id": "clinkers",
+			"name": "a pair of wooden-soled pattens",
+			"keywords": [
+				"pattens"
+			],
+			"long": "A pair of wooden-soled pattens lies here.",
+			"description": "Thick soles for walking on hot ground.",
+			"type": "armour",
+			"slot": "feet",
+			"ac": 2,
+			"value": 90
+		},
+		{
+			"id": "gaiters",
+			"name": "a pair of scorched gaiters",
+			"keywords": [
+				"gaiters"
+			],
+			"long": "A pair of scorched gaiters lies here.",
+			"description": "Stiff leather, laced to the thigh.",
+			"type": "armour",
+			"slot": "legs",
+			"ac": 2,
+			"value": 90
+		},
+		{
+			"id": "skullcap",
+			"name": "a felt-lined morion",
+			"keywords": [
+				"morion"
+			],
+			"long": "A round iron morion lies here, lined with wet felt.",
+			"description": "Made to keep sparks out of the hair, by someone with none left.",
+			"type": "armour",
+			"slot": "head",
+			"ac": 3,
+			"value": 150
+		},
+		{
+			"id": "hood",
+			"name": "a fire-cured hood",
+			"keywords": [
+				"hood",
+				"fire-cured"
+			],
+			"long": "A fire-cured hood lies here.",
+			"description": "Hide boiled hard and lined with wool. Sparks slide off it, and so do most other things.",
+			"type": "armour",
+			"slot": "head",
+			"ac": 3,
+			"value": 420
+		},
+		{
+			"id": "firemitts",
+			"name": "a pair of hide mufflers",
+			"keywords": [
+				"mufflers"
+			],
+			"long": "A pair of hide mufflers for the hands lies here.",
+			"description": "Three layers of hide, stitched with wire.",
+			"type": "armour",
+			"slot": "hands",
+			"ac": 2,
+			"value": 280
+		}
+	],
+	"resets": [
+		{
+			"mob": "jackdaw",
+			"room": "singed",
+			"max": 2
+		},
+		{
+			"mob": "lynx",
+			"room": "ride",
+			"max": 1
+		},
+		{
+			"mob": "doe",
+			"room": "birches",
+			"max": 2
+		},
+		{
+			"mob": "sawyer",
+			"room": "sawpit",
+			"max": 1
+		},
+		{
+			"mob": "burner",
+			"room": "cordyard",
+			"max": 2
+		},
+		{
+			"mob": "lyewife",
+			"room": "dugout",
+			"max": 1
+		},
+		{
+			"mob": "watcher",
+			"room": "smokeway",
+			"max": 2
+		},
+		{
+			"mob": "cinderman",
+			"room": "ashfield",
+			"max": 1
+		},
+		{
+			"mob": "tender",
+			"room": "clamps",
+			"max": 2
+		},
+		{
+			"mob": "soothound",
+			"room": "ring",
+			"max": 2
+		},
+		{
+			"mob": "collier",
+			"room": "masterhut",
+			"max": 1
+		}
+	],
+	"quests": [
+		{
+			"id": "burners",
+			"name": "Fewer hands for the fire",
+			"giver": "lyewife",
+			"level": 6,
+			"offer": "I dress their burns and I know what they burn. It is the men in the cord yard who choose who goes in. Five fewer of those would slow the work.",
+			"done": "I will have no burns to dress tonight. I find I do not mind.",
+			"goal": {
+				"kill": "burner",
+				"count": 5
+			},
+			"reward": {
+				"xp": 160,
+				"gold": 90
+			}
+		},
+		{
+			"id": "firesteel",
+			"name": "The Master's fire-steel",
+			"giver": "lyewife",
+			"level": 7,
+			"offer": "The Master Collier lit the first clamp with his own fire-steel, and while he keeps it they will feed the fires whatever comes by the road. Bring it to me, and I will see it sunk in lye.",
+			"done": "Listen to it hiss. The fires will burn low now, and fewer will be put in them.",
+			"goal": {
+				"fetch": "firesteel",
+				"count": 1
+			},
+			"reward": {
+				"xp": 175,
+				"gold": 120
+			}
+		},
+		{
+			"id": "cinders",
+			"name": "What the fire gave back",
+			"giver": "lyewife",
+			"after": "firesteel",
+			"level": 8,
+			"offer": "Not everyone who goes into a clamp stays in it. There is one that gets up in the ash field, and when it is put down another gets up. Give three of them some rest.",
+			"done": "They were only people going to the sea. Now they need not go anywhere.",
+			"goal": {
+				"kill": "cinderman",
+				"count": 3
+			},
+			"reward": {
+				"xp": 200,
+				"gold": 130
+			}
+		}
+	]
+}

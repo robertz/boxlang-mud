@@ -746,6 +746,22 @@
 	],
 	"quests": [
 		{
+			"id": "snowcats",
+			"name": "The cat on the scree",
+			"giver": "hermit",
+			"level": 14,
+			"offer": "A snow cat has learned where my snares are, and eats better than I do. When one goes another takes the place. Three of them, and I may have rabbit again.",
+			"done": "Rabbit tonight, then. There is enough for two, if you are not proud.",
+			"goal": {
+				"kill": "snowcat",
+				"count": 3
+			},
+			"reward": {
+				"xp": 340,
+				"gold": 250
+			}
+		},
+		{
 			"id": "wheelpin",
 			"name": "The sluice wheel-pin",
 			"giver": "hermit",
@@ -759,6 +775,23 @@
 			"reward": {
 				"xp": 375,
 				"gold": 400
+			}
+		},
+		{
+			"id": "staglord",
+			"name": "The Stag Lord",
+			"giver": "hermit",
+			"after": "wheelpin",
+			"level": 18,
+			"offer": "I have outlived four lords of that hold, and never wished one dead until now. This one drowned a valley to rob a road. The Gatewarden has the key to his hall. You know what I am asking.",
+			"done": "So. I heard the horns stop. Thirty years I have waited to hear this mountain with nobody shouting on it.",
+			"goal": {
+				"kill": "staglord",
+				"count": 1
+			},
+			"reward": {
+				"xp": 450,
+				"gold": 500
 			}
 		}
 	]

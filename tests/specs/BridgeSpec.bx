@@ -83,7 +83,7 @@ class extends="testbox.system.BaseSpec" {
 			} )
 
 			it( "gets more dangerous from the near bank to the far one", function() {
-				var near = mobsOf( variables.near )
+				var near = mobsOf( variables.near ).filter( ( mob ) => !mob.giver )
 				expect( near.len() ).toBeGTE( 5 )
 				for ( var mob in near ) {
 					expect( [ 3, 4 ].find( mob.level ) ).withContext( mob.name ).toBeGT( 0 )
@@ -121,7 +121,7 @@ class extends="testbox.system.BaseSpec" {
 			it( "puts each monster where the design does, at the strength the simulation settled", function() {
 				var found = {}
 				for ( var here in variables.rooms ) {
-					for ( var mob in here.mobs ) {
+					for ( var mob in here.mobs.filter( ( mob ) => !mob.giver ) ) {
 						found[ here.id.listLast( ":" ) & " " & mob.name ] = [ mob.level, mob.hp, mob.ac, mob.damage, mob.aggressive ]
 					}
 				}

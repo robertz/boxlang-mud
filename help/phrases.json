@@ -10,7 +10,7 @@
 		{ "means": "drop *", "say": [ "put * down", "throw * away" ] },
 		{ "means": "wear", "say": [ "put on", "don" ] },
 		{ "means": "wear *", "say": [ "put * on" ] },
-		{ "means": "remove", "say": [ "take off" ] },
+		{ "means": "remove", "say": [ "take off", "unwield", "unequip" ] },
 		{ "means": "remove *", "say": [ "take * off" ] },
 		{ "means": "quaff", "say": [ "drink", "sip", "swallow" ] },
 		{ "means": "kill", "say": [ "attack", "fight", "slay", "strike" ] },

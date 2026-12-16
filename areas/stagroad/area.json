@@ -673,6 +673,22 @@
 	],
 	"quests": [
 		{
+			"id": "silver",
+			"name": "The family silver",
+			"giver": "fence",
+			"level": 6,
+			"offer": "Those outlaws at the waystation are walking about with a whole canteen of crested silver in their pockets. It hurts me to see a set broken up. Bring me three spoons.",
+			"done": "Three! And the crest still sharp. The family will be delighted to buy them back. Again.",
+			"goal": {
+				"fetch": "spoon",
+				"count": 3
+			},
+			"reward": {
+				"xp": 150,
+				"gold": 80
+			}
+		},
+		{
 			"id": "warrant",
 			"name": "The reeve's warrant",
 			"giver": "fence",
@@ -686,6 +702,23 @@
 			"reward": {
 				"xp": 175,
 				"gold": 120
+			}
+		},
+		{
+			"id": "hanged",
+			"name": "An unpaid debt",
+			"giver": "fence",
+			"after": "warrant",
+			"level": 8,
+			"offer": "There is a man on Gibbet Hill who owes me money, and being hanged has made him worse company. He gets down, you know. Put him down, and then do it again, so it takes.",
+			"done": "Twice hanged and twice cut down. I will write it off.",
+			"goal": {
+				"kill": "hanged",
+				"count": 2
+			},
+			"reward": {
+				"xp": 190,
+				"gold": 110
 			}
 		}
 	]

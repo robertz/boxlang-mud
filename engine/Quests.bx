@@ -41,12 +41,16 @@ class {
 	function standing( sess, mob ) {
 		var c = arguments.sess.character
 		var later = ""
-		for ( var quest in variables.game.getWorld().questsFrom( arguments.mob.templateId ) ) {
-			if ( c.journal.keyExists( quest.id ) ) {
-				if ( c.journal[ quest.id ].done ) {
-					continue
-				}
+		var theirs = variables.game.getWorld().questsFrom( arguments.mob.templateId )
+		// work already taken comes first, wherever new quests are added in the list
+		for ( var quest in theirs ) {
+			if ( c.journal.keyExists( quest.id ) && !c.journal[ quest.id ].done ) {
 				return { kind: met( arguments.sess, quest ) ? "ready" : "active", quest: quest }
+			}
+		}
+		for ( var quest in theirs ) {
+			if ( c.journal.keyExists( quest.id ) ) {
+				continue
 			}
 			if ( len( quest.after ) && !( c.journal.keyExists( quest.after ) && c.journal[ quest.after ].done ) ) {
 				continue

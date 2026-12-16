@@ -1,0 +1,458 @@
+{
+	"id": "tithe",
+	"name": "The Tithe Fields",
+	"start": "eastroad",
+	"rooms": [
+		{
+			"id": "eastroad",
+			"name": "The East Road",
+			"description": "The road runs out of the village between fields that should have been cut three months ago. Cart ruts have grown over with grass, but a track of bare footprints has been beaten through it, a great many feet, all going the same way. The gate is back to the west, and the footprints go on east.",
+			"exits": {
+				"west": "village:egate",
+				"east": "fieldcross"
+			}
+		},
+		{
+			"id": "fieldcross",
+			"name": "The Field Cross",
+			"description": "Four ways meet at a stone cross with a sheaf cut into it, where the farms used to bring the tenth part of everything. The pole beside it, made to hold a scarecrow, holds nothing. Barley stands to the north, an orchard wall runs along the south side, the village is west, and the farm track leads east.",
+			"exits": {
+				"west": "eastroad",
+				"east": "cartway",
+				"north": "barley",
+				"south": "orchard"
+			}
+		},
+		{
+			"id": "barley",
+			"name": "The Standing Barley",
+			"description": "Barley higher than your chest, black with rot at the ear, hisses without any wind. Something has trodden rings in it, round and round, very neatly. The only way out that you would care to take is south, to the cross.",
+			"exits": {
+				"south": "fieldcross"
+			}
+		},
+		{
+			"id": "orchard",
+			"name": "The Windfall Orchard",
+			"description": "Nobody has picked the apples. They lie in heaps under the trees and have gone to cider where they fell, and the whole orchard smells like a tavern floor. A gap in the wall leads north to the cross.",
+			"exits": {
+				"north": "fieldcross"
+			}
+		},
+		{
+			"id": "cartway",
+			"name": "The Cartway",
+			"description": "A hay cart stands in the middle of the track with its shafts on the ground, half loaded, a fork still standing in the load. Whoever was loading it stopped between one forkful and the next. The field cross is west, and farm roofs show to the east.",
+			"exits": {
+				"west": "fieldcross",
+				"east": "farmyard"
+			}
+		},
+		{
+			"id": "farmyard",
+			"name": "The Empty Farm",
+			"description": "A good farmyard, with every door in it open. A bucket has rusted through beside the pump, and the hens have gone to the fox. The cartway lies west, the farmhouse stands on the south side, and to the east a lane goes on towards a great slate roof.",
+			"exits": {
+				"west": "cartway",
+				"south": "farmhouse",
+				"east": "barnend"
+			}
+		},
+		{
+			"id": "farmhouse",
+			"name": "The Farmhouse Kitchen",
+			"description": "A table laid for six. The bread has gone to blue dust on the board, and the chairs are all pushed back, as if everyone had risen at once. A window looks seaward, and a palm print is on the glass. The door is to the north.",
+			"exits": {
+				"north": "farmyard"
+			}
+		},
+		{
+			"id": "barnend",
+			"name": "Barn End",
+			"description": "The lane widens into a yard of beaten earth where carts once queued to be weighed. The tithe barn fills the north side of it, long as a church and far older than the farms, a small worn crown over its door. The farm is west. To the east the fields stop at a line of scorched trees, and the sky beyond is brown.",
+			"exits": {
+				"west": "farmyard",
+				"north": "tithebarn",
+				"east": "smoulder:singed"
+			}
+		},
+		{
+			"id": "tithebarn",
+			"name": "The Tithe Barn",
+			"description": "Oak posts march away into the dark under a roof like an overturned ship. The harvest of ten years is in here, and the straw of it has been plaited: ropes, wreaths, figures, faces, and at the far end a high seat. The doors stand open to the south.",
+			"exits": {
+				"south": "barnend"
+			}
+		}
+	],
+	"mobs": [
+		{
+			"id": "goose",
+			"name": "a farm goose",
+			"keywords": [
+				"goose",
+				"farm"
+			],
+			"long": "A farm goose lowers its neck and hisses.",
+			"description": "White, fat and in charge. It has had the run of a whole farm since summer and does not intend to give it back.",
+			"level": 3,
+			"hp": 15,
+			"ac": 7,
+			"damage": "1d5",
+			"aggressive": false,
+			"wander": 1,
+			"arrives": "A farm goose stalks into view.",
+			"leaves": "A farm goose waddles off *, honking.",
+			"loot": [
+				{
+					"item": "goosedown",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "strawman",
+			"name": "a straw man",
+			"keywords": [
+				"straw",
+				"man"
+			],
+			"long": "A straw man stands here with its arms held out, and turns its head to look at you.",
+			"description": "Sacking, straw and somebody's old coat. The face was drawn by a child, smiling. It should be on its pole.",
+			"level": 4,
+			"hp": 24,
+			"ac": 6,
+			"damage": "1d6+1",
+			"aggressive": true,
+			"loot": [
+				{
+					"item": "strawheart",
+					"chance": 40
+				}
+			]
+		},
+		{
+			"id": "badger",
+			"name": "an orchard badger",
+			"keywords": [
+				"badger",
+				"orchard"
+			],
+			"long": "An orchard badger lies on its back among the apples, snoring.",
+			"description": "Old, broad and very drunk. It will not enjoy being woken.",
+			"level": 4,
+			"hp": 26,
+			"ac": 4,
+			"damage": "1d6",
+			"aggressive": false,
+			"loot": [
+				{
+					"item": "claw",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "farmdog",
+			"name": "a masterless dog",
+			"keywords": [
+				"dog",
+				"masterless"
+			],
+			"long": "A masterless dog guards the cart, ribs showing.",
+			"description": "It was told to stay, and it has stayed. It no longer remembers who told it.",
+			"level": 5,
+			"hp": 34,
+			"ac": 6,
+			"damage": "1d8",
+			"aggressive": true,
+			"xp": 75,
+			"loot": [
+				{
+					"item": "dogbell",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "gleaner",
+			"name": "a gleaner",
+			"keywords": [
+				"gleaner"
+			],
+			"long": "A gleaner looks round from an open door, a sack on his shoulder.",
+			"description": "He has come to see what the farms left behind, and he does not mean to share it.",
+			"level": 5,
+			"hp": 26,
+			"ac": 5,
+			"damage": "1d8",
+			"aggressive": true,
+			"xp": 75,
+			"gold": "2d8",
+			"loot": [
+				{
+					"item": "sack",
+					"chance": 40
+				},
+				{
+					"item": "sickle",
+					"chance": 20
+				}
+			]
+		},
+		{
+			"id": "ploughman",
+			"name": "a dead ploughman",
+			"keywords": [
+				"ploughman",
+				"dead"
+			],
+			"long": "A dead ploughman sits at the head of the table, waiting to be served.",
+			"description": "He was too old to walk with the others, so he sat down again. He has been sitting since.",
+			"level": 5,
+			"hp": 34,
+			"ac": 6,
+			"damage": "1d8",
+			"aggressive": true,
+			"xp": 75,
+			"gold": "2d8",
+			"loot": [
+				{
+					"item": "horsebrass",
+					"chance": 50
+				},
+				{
+					"item": "claspknife",
+					"chance": 35
+				}
+			]
+		},
+		{
+			"id": "strawreaper",
+			"name": "a straw reaper",
+			"keywords": [
+				"reaper",
+				"straw"
+			],
+			"long": "A straw reaper leans on a scythe, dry and rustling.",
+			"description": "This one was never a scarecrow. It has been plaited, carefully, by hands that were also straw.",
+			"level": 5,
+			"hp": 26,
+			"ac": 5,
+			"damage": "1d8",
+			"aggressive": true,
+			"xp": 75,
+			"loot": [
+				{
+					"item": "wheat",
+					"chance": 40
+				}
+			]
+		},
+		{
+			"id": "harvestking",
+			"name": "the Harvest King",
+			"keywords": [
+				"king",
+				"harvest"
+			],
+			"long": "The Harvest King sits on the high seat, a figure of plaited straw twice the height of a man.",
+			"description": "Every harvest they made a little king of the last sheaf and burned him. Nobody came to burn this one.",
+			"level": 6,
+			"hp": 60,
+			"ac": 4,
+			"damage": "2d5",
+			"aggressive": true,
+			"xp": 225,
+			"gold": "4d10",
+			"loot": [
+				{
+					"item": "flail",
+					"chance": 100
+				},
+				{
+					"item": "plait",
+					"chance": 100
+				}
+			]
+		}
+	],
+	"items": [
+		{
+			"id": "goosedown",
+			"name": "a handful of goose-down",
+			"keywords": [
+				"goose-down"
+			],
+			"long": "A handful of white goose-down drifts about here.",
+			"description": "Soft, clean and hard won.",
+			"type": "other",
+			"value": 10
+		},
+		{
+			"id": "strawheart",
+			"name": "a straw heart",
+			"keywords": [
+				"heart"
+			],
+			"long": "A small heart plaited from straw lies here.",
+			"description": "It was tucked inside the coat, on the left. It is warm.",
+			"type": "other",
+			"value": 14
+		},
+		{
+			"id": "claw",
+			"name": "a badger's claw",
+			"keywords": [
+				"claw"
+			],
+			"long": "A long digging claw lies here.",
+			"description": "Thick as a finger and smelling of cider.",
+			"type": "other",
+			"value": 14
+		},
+		{
+			"id": "dogbell",
+			"name": "a farm dog's bell",
+			"keywords": [
+				"bell"
+			],
+			"long": "A small iron bell lies here.",
+			"description": "A name is scratched inside the rim, too worn to read.",
+			"type": "other",
+			"value": 18
+		},
+		{
+			"id": "sack",
+			"name": "a gleaner's sack",
+			"keywords": [
+				"sack"
+			],
+			"long": "A lumpy sack lies here, tied at the neck.",
+			"description": "Candle ends, spoons, a baby's shoe. Somebody will give you something for it.",
+			"type": "other",
+			"value": 18
+		},
+		{
+			"id": "horsebrass",
+			"name": "a horse-brass",
+			"keywords": [
+				"horse-brass"
+			],
+			"long": "A polished horse-brass lies here.",
+			"description": "A sun with a face, from the harness of a good horse.",
+			"type": "other",
+			"value": 22
+		},
+		{
+			"id": "wheat",
+			"name": "a twist of wheat",
+			"keywords": [
+				"wheat"
+			],
+			"long": "A twist of wheat lies here, tied in a knot.",
+			"description": "The ears are still sound, after everything.",
+			"type": "other",
+			"value": 18
+		},
+		{
+			"id": "plait",
+			"name": "the Harvest King's plait",
+			"keywords": [
+				"plait"
+			],
+			"long": "A heavy plait of golden straw lies here.",
+			"description": "The last sheaf, plaited nine ways. It ought to be burned, but there is a buyer for everything.",
+			"type": "other",
+			"value": 50
+		},
+		{
+			"id": "claspknife",
+			"name": "a ploughman's clasp-knife",
+			"keywords": [
+				"clasp-knife"
+			],
+			"long": "A clasp-knife lies here, open.",
+			"description": "A broad blade, whetted thin by forty years of bread and cheese.",
+			"type": "weapon",
+			"damage": "1d7+1",
+			"value": 60,
+			"dagger": true
+		},
+		{
+			"id": "sickle",
+			"name": "a gleaner's sickle",
+			"keywords": [
+				"sickle"
+			],
+			"long": "A sickle lies here.",
+			"description": "The edge is better than it looks. It has been used for other things than corn.",
+			"type": "weapon",
+			"damage": "1d8+1",
+			"value": 30
+		},
+		{
+			"id": "flail",
+			"name": "a threshing flail",
+			"keywords": [
+				"flail"
+			],
+			"long": "A long threshing flail lies here.",
+			"description": "Two lengths of ash joined with eel-skin. It takes a strong back and a clear space.",
+			"type": "weapon",
+			"damage": "2d4+1",
+			"value": 70,
+			"classes": [
+				"warrior",
+				"cleric"
+			]
+		}
+	],
+	"resets": [
+		{
+			"mob": "goose",
+			"room": "eastroad",
+			"max": 2
+		},
+		{
+			"mob": "strawman",
+			"room": "fieldcross",
+			"max": 1
+		},
+		{
+			"mob": "strawman",
+			"room": "barley",
+			"max": 1
+		},
+		{
+			"mob": "badger",
+			"room": "orchard",
+			"max": 2
+		},
+		{
+			"mob": "farmdog",
+			"room": "cartway",
+			"max": 1
+		},
+		{
+			"mob": "gleaner",
+			"room": "farmyard",
+			"max": 2
+		},
+		{
+			"mob": "ploughman",
+			"room": "farmhouse",
+			"max": 1
+		},
+		{
+			"mob": "strawreaper",
+			"room": "barnend",
+			"max": 2
+		},
+		{
+			"mob": "harvestking",
+			"room": "tithebarn",
+			"max": 1
+		}
+	]
+}

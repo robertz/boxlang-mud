@@ -655,6 +655,24 @@
 			"reward": {
 				"xp": 250,
 				"gold": 150
+			},
+			"level": 10
+		},
+		{
+			"id": "hollow",
+			"name": "My neighbours",
+			"giver": "drover",
+			"after": "wolves",
+			"level": 11,
+			"offer": "I knew everyone on that green. I know them still, by their coats. There is nobody in them now. Lay five of them down for me. I have tried, and I cannot lift my hand to it.",
+			"done": "Five. Did you see a blue coat? No, do not tell me. Sit a while.",
+			"goal": {
+				"kill": "villager",
+				"count": 5
+			},
+			"reward": {
+				"xp": 275,
+				"gold": 200
 			}
 		},
 		{
@@ -672,6 +690,23 @@
 			"reward": {
 				"xp": 325,
 				"gold": 300
+			}
+		},
+		{
+			"id": "pack",
+			"name": "The rest of the pack",
+			"giver": "drover",
+			"after": "greyback",
+			"level": 13,
+			"offer": "With the old grey one dead the pack has no sense left. They are lying out on the pass road in broad day, waiting on travellers. Five more, and I could drive a flock through.",
+			"done": "Then in the spring I will buy sheep. Ten, to start with. You have given an old fool ideas.",
+			"goal": {
+				"kill": "packwolf",
+				"count": 5
+			},
+			"reward": {
+				"xp": 310,
+				"gold": 250
 			}
 		}
 	]
