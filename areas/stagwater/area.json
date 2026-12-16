@@ -1,0 +1,706 @@
+{
+	"id": "stagwater",
+	"name": "The Stag Water",
+	"rooms": [
+		{
+			"id": "towpath",
+			"name": "The Towpath",
+			"description": "A path beaten flat by two hundred years of horses follows the river towards the sea, with the water close on one side and wet meadow on the other. Nothing has towed a barge along it since the spring, and the grass has begun to close over the hoofmarks. The ferry landing is back to the west, and the path goes on east into willows.",
+			"exits": {
+				"west": "bridge:landing",
+				"east": "osiers"
+			}
+		},
+		{
+			"id": "osiers",
+			"name": "The Osier Beds",
+			"description": "Willow rods stand in rows in black mud, higher than your head and whispering. Someone has been cutting them, and stopped: a bundle lies half tied with the hook still in it. The towpath crosses on a causeway of faggots that gives a little at each step, from the meadows in the west to a glint of open water in the east.",
+			"exits": {
+				"west": "towpath",
+				"east": "lock"
+			}
+		},
+		{
+			"id": "lock",
+			"name": "The Drowned Lock",
+			"description": "The river has gone straight over the top of the lock and made its own way round. Both gates hang open on one hinge, and between them a barge sits on the sill with its back broken. The balance beams have fresh saw-cuts in them. A cottage stands on higher ground to the south with smoke at the chimney, and the towpath runs east and west.",
+			"exits": {
+				"west": "osiers",
+				"east": "reach",
+				"south": "lockhouse"
+			},
+			"after": [
+				{
+					"quest": "stagshorn:wheelpin",
+					"description": "The river has dropped back between the lock walls, green and slow, and left a tidemark on the stone higher than your hat. Both gates are off and laid on trestles, with new oak let into them. The broken barge has been sawn for firewood. A cottage stands on higher ground to the south with smoke at the chimney, and the towpath runs east and west."
+				}
+			]
+		},
+		{
+			"id": "lockhouse",
+			"name": "The Lock-Keeper's Cottage",
+			"description": "One whitewashed room, very clean, with the furniture stood on bricks and a line pencilled on the wall at the height of the table, dated in April. Nets hang from the beams and a kettle hangs from a windlass handle. The door opens north on the lock.",
+			"exits": {
+				"north": "lock"
+			},
+			"safe": true
+		},
+		{
+			"id": "reach",
+			"name": "The Long Reach",
+			"description": "The river runs dead straight here for half a mile, as wide as a field, and the sky lies in it. Kingfisher holes riddle the bank. A milestone by the path has a crown on it and the words KINGSMOUTH, 3, and someone has scratched under that: if it is still there. The towpath goes east and west.",
+			"exits": {
+				"west": "lock",
+				"east": "staithe"
+			}
+		},
+		{
+			"id": "staithe",
+			"name": "The Coal Staithe",
+			"description": "A wharf of black timber, built to load coal from carts and now loading nothing. Sacks, crates and one good armchair are heaped at the edge under a sail, none of them with the same name painted on. The towpath squeezes past the heap to east and west. A tarred shed stands behind the wharf to the south with its door ajar, and the smell of it arrives before you do.",
+			"exits": {
+				"west": "reach",
+				"east": "bend",
+				"south": "eelhouse"
+			}
+		},
+		{
+			"id": "eelhouse",
+			"name": "The Eel House",
+			"description": "The floor is mostly water: a brick tank as big as a barn, roofed over and black, where the city's suppers were kept swimming until they were wanted. Nobody has lit the lamps since the spring. A walkway of wet planks goes round the edge. The only door is to the north.",
+			"exits": {
+				"north": "staithe"
+			}
+		},
+		{
+			"id": "bend",
+			"name": "The Heron Bend",
+			"description": "The river turns here around a spit of shingle crowned with dead trees, and every tree is full of old nests. Boats have been dragged out on the shingle and covered with cut branches, badly. From the point you can see a long way along the water both ways, which is why the boats are here. The towpath goes round the bend from west to east.",
+			"exits": {
+				"west": "staithe",
+				"east": "chain"
+			}
+		},
+		{
+			"id": "chain",
+			"name": "The River Chain",
+			"description": "A chain has been stretched from bank to bank at the height of a rowing-boat's bows, and every link is as thick as your wrist. It was never made for a river. On this side it is wound on a capstan with a board nailed to it, and the board says TOLL. A plank leads north to a barge moored in midstream. The towpath goes on east and west.",
+			"exits": {
+				"west": "bend",
+				"east": "marsh",
+				"north": "barge"
+			}
+		},
+		{
+			"id": "barge",
+			"name": "The Black Barge",
+			"description": "A coal barge eighty feet long, tarred inside and out, with a stove and a table and a lantern where the coal should be. Along one side the mail of six months is stacked in its sacks, and somebody has been opening it for the money. The plank back to the bank is to the south.",
+			"exits": {
+				"south": "chain"
+			}
+		},
+		{
+			"id": "marsh",
+			"name": "The Reed Sea",
+			"description": "Reeds to the edge of the sky on either hand, hissing, and the towpath running through them on a bank no wider than a cart. The water on both sides is brackish and rises and falls a little, as if asleep. Ahead to the east there are walls, and above them towers, and above the towers gulls. The path goes back west along the river.",
+			"exits": {
+				"west": "chain",
+				"east": "kingsmouth:landgate"
+			},
+			"after": [
+				{
+					"quest": "kingsmouth:chain",
+					"description": "Reeds to the edge of the sky on either hand, hissing, and the towpath running through them on a bank no wider than a cart. Ahead to the east there are walls, and above them towers, and now, moving behind the towers, slow and brown and enormous, there are sails. The path goes back west along the river."
+				}
+			]
+		}
+	],
+	"mobs": [
+		{
+			"id": "heron",
+			"name": "a grey heron",
+			"keywords": [
+				"heron"
+			],
+			"long": "A grey heron stands on one leg in the shallows, pretending to be a post.",
+			"description": "Four feet of patience with a dagger on the end.",
+			"level": 5,
+			"hp": 30,
+			"ac": 6,
+			"damage": "1d8",
+			"aggressive": false,
+			"xp": 75,
+			"wander": 1,
+			"arrives": "A grey heron drops in on slow wings and folds itself away.",
+			"leaves": "A grey heron unfolds and flaps off *, complaining.",
+			"loot": [
+				{
+					"item": "plume",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "bargee",
+			"name": "a drowned bargee",
+			"keywords": [
+				"bargee"
+			],
+			"long": "A drowned bargee hauls on a rope with nothing at the end of it.",
+			"description": "The towrope goes over the shoulder and away into the water. Every few steps the bargee looks round to see if the horse is coming.",
+			"level": 5,
+			"hp": 34,
+			"ac": 6,
+			"damage": "1d8",
+			"aggressive": true,
+			"xp": 75,
+			"gold": "2d8",
+			"loot": [
+				{
+					"item": "mussel",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "lockbreaker",
+			"name": "a lock-breaker",
+			"keywords": [
+				"lock-breaker",
+				"breaker"
+			],
+			"long": "A lock-breaker is going through a balance beam with a two-handed saw.",
+			"description": "Iron fetches money, and a lock is mostly iron. Nobody has explained about the water.",
+			"level": 6,
+			"hp": 40,
+			"ac": 5,
+			"damage": "2d4",
+			"aggressive": true,
+			"xp": 75,
+			"gold": "2d8",
+			"loot": [
+				{
+					"item": "hinge",
+					"chance": 40
+				}
+			]
+		},
+		{
+			"id": "towhorse",
+			"name": "a tow-horse",
+			"keywords": [
+				"tow-horse",
+				"horse"
+			],
+			"long": "A tow-horse stands at the edge of the path, looking upstream for a barge.",
+			"description": "Grey round the muzzle, with a worn place on each shoulder. It has walked this bank so often that it stops by itself at every lock.",
+			"level": 6,
+			"hp": 36,
+			"ac": 6,
+			"damage": "1d8",
+			"aggressive": false,
+			"xp": 75,
+			"wander": 1,
+			"arrives": "A tow-horse plods in, pulling nothing.",
+			"leaves": "A tow-horse plods off *, pulling nothing.",
+			"pet": "The tow-horse puts its forehead against your chest and leaves it there, with its full weight behind it.",
+			"loot": [
+				{
+					"item": "reinring",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "wharfthief",
+			"name": "a staithe thief",
+			"keywords": [
+				"thief"
+			],
+			"long": "A staithe thief is choosing between two left boots.",
+			"description": "Wearing the best of a dozen wardrobes, all at once.",
+			"level": 6,
+			"hp": 36,
+			"ac": 6,
+			"damage": "1d8",
+			"aggressive": true,
+			"xp": 75,
+			"gold": "3d10",
+			"loot": [
+				{
+					"item": "teaspoons",
+					"chance": 40
+				},
+				{
+					"item": "brogues",
+					"chance": 15
+				}
+			]
+		},
+		{
+			"id": "eel",
+			"name": "a giant eel",
+			"keywords": [
+				"eel",
+				"giant"
+			],
+			"long": "A giant eel slides over the planks towards you, as thick as a man.",
+			"description": "It has eaten all the others.",
+			"level": 6,
+			"hp": 36,
+			"ac": 6,
+			"damage": "1d8",
+			"aggressive": true,
+			"xp": 75,
+			"loot": [
+				{
+					"item": "slough",
+					"chance": 60
+				}
+			]
+		},
+		{
+			"id": "pirate",
+			"name": "a river pirate",
+			"keywords": [
+				"pirate"
+			],
+			"long": "A river pirate steps out from behind a tree full of nests.",
+			"description": "The nose-ring is brass and the tan is dirt, but the knife is a real knife.",
+			"level": 7,
+			"hp": 46,
+			"ac": 4,
+			"damage": "2d5",
+			"aggressive": true,
+			"xp": 90,
+			"gold": "4d10",
+			"loot": [
+				{
+					"item": "nosering",
+					"chance": 40
+				},
+				{
+					"item": "bargepole",
+					"chance": 12
+				}
+			]
+		},
+		{
+			"id": "chainhand",
+			"name": "a chain-hand",
+			"keywords": [
+				"chain-hand"
+			],
+			"long": "A chain-hand sits on the capstan with a boathook across his knees.",
+			"description": "One of six hired to turn a capstan. The other five are still owed their wages.",
+			"level": 8,
+			"hp": 50,
+			"ac": 4,
+			"damage": "2d5+1",
+			"aggressive": true,
+			"xp": 100,
+			"gold": "5d10",
+			"loot": [
+				{
+					"item": "tollbook",
+					"chance": 40
+				},
+				{
+					"item": "gutter",
+					"chance": 15
+				}
+			]
+		},
+		{
+			"id": "reedwife",
+			"name": "a reed-wife",
+			"keywords": [
+				"reed-wife"
+			],
+			"long": "A reed-wife stands among the reeds, and is very nearly one of them.",
+			"description": "Grey-green, narrow and rustling. She used to only take the bread people left for her.",
+			"level": 8,
+			"hp": 46,
+			"ac": 4,
+			"damage": "2d5",
+			"aggressive": true,
+			"xp": 100,
+			"loot": [
+				{
+					"item": "reedpipe",
+					"chance": 50
+				},
+				{
+					"item": "oilskin",
+					"chance": 12
+				}
+			]
+		},
+		{
+			"id": "bargemaster",
+			"name": "the Bargemaster",
+			"keywords": [
+				"bargemaster"
+			],
+			"long": "The Bargemaster sits at the table with a letter in one hand and somebody's spectacles on.",
+			"description": "As broad as a door, in a coat with the buttons of three navies. He stretched a stolen chain across a river and now he reads other people's letters aloud at supper.",
+			"level": 8,
+			"hp": 80,
+			"ac": 3,
+			"damage": "3d5+1",
+			"aggressive": true,
+			"xp": 230,
+			"boss": true,
+			"gold": "8d10+20",
+			"loot": [
+				{
+					"item": "quant",
+					"chance": 100
+				},
+				{
+					"item": "pennant",
+					"chance": 100
+				},
+				{
+					"item": "mailbag",
+					"chance": 100
+				}
+			]
+		},
+		{
+			"id": "lockkeeper",
+			"name": "the lock-keeper",
+			"keywords": [
+				"lock-keeper",
+				"keeper"
+			],
+			"long": "The lock-keeper is drying a logbook by the fire, a page at a time.",
+			"description": "Sleeves rolled, pencil behind one ear. The logbook has an entry for every day for forty years, and one that only says: water.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"shop": {
+				"sells": [
+					"village:redpotion",
+					"village:bluepotion"
+				]
+			},
+			"talks": [
+				"Kingsmouth? Keep to the path and keep walking. They will be glad of a new face, they have been looking at the same ones since April.",
+				"Boats used to queue here. I would come out in the morning and there would be nine of them, all swearing."
+			]
+		}
+	],
+	"items": [
+		{
+			"id": "plume",
+			"name": "a heron's aigrette",
+			"keywords": [
+				"aigrette"
+			],
+			"long": "A spray of long grey feathers lies here.",
+			"description": "Ladies in Kingsmouth used to wear them, until the herons objected.",
+			"type": "other",
+			"value": 20
+		},
+		{
+			"id": "reinring",
+			"name": "a brass rein-ring",
+			"keywords": [
+				"rein-ring"
+			],
+			"long": "A brass rein-ring lies here, green with river water.",
+			"description": "Off a tow-horse's collar. The horse was called Captain: it says so round the rim.",
+			"type": "other",
+			"value": 22
+		},
+		{
+			"id": "hinge",
+			"name": "a sawn iron hinge",
+			"keywords": [
+				"hinge"
+			],
+			"long": "Half an iron hinge lies here.",
+			"description": "The other half is still holding up the gate, for now.",
+			"type": "other",
+			"value": 26
+		},
+		{
+			"id": "mussel",
+			"name": "a pearl mussel",
+			"keywords": [
+				"mussel"
+			],
+			"long": "A river mussel lies here, shut tight.",
+			"description": "There might be a pearl in it. There might always be a pearl in it.",
+			"type": "other",
+			"value": 22
+		},
+		{
+			"id": "teaspoons",
+			"name": "a set of teaspoons",
+			"keywords": [
+				"teaspoons"
+			],
+			"long": "A set of teaspoons lies here, tied with ribbon.",
+			"description": "Five of the six, and a note that says: from your loving aunt.",
+			"type": "other",
+			"value": 34
+		},
+		{
+			"id": "slough",
+			"name": "a giant eel's slough",
+			"keywords": [
+				"slough"
+			],
+			"long": "An eel's slough lies here like an empty sleeve.",
+			"description": "Waterproof, supple and eight feet long.",
+			"type": "other",
+			"value": 30
+		},
+		{
+			"id": "nosering",
+			"name": "a brass nose-ring",
+			"keywords": [
+				"nose-ring"
+			],
+			"long": "A brass nose-ring lies here.",
+			"description": "It has turned someone's nose green.",
+			"type": "other",
+			"value": 30
+		},
+		{
+			"id": "tollbook",
+			"name": "a toll-book",
+			"keywords": [
+				"toll-book"
+			],
+			"long": "A damp toll-book lies here.",
+			"description": "Names, sums, and in the last column what was taken instead.",
+			"type": "other",
+			"value": 32
+		},
+		{
+			"id": "reedpipe",
+			"name": "a reed pipe",
+			"keywords": [
+				"reedpipe"
+			],
+			"long": "A pipe cut from a reed lies here.",
+			"description": "It has no holes to finger. It plays one note, and the note is lonely.",
+			"type": "other",
+			"value": 40
+		},
+		{
+			"id": "pennant",
+			"name": "a black pennant",
+			"keywords": [
+				"pennant"
+			],
+			"long": "A long black pennant lies here.",
+			"description": "Cut from a widow's skirt, with a skull on it by someone who had never looked closely at one.",
+			"type": "other",
+			"value": 55
+		},
+		{
+			"id": "mailbag",
+			"name": "the Kingsmouth postbag",
+			"keywords": [
+				"postbag"
+			],
+			"long": "A sack stamped with a crown and a post-horn lies here, full of letters.",
+			"description": "Six months of it. Some of the letters are open, and some are from people asking why the last one was not answered.",
+			"type": "other"
+		},
+		{
+			"id": "brogues",
+			"name": "a pair of wet brogues",
+			"keywords": [
+				"brogues"
+			],
+			"long": "A pair of brogues lies here, squelching a little.",
+			"description": "Good leather, with holes punched in to let the water out.",
+			"type": "armour",
+			"slot": "feet",
+			"ac": 2,
+			"value": 90
+		},
+		{
+			"id": "bargepole",
+			"name": "a barge-pole",
+			"keywords": [
+				"barge-pole"
+			],
+			"long": "A barge-pole lies here.",
+			"description": "Ten feet of ash with a spike in the end. Made for fending off.",
+			"type": "weapon",
+			"damage": "2d4+1",
+			"value": 110
+		},
+		{
+			"id": "gutter",
+			"name": "a gutting knife",
+			"keywords": [
+				"gutting-knife"
+			],
+			"long": "A thin, curved knife lies here, silver with scales.",
+			"description": "It has opened ten thousand eels and has no opinion of you.",
+			"type": "weapon",
+			"damage": "1d8+1",
+			"dagger": true,
+			"value": 150
+		},
+		{
+			"id": "oilskin",
+			"name": "an oilskin coat",
+			"keywords": [
+				"oilskin"
+			],
+			"long": "A yellow oilskin coat lies here.",
+			"description": "Stiff enough to stand by itself, and quiet once you are used to it.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 3,
+			"classes": [
+				"thief",
+				"mage"
+			],
+			"value": 180
+		},
+		{
+			"id": "quant",
+			"name": "the Bargemaster's quant",
+			"keywords": [
+				"quant"
+			],
+			"long": "A bargeman's quant lies here, shod with iron.",
+			"description": "A pole for shoving eighty feet of barge off a mudbank. It will shove you off one too.",
+			"type": "weapon",
+			"damage": "2d5+1",
+			"classes": [
+				"warrior",
+				"cleric"
+			],
+			"value": 200
+		}
+	],
+	"resets": [
+		{
+			"mob": "heron",
+			"room": "towpath",
+			"max": 2
+		},
+		{
+			"mob": "bargee",
+			"room": "osiers",
+			"max": 2
+		},
+		{
+			"mob": "lockbreaker",
+			"room": "lock",
+			"max": 2
+		},
+		{
+			"mob": "lockkeeper",
+			"room": "lockhouse",
+			"max": 1
+		},
+		{
+			"mob": "towhorse",
+			"room": "reach",
+			"max": 1
+		},
+		{
+			"mob": "heron",
+			"room": "reach",
+			"max": 1
+		},
+		{
+			"mob": "wharfthief",
+			"room": "staithe",
+			"max": 2
+		},
+		{
+			"mob": "eel",
+			"room": "eelhouse",
+			"max": 2
+		},
+		{
+			"mob": "pirate",
+			"room": "bend",
+			"max": 1
+		},
+		{
+			"mob": "chainhand",
+			"room": "chain",
+			"max": 1
+		},
+		{
+			"mob": "bargemaster",
+			"room": "barge",
+			"max": 1
+		},
+		{
+			"mob": "reedwife",
+			"room": "marsh",
+			"max": 2
+		}
+	],
+	"quests": [
+		{
+			"id": "breakers",
+			"name": "The lock-breakers",
+			"giver": "lockkeeper",
+			"level": 5,
+			"offer": "They are sawing up my gates for the iron. I have written it in the log every day for a fortnight, and it has not stopped them. See off four, would you? I shall write that in instead.",
+			"done": "Four! I have put it in ink. Now, this one is my eyes' fault and not the light's, so do not tell me it is getting dark.",
+			"goal": {
+				"kill": "lockbreaker",
+				"count": 4
+			},
+			"reward": {
+				"xp": 120,
+				"gold": 70
+			}
+		},
+		{
+			"id": "eels",
+			"name": "What is left of the eels",
+			"giver": "lockkeeper",
+			"level": 6,
+			"offer": "There were four thousand eels in the eel house in April, and I have not heard a splash in a month. Something has grown. What an eel sheds makes the best gasket there is, and I have gates to seal. Three, if there are three, and mind your feet.",
+			"done": "Look at the length of it. No, I do not want to know what it had been eating. Thank you.",
+			"goal": {
+				"fetch": "slough",
+				"count": 3
+			},
+			"reward": {
+				"xp": 145,
+				"gold": 110
+			}
+		},
+		{
+			"id": "barge",
+			"name": "The Bargemaster",
+			"giver": "lockkeeper",
+			"after": "breakers",
+			"level": 7,
+			"offer": "That chain is the spare from Kingsmouth harbour. He stole it, and he strung it over my river, and he calls it a toll. He has stopped the mail! I have kept this water open for forty years. Go aboard and stop him.",
+			"done": "Then the river is open. I shall have to find my good pen. What was the name again? No, yours. It is for the log.",
+			"goal": {
+				"kill": "bargemaster",
+				"count": 1
+			},
+			"reward": {
+				"xp": 200,
+				"gold": 180
+			},
+			"news": {
+				"lockkeeper": "A boat came by this morning. One! She was only lost, but I swung the gate for her and she waved."
+			}
+		}
+	]
+}

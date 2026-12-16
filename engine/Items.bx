@@ -32,6 +32,10 @@ class {
 		return this
 	}
 
+	static function stackSize() {
+		return static.STACK
+	}
+
 	static function armourSlots() {
 		return static.SLOTS.keyArray().filter( ( slot ) => slot != "wield" )
 	}

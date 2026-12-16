@@ -1,0 +1,273 @@
+/**
+ * Things and gold left with a vault-keeper, kept until they are asked
+ * for. A character's vault holds kinds and counts, not things: nothing
+ * in it is in the world. Everything here runs on the game thread.
+ */
+class {
+
+	static {
+		NL = char( 10 )
+		NO_WAY = "No way!  You are fighting for your life!"
+		SHELVES = 40
+		COINS = [ "gold", "coin", "coins" ]
+	}
+
+	function init( game ) {
+		variables.game = arguments.game
+		return this
+	}
+
+	static function load( character ) {
+		var c = arguments.character
+		var row = c.vault ?: {}
+		c.vault = {
+			gold: javacast( "int", row.gold ?: 0 ),
+			items: ( row.items ?: [] ).map( ( entry ) => {
+				return { item: entry.item, count: javacast( "int", entry.count ) }
+			} )
+		}
+	}
+
+	static function saved( character ) {
+		return duplicate( arguments.character.vault )
+	}
+
+	/**
+	 * The keeper in the player's room. If there is none it says so and
+	 * returns null.
+	 */
+	function keeperFor( sess ) {
+		if ( !isSimpleValue( arguments.sess.fighting ) ) {
+			arguments.sess.send( static.NO_WAY )
+			return javacast( "null", "" )
+		}
+		var here = variables.game.getWorld().getRoom( arguments.sess.character.roomId ).mobs.filter( ( mob ) => mob.vault )
+		if ( !here.len() ) {
+			var keepers = variables.game.getWorld().mobs().filter( ( mob ) => mob.vault )
+			arguments.sess.send( "There is no vault here." & ( keepers.len() ? " There is one in #variables.game.getWorld().getRoom( keepers[ 1 ].roomId ).area#." : "" ) )
+			return javacast( "null", "" )
+		}
+		return here[ 1 ]
+	}
+
+	/**
+	 * How much gold some words mean, or -1 if they are not about gold.
+	 * A bare number is gold, and gold alone is all of it.
+	 */
+	static function gold( words, all ) {
+		var words = arguments.words
+		if ( static.COINS.findNoCase( words[ 1 ] ) && words.len() == 1 ) {
+			return arguments.all
+		}
+		if ( words.len() > 1 && !static.COINS.findNoCase( words[ 2 ] ) ) {
+			return -1
+		}
+		if ( lCase( words[ 1 ] ) == "all" && words.len() > 1 ) {
+			return arguments.all
+		}
+		return reFind( "^[0-9]{1,9}$", words[ 1 ] ) ? val( words[ 1 ] ) : -1
+	}
+
+	static function places( entries ) {
+		return arguments.entries.reduce( ( total, entry ) => total + ceiling( entry.count / Items::stackSize() ), 0 )
+	}
+
+	static function entryFor( vault, templateId ) {
+		var id = arguments.templateId
+		var at = arguments.vault.items.find( ( entry ) => compare( entry.item, id ) == 0 )
+		return at ? arguments.vault.items[ at ] : javacast( "null", "" )
+	}
+
+	/**
+	 * One thing of each kind in the vault, to match words against. A
+	 * kind whose template is gone stays put, unseen, in case it is back
+	 * after a reload.
+	 */
+	function kinds( sess ) {
+		var world = variables.game.getWorld()
+		var found = []
+		for ( var entry in arguments.sess.character.vault.items ) {
+			var one = world.makeItem( entry.item )
+			if ( !isNull( one ) ) {
+				found.append( one )
+			}
+		}
+		return found
+	}
+
+	function show( sess ) {
+		var sess = arguments.sess
+		var keeper = keeperFor( sess )
+		if ( isNull( keeper ) ) {
+			return
+		}
+		var vault = sess.character.vault
+		var lines = [ "In your vault:" ]
+		for ( var one in kinds( sess ) ) {
+			lines.append( "  " & Items::label( one.name, Vaults::entryFor( vault, one.templateId ).count ) )
+		}
+		if ( lines.len() == 1 ) {
+			lines.append( "  Nothing." )
+		}
+		lines.append( vault.gold ? "It holds #Shops::coins( vault.gold )#." : "It holds no gold." )
+		lines.append( "Type deposit or withdraw, and a thing, a number of things, or a number of gold coins. #Vaults::places( vault.items )# of #static.SHELVES# places are taken." )
+		sess.send( lines.toList( static.NL ) )
+	}
+
+	function deposit( sess, args ) {
+		var sess = arguments.sess
+		var c = sess.character
+		if ( isNull( keeperFor( sess ) ) ) {
+			return
+		}
+		var words = Targets::words( arguments.args )
+		if ( !words.len() ) {
+			sess.send( "Deposit what? Try deposit 100 gold, or deposit and the name of something you carry." )
+			return
+		}
+		var amount = Vaults::gold( words, c.gold )
+		if ( amount >= 0 ) {
+			if ( !amount || amount > c.gold ) {
+				sess.send( "You don't have that much gold. #Shops::purse( c )#" )
+				return
+			}
+			var room = Shops::more( c.vault.gold, amount ) - c.vault.gold
+			if ( room < amount ) {
+				sess.send( "The vault will not hold that much gold." )
+				return
+			}
+			c.gold = javacast( "int", c.gold - amount )
+			c.vault.gold = javacast( "int", c.vault.gold + amount )
+			sess.send( "You leave #Shops::coins( amount )# in your vault. It holds #c.vault.gold# now." )
+			return
+		}
+		var leaving = chosen( sess, words, c.inventory )
+		var full = false
+		for ( var stack in Items::stacks( leaving ) ) {
+			var put = 0
+			for ( var item in stack ) {
+				if ( !Vaults::add( c.vault, item.templateId ) ) {
+					full = true
+					break
+				}
+				c.inventory = variables.game.getItems().without( c.inventory, item )
+				put++
+			}
+			if ( put ) {
+				sess.send( "You leave #Items::label( stack[ 1 ].name, put )# in your vault." )
+			}
+		}
+		if ( full ) {
+			sess.send( "Your vault is full." )
+		}
+	}
+
+	/**
+	 * The carried things some words mean: one, so many, all of a kind or
+	 * all there is. Says so if that is none.
+	 */
+	function chosen( sess, words, things ) {
+		var sess = arguments.sess
+		var words = arguments.words
+		if ( lCase( words[ 1 ] ) == "all" ) {
+			var found = words.len() > 1 ? Targets::every( arguments.things, words.slice( 2 ) ) : arguments.things
+			if ( !found.len() ) {
+				sess.send( words.len() > 1 ? "You don't have that." : "You aren't carrying anything." )
+			}
+			return found
+		}
+		var asked = Targets::counted( words )
+		var meant = Targets::meant( arguments.things, asked.words, sess )
+		if ( !meant.len() ) {
+			sess.send( "You don't have that." )
+			return []
+		}
+		return asked.count ? variables.game.getItems().someOf( sess, meant[ 1 ], asked.count ) : meant
+	}
+
+	static function add( vault, templateId ) {
+		var entry = Vaults::entryFor( arguments.vault, arguments.templateId )
+		var opens = isNull( entry ) || entry.count % Items::stackSize() == 0
+		if ( opens && Vaults::places( arguments.vault.items ) >= static.SHELVES ) {
+			return false
+		}
+		if ( isNull( entry ) ) {
+			arguments.vault.items.append( { item: arguments.templateId, count: javacast( "int", 1 ) } )
+		} else {
+			entry.count = javacast( "int", entry.count + 1 )
+		}
+		return true
+	}
+
+	function withdraw( sess, args ) {
+		var sess = arguments.sess
+		var c = sess.character
+		if ( isNull( keeperFor( sess ) ) ) {
+			return
+		}
+		var words = Targets::words( arguments.args )
+		if ( !words.len() ) {
+			sess.send( "Withdraw what? Type vault to see what you have left here." )
+			return
+		}
+		var amount = Vaults::gold( words, c.vault.gold )
+		if ( amount >= 0 ) {
+			if ( !amount || amount > c.vault.gold ) {
+				sess.send( c.vault.gold ? "Your vault holds only #Shops::coins( c.vault.gold )#." : "There is no gold in your vault." )
+				return
+			}
+			if ( Shops::more( c.gold, amount ) - c.gold < amount ) {
+				sess.send( "You can't carry that much gold." )
+				return
+			}
+			c.vault.gold = javacast( "int", c.vault.gold - amount )
+			c.gold = Shops::more( c.gold, amount )
+			sess.send( "You take #Shops::coins( amount )# from your vault. #Shops::purse( c )#" )
+			return
+		}
+		var stored = kinds( sess )
+		var asked = { count: 0, words: words }
+		var meant = []
+		var every = lCase( words[ 1 ] ) == "all"
+		if ( every ) {
+			meant = words.len() > 1 ? Targets::every( stored, words.slice( 2 ) ) : stored
+		} else {
+			asked = Targets::counted( words )
+			meant = Targets::meant( stored, asked.words )
+			// "3 tails" may find several kinds, and means one of them.
+			meant = asked.count && meant.len() ? [ meant[ 1 ] ] : meant
+		}
+		if ( !meant.len() ) {
+			sess.send( "That is not in your vault." )
+			return
+		}
+		for ( var one in meant ) {
+			var entry = Vaults::entryFor( c.vault, one.templateId )
+			if ( asked.count > entry.count ) {
+				sess.send( "You don't have that many here. There is #Items::label( one.name, entry.count )#." )
+				return
+			}
+			take( sess, one, every ? entry.count : max( 1, asked.count ) )
+		}
+	}
+
+	function take( sess, one, count ) {
+		var c = arguments.sess.character
+		var id = arguments.one.templateId
+		var entry = Vaults::entryFor( c.vault, id )
+		var taken = 0
+		while ( taken < arguments.count && Items::hasRoom( c.inventory, id ) ) {
+			c.inventory.append( variables.game.getWorld().makeItem( id ) )
+			taken++
+		}
+		entry.count = javacast( "int", entry.count - taken )
+		c.vault.items = c.vault.items.filter( ( other ) => other.count > 0 )
+		if ( taken ) {
+			arguments.sess.send( "You take #Items::label( arguments.one.name, taken )# from your vault." )
+		}
+		if ( taken < arguments.count ) {
+			arguments.sess.send( "You can't carry any more." )
+		}
+	}
+
+}

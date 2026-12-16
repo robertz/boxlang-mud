@@ -1,0 +1,1462 @@
+{
+	"id": "kingsmouth",
+	"name": "Kingsmouth",
+	"rooms": [
+		{
+			"id": "landgate",
+			"name": "The Landgate",
+			"description": "Two round towers with a gate between them big enough for a hay-wagon, and a carved crown over the arch that somebody has been careful to neither mend nor take away. Chalk marks on the doorpost count the days since anything came by sea. The towpath runs west into the reeds and a broad street goes east into the city. There is a sail-loft to the north, against the wall, and an armourer's to the south.",
+			"exits": {
+				"west": "stagwater:marsh",
+				"east": "kingsway",
+				"north": "sailloft",
+				"south": "armoury"
+			},
+			"safe": true,
+			"after": [
+				{
+					"quest": "kingsmouth:chain",
+					"description": "Two round towers with a gate between them big enough for a hay-wagon, and today there is a hay-wagon in it, and nine more behind. The chalk marks have been scrubbed off the doorpost, all but the last one, which has a ring drawn round it. The towpath runs west into the reeds and a broad street goes east into the city. There is a sail-loft to the north, against the wall, and an armourer's to the south."
+				}
+			]
+		},
+		{
+			"id": "sailloft",
+			"name": "The Sail-Loft",
+			"description": "A floor the size of a ballroom, swept clean and covered with one enormous sail, with a path round the edge for people in their stockings. There is no ship for it, so part of it has been cut into coats. The stair comes out on the Landgate to the south.",
+			"exits": {
+				"south": "landgate"
+			},
+			"safe": true
+		},
+		{
+			"id": "armoury",
+			"name": "The Armourer's",
+			"description": "A forge, an anvil, and racks from floor to rafters, all of it in better order than the world deserves. One rack is labelled PAID FOR, NEVER COLLECTED, and the dates on it go back a long way. The door opens north on the Landgate.",
+			"exits": {
+				"north": "landgate"
+			},
+			"safe": true
+		},
+		{
+			"id": "kingsway",
+			"name": "The Kingsway",
+			"description": "The great street of the city, wide enough for six horses abreast, with tall thin houses leaning together along it to see who is coming. Half of them have a board out that says ROOMS, and all of those say VACANT. The Landgate stands to the west and the noise of a market comes from the east. An inn with a gilded anchor over the door is on the south side.",
+			"exits": {
+				"west": "landgate",
+				"east": "market",
+				"south": "inn"
+			},
+			"safe": true,
+			"after": [
+				{
+					"quest": "kingsmouth:chain",
+					"description": "The great street of the city, wide enough for six horses abreast, and it needs to be. The tall thin houses lean together along it to see who is coming, and everybody is. Half of them have a board out that says ROOMS, and all of those now say NO. The Landgate stands to the west and the noise of a market comes from the east. An inn with a gilded anchor over the door is on the south side."
+				}
+			]
+		},
+		{
+			"id": "inn",
+			"name": "The Anchor and Crown",
+			"description": "Forty beds, a fireplace you could stable a pony in, and a wall of brass hooks with a room-key on almost every one. The sign of the house hangs over the bar: the anchor is bright with polishing and the crown has been painted out and painted in again so often that it stands clear of the board. The door to the street is to the north.",
+			"exits": {
+				"north": "kingsway"
+			},
+			"safe": true,
+			"after": [
+				{
+					"quest": "kingsmouth:chain",
+					"description": "Forty beds and every one of them taken, some twice. The brass hooks on the wall are bare, there are sea-boots all along the hearth, and three languages are going on at once in front of the fire. Somebody has given the anchor on the sign a garland. The door to the street is to the north."
+				}
+			]
+		},
+		{
+			"id": "market",
+			"name": "The Market Cross",
+			"description": "Every road in the city comes here to argue. The stalls go round a stone cross in rings, and there is a deal of shouting about not very much: turnips, rope, second-hand candles. No spice, no oranges, no wine, and an empty ring of pegs where the foreign stalls used to be. The Kingsway lies west, Crown Street climbs to the north, Harbour Street goes east, and the fish market is a short nose to the south.",
+			"exits": {
+				"west": "kingsway",
+				"east": "harbourstreet",
+				"north": "crownstreet",
+				"south": "fishmarket"
+			},
+			"safe": true,
+			"after": [
+				{
+					"quest": "kingsmouth:chain",
+					"description": "Every road in the city comes here to argue, and today it has something to argue about. The foreign stalls are back in their ring of pegs: oranges, pepper, blue glass, a parrot that swears in four languages. People are buying things only to have bought them. The Kingsway lies west, Crown Street climbs to the north, Harbour Street goes east, and the fish market is a short nose to the south."
+				}
+			]
+		},
+		{
+			"id": "crownstreet",
+			"name": "Crown Street",
+			"description": "The street climbs between banks and halls with more pillars than they need. The kerbs are worn into a groove by carriage wheels, and there is grass in the groove. The vault stands on the west side behind a door like a castle's, and the Guildhall on the east with its doors wide open. The market is south and a square opens to the north.",
+			"exits": {
+				"south": "market",
+				"north": "crownsquare",
+				"west": "vault",
+				"east": "guildhall"
+			},
+			"safe": true
+		},
+		{
+			"id": "vault",
+			"name": "The Vault",
+			"description": "It is very quiet, and every sound you make comes back to you a moment later, checked. Iron drawers cover all four walls, each with a number, and a ladder on rails runs along them without a squeak. They say the old kings kept nothing here, which is why it is still full. Crown Street is to the east.",
+			"exits": {
+				"east": "crownstreet"
+			},
+			"safe": true
+		},
+		{
+			"id": "guildhall",
+			"name": "The Guildhall",
+			"description": "Nine guilds painted their arms on this ceiling and a tenth was added by someone lying on their back with a candle. Beneath it stands a board twelve feet high, bristling with slips of paper: wanted, wanted, wanted. Word comes in here from every road there is, and goes out again as work. Crown Street is to the west.",
+			"exits": {
+				"west": "crownstreet"
+			},
+			"safe": true
+		},
+		{
+			"id": "crownsquare",
+			"name": "Crown Square",
+			"description": "A paved square with a plinth in the middle and a pair of bronze feet on the plinth. The rest of the king went for cannon, and then there were no more kings to be particular about it. Children have put a hat where his head would be, on a stick. Crown Street goes south, the palace gate is north, the archive is in the long building to the west, and the minster fills the whole of the east side.",
+			"exits": {
+				"south": "crownstreet",
+				"north": "palacegate",
+				"west": "archive",
+				"east": "minster"
+			},
+			"safe": true
+		},
+		{
+			"id": "archive",
+			"name": "The Archive",
+			"description": "Shelves, and behind the shelves more shelves, and a smell of dust and glue. This is where the Old Crown kept its receipts. Every law, every loaf and every lamp it ever paid for is written here somewhere, and a path has been worn in the floor between the desk and the drawer marked LIGHTHOUSE. The door is to the east.",
+			"exits": {
+				"east": "crownsquare"
+			},
+			"safe": true
+		},
+		{
+			"id": "minster",
+			"name": "The Minster",
+			"description": "The roof goes away into the dark over your head, and the pillars have been carved like masts, with ropes and pulleys in stone. Model ships hang from the arches on long chains, one for each that never came home. They turn a little, all together, when the great door to the west is opened.",
+			"exits": {
+				"west": "crownsquare"
+			},
+			"safe": true
+		},
+		{
+			"id": "palacegate",
+			"name": "The Palace Gate",
+			"description": "Tall gilded gates, standing open, with a bucket holding back each leaf. The palace behind them has four hundred windows and perhaps six are lit. A door in the west wing is marked COUNCIL in fresh paint, and the great stair goes north to the throne hall. Crown Square is back to the south.",
+			"exits": {
+				"south": "crownsquare",
+				"north": "throne",
+				"west": "council"
+			},
+			"safe": true
+		},
+		{
+			"id": "council",
+			"name": "The Council Room",
+			"description": "A long table, eleven chairs, and eleven different opinions written out in eleven different hands. A map of the harbour is pinned over everything else, with a black pencil line across the mouth of it and the word HOW? underneath. The door is to the east.",
+			"exits": {
+				"east": "palacegate"
+			},
+			"safe": true,
+			"after": [
+				{
+					"quest": "kingsmouth:chain",
+					"description": "A long table, eleven chairs, and for once only one sheet of paper. The map of the harbour is still pinned over everything else, but the black line across the mouth of it has been rubbed out, and so has the word HOW? The door is to the east."
+				}
+			]
+		},
+		{
+			"id": "throne",
+			"name": "The Throne Hall",
+			"description": "The hall is a hundred paces long and there is nothing in it but a chair. The chair is oak, plain, and too big, and nobody has sat in it for three hundred years. Every night someone dusts it. A velvet rope hangs across the steps with a card on it that says PLEASE. The great stair goes back to the south.",
+			"exits": {
+				"south": "palacegate"
+			},
+			"safe": true,
+			"after": [
+				{
+					"quest": "longdusk:crown",
+					"description": "The hall is a hundred paces long and there is nothing in it but a chair. The velvet rope has been taken away, and the card that said PLEASE. Nobody gave an order. It is only that people find they can walk past it now, and some of the children have been sliding on the floor. The great stair goes back to the south."
+				}
+			]
+		},
+		{
+			"id": "fishmarket",
+			"name": "The Fish Market",
+			"description": "Wet stone, white slabs and a great many knives. The catch is what can be had from the marsh on foot: eels, cockles and a kind of flat brown fish with a worried look. The gulls have stopped bothering. The market cross is north, a smokehouse stands to the east with blue haze under its eaves, and an alley drops away to the south.",
+			"exits": {
+				"north": "market",
+				"south": "lowertown",
+				"east": "smokehouse"
+			},
+			"safe": true,
+			"after": [
+				{
+					"quest": "kingsmouth:chain",
+					"description": "Wet stone, white slabs and a great many knives, all of them busy. Herring, cod and ling slide about in silver heaps, and there is a crab on the loose. The gulls have come back, and have brought their families. The market cross is north, a smokehouse stands to the east with blue haze pouring from its eaves, and an alley drops away to the south."
+				}
+			]
+		},
+		{
+			"id": "smokehouse",
+			"name": "The Smokehouse",
+			"description": "Dark, warm and golden brown all over, including the ceiling. Herring used to hang here in their tens of thousands. Now there are six eels on a rail, spaced out to look like more. The way out is to the west.",
+			"exits": {
+				"west": "fishmarket"
+			},
+			"safe": true,
+			"after": [
+				{
+					"quest": "kingsmouth:chain",
+					"description": "Dark, warm and golden brown all over, including the ceiling, what can be seen of it. Herring hang in rows from wall to wall and from the rafters to the top of your head, dripping and hissing. You have to leave sideways. The way out is to the west."
+				}
+			]
+		},
+		{
+			"id": "lowertown",
+			"name": "Lower Town",
+			"description": "The houses here are made of ships. Ribs hold the roofs, portholes do for windows, and a figurehead with her nose worn off looks out over a washing-line. Everybody is out on the step, because on the step is where everybody is. The fish market is north. West is a low door with a bell-pull, and east is a lower one with a lantern.",
+			"exits": {
+				"north": "fishmarket",
+				"west": "almshouse",
+				"east": "buoy"
+			},
+			"safe": true
+		},
+		{
+			"id": "almshouse",
+			"name": "The Seamen's Almshouse",
+			"description": "Twelve narrow beds, twelve sea-chests and one window, with a telescope at it. The telescope points at the harbour mouth. There is a rota for whose turn it is to look, and it has not been missed once since the spring. The door is to the east.",
+			"exits": {
+				"east": "lowertown"
+			},
+			"safe": true
+		},
+		{
+			"id": "buoy",
+			"name": "The Bell Buoy",
+			"description": "A cellar with a bar in it, or possibly the other way about. The bell that hangs over the counter came off a real buoy and is rung for a free round when a ship comes in. There is a cobweb on it. Steps lead out to the west.",
+			"exits": {
+				"west": "lowertown"
+			},
+			"safe": true,
+			"after": [
+				{
+					"quest": "kingsmouth:chain",
+					"description": "A cellar with a bar in it, or possibly the other way about. The bell that hangs over the counter came off a real buoy and is rung for a free round when a ship comes in. It has been polished, and there is a crack in it that was not there before. Nobody is sorry. Steps lead out to the west."
+				}
+			]
+		},
+		{
+			"id": "harbourstreet",
+			"name": "Harbour Street",
+			"description": "Warehouses with cranes over their doors, and every crane with its hook tied back. Each wall has a painted sign in letters as tall as a man: TEA. SILK. ANCHORS. Two children are playing at marbles in the exact middle of the road, and have been all week. The market is west and masts stand against the sky to the east.",
+			"exits": {
+				"west": "market",
+				"east": "quay"
+			},
+			"safe": true,
+			"after": [
+				{
+					"quest": "kingsmouth:chain",
+					"description": "Every crane is swinging. Bales come out of the sky with a shout just ahead of them, carts stand nose to tail, and somebody has repainted the A in TEA. You cross the street in short runs, like everybody else. The market is west and masts stand against the sky to the east."
+				}
+			]
+		},
+		{
+			"id": "quay",
+			"name": "The King's Quay",
+			"description": "A quarter of a mile of dressed stone, with bollards like a row of chessmen and ships tied to them. The ships are lying on their sides. The flood dropped half a mountain in the harbour, and where there were five fathoms there is a brown shining plain. Harbour Street runs west, the quay goes on to north and south, and a gate in the sea-wall stands to the east.",
+			"exits": {
+				"west": "harbourstreet",
+				"north": "northquay",
+				"south": "southquay",
+				"east": "seagate"
+			},
+			"safe": true,
+			"after": [
+				{
+					"quest": "stagshorn:wheelpin",
+					"description": "The river runs clean now, and it has started to dig. A channel has opened along the foot of the quay, narrow and green, and the nearest ships have come upright and are standing in their own puddles, looking surprised. Beyond them it is all mud still. Harbour Street runs west, the quay goes on to north and south, and a gate in the sea-wall stands to the east."
+				},
+				{
+					"quest": "kingsmouth:chain",
+					"description": "Water, all the way out. The tide comes in over the bar twice a day, and it comes in with ships on it. They lie three deep along a quarter of a mile of dressed stone, with everybody shouting at once and a smell of tar, oranges and paint. Harbour Street runs west, the quay goes on to north and south, and a gate in the sea-wall stands to the east."
+				}
+			]
+		},
+		{
+			"id": "northquay",
+			"name": "The North Quay",
+			"description": "The great ships lay here, and one does: a three-master, heeled over on the mud with a garden started on her deck. Beans are doing well on the rigging. The customs house stands at the water's edge to the east, a shipyard rings with one hammer to the north, and the King's Quay is south.",
+			"exits": {
+				"south": "quay",
+				"north": "shipyard",
+				"east": "customs"
+			},
+			"safe": true,
+			"after": [
+				{
+					"quest": "kingsmouth:chain",
+					"description": "The three-master has floated, and her crew have not had the heart to do anything about the beans. She will sail on the next tide with a vegetable garden on her deck. The customs house stands at the water's edge to the east, a shipyard rings with hammers to the north, and the King's Quay is south."
+				}
+			]
+		},
+		{
+			"id": "customs",
+			"name": "The Customs House",
+			"description": "The clerks' desks are empty and the blotters are clean. On the wall hangs a list of ships expected, ruled in red: the last line filled in is the ninth of April, and under it someone has gone on writing the date every day, with nothing beside it. A bay window looks over the harbour. The door is to the west.",
+			"exits": {
+				"west": "northquay"
+			},
+			"safe": true,
+			"after": [
+				{
+					"quest": "kingsmouth:chain",
+					"description": "The desks are full, the blotters are black, and there is a queue. On the wall the list of ships expected has run off the end of its sheet and on to the wallpaper. A bay window looks over the harbour. The door is to the west, behind the queue."
+				}
+			]
+		},
+		{
+			"id": "shipyard",
+			"name": "The Shipyard",
+			"description": "One slip, and on it the ribs of one ship, pale as a whale's. The keel was laid before the flood and the work has gone on since, because stopping would have meant something. There is no pitch and not much timber, and a kettle stands on the steam-box. The quay is to the south.",
+			"exits": {
+				"south": "northquay"
+			},
+			"safe": true,
+			"after": [
+				{
+					"quest": "kingsmouth:charcoal",
+					"description": "One slip, and on it a ship. She has planks on now to the turn of the bilge, pitched black and smoking in the sun, and the caulkers' mallets go all day like rain. Her name is chalked on the bow with a question mark after it. The quay is to the south."
+				}
+			]
+		},
+		{
+			"id": "southquay",
+			"name": "The South Quay",
+			"description": "The small boats lived here: crabbers, wherries, the pilots' cutters. They have been carried above the tidemark and turned over in a row, each with its name outwards. Someone comes and paints them. A chandler's shop stands to the east, with everything it sells hung out on hooks, and the King's Quay is north.",
+			"exits": {
+				"north": "quay",
+				"east": "chandlery"
+			},
+			"safe": true
+		},
+		{
+			"id": "chandlery",
+			"name": "The Chandlery",
+			"description": "You could fit out a ship from this room, and the stock-keeper's whole sorrow is that nobody does. Lanterns, blocks, biscuit and brass, coils of rope stacked like cheeses, and on a shelf behind the counter a row of small stoppered bottles. The door is to the west.",
+			"exits": {
+				"west": "southquay"
+			},
+			"safe": true
+		},
+		{
+			"id": "seagate",
+			"name": "The Sea-Gate",
+			"description": "An arch through twelve feet of wall, with a windlass, a portcullis and a notice. The notice says: HARBOUR CLOSED. THE MUD IS DEEP AND THINGS WALK IN IT. SEASONED HANDS ONLY, AND NOT ALONE IF IT CAN BE HELPED. The quay is to the west. To the east a ramp of wet cobbles goes out on to the harbour floor.",
+			"exits": {
+				"west": "quay",
+				"east": "hard"
+			},
+			"safe": true,
+			"after": [
+				{
+					"quest": "kingsmouth:chain",
+					"description": "An arch through twelve feet of wall, with a windlass, a portcullis and a notice. The notice used to say HARBOUR CLOSED. Now it gives the times of the tides, and under that, smaller: AT LOW WATER THE MUD IS STILL DEEP, AND WHAT WALKS IN IT HAS NOT READ THIS. The quay is to the west. To the east a ramp of wet cobbles goes out on to the harbour floor."
+				}
+			]
+		},
+		{
+			"id": "hard",
+			"name": "The Hard",
+			"description": "Cobbles, then shingle, then mud, smooth and brown and breathing. Planks have been laid out over it for a little way and end at a pole with a rag on. Every few yards a bubble comes to the surface, thinks, and bursts. The sea-gate is behind you to the west. The planks point east.",
+			"exits": {
+				"west": "seagate",
+				"east": "silt"
+			},
+			"after": [
+				{
+					"quest": "stagshorn:wheelpin",
+					"description": "Cobbles, then shingle, then mud, with the clean river cutting a bright crooked channel through it on its way to the sea. Things are coming out of the sides of the cut: timbers, anchors, a row of buttons with a coat still attached. The sea-gate is behind you to the west. The planks point east."
+				}
+			]
+		},
+		{
+			"id": "silt",
+			"name": "The Silted Roads",
+			"description": "This was the deepest anchorage on the coast. Now it bears your weight if you keep moving. Anchors stand out of the mud by one arm, in rows, where a whole fleet swung to them. A line of masts shows to the north, a single great hull to the south, and a tower stands against the sea to the east. The planks go back west.",
+			"exits": {
+				"west": "hard",
+				"north": "masts",
+				"south": "flagship",
+				"east": "chainfoot"
+			}
+		},
+		{
+			"id": "masts",
+			"name": "The Line of Masts",
+			"description": "Nine masts in a row with the ships still under them, three hundred years deep. The Old Crown sank its own fleet across the harbour rather than surrender it, with the watch still aboard, in their ranks, at attention. Nobody told them they might go. The only firm ground leads back to the south.",
+			"exits": {
+				"south": "silt"
+			}
+		},
+		{
+			"id": "flagship",
+			"name": "The Crown Imperial",
+			"description": "The flagship lies open along one side like a doll's house: gun-deck, galley, great cabin, each with its furniture slid into the corner. The flood has washed her out and the gilding is as bright as the day it was laid on. There is a light in the great cabin. The gap in her side faces north.",
+			"exits": {
+				"north": "silt"
+			}
+		},
+		{
+			"id": "chainfoot",
+			"name": "The Chain Tower",
+			"description": "A squat black tower on the last rock in the harbour. The chain that shuts the port comes out of its foot, each link as long as a man, green, and stretched tight across the mouth to the far shore. No ship could pass it, and no mud has either. A stair goes up inside the wall, and the flats lie back to the west.",
+			"exits": {
+				"west": "silt",
+				"up": "windlass"
+			},
+			"after": [
+				{
+					"quest": "kingsmouth:chain",
+					"description": "A squat black tower on the last rock in the harbour. The great chain lies slack now, gone into the water under its own weight, with a buoy to show where. The tide has drawn back for an hour or two and left the flats shining. A stair goes up inside the wall, and the flats lie back to the west."
+				}
+			]
+		},
+		{
+			"id": "windlass",
+			"name": "The Windlass Room",
+			"description": "One round room with a windlass in it as big as a mill. The chain comes in through the floor, goes three times about the drum and is made fast with a pin of black iron. Through the slit you can see both ways, the city and the sea, and the line the chain draws between them. The stair goes down.",
+			"exits": {
+				"down": "chainfoot"
+			},
+			"after": [
+				{
+					"quest": "kingsmouth:chain",
+					"description": "One round room with a windlass in it as big as a mill. The drum has run out to its last turn and the chain hangs straight through the hole in the floor. Through the slit you can see both ways, the city and the sea, and the sails going between them. The stair goes down."
+				}
+			]
+		}
+	],
+	"mobs": [
+		{
+			"id": "sergeant",
+			"name": "the gate sergeant",
+			"keywords": [
+				"sergeant"
+			],
+			"long": "The gate sergeant leans on a halberd, watching the road.",
+			"description": "Grey moustache, bright buckles, and a halberd that has been leaned on for thirty years.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"talks": [
+				"Welcome to Kingsmouth. Straight along for the market, north from there for the vault and the Guildhall, east for the quays. Mind the turnips.",
+				"Anyone can come in by the land side. It is the sea side that is shut.",
+				"If you want work, there is a board in the Guildhall. If you want a hole to put your gold in, that is the vault, over the way from it."
+			]
+		},
+		{
+			"id": "sailmaker",
+			"name": "the sail-maker",
+			"keywords": [
+				"sail-maker"
+			],
+			"long": "The sail-maker sits cross-legged in the middle of the sail, sewing.",
+			"description": "A leather palm on one hand and a mouth full of pins.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"shop": {
+				"sells": [
+					"tarpaulin",
+					"mitts",
+					"breeches",
+					"peajacket"
+				]
+			},
+			"talks": [
+				"I have cut the topsail up for coats. Do not tell the shipwright.",
+				"Canvas, then tar, then canvas. It turns the rain, and it has turned a knife or two."
+			]
+		},
+		{
+			"id": "armourer",
+			"name": "the armourer",
+			"keywords": [
+				"armourer"
+			],
+			"long": "The armourer is oiling something that does not need it.",
+			"description": "Arms like a stevedore and a jeweller's eyeglass on a string.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"shop": {
+				"sells": [
+					"hanger",
+					"bellhammer",
+					"jackknife",
+					"whalebone"
+				]
+			},
+			"talks": [
+				"I made sixty cutlasses for the fleet. The fleet is lying on its side in the mud. So.",
+				"Nothing here is cheap. Nothing here has come back, either."
+			]
+		},
+		{
+			"id": "landlady",
+			"name": "the landlady",
+			"keywords": [
+				"landlady"
+			],
+			"long": "The landlady of the Anchor and Crown is polishing the key to room nine.",
+			"description": "She has a word for everybody, and is owed a word by most of them.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"talks": [
+				"Thirty-eight rooms empty and I air them every morning. You never know.",
+				"The Regent is a sensible woman. The trouble is that there are eleven sensible people in that room."
+			]
+		},
+		{
+			"id": "watchman",
+			"name": "a city watchman",
+			"keywords": [
+				"watchman"
+			],
+			"long": "A city watchman strolls by, trying the door handles.",
+			"description": "A lantern, a rattle and sore feet.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"wander": 3,
+			"arrives": "A city watchman strolls in, trying the door handles.",
+			"leaves": "A city watchman strolls off *.",
+			"talks": [
+				"All's well. Nothing has come in to make it otherwise.",
+				"Lost? Everything starts from the market cross.",
+				"I had a cousin went out on the flats for cockles. He came back, but he does not talk about it."
+			]
+		},
+		{
+			"id": "cat",
+			"name": "a harbour cat",
+			"keywords": [
+				"cat"
+			],
+			"long": "A harbour cat sits with its paws together, waiting for somebody to drop something.",
+			"description": "Thin, black and unimpressed.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"wander": 4,
+			"arrives": "A harbour cat walks in as though it owned the place.",
+			"leaves": "A harbour cat leaves *, having seen enough.",
+			"pet": "The cat pushes its whole head into your hand, remembers itself, and looks at the wall.",
+			"talks": [
+				"Mrow."
+			]
+		},
+		{
+			"id": "vaultkeeper",
+			"name": "the vault-keeper",
+			"keywords": [
+				"vault-keeper",
+				"keeper"
+			],
+			"long": "The vault-keeper stands at a tall desk with a ring of keys as wide as a plate.",
+			"description": "She has never lost so much as a button, and she has had some buttons.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"vault": true,
+			"talks": [
+				"Leave what you like and take it when you like. There is no charge. People will insist on thinking there is a trick to it.",
+				"I do not ask what a thing is for. I write what it is."
+			]
+		},
+		{
+			"id": "clerk",
+			"name": "the guild clerk",
+			"keywords": [
+				"clerk"
+			],
+			"long": "The guild clerk is pinning slips to the board from the top of a step-ladder.",
+			"description": "Ink to the elbows.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"board": true,
+			"talks": [
+				"One job a day for each of you, and paid on the nail. It would be two, but then who would do the ones nobody wants?",
+				"They send to us from as far off as Harrowdown now. I have had to buy a longer ladder."
+			]
+		},
+		{
+			"id": "balladseller",
+			"name": "a ballad-seller",
+			"keywords": [
+				"ballad-seller"
+			],
+			"long": "A ballad-seller is singing the second verse because nobody paid for the first.",
+			"description": "A tray of printed sheets and a voice like a gate.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"talks": [
+				"The Light upon the Crown Rock burned, and all who looked on it were turned! Penny a sheet. It is a true one.",
+				"I have a new one about the Stagshorn, but I cannot get anything to rhyme with sluice."
+			]
+		},
+		{
+			"id": "archivist",
+			"name": "the archivist",
+			"keywords": [
+				"archivist"
+			],
+			"long": "The archivist looks at you over one pair of spectacles and under another.",
+			"description": "Small, dusty and perfectly happy.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"talks": [
+				"The drawers go back to the first king. He was owed money too.",
+				"The lighthouse account has been open for three hundred years. I do not like an open account."
+			]
+		},
+		{
+			"id": "dean",
+			"name": "the dean",
+			"keywords": [
+				"dean"
+			],
+			"long": "The dean of the minster is winding the clock that turns the ships.",
+			"description": "A long thin figure with candle-wax on one sleeve.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"talks": [
+				"There is a ship up there for each that was lost. I had to ask for more chain.",
+				"The sexton writes to me from the fen. He says the dead are walking back along the west road, and would I pray about it. I am praying about it."
+			]
+		},
+		{
+			"id": "regent",
+			"name": "the Regent",
+			"keywords": [
+				"regent"
+			],
+			"long": "The Regent stands at the end of the table with both hands flat on the map.",
+			"description": "Plain grey wool and no ring. She was chosen because she was the only one who did not want it.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"talks": [
+				"We do not need a king. We need a harbour. People will keep confusing the two.",
+				"The flood came by the river and the river comes from the Stagshorn. If I had someone who could shut that sluice, I would stand up for them when they came in."
+			]
+		},
+		{
+			"id": "sweeper",
+			"name": "an old footman",
+			"keywords": [
+				"footman"
+			],
+			"long": "An old footman is dusting the throne, as his father did.",
+			"description": "Breeches, buckles and a feather duster.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"talks": [
+				"I have never sat in it. I did put my hat on it once, and I did not sleep for a week.",
+				"If a king ever does come, he will find it clean. That is all I can do about kings."
+			]
+		},
+		{
+			"id": "fishwife",
+			"name": "a fishwife",
+			"keywords": [
+				"fishwife"
+			],
+			"long": "A fishwife is shouting prices, and then shouting lower ones.",
+			"description": "Red hands, a quick knife and lungs like a bellows.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"talks": [
+				"Eels! Fresh eels! Fresher than the last ones!",
+				"We used to throw back better than this."
+			]
+		},
+		{
+			"id": "almsman",
+			"name": "an almsman",
+			"keywords": [
+				"almsman"
+			],
+			"long": "An almsman has his eye to the telescope.",
+			"description": "Ninety if he is a day, in a blue jersey darned with every other colour.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"talks": [
+				"Nothing yet. But it is early.",
+				"I helped close that chain when I was a boy, for practice. One pin holds the whole of it. You have only to draw the pin."
+			]
+		},
+		{
+			"id": "pilot",
+			"name": "an old pilot",
+			"keywords": [
+				"pilot"
+			],
+			"long": "An old pilot is drawing the harbour on the table in spilled beer.",
+			"description": "The best pilot on the coast, with nothing to steer but the mug.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"talks": [
+				"The river made this mud and only the river can shift it. But it must run clean, and it will not run clean while there is a lake pouring out of the Stagshorn.",
+				"Out on the flats there are marines who have been standing to attention for three hundred years. Do not salute. They salute back, and they are holding swords."
+			]
+		},
+		{
+			"id": "shipwright",
+			"name": "the shipwright",
+			"keywords": [
+				"shipwright"
+			],
+			"long": "The shipwright is running a thumb along a plank and frowning.",
+			"description": "Sawdust in the eyebrows.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"talks": [
+				"She will float. Whether there will be anything to float her on is not my department."
+			]
+		},
+		{
+			"id": "harbourmaster",
+			"name": "the harbour-master",
+			"keywords": [
+				"harbour-master"
+			],
+			"long": "The harbour-master stands at the bay window with a brass speaking-trumpet under one arm.",
+			"description": "A blue coat with the braid worn off at the cuffs, and a pen behind each ear.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"talks": [
+				"I am master of nine hundred acres of mud. It all came by the river when the Hornmen opened their sluice at the Stagshorn. Until somebody shuts it, I can do nothing but write the date.",
+				"Sixty ships a week. Sixty! I knew them all by their whistles."
+			]
+		},
+		{
+			"id": "chandler",
+			"name": "the chandler",
+			"keywords": [
+				"chandler"
+			],
+			"long": "The chandler is counting lanterns, and has been since breakfast.",
+			"description": "A leather apron with eleven pockets.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"shop": {
+				"sells": [
+					"village:redpotion",
+					"village:bluepotion"
+				]
+			},
+			"talks": [
+				"Rope? Lantern? Anchor? I can do you a very good price on an anchor."
+			]
+		},
+		{
+			"id": "seal",
+			"name": "a grey seal",
+			"keywords": [
+				"seal"
+			],
+			"long": "A grey seal lies on the shingle like a dropped bolster, watching you.",
+			"description": "Twice your weight, with eyes like wet plums.",
+			"level": 14,
+			"hp": 110,
+			"ac": 2,
+			"damage": "2d8+2",
+			"aggressive": false,
+			"xp": 182,
+			"pet": "The seal sighs through its whiskers, and it is the worst breath you have ever met.",
+			"loot": [
+				{
+					"item": "ambergris",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "siltwalker",
+			"name": "a silt-walker",
+			"keywords": [
+				"silt-walker",
+				"walker"
+			],
+			"long": "A silt-walker heaves itself out of the mud and goes on heaving.",
+			"description": "It is mostly mud. What is holding the mud together used to be a sailor.",
+			"level": 15,
+			"hp": 130,
+			"ac": 0,
+			"damage": "2d9+3",
+			"aggressive": true,
+			"xp": 195,
+			"gold": "10d10",
+			"loot": [
+				{
+					"item": "astrolabe",
+					"chance": 40
+				}
+			]
+		},
+		{
+			"id": "marine",
+			"name": "a drowned marine",
+			"keywords": [
+				"marine"
+			],
+			"long": "A drowned marine stands to attention, up to the knees in the mud.",
+			"description": "The white belts have stayed white. The face has not been so lucky.",
+			"level": 15,
+			"hp": 135,
+			"ac": 0,
+			"damage": "2d9+3",
+			"aggressive": true,
+			"xp": 195,
+			"gold": "10d10",
+			"loot": [
+				{
+					"item": "aiguillette",
+					"chance": 40
+				},
+				{
+					"item": "halfpike",
+					"chance": 12
+				}
+			]
+		},
+		{
+			"id": "admiral",
+			"name": "the Admiral's steward",
+			"keywords": [
+				"steward"
+			],
+			"long": "The Admiral's steward is laying the table for a dinner that is three hundred years late.",
+			"description": "Perfectly dressed, and grey to the bone. He has four places set, and looks at you as if you might make a fifth.",
+			"level": 16,
+			"hp": 185,
+			"ac": -1,
+			"damage": "3d8+3",
+			"aggressive": true,
+			"xp": 240,
+			"gold": "14d10",
+			"loot": [
+				{
+					"item": "saltcellar",
+					"chance": 60
+				}
+			]
+		},
+		{
+			"id": "chainguard",
+			"name": "a chain-guard",
+			"keywords": [
+				"chain-guard"
+			],
+			"long": "A chain-guard turns from the sea with an iron hook in each hand.",
+			"description": "The last order given here was: let nothing pass.",
+			"level": 16,
+			"hp": 135,
+			"ac": -1,
+			"damage": "2d9+3",
+			"aggressive": true,
+			"xp": 208,
+			"gold": "12d10",
+			"loot": [
+				{
+					"item": "lanyard",
+					"chance": 40
+				},
+				{
+					"item": "grapnel",
+					"chance": 12
+				}
+			]
+		},
+		{
+			"id": "chainwarden",
+			"name": "the Chainwarden",
+			"keywords": [
+				"chainwarden"
+			],
+			"long": "The Chainwarden leans on the windlass, and the windlass leans back.",
+			"description": "Seven feet of black iron and barnacles. He put the pin in with his own hand, the night the fleet went under, and swore that it would stay there until a king told him otherwise.",
+			"level": 17,
+			"hp": 235,
+			"ac": -1,
+			"damage": "4d9+4",
+			"aggressive": true,
+			"xp": 440,
+			"boss": true,
+			"gold": "25d10+120",
+			"loot": [
+				{
+					"item": "linchpin",
+					"chance": 100
+				},
+				{
+					"item": "fists",
+					"chance": 100
+				}
+			]
+		}
+	],
+	"items": [
+		{
+			"id": "tarpaulin",
+			"name": "a tarpaulin hat",
+			"keywords": [
+				"tarpaulin"
+			],
+			"long": "A tarred hat with a long brim behind lies here.",
+			"description": "The rain runs off it, and so do most other things.",
+			"type": "armour",
+			"slot": "head",
+			"ac": 3,
+			"value": 450
+		},
+		{
+			"id": "mitts",
+			"name": "a pair of whaler's grips",
+			"keywords": [
+				"grips",
+				"whaler"
+			],
+			"long": "A pair of sealskin gloves lies here.",
+			"description": "Lined with more sealskin, the other way round.",
+			"type": "armour",
+			"slot": "hands",
+			"ac": 3,
+			"value": 600
+		},
+		{
+			"id": "breeches",
+			"name": "a pair of canvas breeches",
+			"keywords": [
+				"breeches",
+				"canvas"
+			],
+			"long": "A pair of breeches lies here, cut from a topsail.",
+			"description": "There is a reef-point still sewn to one knee.",
+			"type": "armour",
+			"slot": "legs",
+			"ac": 3,
+			"value": 650
+		},
+		{
+			"id": "peajacket",
+			"name": "a pilot's pea-jacket",
+			"keywords": [
+				"pea-jacket"
+			],
+			"long": "A thick blue pea-jacket lies here.",
+			"description": "Three layers of sailcloth under the wool. It weighs about the same as a small pilot.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 4,
+			"value": 1300
+		},
+		{
+			"id": "hanger",
+			"name": "a Kingsmouth hanger",
+			"keywords": [
+				"hanger"
+			],
+			"long": "A short broad sword lies here, stamped with an anchor.",
+			"description": "Made for the fleet: a blade for fighting where there is no room to fight.",
+			"type": "weapon",
+			"damage": "2d6",
+			"classes": [
+				"warrior"
+			],
+			"value": 800
+		},
+		{
+			"id": "bellhammer",
+			"name": "a bell-founder's hammer",
+			"keywords": [
+				"founder"
+			],
+			"long": "A long-handled bronze hammer lies here.",
+			"description": "It rings when it hits, always the same note. The dean says it is a G.",
+			"type": "weapon",
+			"damage": "2d6",
+			"classes": [
+				"cleric"
+			],
+			"value": 800
+		},
+		{
+			"id": "jackknife",
+			"name": "a rigger's knife",
+			"keywords": [
+				"rigger"
+			],
+			"long": "A folding knife with a horn handle lies here.",
+			"description": "It opens with one thumb and no noise at all.",
+			"type": "weapon",
+			"damage": "1d8+3",
+			"dagger": true,
+			"classes": [
+				"thief"
+			],
+			"value": 800
+		},
+		{
+			"id": "whalebone",
+			"name": "a whalebone staff",
+			"keywords": [
+				"whalebone"
+			],
+			"long": "A staff of white whalebone lies here.",
+			"description": "Scratched from end to end with tiny ships. It hums when there is weather about.",
+			"type": "weapon",
+			"damage": "2d5",
+			"spell": 1,
+			"classes": [
+				"mage"
+			],
+			"value": 800
+		},
+		{
+			"id": "ambergris",
+			"name": "a lump of ambergris",
+			"keywords": [
+				"ambergris"
+			],
+			"long": "A grey waxy lump lies here.",
+			"description": "It smells of seaweed, incense and money.",
+			"type": "other",
+			"value": 110
+		},
+		{
+			"id": "astrolabe",
+			"name": "a crusted astrolabe",
+			"keywords": [
+				"astrolabe"
+			],
+			"long": "A brass astrolabe lies here, crusted with mud.",
+			"description": "It still knows where everything in the sky is. It has no idea where it is itself.",
+			"type": "other",
+			"value": 120
+		},
+		{
+			"id": "aiguillette",
+			"name": "a marine's aiguillette",
+			"keywords": [
+				"aiguillette"
+			],
+			"long": "A braid of tarnished silver cord lies here.",
+			"description": "Engraved with an anchor, a crown and a number. The number is quite high.",
+			"type": "other",
+			"value": 120
+		},
+		{
+			"id": "saltcellar",
+			"name": "a silver salt-cellar",
+			"keywords": [
+				"cellar"
+			],
+			"long": "A silver salt-cellar in the shape of a ship lies here.",
+			"description": "From the Admiral's table. There is still salt in the hold.",
+			"type": "other",
+			"value": 160
+		},
+		{
+			"id": "lanyard",
+			"name": "a plaited lanyard",
+			"keywords": [
+				"lanyard"
+			],
+			"long": "A plaited lanyard lies here, stiff with salt.",
+			"description": "Every knot in it is a year of the watch. You give up counting.",
+			"type": "other",
+			"value": 130
+		},
+		{
+			"id": "halfpike",
+			"name": "a marine's half-pike",
+			"keywords": [
+				"half-pike"
+			],
+			"long": "A half-pike lies here.",
+			"description": "Eight feet of ash and a foot of steel, for people who are coming over the side.",
+			"type": "weapon",
+			"damage": "2d8",
+			"value": 420
+		},
+		{
+			"id": "grapnel",
+			"name": "a chain-guard's grapnel",
+			"keywords": [
+				"grapnel"
+			],
+			"long": "A hook of black iron lies here, sharp on the inside.",
+			"description": "For catching a running chain. It will catch other things.",
+			"type": "weapon",
+			"damage": "1d12+1",
+			"dagger": true,
+			"value": 420
+		},
+		{
+			"id": "linchpin",
+			"name": "the pin of the harbour chain",
+			"keywords": [
+				"linchpin"
+			],
+			"long": "A pin of black iron as long as your arm lies here.",
+			"description": "It held a harbour shut for three hundred years, and there is not a scratch on it.",
+			"type": "other",
+			"value": 240
+		},
+		{
+			"id": "fists",
+			"name": "the Chainwarden's fists",
+			"keywords": [
+				"fists"
+			],
+			"long": "A pair of iron gloves lies here, crusted with barnacles.",
+			"description": "Each finger is a link of chain. They do not open easily, and they do not let go.",
+			"type": "armour",
+			"slot": "hands",
+			"ac": 4,
+			"value": 420
+		}
+	],
+	"resets": [
+		{
+			"mob": "sergeant",
+			"room": "landgate",
+			"max": 1
+		},
+		{
+			"mob": "sailmaker",
+			"room": "sailloft",
+			"max": 1
+		},
+		{
+			"mob": "armourer",
+			"room": "armoury",
+			"max": 1
+		},
+		{
+			"mob": "landlady",
+			"room": "inn",
+			"max": 1
+		},
+		{
+			"mob": "watchman",
+			"room": "market",
+			"max": 1
+		},
+		{
+			"mob": "cat",
+			"room": "harbourstreet",
+			"max": 1
+		},
+		{
+			"mob": "vaultkeeper",
+			"room": "vault",
+			"max": 1
+		},
+		{
+			"mob": "clerk",
+			"room": "guildhall",
+			"max": 1
+		},
+		{
+			"mob": "balladseller",
+			"room": "crownsquare",
+			"max": 1
+		},
+		{
+			"mob": "archivist",
+			"room": "archive",
+			"max": 1
+		},
+		{
+			"mob": "dean",
+			"room": "minster",
+			"max": 1
+		},
+		{
+			"mob": "regent",
+			"room": "council",
+			"max": 1
+		},
+		{
+			"mob": "sweeper",
+			"room": "throne",
+			"max": 1
+		},
+		{
+			"mob": "fishwife",
+			"room": "fishmarket",
+			"max": 1
+		},
+		{
+			"mob": "almsman",
+			"room": "almshouse",
+			"max": 1
+		},
+		{
+			"mob": "pilot",
+			"room": "buoy",
+			"max": 1
+		},
+		{
+			"mob": "shipwright",
+			"room": "shipyard",
+			"max": 1
+		},
+		{
+			"mob": "harbourmaster",
+			"room": "customs",
+			"max": 1
+		},
+		{
+			"mob": "chandler",
+			"room": "chandlery",
+			"max": 1
+		},
+		{
+			"mob": "seal",
+			"room": "hard",
+			"max": 2
+		},
+		{
+			"mob": "siltwalker",
+			"room": "silt",
+			"max": 2
+		},
+		{
+			"mob": "marine",
+			"room": "masts",
+			"max": 2
+		},
+		{
+			"mob": "admiral",
+			"room": "flagship",
+			"max": 1
+		},
+		{
+			"mob": "chainguard",
+			"room": "chainfoot",
+			"max": 2
+		},
+		{
+			"mob": "chainwarden",
+			"room": "windlass",
+			"max": 1
+		}
+	],
+	"quests": [
+		{
+			"id": "mail",
+			"name": "The Kingsmouth mail",
+			"giver": "landlady",
+			"level": 6,
+			"offer": "Not a letter since April! There is a man with a black barge on the Stag Water who stops the mail and reads it, if you please, for the money in it. I have a boy in Stagbridge. Bring me the sack, opened or not.",
+			"done": "There. There it is, he has put on weight and he wants socks. I shall read you the rest when I have stopped, when I can see it properly. Here, take this.",
+			"goal": {
+				"fetch": "stagwater:mailbag",
+				"count": 1
+			},
+			"reward": {
+				"xp": 150,
+				"gold": 150
+			},
+			"news": {
+				"landlady": "He is coming for the winter feast, if the bridge is mended. I have put him in room nine. It has the good window."
+			}
+		},
+		{
+			"id": "charcoal",
+			"name": "Fire for the steam-box",
+			"giver": "shipwright",
+			"level": 7,
+			"offer": "You cannot bend oak without steam, and you cannot steam it with driftwood. The burners in the Smoulder, past the Tithe Fields, have the best charcoal there is and no manners at all. Four sacks would plank her to the waterline.",
+			"done": "Feel that? Like iron. I could bend a cathedral with this. Come back in a week and see her with some clothes on.",
+			"goal": {
+				"fetch": "smoulder:charcoal",
+				"count": 4
+			},
+			"reward": {
+				"xp": 175,
+				"gold": 190
+			},
+			"news": {
+				"shipwright": "To the waterline, and fair as an egg. Now all I want is the water."
+			}
+		},
+		{
+			"id": "faces",
+			"name": "The king's face",
+			"giver": "archivist",
+			"level": 10,
+			"offer": "The books say that the last king was painted out of everything. But a fleet was lost off the Grey Strand with its pay aboard, and nobody can paint out a coin. The sailors walk there still. Three doubloons, so that I may be sure it is a likeness.",
+			"done": "So that is him. Oh. He looks worried. Every drawing of a king in this building looks like a king, and he only looks worried. I shall write that in.",
+			"goal": {
+				"fetch": "strand:doubloon",
+				"count": 3
+			},
+			"reward": {
+				"xp": 250,
+				"gold": 280
+			},
+			"news": {
+				"archivist": "I have put his face in the front of the last book. People come and look at it. They are very quiet when they go out."
+			}
+		},
+		{
+			"id": "relief",
+			"name": "The last watch",
+			"giver": "dean",
+			"level": 15,
+			"offer": "There are marines out on the flats, aboard the sunken fleet. They were told to stand to attention, and the man who should have told them to stop went down with them. I read the names every year. Will you go and relieve them? They will not understand it at first. Five, if you can bear it.",
+			"done": "Five. I shall take five ships off their chains tonight, and let the arches be a little emptier. Sit a while, if you like. I find that it helps.",
+			"goal": {
+				"kill": "marine",
+				"count": 5
+			},
+			"reward": {
+				"xp": 375,
+				"gold": 400
+			},
+			"news": {
+				"dean": "I have left the chains up, where the five ships were. People ask me what is missing, and I tell them: nothing."
+			}
+		},
+		{
+			"id": "bar",
+			"name": "What walks in the mud",
+			"giver": "harbourmaster",
+			"after": "stagshorn:wheelpin",
+			"level": 15,
+			"offer": "It was you who shut the sluice? Then look at that! The river is cutting its own channel, and in a month I would have water at the quay. But I cannot get a dredger's crew to go out there, because the mud gets up and walks. Put five of them back in it, and I can start.",
+			"done": "They went out this morning, singing. I have not heard anybody sing on that water since the spring. Now there is only one thing left between us and the sea.",
+			"goal": {
+				"kill": "siltwalker",
+				"count": 5
+			},
+			"reward": {
+				"xp": 375,
+				"gold": 420
+			}
+		},
+		{
+			"id": "chain",
+			"name": "The harbour chain",
+			"giver": "harbourmaster",
+			"after": "bar",
+			"level": 16,
+			"offer": "The Old Crown shut this harbour with a chain, the night the fleet was sunk, and while there was mud nobody noticed it. It is still there. The Chainwarden keeps it, at the top of the tower on the flats. One pin holds it. Bring me the pin, and I will write a ship on that list.",
+			"done": "Hush. Listen. That is a whistle. That is the Margaret Ann, seven months late, and I shall have something to say to her master. Where is my pen? Where is my PEN?",
+			"goal": {
+				"fetch": "linchpin",
+				"count": 1
+			},
+			"reward": {
+				"xp": 400,
+				"gold": 650
+			},
+			"news": {
+				"harbourmaster": "Forty-one this week, and three of them did not even hit anything.",
+				"almsman": "I saw her first. It was my turn. Tops'ls, then the whole of her, coming over the bar like a wedding.",
+				"pilot": "I took in four before breakfast. I had to ask a seal to move.",
+				"regent": "The eleven of them voted to thank you, and it was unanimous, which has never happened before and I do not expect it again. So: thank you.",
+				"fishwife": "Herring! Real herring! Cod, ling, and a thing with a beak! What will you have?",
+				"sergeant": "I have stopped chalking the doorpost. My knees are grateful to you.",
+				"landlady": "Full! Every room! There are two captains in the bath!",
+				"stagwater:lockkeeper": "Eleven boats today, and every one of them swore at me. It was beautiful."
+			}
+		}
+	]
+}

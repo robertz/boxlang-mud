@@ -94,9 +94,18 @@ class {
 			var mine = compare( arguments.mob.trains, arguments.sess.character.job ) == 0
 			lines.append( "#Combat::cap( arguments.mob.name )# trains #Classes::plural( arguments.mob.trains )#.#mine ? ' Type train to see what you could improve.' : ''#" )
 		}
+		if ( arguments.mob.vault ) {
+			lines.append( "#Combat::cap( arguments.mob.name )# keeps a vault here. Type vault to see what you have in it." )
+		}
+		if ( arguments.mob.board ) {
+			lines.append( "#Combat::cap( arguments.mob.name )# keeps the job board here. Type jobs to see what there is for you." )
+		}
 		var work = arguments.game.getQuests().hint( arguments.sess, arguments.mob )
 		if ( len( work ) ) {
 			lines.append( work )
+		}
+		if ( !lines.len() && arguments.mob.talks.len() ) {
+			lines.append( "Type talk #arguments.mob.keywords[ 1 ]# to pass the time of day." )
 		}
 		return lines
 	}

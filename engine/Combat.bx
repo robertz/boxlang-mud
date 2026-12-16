@@ -111,11 +111,11 @@ class {
 	}
 
 	/**
-	 * A shopkeeper, a guild's master, or someone who gives quests: not
-	 * to be fought.
+	 * A shopkeeper, a guild's master, someone who gives quests or only
+	 * talks, or keeps a vault or a job board: not to be fought.
 	 */
 	static function civil( mob ) {
-		return !isSimpleValue( arguments.mob.shop ) || arguments.mob.giver || len( arguments.mob.trains )
+		return !isSimpleValue( arguments.mob.shop ) || arguments.mob.giver || len( arguments.mob.trains ) > 0 || arguments.mob.talks.len() > 0 || arguments.mob.vault || arguments.mob.board
 	}
 
 	/**
@@ -507,6 +507,7 @@ class {
 		variables.game.getLevels().award( mob, killers )
 		variables.game.getShops().pay( mob, killers )
 		variables.game.getQuests().killed( mob, killers )
+		variables.game.getJobs().killed( mob, killers )
 	}
 
 	function die( sess ) {

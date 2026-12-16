@@ -18,7 +18,7 @@ class extends="testbox.system.BaseSpec" {
 				var id = variables.store.create( newPlayer( "Bob" ) )
 				expect( id ).toBeGT( 0 )
 				var found = variables.store.findByName( "bOB" )
-				expect( found ).toBe( { id: id, name: "Bob", passwordHash: "hash-for-Bob", roomId: "village:square", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10, xp: 0, gold: 0, items: [], aliases: [], affects: [], quests: [], rooms: [], isAdmin: false, job: "warrior", description: "", training: { abilities: [], paid: 0, undone: 0 } } )
+				expect( found ).toBe( { id: id, name: "Bob", passwordHash: "hash-for-Bob", roomId: "village:square", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10, xp: 0, gold: 0, items: [], aliases: [], affects: [], quests: [], rooms: [], isAdmin: false, job: "warrior", description: "", training: { abilities: [], paid: 0, undone: 0 }, vault: { gold: 0, items: [] }, work: { mob: "", progress: 0, paid: "" } } )
 			} )
 
 			it( "keeps the class a player was made with, through a save", function() {
@@ -126,6 +126,20 @@ class extends="testbox.system.BaseSpec" {
 				expect( variables.store.findByName( "Bob" ).training ).toBe( { abilities: [ "dodge", "circle" ], paid: 2, undone: 0 } )
 				variables.store.save( structCopy( sheet ).append( { training: { abilities: [ "circle" ], paid: 2, undone: 1 } } ) )
 				expect( variables.store.findByName( "Bob" ).training ).toBe( { abilities: [ "circle" ], paid: 2, undone: 1 } )
+			} )
+
+			it( "saves a vault and a job, replaces them whole, and leaves them alone when a save has none", function() {
+				var id = variables.store.create( newPlayer( "Bob" ) )
+				var sheet = { id: id, roomId: "village:inn", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10 }
+				var vault = { gold: 90, items: [ { item: "village:cap", count: 3 }, { item: "village:dagger", count: 1 } ] }
+				var work = { mob: "village:rat", progress: 2, paid: "2026-12-16" }
+				variables.store.save( structCopy( sheet ).append( { vault: vault, work: work } ) )
+				variables.store.save( sheet )
+				var found = variables.store.findByName( "Bob" )
+				expect( [ found.vault, found.work ] ).toBe( [ vault, work ] )
+				variables.store.save( structCopy( sheet ).append( { vault: { gold: 0, items: [] }, work: { mob: "", progress: 0, paid: "" } } ) )
+				found = variables.store.findByName( "Bob" )
+				expect( [ found.vault, found.work ] ).toBe( [ { gold: 0, items: [] }, { mob: "", progress: 0, paid: "" } ] )
 			} )
 
 			it( "adds the rooms a player has visited, each once, and leaves them alone when a save has none", function() {

@@ -83,6 +83,14 @@ class {
 				return game.saveAsked( sess )
 			case "pet":
 				return Commands::pet( game, sess, arguments.args )
+			case "deposit":
+				return game.getVaults().deposit( sess, arguments.args )
+			case "withdraw":
+				return game.getVaults().withdraw( sess, arguments.args )
+			case "vault":
+				return game.getVaults().show( sess )
+			case "jobs":
+				return game.getJobs().run( sess, arguments.args )
 			case "train":
 				return Training::run( game, sess, arguments.args )
 			case "describe":

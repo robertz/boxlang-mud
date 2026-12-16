@@ -46,7 +46,10 @@ class {
 		variables.spells = new Spells( this, dice )
 		variables.groups = new Groups( this )
 		variables.doors = new Doors( this )
-		variables.quests = new Quests( this )
+		variables.quests = new Quests( this, dice )
+		variables.vaults = new Vaults( this )
+		variables.jobs = new Jobs( this, dice )
+		variables.calendar = arguments.options.today ?: ( () => createObject( "java", "java.time.LocalDate" ).now( createObject( "java", "java.time.ZoneOffset" ).UTC ).toString() )
 		variables.dbInline = arguments.options.dbInline ?: false
 		variables.queue = createObject( "java", "java.util.concurrent.ConcurrentLinkedQueue" ).init()
 		variables.accepting = createObject( "java", "java.util.concurrent.atomic.AtomicBoolean" ).init( true )
@@ -136,6 +139,22 @@ class {
 
 	function getQuests() {
 		return variables.quests
+	}
+
+	function getVaults() {
+		return variables.vaults
+	}
+
+	function getJobs() {
+		return variables.jobs
+	}
+
+	/**
+	 * The date, as 2026-12-16, the same for every player. Durations are
+	 * counted in ticks; this is only for what comes round once a day.
+	 */
+	function today() {
+		return variables.calendar()
 	}
 
 	function getDoors() {
@@ -801,6 +820,8 @@ class {
 		Aliases::load( sess.character )
 		Affects::load( sess.character )
 		Quests::load( sess.character )
+		Vaults::load( sess.character )
+		Jobs::load( sess.character )
 		sess.character.isAdmin = sess.character.isAdmin ?: false
 		sess.character.gold = javacast( "int", sess.character.gold ?: 0 )
 		sess.character.description = sess.character.description ?: ""
@@ -1052,7 +1073,7 @@ class {
 
 	function snapshotOf( sess ) {
 		var c = arguments.sess.character
-		return { id: c.id, roomId: c.roomId, level: c.level, hp: c.hp, maxHp: c.maxHp, mp: c.mp, maxMp: c.maxMp, xp: c.xp, gold: c.gold, items: Items::saved( c ), aliases: Aliases::saved( c ), affects: Affects::saved( c ), quests: Quests::saved( c ), rooms: c.visited.keyArray(), description: c.description, training: Training::saved( c ) }
+		return { id: c.id, roomId: c.roomId, level: c.level, hp: c.hp, maxHp: c.maxHp, mp: c.mp, maxMp: c.maxMp, xp: c.xp, gold: c.gold, items: Items::saved( c ), aliases: Aliases::saved( c ), affects: Affects::saved( c ), quests: Quests::saved( c ), rooms: c.visited.keyArray(), description: c.description, training: Training::saved( c ), vault: Vaults::saved( c ), work: Jobs::saved( c ) }
 	}
 
 	function save( sess ) {

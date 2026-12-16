@@ -1,0 +1,216 @@
+/**
+ * The river road to the sea and the city at the end of it: what the Stag
+ * Water and Kingsmouth promise about their shape, their danger, their
+ * people and their gear.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function roomsOf( area ) {
+		var prefix = arguments.area & ":"
+		return variables.world.rooms().filter( ( room ) => room.id.left( prefix.len() ) == prefix )
+	}
+
+	function fightersIn( area ) {
+		var mobs = []
+		for ( var here in roomsOf( arguments.area ) ) {
+			mobs.append( here.mobs.filter( ( mob ) => !engine.Combat::civil( mob ) ), true )
+		}
+		return mobs
+	}
+
+	function pinned() {
+		return {
+			stagwater: {
+				"towpath a grey heron": [ 5, 30, 6, "1d8", false ],
+				"osiers a drowned bargee": [ 5, 34, 6, "1d8", true ],
+				"lock a lock-breaker": [ 6, 40, 5, "2d4", true ],
+				"reach a tow-horse": [ 6, 36, 6, "1d8", false ],
+				"reach a grey heron": [ 5, 30, 6, "1d8", false ],
+				"staithe a staithe thief": [ 6, 36, 6, "1d8", true ],
+				"eelhouse a giant eel": [ 6, 36, 6, "1d8", true ],
+				"bend a river pirate": [ 7, 46, 4, "2d5", true ],
+				"chain a chain-hand": [ 8, 50, 4, "2d5+1", true ],
+				"barge the Bargemaster": [ 8, 80, 3, "3d5+1", true ],
+				"marsh a reed-wife": [ 8, 46, 4, "2d5", true ]
+			},
+			kingsmouth: {
+				"hard a grey seal": [ 14, 110, 2, "2d8+2", false ],
+				"silt a silt-walker": [ 15, 130, 0, "2d9+3", true ],
+				"masts a drowned marine": [ 15, 135, 0, "2d9+3", true ],
+				"flagship the Admiral's steward": [ 16, 185, -1, "3d8+3", true ],
+				"chainfoot a chain-guard": [ 16, 135, -1, "2d9+3", true ],
+				"windlass the Chainwarden": [ 17, 235, -1, "4d9+4", true ]
+			}
+		}
+	}
+
+	function run() {
+		describe( "the river road and Kingsmouth", function() {
+
+			beforeEach( function() {
+				variables.world = new engine.World().load( expandPath( "/areas" ) )
+				variables.harbour = [ "hard", "silt", "masts", "flagship", "chainfoot", "windlass" ]
+			} )
+
+			it( "runs east from the ferry landing to the city's land gate, and ends at the chain", function() {
+				expect( variables.world.getRoom( "bridge:landing" ).exits.east ).toBe( "stagwater:towpath" )
+				expect( variables.world.getRoom( "stagwater:marsh" ).exits.east ).toBe( "kingsmouth:landgate" )
+				expect( [ roomsOf( "stagwater" ).len(), roomsOf( "kingsmouth" ).len() ] ).toBe( [ 11, 34 ] )
+				expect( variables.world.getRoom( "kingsmouth:windlass" ).exits ).toBe( { down: "kingsmouth:chainfoot" } )
+				for ( var id in [ "stagwater:towpath", "kingsmouth:hard" ] ) {
+					expect( variables.world.getRoom( id ).mobs.filter( ( mob ) => mob.aggressive ) ).withContext( "#id# is a place to turn back" ).toBe( [] )
+				}
+			} )
+
+			it( "names every way out of a room, however the room has changed, and no way that is not there", function() {
+				for ( var here in roomsOf( "stagwater" ).append( roomsOf( "kingsmouth" ), true ) ) {
+					for ( var text in [ here.description ].append( here.after.map( ( change ) => change.description ), true ) ) {
+						for ( var way in [ "north", "east", "south", "west", "up", "down" ] ) {
+							var named = reFindNoCase( "\b#way#(ward)?\b", text ) > 0
+							expect( named ).withContext( "#here.id# and its way #way#" ).toBe( here.exits.keyExists( way ) )
+						}
+					}
+				}
+			} )
+
+			it( "is safe in every street of the city, and nowhere outside the sea-gate", function() {
+				for ( var here in roomsOf( "kingsmouth" ) ) {
+					var outside = variables.harbour.find( here.id.listLast( ":" ) ) > 0
+					expect( here.safe ).withContext( here.id ).toBe( !outside )
+					if ( !outside ) {
+						expect( here.mobs.filter( ( mob ) => !engine.Combat::civil( mob ) ) ).withContext( here.id ).toBe( [] )
+					}
+				}
+				expect( roomsOf( "stagwater" ).filter( ( room ) => room.safe ).map( ( room ) => room.id ) ).toBe( [ "stagwater:lockhouse" ] )
+			} )
+
+			it( "gives everyone in the city something to say, and keeps one vault and one job board", function() {
+				var people = []
+				for ( var here in roomsOf( "kingsmouth" ) ) {
+					people.append( here.mobs.filter( ( mob ) => engine.Combat::civil( mob ) ), true )
+				}
+				expect( people.len() ).toBeGTE( 15 )
+				for ( var person in people ) {
+					expect( person.talks.len() ).withContext( person.name ).toBeGT( 0 )
+				}
+				expect( people.filter( ( mob ) => mob.vault ).map( ( mob ) => mob.roomId ) ).toBe( [ "kingsmouth:vault" ] )
+				expect( people.filter( ( mob ) => mob.board ).map( ( mob ) => mob.roomId ) ).toBe( [ "kingsmouth:guildhall" ] )
+			} )
+
+			it( "puts each monster where the design does, at the strength the simulation settled", function() {
+				var plan = pinned()
+				for ( var area in plan ) {
+					var found = {}
+					for ( var mob in fightersIn( area ) ) {
+						found[ mob.roomId.listLast( ":" ) & " " & mob.name ] = [ mob.level, mob.hp, mob.ac, mob.damage, mob.aggressive ]
+						if ( !variables.world.mobTemplate( mob.templateId ).boss ) {
+							expect( mob.xp ).withContext( mob.name ).toBeLTE( mob.level * 15 )
+						}
+					}
+					expect( found ).withContext( area ).toBe( plan[ area ] )
+				}
+				for ( var here in roomsOf( "stagwater" ).append( roomsOf( "kingsmouth" ), true ) ) {
+					expect( here.items ).withContext( "nothing lies free in #here.id#" ).toBe( [] )
+					expect( here.mobs.len() ).withContext( "no more than two at once in #here.id#" ).toBeLTE( 2 )
+				}
+			} )
+
+			it( "ends each at a boss who is alone, the strongest there, and sure to drop what is asked for", function() {
+				for ( var plan in [ { room: "stagwater:barge", boss: "stagwater:bargemaster", sure: [ "stagwater:quant", "stagwater:pennant", "stagwater:mailbag" ] }, { room: "kingsmouth:windlass", boss: "kingsmouth:chainwarden", sure: [ "kingsmouth:linchpin", "kingsmouth:fists" ] } ] ) {
+					var here = variables.world.getRoom( plan.room )
+					expect( here.exits.count() ).toBe( 1 )
+					expect( here.mobs.map( ( mob ) => mob.templateId ) ).toBe( [ plan.boss ] )
+					expect( variables.world.mobTemplate( plan.boss ).boss ).toBeTrue()
+					expect( here.mobs[ 1 ].loot.filter( ( entry ) => entry.chance == 100 ).map( ( entry ) => entry.item ) ).toBe( plan.sure )
+					expect( fightersIn( plan.room.listFirst( ":" ) ).filter( ( mob ) => mob.level > here.mobs[ 1 ].level ) ).toBe( [] )
+				}
+			} )
+
+			it( "sells what no monster drops, and nothing better than its levels earn", function() {
+				var dropped = {}
+				for ( var mob in variables.world.mobs() ) {
+					for ( var entry in mob.loot ) {
+						dropped[ entry.item ] = mob.name
+					}
+				}
+				for ( var keeper in variables.world.mobs().filter( ( mob ) => [ "stagwater", "kingsmouth" ].find( mob.templateId.listFirst( ":" ) ) > 0 && !isSimpleValue( mob.shop ) ) ) {
+					for ( var id in keeper.shop.sells ) {
+						expect( dropped.keyExists( id ) ).withContext( "#keeper.name# sells #id#" ).toBeFalse()
+						var item = variables.world.makeItem( id )
+						if ( item.type == "weapon" ) {
+							var dice = engine.Dice::parse( item.damage )
+							expect( dice.count * dice.sides + dice.bonus ).withContext( id ).toBeLTE( 12 )
+						} else if ( item.type == "armour" ) {
+							expect( item.ac ).withContext( id ).toBeLTE( 4 )
+						}
+					}
+				}
+			} )
+
+			it( "gives its things words that mean nothing else a player may be carrying", function() {
+				var all = []
+				for ( var area in directoryList( expandPath( "/areas" ), false, "name" ) ) {
+					for ( var item in jsonDeserialize( fileRead( expandPath( "/areas/#area#/area.json" ) ) ).items ) {
+						all.append( { id: "#area#:#item.id#", keywords: item.keywords } )
+					}
+				}
+				for ( var thing in all.filter( ( item ) => [ "stagwater", "kingsmouth" ].find( item.id.listFirst( ":" ) ) > 0 ) ) {
+					for ( var other in all.filter( ( item ) => item.id != thing.id ) ) {
+						for ( var word in thing.keywords ) {
+							for ( var theirs in other.keywords ) {
+								var short = min( len( word ), len( theirs ) )
+								expect( left( word, short ) == left( theirs, short ) ).withContext( "#thing.id# '#word#' and #other.id# '#theirs#'" ).toBeFalse()
+							}
+						}
+					}
+				}
+			} )
+
+			it( "opens the harbour only to whoever shut the sluice, and shows them the ships", function() {
+				var byId = {}
+				for ( var quest in variables.world.quests() ) {
+					byId[ quest.id ] = quest
+				}
+				expect( [ byId[ "kingsmouth:bar" ].after, byId[ "kingsmouth:chain" ].after ] ).toBe( [ "stagshorn:wheelpin", "kingsmouth:bar" ] )
+
+				var h = new tests.helpers.MudHarness()
+				h.mud = new engine.Game( { world: variables.world, players: h.store, startRoomId: "kingsmouth:customs", respawnRoomId: "village:temple", dbInline: true, passwordRounds: 1, journalTo: ( text ) => "", wanderTicks: 100000000 } )
+				var conn = h.create( "c1", "Bob" )
+				var c = h.sess( conn ).character
+				c.level = 16
+				var typed = ( line ) => {
+					conn.clear()
+					h.type( conn, line )
+					return conn.texts().toList( char( 10 ) )
+				}
+				expect( typed( "talk" ) ).withContext( "someone who has not" ).notToInclude( "Quest:" )
+				expect( typed( "accept" ) ).toInclude( "Nobody here is offering you work." )
+				c.journal[ "stagshorn:wheelpin" ] = { progress: 1, done: true }
+				expect( typed( "talk" ) ).toInclude( "Quest: What walks in the mud." )
+				typed( "accept" )
+				c.journal[ "kingsmouth:bar" ].progress = 5
+				typed( "talk" )
+				expect( typed( "talk" ) ).toInclude( "Quest: The harbour chain." )
+				typed( "accept" )
+				c.inventory.append( variables.world.makeItem( "kingsmouth:linchpin" ) )
+				expect( typed( "talk" ) ).toInclude( "That is the Margaret Ann" )
+				expect( typed( "look" ) ).toInclude( "there is a queue" )
+				expect( variables.world.getRoom( "kingsmouth:quay" ).seenBy( c ) ).toInclude( "ships on it" )
+				expect( variables.world.getRoom( "kingsmouth:quay" ).seenBy( { journal: {} } ) ).toInclude( "lying on their sides" )
+			} )
+
+			it( "is named in the README and the help", function() {
+				var readme = fileRead( expandPath( "./README.md" ) )
+				for ( var name in [ "Stag Water", "Kingsmouth" ] ) {
+					expect( readme ).toInclude( name )
+				}
+				var help = fileRead( expandPath( "./help/help.json" ) )
+				for ( var needle in [ "lock-keeper on the Stag Water", "vault-keeper in Kingsmouth", "guild clerk in the Guildhall" ] ) {
+					expect( help ).toInclude( needle )
+				}
+			} )
+
+		} )
+	}
+
+}

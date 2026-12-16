@@ -1,0 +1,150 @@
+/**
+ * Paid work from a job board: so many of one kind of monster, near the
+ * character's own level. A job is kept until it is done or changed, and
+ * the board pays a character once a day. Everything here runs on the
+ * game thread.
+ */
+class {
+
+	static {
+		NL = char( 10 )
+		COUNT = 5
+		// How far below the character's own level a job may send them.
+		BELOW = 2
+		WAGE = 15
+	}
+
+	function init( game, dice ) {
+		variables.game = arguments.game
+		variables.dice = arguments.dice
+		return this
+	}
+
+	static function load( character ) {
+		var row = arguments.character.work ?: {}
+		arguments.character.work = { mob: row.mob ?: "", progress: javacast( "int", row.progress ?: 0 ), paid: row.paid ?: "" }
+	}
+
+	static function saved( character ) {
+		return duplicate( arguments.character.work )
+	}
+
+	/**
+	 * What the board could ask of a character: the monsters within reach
+	 * of their level, or failing that the nearest to it.
+	 */
+	function choices( level ) {
+		var level = arguments.level
+		var all = variables.game.getWorld().hunted()
+		var found = all.filter( ( entry ) => entry.level <= level && entry.level >= level - static.BELOW )
+		if ( !found.len() && all.len() ) {
+			var nearest = all.reduce( ( best, entry ) => min( best, abs( entry.level - level ) ), 1000 )
+			found = all.filter( ( entry ) => abs( entry.level - level ) == nearest )
+		}
+		return found
+	}
+
+	/**
+	 * What a character has been asked to kill, or null: no job, or one
+	 * whose monster a reload has taken out of the world.
+	 */
+	function current( sess ) {
+		var wanted = arguments.sess.character.work.mob
+		var found = len( wanted ) ? variables.game.getWorld().hunted().filter( ( entry ) => compare( entry.mob, wanted ) == 0 ) : []
+		return found.len() ? found[ 1 ] : javacast( "null", "" )
+	}
+
+	static function describe( entry ) {
+		return "Kill #arguments.entry.name#, #static.COUNT# times, in #arguments.entry.area#."
+	}
+
+	static function pay( entry ) {
+		return arguments.entry.level * static.WAGE
+	}
+
+	/**
+	 * A line on the job in hand, or "".
+	 */
+	function status( sess ) {
+		var entry = current( arguments.sess )
+		if ( isNull( entry ) ) {
+			return ""
+		}
+		var so = arguments.sess.character.work.progress
+		return "Job: #entry.name# (#so# of #static.COUNT#), in #entry.area#." & ( so >= static.COUNT ? " Go back to a job board to be paid." : "" )
+	}
+
+	function run( sess, args ) {
+		var sess = arguments.sess
+		var work = sess.character.work
+		if ( !isSimpleValue( sess.fighting ) ) {
+			sess.send( "No way!  You are fighting for your life!" )
+			return
+		}
+		var world = variables.game.getWorld()
+		var here = world.getRoom( sess.character.roomId ).mobs.filter( ( mob ) => mob.board )
+		var doing = status( sess )
+		if ( !here.len() ) {
+			var keepers = world.mobs().filter( ( mob ) => mob.board )
+			var place = keepers.len() ? " There is a job board in #world.getRoom( keepers[ 1 ].roomId ).name#, in #world.getRoom( keepers[ 1 ].roomId ).area#." : ""
+			sess.send( len( doing ) ? doing : "You have no job." & place )
+			return
+		}
+		var who = Combat::cap( here[ 1 ].name )
+		var today = variables.game.today()
+		var entry = current( sess )
+		var swap = lCase( trim( arguments.args ) ) == "new"
+		if ( !isNull( entry ) && work.progress >= static.COUNT ) {
+			work.mob = ""
+			work.progress = javacast( "int", 0 )
+			work.paid = today
+			var coins = Jobs::pay( entry )
+			sess.character.gold = Shops::more( sess.character.gold, coins )
+			sess.send( "#who# crosses a line out of the book and counts out your pay.#static.NL#You receive #Shops::coins( coins )#." )
+			variables.game.getLevels().gain( sess, coins )
+			sess.send( "There will be another job for you tomorrow." )
+			variables.game.save( sess )
+			return
+		}
+		if ( !isNull( entry ) && !swap ) {
+			sess.send( "#doing##static.NL#If it does not suit you, type jobs new for another. You would start again from nothing." )
+			return
+		}
+		if ( isNull( entry ) && compare( work.paid, today ) == 0 ) {
+			sess.send( "You have done today's job. There will be another tomorrow." )
+			return
+		}
+		var last = work.mob
+		var found = choices( sess.character.level )
+		var others = found.filter( ( other ) => compare( other.mob, last ) != 0 )
+		found = others.len() ? others : found
+		if ( !found.len() ) {
+			sess.send( "There is nothing on the board." )
+			return
+		}
+		var next = variables.dice.pick( found )
+		work.mob = next.mob
+		work.progress = javacast( "int", 0 )
+		sess.send( [
+			"#who# takes a slip off the board and writes your name on it.",
+			"Job: #Jobs::describe( next )#",
+			"Reward: #Jobs::pay( next )# experience, #Shops::coins( Jobs::pay( next ) )#.",
+			"Come back to the board when it is done. If it does not suit you, type jobs new for another."
+		].toList( static.NL ) )
+		variables.game.save( sess )
+	}
+
+	function killed( mob, killers ) {
+		for ( var sess in arguments.killers ) {
+			var work = sess.character.work
+			if ( compare( work.mob, arguments.mob.templateId ) == 0 && work.progress < static.COUNT ) {
+				work.progress = javacast( "int", work.progress + 1 )
+				var line = status( sess )
+				if ( len( line ) ) {
+					sess.send( line )
+				}
+			}
+		}
+	}
+
+}

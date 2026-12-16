@@ -194,7 +194,7 @@
 			"shops",
 			"shop"
 		],
-		"text": "Some monsters carry gold, which goes to whoever kills them, shared among everyone fighting. Much of what monsters drop can be sold. The smith and the outfitter in the village buy and sell, and so do the pedlar camped on the moor past the Greywood and the fowler in the fen south of the moor's tarn. North of the river the fence at the burnt waystation on the Stag Road buys and sells too, and the old drover on Harrowdown and the hermit under the Stagshorn sell potions. East of the village the lye-wife in the Smoulder buys and sells, and the net-mender on the Grey Strand and the bell-ringer at the Crown Light sell potions. West, on the road behind the temple, the bier-wright on the Lych Way, the lay sister in Vesper, the piper on the Long Dusk and the Keeper's housekeeper at the Threshold sell potions too: see list, buy, sell and value. You keep your gold when you die."
+		"text": "Some monsters carry gold, which goes to whoever kills them, shared among everyone fighting. Much of what monsters drop can be sold. The smith and the outfitter in the village buy and sell, and so do the pedlar camped on the moor past the Greywood and the fowler in the fen south of the moor's tarn. North of the river the fence at the burnt waystation on the Stag Road buys and sells too, and the old drover on Harrowdown and the hermit under the Stagshorn sell potions. East of the village the lye-wife in the Smoulder buys and sells, and the net-mender on the Grey Strand and the bell-ringer at the Crown Light sell potions. West, on the road behind the temple, the bier-wright on the Lych Way, the lay sister in Vesper, the piper on the Long Dusk and the Keeper's housekeeper at the Threshold sell potions too: see list, buy, sell and value. Down the river the lock-keeper on the Stag Water sells potions, and in Kingsmouth the chandler, the armourer and the sail-maker buy and sell. You can leave gold in the vault there: see vault. You keep your gold when you die."
 	},
 	{
 		"keywords": [
@@ -550,7 +550,7 @@
 		"keywords": [
 			"talk"
 		],
-		"text": "talk\ntalk <someone>\n\nTalks to someone in the room who may have work for you. You hear what they want, take it with accept, and talk to them again when it is done to be paid. Go back to people now and then: some have something to say about what you have done. See quests. To speak to other players, use say or tell."
+		"text": "talk\ntalk <someone>\n\nTalks to someone in the room who may have work for you. You hear what they want, take it with accept, and talk to them again when it is done to be paid. Go back to people now and then: some have something to say about what you have done. Others have no work and will only pass the time of day, which may still be worth hearing. See quests. To speak to other players, use say or tell."
 	},
 	{
 		"keywords": [
@@ -585,5 +585,23 @@
 			"lessons"
 		],
 		"text": "train\ntrain <ability>\ntrain forget <ability>\n\nAt levels 5, 10, 15 and 20 you earn a lesson. Each improves one ability you already know, for good, and is taught by the master of your class's guild, in their room and for gold: 100, 350, 900 and then 1800 coins. You earn fewer lessons than there are abilities to improve, so choose.\n\nWith the master, train lists what can be improved and by how much. train and a name spends a lesson on it. train forget and a name gives the lesson back, already paid for, to spend on something else: free the first time, and 500 coins after that.\n\nThe way from the village square:\n  warriors  the Drill Yard: north, north, east\n  mages     the Reading Room: north, north, west\n  clerics   the Chapter Room: west, west, north\n  thieves   the Dry Cistern: west, south, down the well, then west, west, west\n\nskills and spells show what you have improved. The old campaigner in the Leaning Stag teaches new abilities; a guild improves the ones you have. The master also sells gear made for your class: type list."
+	},
+	{
+		"keywords": [
+			"vault",
+			"deposit",
+			"withdraw",
+			"bank"
+		],
+		"text": "vault\ndeposit <item>\ndeposit <number> <item>\ndeposit all\ndeposit <number> gold\nwithdraw <item>\nwithdraw <number> gold\n\nThe vault-keeper in Kingsmouth keeps things and gold for you, for nothing, for as long as you like. vault shows what you have left there, deposit leaves something and withdraw takes it back. deposit 3 red leaves three, deposit all leaves everything you carry but do not wear, and deposit all gold and withdraw all gold move the lot. A vault has forty places, and up to twenty of one kind share a place. Nobody else can see or touch what is in yours. What a quest wants must be carried to be handed over."
+	},
+	{
+		"keywords": [
+			"jobs",
+			"job",
+			"board",
+			"daily"
+		],
+		"text": "jobs\njobs new\n\nThe guild clerk in the Guildhall at Kingsmouth keeps a job board. With the clerk, jobs gives you a job: five of one kind of monster, near your own level, somewhere in the world. Kill them, in as many visits as you like, then go back and type jobs again to be paid in gold and experience. A kill counts for everyone who shares it.\n\nThe board pays you once a day, and there is a new job the next day, which begins at midnight UTC. A job you have not finished keeps until you do. If one does not suit you, jobs new at the board changes it for another, from nothing. Anywhere else, jobs shows how far along you are, and so does quests."
 	}
 ]

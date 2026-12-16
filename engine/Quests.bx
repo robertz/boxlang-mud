@@ -10,8 +10,9 @@ class {
 		NO_WAY = "No way!  You are fighting for your life!"
 	}
 
-	function init( game ) {
+	function init( game, dice ) {
 		variables.game = arguments.game
+		variables.dice = arguments.dice
 		return this
 	}
 
@@ -196,6 +197,12 @@ class {
 		}
 		var mob = at ? room.mobs[ at ] : giverFor( sess )
 		if ( isNull( mob ) ) {
+			var talkers = room.mobs.filter( ( other ) => other.talks.len() > 0 )
+			if ( talkers.len() ) {
+				mob = talkers[ 1 ]
+			}
+		}
+		if ( isNull( mob ) ) {
 			sess.send( "Nobody here has work for you. Type quests to see what you have taken on." )
 			return
 		}
@@ -222,6 +229,9 @@ class {
 				return
 		}
 		var heard = newsFrom( sess, mob )
+		if ( !len( heard ) && mob.talks.len() ) {
+			heard = variables.dice.pick( mob.talks )
+		}
 		sess.send( len( heard ) ? '#who# says, "#heard#"' : "#who# has no work for you." )
 	}
 
@@ -348,6 +358,10 @@ class {
 			}
 		} else {
 			lines.append( "You have no quests. Look for someone with work for you." )
+		}
+		var work = variables.game.getJobs().status( sess )
+		if ( len( work ) ) {
+			lines.append( work )
 		}
 		var finished = known.len() - open.len()
 		if ( finished ) {
