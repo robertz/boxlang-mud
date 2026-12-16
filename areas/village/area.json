@@ -88,7 +88,7 @@
 		{
 			"id": "gate",
 			"name": "The Village Gate",
-			"description": "Two heavy timber doors stand in a palisade of sharpened logs, one of them dragged open just wide enough for a cart. A notice nailed to the post reads, in a careful hand: THE GREYWOOD TAKES THE UNREADY. GO ARMED, OR GO HOME. Beyond, a road winds south towards a dark line of trees. The lane leads back north.",
+			"description": "Two heavy timber doors stand in a palisade of sharpened logs, one of them dragged open just wide enough for a cart. A notice nailed to the post reads, in a careful hand: THE GREYWOOD TAKES THE UNREADY. GO ARMED, OR GO HOME. Someone has added in chalk: OR TURN OFF FIRST FOR HOLLIN VALE, WHICH ONLY TAKES EGGS. Beyond, a road winds south towards a dark line of trees. The lane leads back north.",
 			"exits": {
 				"north": "lane",
 				"south": "greywood:road"

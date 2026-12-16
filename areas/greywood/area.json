@@ -6,9 +6,10 @@
 		{
 			"id": "road",
 			"name": "The South Road",
-			"description": "The road runs south from the palisade, rutted and half grown over, towards the grey mass of the wood. Nobody has mended it in years. The village gate stands to the north.",
+			"description": "The road runs south from the palisade, rutted and half grown over, towards the grey mass of the wood. Nobody has mended it in years. A lane turns off it to the east between tall holly hedges, where a painted board says HOLLIN VALE, EGGS. The village gate stands to the north.",
 			"exits": {
 				"north": "village:gate",
+				"east": "hollin:lane",
 				"south": "edge"
 			}
 		},
