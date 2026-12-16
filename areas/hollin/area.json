@@ -1,0 +1,774 @@
+{
+	"id": "hollin",
+	"name": "Hollin Vale",
+	"rooms": [
+		{
+			"id": "lane",
+			"name": "Hollin Lane",
+			"description": "A lane turns in here between two holly hedges twice the height of a man, so thick that you could not push a hand through. Cart ruts, fresh ones, run along the middle, and somebody has filled the worst of the holes with broken crocks. The old road is back to the west. The hedges run on east towards the sound of a cockerel.",
+			"exits": {
+				"west": "greywood:road",
+				"east": "ford"
+			}
+		},
+		{
+			"id": "ford",
+			"name": "The Duck Ford",
+			"description": "The lane goes through a stream here, ankle-deep and clear as glass, with a row of stepping-stones for people in good shoes. Washing hangs along the hedge to dry. Nobody has stolen it, and nobody seems to think that anyone might. The lane goes on east to a village green and west between the hedges.",
+			"exits": {
+				"west": "lane",
+				"east": "green"
+			}
+		},
+		{
+			"id": "green",
+			"name": "Hollin Green",
+			"description": "Seven cottages, a pump and a chestnut tree stand about a patch of grass, and there is smoke from all seven chimneys. After the empty farms on the other side of the hill it is a surprise to hear a door slam. The biggest house is to the north with its kitchen door open. An orchard begins to the east, a pasture slopes away to the south, and the lane fords a stream to the west.",
+			"exits": {
+				"west": "ford",
+				"north": "kitchen",
+				"east": "orchard",
+				"south": "pasture"
+			},
+			"safe": true,
+			"after": [
+				{
+					"quest": "hollin:hob",
+					"description": "Seven cottages, a pump and a chestnut tree stand about a patch of grass, and there is smoke from all seven chimneys and a smell of new bread from every one. A trestle table has been put out under the tree, for no reason that anyone will own to. The biggest house is to the north with its kitchen door open. An orchard begins to the east, a pasture slopes away to the south, and the lane fords a stream to the west."
+				}
+			]
+		},
+		{
+			"id": "kitchen",
+			"name": "The Farm Kitchen",
+			"description": "A long scrubbed table, a range with three pots going, and hams hanging where you will hit your head on them. Whoever walks in gets a bowl put in front of them and is asked about it afterwards. A sprig of holly is nailed over the door, which opens on the green to the south.",
+			"exits": {
+				"south": "green"
+			},
+			"safe": true
+		},
+		{
+			"id": "orchard",
+			"name": "The Cider Orchard",
+			"description": "Old apple trees lean on their elbows in long grass, with windfalls all about them going brown and sweet. The air is heavy with the smell, and it hums. A gate in the hedge leads north to a garden with a row of straw hives, and the green is back to the west.",
+			"exits": {
+				"west": "green",
+				"north": "bees"
+			}
+		},
+		{
+			"id": "bees",
+			"name": "The Bee Garden",
+			"description": "Twelve straw hives sit on a bench along a warm wall, among lavender and borage and thyme. Each has a name painted under it, and a scrap of black ribbon is tied to the one called Grandmother. Two of the hives have been broken into. The only gate is to the south.",
+			"exits": {
+				"south": "orchard"
+			}
+		},
+		{
+			"id": "pasture",
+			"name": "The Steep Pasture",
+			"description": "The grass here has been nibbled as short as a carpet. A drystone wall keeps the slope from sliding into the valley, and there is a gap in it, and tufts of wool in the gap. The roofs of the green show to the north. A hayfield lies over a stile to the east, and a sunken track leaves by the corner to the south.",
+			"exits": {
+				"north": "green",
+				"east": "hayfield",
+				"south": "holloway"
+			}
+		},
+		{
+			"id": "hayfield",
+			"name": "The Hayfield",
+			"description": "Haycocks stand in rows, each with a hat of sacking against the rain, and between them the stubble is sharp enough to feel through a boot. There are holes in the bank, at about the height of an ankle. A stile goes west to the pasture. The field ends to the south at the edge of a pond.",
+			"exits": {
+				"west": "pasture",
+				"south": "pond"
+			}
+		},
+		{
+			"id": "holloway",
+			"name": "The Holloway",
+			"description": "So many carts have come this way that the track has worn itself ten feet deep, and the hollies have met overhead. It is green and dim, and roots hang out of the walls like the ends of ropes. After dark nobody in the vale comes by here alone. The pasture is out in the daylight to the north, and water shines at the far end to the east.",
+			"exits": {
+				"north": "pasture",
+				"east": "pond"
+			}
+		},
+		{
+			"id": "pond",
+			"name": "The Mill Pond",
+			"description": "A round black pond, very still, with a willow trailing its fingers in it. There is a path trodden along the edge that stops, for no reason you can see, a yard short of the water. A watermill stands on the dam to the east with its wheel not turning. The hayfield rises to the north and the holloway opens to the west.",
+			"exits": {
+				"north": "hayfield",
+				"west": "holloway",
+				"east": "mill"
+			}
+		},
+		{
+			"id": "mill",
+			"name": "Hollin Mill",
+			"description": "Everything is white. Flour lies in drifts in the corners and has been swept into patterns in the middle: rings, stars, and one very rude face. The stones are still and the hoppers have been tipped on their heads. A door on the dam leads back west, and a ladder goes up through a trap into the loft, where something is laughing.",
+			"exits": {
+				"west": "pond",
+				"up": "loft"
+			},
+			"after": [
+				{
+					"quest": "hollin:hob",
+					"description": "The stones are turning, the hoppers are clacking, and you can feel the whole building purr through the soles of your feet. The floor has been swept. On the lowest step of the ladder stands a saucer of cream, with a little flour round it, and in the flour a very small footprint. A door on the dam leads back west, and the ladder goes up through a trap into the loft."
+				}
+			]
+		},
+		{
+			"id": "loft",
+			"name": "The Mill Loft",
+			"description": "Under the roof, among the pulleys, somebody has made a home: a bed in a grain-scoop, a chair made out of a mousetrap, and a heap of everything that has gone missing in the vale for a year. On a nail hangs a tiny suit of clothes, worn through at both elbows. The ladder goes down through the trap.",
+			"exits": {
+				"down": "mill"
+			}
+		}
+	],
+	"mobs": [
+		{
+			"id": "mother",
+			"name": "Mother Hollin",
+			"keywords": [
+				"mother",
+				"hollin"
+			],
+			"long": "Mother Hollin is stirring one pot, salting another and watching you.",
+			"description": "Sixty, wide and floury, with forearms like a wrestler. She is nobody's mother in particular.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"shop": {
+				"sells": [
+					"cider",
+					"village:redpotion",
+					"village:bluepotion"
+				]
+			},
+			"talks": [
+				"Sit. Eat. There, now you can tell me what you came for.",
+				"The farms over the hill all got up in one night and walked east. We had holly over the doors. I do not say that was it. I do not say it was not.",
+				"The Greywood is not for beginners, whatever they say at the gate. Get some meat on you here first."
+			]
+		},
+		{
+			"id": "farmhand",
+			"name": "a farmhand",
+			"keywords": [
+				"farmhand"
+			],
+			"long": "A farmhand leans on the pump with a straw in his mouth, resting.",
+			"description": "He has been about to mend the pasture wall since last Tuesday.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"talks": [
+				"See a thing first with consider, I always say. Then hit it. Or then do not.",
+				"If you are hurt, sit and rest a bit. It costs nothing, and I can recommend it.",
+				"The piglets? They got out. They do that. They will be back for supper."
+			]
+		},
+		{
+			"id": "miller",
+			"name": "the miller",
+			"keywords": [
+				"miller"
+			],
+			"long": "The miller sits under the chestnut tree with flour in his hair.",
+			"description": "A round man gone a little flat. He has his nightcap on. It is what he ran out in.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"talks": [
+				"Grandad always left a saucer of cream on the ladder. He never said what for. I thought: well, there is a saving."
+			]
+		},
+		{
+			"id": "beewife",
+			"name": "the bee-wife",
+			"keywords": [
+				"bee-wife"
+			],
+			"long": "The bee-wife is telling the hives the news, in a low voice, one at a time.",
+			"description": "A veil, a straw hat and no gloves. She says that gloves are for people who are not on speaking terms.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"talks": [
+				"You must tell them everything: who is born, who has died, who has come. I have told them about you."
+			]
+		},
+		{
+			"id": "piglet",
+			"name": "a runaway piglet",
+			"keywords": [
+				"piglet"
+			],
+			"long": "A runaway piglet trots about with an apple in its mouth.",
+			"description": "Pink, muddy and having the best day of its life.",
+			"level": 1,
+			"hp": 8,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"wander": 3,
+			"arrives": "A runaway piglet gallops in, squealing.",
+			"leaves": "A runaway piglet gallops off *, squealing.",
+			"pet": "The piglet falls over on its side at once, so that you can reach all of it.",
+			"talks": [
+				"Wheek!"
+			]
+		},
+		{
+			"id": "magpie",
+			"name": "a pilfering magpie",
+			"keywords": [
+				"magpie"
+			],
+			"long": "A pilfering magpie hops about with its head on one side, pricing your buttons.",
+			"description": "Black, white, and oil-green where the light gets it. One for sorrow.",
+			"level": 1,
+			"hp": 7,
+			"ac": 9,
+			"damage": "1d2",
+			"aggressive": false,
+			"xp": 25,
+			"wander": 1,
+			"arrives": "A pilfering magpie lands with a rattle.",
+			"leaves": "A pilfering magpie flaps away *, chattering.",
+			"loot": [
+				{
+					"item": "spoon",
+					"chance": 80
+				}
+			]
+		},
+		{
+			"id": "wasp",
+			"name": "a robber wasp",
+			"keywords": [
+				"wasp"
+			],
+			"long": "A robber wasp the size of a sparrow drones round and round your head.",
+			"description": "It has come for the honey, but it is not particular.",
+			"level": 1,
+			"hp": 6,
+			"ac": 8,
+			"damage": "1d3",
+			"aggressive": true,
+			"xp": 25,
+			"loot": [
+				{
+					"item": "sting",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "goat",
+			"name": "a billy goat",
+			"keywords": [
+				"goat",
+				"billy"
+			],
+			"long": "A billy goat stands on top of something it should not be able to stand on, chewing.",
+			"description": "Yellow eyes, a beard, and a view of the world in which you are in the way.",
+			"level": 2,
+			"hp": 18,
+			"ac": 8,
+			"damage": "1d5",
+			"aggressive": false,
+			"xp": 50,
+			"loot": [
+				{
+					"item": "goathorn",
+					"chance": 50
+				},
+				{
+					"item": "apron",
+					"chance": 20
+				}
+			]
+		},
+		{
+			"id": "weasel",
+			"name": "a red weasel",
+			"keywords": [
+				"weasel"
+			],
+			"long": "A red weasel pours out of a hole in the bank and stands up to look at you.",
+			"description": "Ten inches of bad temper.",
+			"level": 2,
+			"hp": 11,
+			"ac": 7,
+			"damage": "1d4",
+			"aggressive": true,
+			"xp": 50,
+			"loot": [
+				{
+					"item": "brush",
+					"chance": 50
+				},
+				{
+					"item": "muff",
+					"chance": 20
+				}
+			]
+		},
+		{
+			"id": "wisp",
+			"name": "a pale wisp",
+			"keywords": [
+				"wisp"
+			],
+			"long": "A pale wisp bobs ahead of you, just out of reach, as though it wants you to follow.",
+			"description": "If you look straight at it there is nothing there. If you look away, there is a face.",
+			"level": 3,
+			"hp": 16,
+			"ac": 7,
+			"damage": "1d5",
+			"aggressive": true,
+			"xp": 75,
+			"loot": [
+				{
+					"item": "lanternglass",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "nixie",
+			"name": "a pond nixie",
+			"keywords": [
+				"nixie"
+			],
+			"long": "A pond nixie sits on the willow root, combing green hair with a fish's backbone.",
+			"description": "She has a lovely smile, with a great many teeth in it.",
+			"level": 3,
+			"hp": 20,
+			"ac": 7,
+			"damage": "1d6",
+			"aggressive": true,
+			"xp": 75,
+			"loot": [
+				{
+					"item": "comb",
+					"chance": 60
+				}
+			]
+		},
+		{
+			"id": "floursack",
+			"name": "a walking flour sack",
+			"keywords": [
+				"flour-sack",
+				"sack"
+			],
+			"long": "A walking flour sack hops across the boards, giggling.",
+			"description": "Two charcoal eyes have been drawn on it, and somebody has put in real teeth.",
+			"level": 3,
+			"hp": 17,
+			"ac": 7,
+			"damage": "1d5",
+			"aggressive": true,
+			"xp": 75,
+			"gold": "1d6",
+			"loot": [
+				{
+					"item": "sieve",
+					"chance": 50
+				},
+				{
+					"item": "mallet",
+					"chance": 20
+				}
+			]
+		},
+		{
+			"id": "hob",
+			"name": "Grindle the hob",
+			"keywords": [
+				"grindle",
+				"hob"
+			],
+			"long": "Grindle the hob sits on the hoist with his arms folded, two feet high and furious.",
+			"description": "Brown as a nut, with ears like a bat and a nightshirt made of sacking. He kept this mill for a hundred years for a saucer of cream a night, and then one night there was no saucer.",
+			"level": 4,
+			"hp": 40,
+			"ac": 6,
+			"damage": "1d8+1",
+			"aggressive": true,
+			"xp": 170,
+			"boss": true,
+			"gold": "3d8",
+			"loot": [
+				{
+					"item": "thimble",
+					"chance": 100
+				},
+				{
+					"item": "flail",
+					"chance": 100
+				}
+			]
+		}
+	],
+	"items": [
+		{
+			"id": "cider",
+			"name": "a mug of Hollin cider",
+			"keywords": [
+				"cider",
+				"mug"
+			],
+			"long": "A stoppered mug of cider stands here.",
+			"description": "Cloudy, sharp and good for you, within reason.",
+			"type": "potion",
+			"hp": "1d6+2",
+			"value": 8
+		},
+		{
+			"id": "spoon",
+			"name": "a pewter soupspoon",
+			"keywords": [
+				"soupspoon"
+			],
+			"long": "A pewter soupspoon lies here, very shiny.",
+			"description": "There is an H scratched on the handle.",
+			"type": "other",
+			"value": 4
+		},
+		{
+			"id": "sting",
+			"name": "a wasp's sting",
+			"keywords": [
+				"sting"
+			],
+			"long": "A wasp's sting as long as a needle lies here.",
+			"description": "The village women use them for leather.",
+			"type": "other",
+			"value": 4
+		},
+		{
+			"id": "goathorn",
+			"name": "a curled goat-horn",
+			"keywords": [
+				"goat-horn"
+			],
+			"long": "A curled horn lies here.",
+			"description": "It makes a noise if you blow it. The goat made a better one.",
+			"type": "other",
+			"value": 6
+		},
+		{
+			"id": "brush",
+			"name": "a tuft of red bristle",
+			"keywords": [
+				"bristle"
+			],
+			"long": "A tuft of stiff red hair lies here.",
+			"description": "Sign-painters pay for them.",
+			"type": "other",
+			"value": 6
+		},
+		{
+			"id": "lanternglass",
+			"name": "a bead of cold light",
+			"keywords": [
+				"bead"
+			],
+			"long": "A bead of light lies here, about as bright as the memory of a candle.",
+			"description": "It is cold, and it goes out when you stop believing in it.",
+			"type": "other",
+			"value": 9
+		},
+		{
+			"id": "comb",
+			"name": "a fishbone comb",
+			"keywords": [
+				"comb",
+				"fishbone"
+			],
+			"long": "A comb made of a fish's backbone lies here.",
+			"description": "There is a long green hair in it, still wet.",
+			"type": "other",
+			"value": 10
+		},
+		{
+			"id": "sieve",
+			"name": "a miller's sieve",
+			"keywords": [
+				"sieve"
+			],
+			"long": "A miller's sieve lies here.",
+			"description": "Fine mesh, hardly bitten.",
+			"type": "other",
+			"value": 9
+		},
+		{
+			"id": "thimble",
+			"name": "a silver thimble",
+			"keywords": [
+				"thimble"
+			],
+			"long": "A silver thimble lies here.",
+			"description": "It has a strap on it. It has been somebody's helmet.",
+			"type": "other",
+			"value": 28
+		},
+		{
+			"id": "rollingpin",
+			"name": "a rolling-pin",
+			"keywords": [
+				"rolling-pin"
+			],
+			"long": "A rolling-pin lies on the end of the table, where anyone could pick it up.",
+			"description": "Beech, two feet long, and dented by more than pastry.",
+			"type": "weapon",
+			"damage": "1d6"
+		},
+		{
+			"id": "apron",
+			"name": "a leather apron",
+			"keywords": [
+				"apron"
+			],
+			"long": "A leather apron lies here, chewed at one corner.",
+			"description": "It belonged to the farrier, until the goat.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 1,
+			"value": 18
+		},
+		{
+			"id": "muff",
+			"name": "a weasel-fur cap",
+			"keywords": [
+				"weasel-fur"
+			],
+			"long": "A small red fur cap lies here.",
+			"description": "Very warm. It smells a little, when it rains.",
+			"type": "armour",
+			"slot": "head",
+			"ac": 1,
+			"value": 12
+		},
+		{
+			"id": "mallet",
+			"name": "a millwright's mallet",
+			"keywords": [
+				"mallet"
+			],
+			"long": "A millwright's mallet lies here.",
+			"description": "For knocking cogs back into their places, and other things out of theirs.",
+			"type": "weapon",
+			"damage": "1d6+1",
+			"value": 18
+		},
+		{
+			"id": "flail",
+			"name": "the hob's threshel",
+			"keywords": [
+				"threshel"
+			],
+			"long": "A short threshel lies here, the grip worn small.",
+			"description": "For beating corn out of the ear. Made for hands the size of a child's, and stronger than yours.",
+			"type": "weapon",
+			"damage": "1d8+1",
+			"value": 30
+		}
+	],
+	"resets": [
+		{
+			"mob": "magpie",
+			"room": "lane",
+			"max": 1
+		},
+		{
+			"mob": "magpie",
+			"room": "ford",
+			"max": 2
+		},
+		{
+			"mob": "piglet",
+			"room": "ford",
+			"max": 1
+		},
+		{
+			"mob": "mother",
+			"room": "kitchen",
+			"max": 1
+		},
+		{
+			"mob": "farmhand",
+			"room": "green",
+			"max": 1
+		},
+		{
+			"mob": "miller",
+			"room": "green",
+			"max": 1
+		},
+		{
+			"mob": "magpie",
+			"room": "orchard",
+			"max": 1
+		},
+		{
+			"mob": "wasp",
+			"room": "orchard",
+			"max": 1
+		},
+		{
+			"mob": "wasp",
+			"room": "bees",
+			"max": 1
+		},
+		{
+			"mob": "beewife",
+			"room": "bees",
+			"max": 1
+		},
+		{
+			"mob": "goat",
+			"room": "pasture",
+			"max": 1
+		},
+		{
+			"mob": "weasel",
+			"room": "hayfield",
+			"max": 2
+		},
+		{
+			"mob": "wisp",
+			"room": "holloway",
+			"max": 1
+		},
+		{
+			"mob": "nixie",
+			"room": "pond",
+			"max": 1
+		},
+		{
+			"mob": "floursack",
+			"room": "mill",
+			"max": 2
+		},
+		{
+			"mob": "hob",
+			"room": "loft",
+			"max": 1
+		},
+		{
+			"item": "rollingpin",
+			"room": "kitchen",
+			"max": 1
+		}
+	],
+	"quests": [
+		{
+			"id": "spoons",
+			"name": "Mother Hollin's spoons",
+			"giver": "mother",
+			"level": 1,
+			"offer": "Look at this drawer! Eleven forks and not one spoon, and me with soup on. It is the magpies. They are along the lane and at the ford, as bold as you like, with my good pewter. Take the rolling-pin off the table, if you have nothing better to hit them with, and come in and sit down whenever you are hurt. Bring me back three, and there is dinner in it.",
+			"done": "That is the one with the dent, from the christening. Good. Now sit down, you have earned a hot meal and something to wash it along with.",
+			"goal": {
+				"fetch": "spoon",
+				"count": 3
+			},
+			"reward": {
+				"xp": 55,
+				"gold": 12,
+				"item": "cider"
+			}
+		},
+		{
+			"id": "wasps",
+			"name": "Robbers at the hives",
+			"giver": "beewife",
+			"level": 1,
+			"offer": "Softly, please. They are upset. There are robber wasps about, great ugly things, and they have broken two of my hives and eaten the young. They are here and in the orchard. Four fewer, and the rest will learn.",
+			"done": "I have told them already. They say thank you. They say it all at once, so it is a little hard to make out.",
+			"goal": {
+				"kill": "wasp",
+				"count": 4
+			},
+			"reward": {
+				"xp": 60,
+				"gold": 12
+			}
+		},
+		{
+			"id": "weasels",
+			"name": "Holes in the bank",
+			"giver": "mother",
+			"after": "spoons",
+			"level": 2,
+			"offer": "Nine hens I had at midsummer. Now I have four and they will not come out from under the dresser. It is the red weasels, over in the hayfield. See to four of them, would you? And eat something first.",
+			"done": "Four! Hear that? That is the hens. That is the first egg in a month, and it is yours if you want it boiled.",
+			"goal": {
+				"kill": "weasel",
+				"count": 4
+			},
+			"reward": {
+				"xp": 60,
+				"gold": 20
+			}
+		},
+		{
+			"id": "sacks",
+			"name": "Trouble at the mill",
+			"giver": "miller",
+			"level": 3,
+			"offer": "I was asleep, and the flour got up. I know how that sounds! Whole sacks of it, hopping, with teeth in. They chased me out in my nightcap. If you could put three or four back to being flour, I might dare to look through the window.",
+			"done": "Four? And they were only sacks, when you had done? Then it is not the flour. It is what is in the loft. Oh dear. Oh, I do wish I had bought cream.",
+			"goal": {
+				"kill": "floursack",
+				"count": 4
+			},
+			"reward": {
+				"xp": 75,
+				"gold": 25
+			}
+		},
+		{
+			"id": "hob",
+			"name": "The saucer on the ladder",
+			"giver": "miller",
+			"after": "sacks",
+			"level": 3,
+			"offer": "It is the hob. It must be. Grandad left out a saucer for him every night, and I stopped, to save a penny. He has my mill upside down and he will not hear a word from me. Somebody has to knock the temper out of him. Then I can say that I am sorry.",
+			"done": "He went off through the wall, swearing like a kettle. They do not die of it, you know, hobs. They go and sulk. I have put out cream, the good cream, and I have sewn him a new nightshirt. We shall see.",
+			"goal": {
+				"kill": "hob",
+				"count": 1
+			},
+			"reward": {
+				"xp": 100,
+				"gold": 45,
+				"item": "village:redpotion"
+			},
+			"news": {
+				"miller": "The cream was gone this morning, and the floor was swept. I have not said anything. You must never say anything.",
+				"mother": "Flour! White flour, and so fine you could sneeze it. There will be a pie. Come back when there is a pie.",
+				"farmhand": "The mill's going again. I felt it in the pump. So now there is work, I suppose. Thank you very much.",
+				"beewife": "They like the sound of the wheel. They say it is nearly as good as they are."
+			}
+		}
+	]
+}

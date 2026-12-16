@@ -6,8 +6,10 @@ browser: a terminal-style page talks to the server over a websocket.
 
 You can create a character, learn the ropes in the village of Stagbridge,
 with a smith, an outfitter, a temple that sells potions and an undertown
-down its well (levels 1 to 3), talk to other players, fight, loot, level
-up, and then try your luck in the Greywood beyond the south gate, in the
+down its well (levels 1 to 3), and in Hollin Vale (levels 1 to 4), the
+farms off the south road where people still live and the mill has a hob
+in it. Talk to other players, fight, loot, level up, and then try your
+luck in the Greywood beyond the south gate, in the
 Barrows beyond that (levels 5 to 8), and in the Drowned Fen south of the
 Barrows' black tarn (levels 9 to 12, with a locked crypt at the end of
 it). North of the village the river took the bridge: the Broken Bridge
@@ -261,7 +263,8 @@ run down only while the character is in the game, and are saved with it.
 Out of a fight, hit points and mana come back a tenth at a time every
 half minute. In a safe room (the village inn and temple, the
 woodcutter's hut in the Greywood, the pedlar's camp in the Barrows, and
-the fowler's hut in the Drowned Fen, and one room in each area on the
+the fowler's hut in the Drowned Fen, the green and the farm kitchen in
+Hollin Vale, and one room in each area on the
 north and east roads but the first, and in each on the road west)
 they come back twice as fast, nothing can be attacked, and aggressive
 monsters neither attack nor wander in.
