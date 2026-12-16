@@ -101,6 +101,10 @@ class {
 				return game.getSkills().gouge( sess )
 			case "cleave":
 				return game.getSkills().cleave( sess )
+			case "battlecry":
+				return game.getSkills().battleCry( sess )
+			case "vanish":
+				return game.getSkills().vanish( sess )
 			case "rescue":
 				return game.getSkills().rescue( sess, arguments.args )
 			case "sneak":

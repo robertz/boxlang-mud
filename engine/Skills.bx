@@ -22,6 +22,10 @@ class {
 		WARY_ROUNDS = 4
 		RESCUE_TICKS = 40
 		CLEAVE_TICKS = 40
+		CRY_TICKS = 20
+		CRY_SECONDS = 30
+		HOARSE_SECONDS = 60
+		WINDED_SECONDS = 120
 	}
 
 	static function backstabTimes( level ) {
@@ -221,6 +225,61 @@ class {
 		for ( var mob in foes ) {
 			combat.attack( sess, mob )
 		}
+	}
+
+	/**
+	 * The warrior and the rest of the group in the room hit more easily
+	 * for a while.
+	 */
+	function battleCry( sess ) {
+		var sess = arguments.sess
+		if ( !can( sess, "battle cry" ) || !fightingSomething( sess ) ) {
+			return
+		}
+		var c = sess.character
+		if ( Affects::has( c, "hoarse" ) ) {
+			sess.send( "You are still hoarse from the last one." )
+			return
+		}
+		variables.game.busy( sess, static.CRY_TICKS )
+		Affects::add( c, "hoarse", static.HOARSE_SECONDS )
+		tell( sess, "You roar a battle cry!", "#c.name# roars a battle cry!" )
+		for ( var member in variables.game.getGroups().members( sess ) ) {
+			if ( compare( member.character.roomId, c.roomId ) == 0 ) {
+				Affects::add( member.character, "battle cry", static.CRY_SECONDS )
+				member.send( "Your blood is up." )
+				variables.game.getSpells().sendAffects( member )
+			}
+		}
+	}
+
+	/**
+	 * Out of a fight without fail, and unseen in the next room.
+	 */
+	function vanish( sess ) {
+		var sess = arguments.sess
+		if ( !can( sess, "vanish" ) || !fightingSomething( sess ) ) {
+			return
+		}
+		var c = sess.character
+		if ( Affects::has( c, "winded" ) ) {
+			sess.send( "You haven't the breath for that yet." )
+			return
+		}
+		var combat = variables.game.getCombat()
+		var room = combat.roomOf( sess )
+		var ways = combat.waysOut( room )
+		if ( !ways.len() ) {
+			sess.send( "There is no way out of here." )
+			return
+		}
+		var direction = variables.dice.pick( ways )
+		Affects::add( c, "winded", static.WINDED_SECONDS )
+		combat.forget( sess )
+		tell( sess, "You slip out of the fight and are gone.", "#c.name# is suddenly not there." )
+		sess.sneaking = true
+		variables.game.getSpells().sendAffects( sess )
+		variables.game.moveTo( sess, room.exits[ direction ], direction )
 	}
 
 	function rescue( sess, args ) {

@@ -99,7 +99,8 @@ class extends="testbox.system.BaseSpec" {
 						"  lightning bolt  level 5   8 mana  (not yet)",
 						"  fireball        level 7  12 mana  (not yet)",
 						"  stone skin      level 9  12 mana  (not yet)",
-						"  frostbite       level 11 10 mana  (not yet)"
+						"  frostbite       level 11 10 mana  (not yet)",
+						"  mirror image    level 14 14 mana  (not yet)"
 					].toList( char( 10 ) ) ] )
 					variables.c.level = 4
 					expect( says( variables.cal, "spells" ) ).toBe( [ [
@@ -109,7 +110,8 @@ class extends="testbox.system.BaseSpec" {
 						"  word of recall  level 4  10 mana",
 						"  cure serious    level 6  16 mana  (not yet)",
 						"  cure all        level 9  20 mana  (not yet)",
-						"  smite           level 11  8 mana  (not yet)"
+						"  smite           level 11  8 mana  (not yet)",
+						"  sanctuary       level 14 20 mana  (not yet)"
 					].toList( char( 10 ) ) ] )
 				} )
 
@@ -390,17 +392,18 @@ class extends="testbox.system.BaseSpec" {
 					ready( variables.miaSess )
 					variables.h.type( variables.mia, "cast armor" )
 					expect( variables.m.affects.len() ).toBe( 1 )
-					expect( variables.m.affects[ 1 ].seconds ).toBe( 300 )
+					expect( variables.m.affects[ 1 ].seconds ).toBeGT( 298 )
 					expect( Items::armourClass( variables.m ) ).toBe( 8 )
 				} )
 
 				it( "wears off, and says so", function() {
 					variables.h.type( variables.mia, "cast armor" )
+					variables.m.affects[ 1 ].seconds = 300
 					wait( 100 )
 					expect( variables.m.affects[ 1 ].seconds ).toBe( 290 )
 					variables.m.affects[ 1 ].seconds = 50
 					expect( says( variables.mia, "affects" ) ).toBe( [ "You are affected by:" & char( 10 ) & "  armor   less than a minute" ] )
-					variables.m.affects[ 1 ].seconds = 10
+					variables.m.affects[ 1 ].seconds = 1
 					variables.mia.clear()
 					variables.h.mud.getSpells().wearOff()
 					variables.h.settle()
@@ -408,7 +411,7 @@ class extends="testbox.system.BaseSpec" {
 					expect( variables.m.affects ).toBeEmpty()
 					expect( Items::armourClass( variables.m ) ).toBe( 10 )
 					variables.h.type( variables.cal, "cast bless" )
-					variables.c.affects[ 1 ].seconds = 10
+					variables.c.affects[ 1 ].seconds = 1
 					variables.cal.clear()
 					variables.h.mud.getSpells().wearOff()
 					variables.h.settle()
@@ -426,16 +429,16 @@ class extends="testbox.system.BaseSpec" {
 					var both = told( variables.mia ).last()
 					expect( both.map( ( row ) => row.name ) ).toBe( [ "armor", "bless" ] )
 
-					// Told half way between two drops of the stored seconds.
+					// Half a second gone since the last drop still counts as a whole one.
 					variables.m.affects = [ { name: "armor", seconds: 200, amount: 0 } ]
-					while ( variables.h.mud.ticks() % 100 != 50 ) {
+					while ( variables.h.mud.ticks() % 10 != 5 ) {
 						wait( 1 )
 					}
 					var stored = variables.m.affects[ 1 ].seconds
 					variables.mia.clear()
 					variables.h.mud.getSpells().sendAffects( variables.miaSess )
 					wait( 1 )
-					expect( told( variables.mia ).last()[ 1 ].seconds ).toBe( stored - 5 )
+					expect( told( variables.mia ).last()[ 1 ].seconds ).toBe( stored )
 
 					variables.m.affects[ 1 ].seconds = 10
 					variables.mia.clear()
@@ -449,13 +452,16 @@ class extends="testbox.system.BaseSpec" {
 					variables.h.type( variables.mia, "cast armor" )
 					ready( variables.miaSess )
 					variables.h.leave( variables.mia )
-					expect( variables.h.store.rows.mia.affects ).toBe( [ { name: "armor", seconds: 300, amount: 0 } ] )
+					expect( variables.h.store.rows.mia.affects ).toBe( [ { name: "armor", seconds: variables.m.affects[ 1 ].seconds, amount: 0 } ] )
+					expect( variables.m.affects[ 1 ].seconds ).toBeGT( 298 )
 					var again = variables.h.login( "m2", "Mia" )
 					expect( Items::armourClass( variables.h.sess( again ).character ) ).toBe( 8 )
 					variables.h.leave( again )
 					variables.h.store.rows.mia.affects = [ { name: "haste", seconds: 50 }, { name: "armor", seconds: 0 }, { name: "bless", seconds: 40 } ]
 					var third = variables.h.login( "m3", "Mia" )
-					expect( variables.h.sess( third ).character.affects ).toBe( [ { name: "bless", seconds: 40, amount: 0 } ] )
+					var kept = variables.h.sess( third ).character.affects
+					expect( kept.map( ( affect ) => affect.name ) ).toBe( [ "bless" ] )
+					expect( kept[ 1 ].seconds ).toBeGT( 38 ).toBeLTE( 40 )
 				} )
 
 				it( "counts a doubled saved row once", function() {

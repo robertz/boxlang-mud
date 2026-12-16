@@ -1,7 +1,8 @@
 /**
  * Timed changes to a character: a list of { name, seconds, amount }
  * on the character, read wherever armour class and to-hit are worked out, so
- * nothing stored is ever changed and has to be put back.
+ * nothing stored is ever changed and has to be put back. One that is a
+ * `wait` does nothing but keep a skill or spell from being used again.
  */
 class {
 
@@ -9,19 +10,35 @@ class {
 		KINDS = {
 			"armor": { ac: 2, hit: 0, ends: "You feel less protected." },
 			"bless": { ac: 0, hit: 1, ends: "You feel less righteous." },
-			"stone skin": { ac: 0, hit: 0, ends: "Your skin softens." }
+			"stone skin": { ac: 0, hit: 0, ends: "Your skin softens.", counts: "damage" },
+			"mirror image": { ac: 0, hit: 0, ends: "Your images fade.", counts: "blows" },
+			"sanctuary": { ac: 0, hit: 0, ends: "The white light about you fades." },
+			"battle cry": { ac: 0, hit: 2, damage: 2, ends: "Your blood cools." },
+			"hallowed": { ac: 0, hit: 0, ends: "You could bear the white light again.", wait: true },
+			"hoarse": { ac: 0, hit: 0, ends: "You have your voice back.", wait: true },
+			"winded": { ac: 0, hit: 0, ends: "You have your breath back.", wait: true }
 		}
 	}
 
 	static function total( character, what ) {
 		var sum = 0
 		for ( var affect in arguments.character.affects ?: [] ) {
-			sum += static.KINDS[ affect.name ][ arguments.what ]
+			sum += static.KINDS[ affect.name ][ arguments.what ] ?: 0
 		}
 		return sum
 	}
 
+	/**
+	 * What the amount of an affect is an amount of.
+	 */
+	static function counts( name ) {
+		return static.KINDS[ arguments.name ].counts ?: ""
+	}
+
 	static function ending( name ) {
+		if ( static.KINDS[ arguments.name ].wait ?: false ) {
+			return Looks::yellow( static.KINDS[ arguments.name ].ends )
+		}
 		return Looks::yellow( "#Combat::cap( arguments.name )# wears off. #static.KINDS[ arguments.name ].ends#" )
 	}
 
@@ -51,9 +68,31 @@ class {
 		var taken = min( held[ 1 ].amount, arguments.damage )
 		held[ 1 ].amount -= taken
 		if ( held[ 1 ].amount <= 0 ) {
-			arguments.character.affects = arguments.character.affects.filter( ( affect ) => affect.name != "stone skin" )
+			Affects::drop( arguments.character, "stone skin" )
 		}
 		return taken
+	}
+
+	/**
+	 * Uses up one mirror image. Returns how many are left, or -1 if
+	 * there was none to take the blow.
+	 */
+	static function shatter( character ) {
+		var held = arguments.character.affects.filter( ( affect ) => affect.name == "mirror image" )
+		if ( !held.len() ) {
+			return -1
+		}
+		held[ 1 ].amount--
+		if ( held[ 1 ].amount <= 0 ) {
+			Affects::drop( arguments.character, "mirror image" )
+			return 0
+		}
+		return held[ 1 ].amount
+	}
+
+	static function drop( character, name ) {
+		var unwanted = arguments.name
+		arguments.character.affects = arguments.character.affects.filter( ( affect ) => affect.name != unwanted )
 	}
 
 	static function has( character, name ) {

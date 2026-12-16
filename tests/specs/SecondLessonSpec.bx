@@ -1,0 +1,202 @@
+import engine.Affects;
+
+/**
+ * What the old campaigner teaches at level 14.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function says( conn, line ) {
+		arguments.conn.clear()
+		variables.h.sess( arguments.conn ).busyUntil = 0
+		variables.h.type( arguments.conn, arguments.line )
+		return arguments.conn.texts()
+	}
+
+	function player( id, name, job, taught = true ) {
+		var conn = variables.h.create( arguments.id, arguments.name, "secret12", arguments.job )
+		var sess = variables.h.sess( conn )
+		sess.character.level = 14
+		sess.character.maxHp = 90
+		sess.character.hp = 90
+		sess.character.maxMp = 60
+		sess.character.mp = 60
+		sess.character.journal[ "village:firstlesson" ] = { progress: 5, done: true }
+		sess.character.journal[ "village:secondlesson" ] = { progress: 4, done: arguments.taught }
+		sess.supports.append( "Char.Affects" )
+		variables.h.type( conn, "n" )
+		return conn
+	}
+
+	function sheet( conn ) {
+		return variables.h.sess( arguments.conn ).character
+	}
+
+	function start( conn ) {
+		variables.h.rolls.push( 1 )
+		says( arguments.conn, "kill rat" )
+	}
+
+	// The rat's blow: 20 always lands, then its damage dice.
+	function struck( conn, damage ) {
+		arguments.conn.clear()
+		variables.h.rolls.push( 20, arguments.damage )
+		variables.h.combat.attack( variables.rat, variables.h.sess( arguments.conn ) )
+		variables.h.settle()
+		return arguments.conn.texts()
+	}
+
+	function run() {
+		describe( "the second lesson", function() {
+
+			beforeEach( function() {
+				variables.h = new tests.helpers.MudHarness()
+				for ( var rat in variables.h.mobsIn( "town:hall" ) ) {
+					rat.hp = 100
+					rat.maxHp = 100
+					rat.aggressive = false
+				}
+				variables.rat = variables.h.mobsIn( "town:hall" )[ 1 ]
+				variables.rat.damage = "1d8"
+			} )
+
+			it( "is needed, as well as the level", function() {
+				var bob = player( "b", "Bob", "warrior", false )
+				expect( says( bob, "battle cry" ) ).toBe( [ "You don't know how to do that." ] )
+				expect( says( player( "t", "Tom", "thief", false ), "vanish" ) ).toBe( [ "You don't know how to do that." ] )
+				expect( says( player( "m", "Mia", "mage", false ), "cast mirror image" ) ).toBe( [ "You don't know that spell." ] )
+				expect( says( player( "c", "Cal", "cleric", false ), "cast sanctuary" ) ).toBe( [ "You don't know that spell." ] )
+				sheet( bob ).journal[ "village:secondlesson" ].done = true
+				expect( says( bob, "battle cry" ) ).toBe( [ "You aren't fighting anyone." ] )
+			} )
+
+			describe( "battle cry", function() {
+
+				it( "helps the warrior and the group in the room hit, and nobody else", function() {
+					var bob = player( "b", "Bob", "warrior" )
+					var cal = player( "c", "Cal", "cleric" )
+					var eve = player( "e", "Eve", "thief" )
+					says( cal, "follow bob" )
+					says( bob, "group cal" )
+					start( bob )
+					expect( says( bob, "battle cry" ) ).toBe( [ "You roar a battle cry!", "Your blood is up." ] )
+					expect( variables.h.sess( bob ).busyUntil ).toBeGT( variables.h.mud.ticks() )
+					expect( Affects::total( sheet( bob ), "hit" ) ).toBe( 2 )
+					expect( Affects::total( sheet( cal ), "hit" ) ).toBe( 2 )
+					expect( Affects::total( sheet( eve ), "hit" ) ).toBe( 0 )
+					sheet( bob ).equipment = {}
+					variables.rat.hp = 100
+					variables.h.rolls.push( 20, 1 )
+					variables.h.combat.attack( variables.h.sess( bob ), variables.rat )
+					expect( variables.rat.hp ).withContext( "a blow of 1, and 2 more" ).toBe( 97 )
+				} )
+
+				it( "leaves the warrior hoarse for longer than it lasts, and shows both", function() {
+					var bob = player( "b", "Bob", "warrior" )
+					start( bob )
+					says( bob, "war cry" )
+					var shown = bob.messages().filter( ( frame ) => frame.t == "Char.Affects" ).last().d
+					expect( shown.map( ( row ) => row.name ) ).toBe( [ "hoarse", "battle cry" ] )
+					expect( says( bob, "battlecry" ) ).toBe( [ "You are still hoarse from the last one." ] )
+					bob.clear()
+					for ( var i = 1; i <= 300; i++ ) { variables.h.mud.tick() }
+					expect( bob.texts() ).toInclude( engine.Looks::yellow( "Battle cry wears off. Your blood cools." ) )
+					expect( Affects::has( sheet( bob ), "hoarse" ) ).toBeTrue()
+					for ( var i = 1; i <= 300; i++ ) { variables.h.mud.tick() }
+					expect( bob.texts() ).toInclude( engine.Looks::yellow( "You have your voice back." ) )
+					expect( says( bob, "battlecry" ) ).toInclude( "You roar a battle cry!" )
+				} )
+			} )
+
+			describe( "vanish", function() {
+
+				it( "always leaves the fight, sneaking, and not again for two minutes", function() {
+					var tom = player( "t", "Tom", "thief" )
+					expect( says( tom, "vanish" ) ).toBe( [ "You aren't fighting anyone." ] )
+					start( tom )
+					expect( says( tom, "vanish" )[ 1 ] ).toBe( "You slip out of the fight and are gone." )
+					expect( sheet( tom ).roomId ).notToBe( "town:hall" )
+					expect( variables.h.sess( tom ).sneaking ).toBeTrue()
+					expect( isSimpleValue( variables.rat.fighting ) ).toBeTrue()
+					variables.h.mud.relocate( variables.h.sess( tom ), "town:hall" )
+					start( tom )
+					expect( says( tom, "vanish" ) ).toBe( [ "You haven't the breath for that yet." ] )
+					expect( sheet( tom ).roomId ).toBe( "town:hall" )
+				} )
+
+				it( "needs a way out, and costs nothing without one", function() {
+					var tom = player( "t", "Tom", "thief" )
+					start( tom )
+					variables.h.room( "town:hall" ).exits = {}
+					expect( says( tom, "vanish" ) ).toBe( [ "There is no way out of here." ] )
+					expect( sheet( tom ).affects ).toBeEmpty()
+				} )
+			} )
+
+			describe( "mirror image", function() {
+
+				it( "takes three whole blows, and the fourth lands", function() {
+					var mia = player( "m", "Mia", "mage" )
+					expect( says( mia, "cast mirror image" ) ).toBe( [ "Three images of you step out of the air." ] )
+					expect( sheet( mia ).mp ).toBe( 46 )
+					expect( mia.messages().filter( ( frame ) => frame.t == "Char.Affects" ).last().d[ 1 ].counts ).toBe( "blows" )
+					start( mia )
+					expect( struck( mia, 8 ).last() ).toBe( "An image of you takes the blow and shatters." )
+					struck( mia, 8 )
+					expect( struck( mia, 8 ).last() ).toBe( engine.Looks::yellow( "The last image of you takes the blow and shatters." ) )
+					expect( sheet( mia ).hp ).toBe( 90 )
+					expect( sheet( mia ).affects ).toBeEmpty()
+					struck( mia, 8 )
+					expect( sheet( mia ).hp ).toBe( 82 )
+				} )
+
+				it( "cannot be cast in a fight, and costs nothing then", function() {
+					var mia = player( "m", "Mia", "mage" )
+					start( mia )
+					expect( says( mia, "cast mirror image" ) ).toBe( [ "You can't concentrate enough." ] )
+					expect( sheet( mia ).mp ).toBe( 60 )
+				} )
+
+				it( "and stone skin end each other", function() {
+					var mia = player( "m", "Mia", "mage" )
+					says( mia, "cast stone skin" )
+					expect( says( mia, "cast mirror image" )[ 1 ] ).toBe( "The stone falls from your skin." )
+					expect( sheet( mia ).affects.map( ( affect ) => affect.name ) ).toBe( [ "mirror image" ] )
+					expect( says( mia, "cast stone skin" )[ 1 ] ).toBe( "Your images fade." )
+					expect( sheet( mia ).affects.map( ( affect ) => affect.name ) ).toBe( [ "stone skin" ] )
+				} )
+			} )
+
+			describe( "sanctuary", function() {
+
+				it( "halves every blow on a friend, then ends", function() {
+					var cal = player( "c", "Cal", "cleric" )
+					var bob = player( "b", "Bob", "warrior" )
+					expect( says( cal, "cast sanctuary bob" ) ).toBe( [ "You wrap Bob in white light." ] )
+					expect( sheet( cal ).mp ).toBe( 40 )
+					start( bob )
+					expect( says( cal, "cast sanctuary bob" ) ).toBe( [ "It is too soon to wrap Bob in the light again." ] )
+					expect( sheet( cal ).mp ).toBe( 40 )
+					expect( struck( bob, 8 )[ 1 ] ).withContext( "worded as what it does" ).toBe( "A large rat grazes you." )
+					expect( sheet( bob ).hp ).toBe( 86 )
+					struck( bob, 1 )
+					expect( sheet( bob ).hp ).toBe( 85 )
+					for ( var i = 1; i <= 200; i++ ) { variables.h.mud.tick() }
+					expect( Affects::has( sheet( bob ), "sanctuary" ) ).toBeFalse()
+					var before = sheet( bob ).hp
+					struck( bob, 8 )
+					expect( sheet( bob ).hp ).toBe( before - 8 )
+					expect( says( cal, "cast sanctuary bob" )[ 1 ] ).toInclude( "too soon" )
+					expect( says( cal, "cast sanctuary" ) ).withContext( "the wait is the friend's, not the cleric's" ).toBe( [ "A white light wraps you round." ] )
+					for ( var i = 1; i <= 400; i++ ) { variables.h.mud.tick() }
+					expect( says( cal, "cast sanctuary bob" ) ).toBe( [ "You wrap Bob in white light." ] )
+				} )
+			} )
+
+			it( "comes after the first, from the same teacher", function() {
+				var quest = new engine.World().load( expandPath( "/areas" ) ).quests().filter( ( one ) => one.id == "village:secondlesson" )[ 1 ]
+				expect( [ quest.giver, quest.after, quest.kill, quest.level ] ).toBe( [ "village:campaigner", "village:firstlesson", "stagshorn:scout", 14 ] )
+			} )
+		} )
+	}
+
+}

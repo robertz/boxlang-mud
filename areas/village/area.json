@@ -976,6 +976,22 @@
 			"reward": {
 				"xp": 250
 			}
+		},
+		{
+			"id": "secondlesson",
+			"name": "The second lesson",
+			"giver": "campaigner",
+			"after": "firstlesson",
+			"level": 14,
+			"offer": "The Hornmen keep a scout in the pass under their tower, and there is always another behind him. I have buried friends on that road. Make it four fewer, and I will teach you how I came home from it.",
+			"done": "Four. Then you have learned half of it already: you came back. Here is the other half.",
+			"goal": {
+				"kill": "stagshorn:scout",
+				"count": 4
+			},
+			"reward": {
+				"xp": 375
+			}
 		}
 	]
 }

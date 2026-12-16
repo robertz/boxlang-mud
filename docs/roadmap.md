@@ -13,7 +13,7 @@ Started 2026-12-12. Before this the roadmap lived in conversation; everything on
 
 ## Open, not yet chosen
 
-- **Abilities above level 9, earned by quests.** Added 2026-12-15 at Rob's request; mapped out. Level 11 is built, taught by the old campaigner in the Leaning Stag; 14 and 17 are not. Three quests in a chain at levels 11, 14 and 17, the same quests for everyone, each teaching the ability of the character's class:
+- **Abilities above level 9, earned by quests.** Added 2026-12-15 at Rob's request; mapped out. Levels 11 and 14 are built, taught by the old campaigner in the Leaning Stag; 17 is not. Three quests in a chain at levels 11, 14 and 17, the same quests for everyone, each teaching the ability of the character's class:
 
   | Level | Warrior | Thief | Mage | Cleric |
   |---|---|---|---|---|
