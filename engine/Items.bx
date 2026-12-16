@@ -20,7 +20,7 @@ class {
 			"legs": "<worn on legs>",
 			"feet": "<worn on feet>",
 			"hands": "<worn on hands>",
-			"shield": "<worn as shield>"
+			"shield": "<held in off hand>"
 		]
 	}
 
@@ -40,6 +40,24 @@ class {
 			total -= arguments.character.equipment[ slot ].ac
 		}
 		return total - Affects::total( arguments.character, "ac" )
+	}
+
+	/**
+	 * What everything a character is using adds to one of Gear's gifts.
+	 */
+	static function gift( character, what ) {
+		var total = 0
+		for ( var slot in arguments.character.equipment ) {
+			total += arguments.character.equipment[ slot ][ arguments.what ] ?: 0
+		}
+		return total
+	}
+
+	/**
+	 * How much more easily a character's blows land, from gear and spells.
+	 */
+	static function edge( character ) {
+		return Items::gift( arguments.character, "hit" ) + Affects::total( arguments.character, "hit" )
 	}
 
 	static function weaponDice( character ) {
@@ -367,8 +385,9 @@ class {
 		var c = arguments.sess.character
 		c.inventory = without( c.inventory, arguments.item )
 		c.equipment[ arguments.slot ] = arguments.item
-		arguments.sess.send( "You #arguments.verb# #arguments.item.name#." )
-		variables.game.tellRoom( roomOf( arguments.sess ), "#c.name# #arguments.verb#s #arguments.item.name#.", arguments.sess )
+		var act = arguments.slot == "shield" ? "hold" : arguments.verb
+		arguments.sess.send( "You #act# #arguments.item.name#." )
+		variables.game.tellRoom( roomOf( arguments.sess ), "#c.name# #act#s #arguments.item.name#.", arguments.sess )
 	}
 
 	/**

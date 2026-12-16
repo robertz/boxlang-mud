@@ -316,6 +316,10 @@
 				{
 					"item": "seaboots",
 					"chance": 12
+				},
+				{
+					"item": "breastplate",
+					"chance": 12
 				}
 			]
 		},
@@ -607,6 +611,23 @@
 			"slot": "body",
 			"ac": 4,
 			"value": 400
+		},
+		{
+			"id": "breastplate",
+			"name": "a salt-blackened breastplate",
+			"keywords": [
+				"breastplate"
+			],
+			"long": "A black breastplate lies here, rocking a little.",
+			"description": "The sea had it for a year and gave it back better. It sits close, and leaves the sword arm free.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 4,
+			"hit": 1,
+			"classes": [
+				"warrior"
+			],
+			"value": 200
 		}
 	],
 	"resets": [

@@ -300,7 +300,7 @@ class {
 	function killed( mob, killers ) {
 		var world = variables.game.getWorld()
 		for ( var quest in world.quests() ) {
-			if ( compare( quest.kill, arguments.mob.templateId ) != 0 ) {
+			if ( !quest.kills.find( arguments.mob.templateId ) ) {
 				continue
 			}
 			for ( var sess in arguments.killers ) {

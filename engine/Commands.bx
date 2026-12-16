@@ -238,8 +238,8 @@ class {
 			return
 		}
 		var room = arguments.game.getWorld().getRoom( arguments.sess.character.roomId )
-		arguments.sess.send( "You say, '#arguments.text#'" )
-		arguments.game.tellRoom( room, "#arguments.sess.character.name# says, '#arguments.text#'", arguments.sess )
+		arguments.sess.send( Looks::chat( "say", "You say, '#arguments.text#'" ) )
+		arguments.game.tellRoom( room, Looks::chat( "say", "#arguments.sess.character.name# says, '#arguments.text#'" ), arguments.sess )
 	}
 
 	static function who( game, sess ) {
@@ -297,8 +297,8 @@ class {
 			arguments.sess.send( "#arguments.target.character.name# has lost their link." )
 			return
 		}
-		arguments.sess.send( "You tell #arguments.target.character.name#, '#arguments.text#'" )
-		arguments.target.send( "#arguments.sess.character.name# tells you, '#arguments.text#'" )
+		arguments.sess.send( Looks::chat( "tell", "You tell #arguments.target.character.name#, '#arguments.text#'" ) )
+		arguments.target.send( Looks::chat( "tell", "#arguments.sess.character.name# tells you, '#arguments.text#'" ) )
 		arguments.target.character.replyTo = arguments.sess.character.id
 	}
 
@@ -308,10 +308,10 @@ class {
 			sess.send( "Gossip what?" )
 			return
 		}
-		sess.send( "You gossip, '#arguments.text#'" )
+		sess.send( Looks::chat( "gossip", "You gossip, '#arguments.text#'" ) )
 		for ( var other in arguments.game.playing() ) {
 			if ( other.id != sess.id ) {
-				other.send( "#sess.character.name# gossips, '#arguments.text#'" )
+				other.send( Looks::chat( "gossip", "#sess.character.name# gossips, '#arguments.text#'" ) )
 			}
 		}
 	}

@@ -7,6 +7,7 @@ class {
 	static {
 		ESC = char( 27 )
 		NL = char( 10 )
+		CHAT_COLOURS = { "tell": 95, "gossip": 94, "group": 92, "say": 93 }
 		ROUND = [ "room", "around", "here" ]
 		SELF = [ "me", "self", "myself" ]
 		INSIDE = [ "in", "inside", "into" ]
@@ -14,6 +15,13 @@ class {
 
 	static function yellow( text ) {
 		return static.ESC & "[33m" & arguments.text & static.ESC & "[0m"
+	}
+
+	/**
+	 * What players say, coloured by who can hear it.
+	 */
+	static function chat( kind, text ) {
+		return static.ESC & "[" & static.CHAT_COLOURS[ arguments.kind ] & "m" & arguments.text & static.ESC & "[0m"
 	}
 
 	static function run( game, sess, args ) {

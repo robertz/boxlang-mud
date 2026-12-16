@@ -164,6 +164,19 @@ class extends="testbox.system.BaseSpec" {
 					expect( variables.c.journal[ "town:rats" ] ).toBe( { progress: 2, done: false } )
 				} )
 
+				it( "counts the others it names as well, under the one name", function() {
+					town( ( area ) => {
+						area.mobs.append( { id: "scout", name: "a rat scout", keywords: [ "scout" ], long: "A rat scout is here.", level: 1, hp: 1, ac: 10, damage: "1d1" } )
+						area.resets.append( { mob: "scout", room: "hall", max: 1 } )
+						area.quests[ 1 ].goal.also = [ "scout" ]
+					} )
+					play()
+					says( "accept" )
+					variables.h.mud.getQuests().killed( { templateId: "town:scout" }, [ variables.bobSess ] )
+					variables.h.settle()
+					expect( variables.bob.texts().last() ).toBe( "Quest, Rats in the hall: a large rat (1 of 2)." )
+				} )
+
 				it( "counts nothing for a quest not taken", function() {
 					says( "n" )
 					expect( slay().last() ).notToInclude( "Quest" )
@@ -431,6 +444,8 @@ class extends="testbox.system.BaseSpec" {
 						"a count that is not": ( area ) => { area.quests[ 1 ].goal.count = 0 },
 						"death of town:wolf, which does not exist": ( area ) => { area.quests[ 1 ].goal.kill = "wolf" },
 						"death of town:elder, which cannot be fought": ( area ) => { area.quests[ 1 ].goal.kill = "elder" },
+						"death of town:ferret, which does not exist": ( area ) => { area.quests[ 1 ].goal.also = [ "ferret" ] },
+						"also counts deaths that are not a list": ( area ) => { area.quests[ 1 ].goal.also = "rat" },
 						"asks for town:pebble, which does not exist": ( area ) => { area.quests[ 2 ].goal.fetch = "pebble" },
 						"rewards xp that is not": ( area ) => { area.quests[ 1 ].reward.xp = -1 },
 						"rewards gold that is not": ( area ) => { area.quests[ 1 ].reward.gold = "7" },
@@ -481,6 +496,13 @@ class extends="testbox.system.BaseSpec" {
 					for ( var level = 1; level <= 19; level++ ) {
 						expect( levels.keyExists( level ) ).withContext( "a quest that opens at level #level#" ).toBeTrue()
 					}
+				} )
+
+				it( "counts the lookout and the chief among the bandits of the Greywood", function() {
+					var world = new engine.World()
+					world.load( expandPath( "/areas" ) )
+					var quest = world.quests().filter( ( one ) => one.id == "greywood:bandits" )[ 1 ]
+					expect( quest.kills ).toBe( [ "greywood:bandit", "greywood:lookout", "greywood:chief" ] )
 				} )
 
 				it( "opens no quest before the one it follows", function() {

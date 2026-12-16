@@ -57,7 +57,8 @@ class {
 
 	static function costTo( character, spell ) {
 		var spell = arguments.spell
-		return static.TRAINED_MANA.keyExists( spell ) && Classes::trained( arguments.character, spell ) ? static.TRAINED_MANA[ spell ] : Spells::cost( spell )
+		var mana = static.TRAINED_MANA.keyExists( spell ) && Classes::trained( arguments.character, spell ) ? static.TRAINED_MANA[ spell ] : Spells::cost( spell )
+		return max( 1, mana - Items::gift( arguments.character, "mana" ) )
 	}
 
 	function init( game, dice ) {
@@ -450,7 +451,7 @@ class {
 		combat.engage( arguments.sess, arguments.mob )
 		arguments.sess.send( "Your #arguments.spell# strikes #arguments.mob.name#." )
 		variables.game.tellRoom( combat.roomOf( arguments.sess ), "#arguments.sess.character.name#'s #arguments.spell# strikes #arguments.mob.name#.", arguments.sess )
-		combat.hurt( arguments.mob, arguments.damage )
+		combat.hurt( arguments.mob, arguments.damage + Items::gift( arguments.sess.character, "spell" ) )
 	}
 
 	/**
@@ -481,13 +482,13 @@ class {
 			combat.engage( sess, mob )
 			sess.send( "Your fireball engulfs #mob.name#." )
 			variables.game.tellRoom( room, "#sess.character.name#'s fireball engulfs #mob.name#.", sess )
-			combat.hurt( mob, variables.dice.roll( "2d6" ) + int( sess.character.level / 2 ), sess )
+			combat.hurt( mob, variables.dice.roll( "2d6" ) + int( sess.character.level / 2 ) + Items::gift( sess.character, "spell" ), sess )
 		}
 	}
 
 	function cure( sess, target, amount, toTarget ) {
 		var healed = arguments.target.character
-		healed.hp = javacast( "int", min( healed.maxHp, healed.hp + arguments.amount ) )
+		healed.hp = javacast( "int", min( healed.maxHp, healed.hp + arguments.amount + Items::gift( arguments.sess.character, "heal" ) ) )
 		told( arguments.sess, arguments.target, arguments.toTarget, "You heal #healed.name#." )
 		arguments.target.sendData( "Char.Vitals", variables.game.vitals( arguments.target ) )
 	}

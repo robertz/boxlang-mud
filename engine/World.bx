@@ -204,6 +204,20 @@ class {
 				}
 				template.dagger = itemData.dagger
 			}
+			var gifts = 0
+			for ( var gift in Gear::gifts() ) {
+				if ( !named( itemData, gift ) ) {
+					continue
+				}
+				if ( itemData.type != "weapon" && itemData.type != "armour" ) {
+					bad( "item #templateId# gives #gift# but is neither worn nor wielded" )
+				}
+				if ( !whole( itemData[ gift ] ?: "", 1, 20 ) ) {
+					bad( "item #templateId# gives #gift# that is not a whole number from 1 to 20" )
+				}
+				template[ gift ] = itemData[ gift ]
+				gifts++
+			}
 			switch ( itemData.type ) {
 				case "weapon":
 					try {
@@ -217,14 +231,14 @@ class {
 					if ( !Items::armourSlots().find( itemData.slot ?: "" ) ) {
 						bad( "item #templateId# is worn on #itemData.slot ?: 'nothing'#, which is not a slot" )
 					}
-					if ( !isNumeric( itemData.ac ?: "" ) ) {
+					if ( !isNumeric( itemData.ac ?: ( gifts ? 0 : "" ) ) ) {
 						bad( "item #templateId# is armour with no ac" )
 					}
-					if ( !whole( itemData.ac, -100 ) ) {
+					if ( !whole( itemData.ac ?: 0, -100 ) ) {
 						bad( "item #templateId# has ac #itemData.ac#, which is not a whole number" )
 					}
 					template.slot = lCase( itemData.slot )
-					template.ac = itemData.ac
+					template.ac = itemData.ac ?: 0
 					break
 				case "potion":
 					if ( !named( itemData, "hp" ) && !named( itemData, "mp" ) ) {
@@ -567,11 +581,20 @@ class {
 			if ( !whole( goal.count ?: 1, 1, 100 ) ) {
 				bad( "quest #id# has a count that is not a whole number from 1 to 100" )
 			}
-			if ( len( kill ) && !variables.mobTemplates.keyExists( kill ) ) {
-				bad( "quest #id# asks for the death of #kill#, which does not exist" )
+			if ( !isArray( goal.also ?: [] ) ) {
+				bad( "quest #id# also counts deaths that are not a list of monsters" )
 			}
-			if ( len( kill ) && !placed.keyExists( kill ) ) {
-				bad( "quest #id# asks for the death of #kill#, which no reset puts anywhere" )
+			var kills = len( kill ) ? [ kill ] : []
+			for ( var other in goal.also ?: [] ) {
+				kills.append( scoped( plan.area, other ) )
+			}
+			for ( var victim in kills ) {
+				if ( !variables.mobTemplates.keyExists( victim ) ) {
+					bad( "quest #id# asks for the death of #victim#, which does not exist" )
+				}
+				if ( !placed.keyExists( victim ) ) {
+					bad( "quest #id# asks for the death of #victim#, which no reset puts anywhere" )
+				}
 			}
 			if ( len( fetch ) && !variables.itemTemplates.keyExists( fetch ) ) {
 				bad( "quest #id# asks for #fetch#, which does not exist" )
@@ -609,7 +632,7 @@ class {
 			}
 			variables.questsById[ id ] = {
 				id: id, name: data.name, offer: data.offer, done: data.done, giver: giver,
-				kill: kill, fetch: fetch, count: goal.count ?: 1,
+				kill: kill, kills: kills, fetch: fetch, count: goal.count ?: 1,
 				xp: reward.xp ?: 0, gold: reward.gold ?: 0, item: prize,
 				level: data.level ?: 1,
 				after: text( data.after ?: "" ) ? scoped( plan.area, data.after ) : "",
@@ -622,8 +645,11 @@ class {
 			if ( len( quest.after ) && !variables.questsById.keyExists( quest.after ) ) {
 				bad( "quest #id# comes after #quest.after#, which does not exist" )
 			}
-			if ( len( quest.kill ) && ( variables.mobTemplates[ quest.kill ].giver || len( variables.mobTemplates[ quest.kill ].trains ) || !isSimpleValue( variables.mobTemplates[ quest.kill ].shop ) ) ) {
-				bad( "quest #id# asks for the death of #quest.kill#, which cannot be fought" )
+			for ( var victim in quest.kills ) {
+				var mob = variables.mobTemplates[ victim ]
+				if ( mob.giver || len( mob.trains ) || !isSimpleValue( mob.shop ) ) {
+					bad( "quest #id# asks for the death of #victim#, which cannot be fought" )
+				}
 			}
 		}
 	}

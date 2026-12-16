@@ -35,10 +35,10 @@ class extends="testbox.system.BaseSpec" {
 				it( "tells one player, wherever they are, and nobody else", function() {
 					variables.h.type( variables.ann, "n" )
 					hush()
-					expect( says( variables.bob, "tell ann hello  there" ) ).toBe( [ "You tell Ann, 'hello  there'" ] )
-					expect( variables.ann.texts() ).toBe( [ "Bob tells you, 'hello  there'" ] )
+					expect( says( variables.bob, "tell ann hello  there" ) ).toBe( [ engine.Looks::chat( "tell", "You tell Ann, 'hello  there'" ) ] )
+					expect( variables.ann.texts() ).toBe( [ engine.Looks::chat( "tell", "Bob tells you, 'hello  there'" ) ] )
 					expect( variables.cy.texts() ).toBe( [] )
-					expect( says( variables.bob, "t AN hi" ) ).toBe( [ "You tell Ann, 'hi'" ] )
+					expect( says( variables.bob, "t AN hi" ) ).toBe( [ engine.Looks::chat( "tell", "You tell Ann, 'hi'" ) ] )
 				} )
 
 				it( "refuses a tell it cannot deliver", function() {
@@ -54,37 +54,42 @@ class extends="testbox.system.BaseSpec" {
 
 				it( "prefers the exact name, then somebody else, over the speaker", function() {
 					var bobby = variables.h.create( "o", "Bobby" )
-					expect( says( bobby, "tell bob hi" ) ).toBe( [ "You tell Bob, 'hi'" ] )
-					expect( says( bobby, "tell b hi" ) ).toBe( [ "You tell Bob, 'hi'" ] )
-					expect( says( variables.bob, "tell bobb hi" ) ).toBe( [ "You tell Bobby, 'hi'" ] )
+					expect( says( bobby, "tell bob hi" ) ).toBe( [ engine.Looks::chat( "tell", "You tell Bob, 'hi'" ) ] )
+					expect( says( bobby, "tell b hi" ) ).toBe( [ engine.Looks::chat( "tell", "You tell Bob, 'hi'" ) ] )
+					expect( says( variables.bob, "tell bobb hi" ) ).toBe( [ engine.Looks::chat( "tell", "You tell Bobby, 'hi'" ) ] )
 				} )
 
 				it( "replies to whoever last told you, and to the person rather than the name", function() {
 					expect( says( variables.ann, "reply hi" ) ).toBe( [ "You have no-one to reply to." ] )
 					variables.h.type( variables.bob, "tell ann hello" )
 					hush()
-					expect( says( variables.ann, "reply hi back" ) ).toBe( [ "You tell Bob, 'hi back'" ] )
-					expect( variables.bob.texts() ).toBe( [ "Ann tells you, 'hi back'" ] )
+					expect( says( variables.ann, "reply hi back" ) ).toBe( [ engine.Looks::chat( "tell", "You tell Bob, 'hi back'" ) ] )
+					expect( variables.bob.texts() ).toBe( [ engine.Looks::chat( "tell", "Ann tells you, 'hi back'" ) ] )
 					expect( says( variables.ann, "rep" ) ).toBe( [ "Reply what?" ] )
 					variables.h.type( variables.cy, "tell ann me too" )
-					expect( says( variables.ann, "reply you" ) ).toBe( [ "You tell Cal, 'you'" ] )
+					expect( says( variables.ann, "reply you" ) ).toBe( [ engine.Looks::chat( "tell", "You tell Cal, 'you'" ) ] )
 					variables.h.leave( variables.cy )
 					expect( says( variables.ann, "reply still there?" ) ).toBe( [ "They are no longer here." ] )
+				} )
+
+				it( "gives tells, gossip, group talk and say a colour each, and puts it back after", function() {
+					var painted = [ "tell", "gossip", "group", "say" ].map( ( kind ) => engine.Looks::chat( kind, "x" ) )
+					expect( painted ).toBe( [ "95", "94", "92", "93" ].map( ( code ) => char( 27 ) & "[" & code & "mx" & char( 27 ) & "[0m" ) )
 				} )
 
 				it( "gossips to everyone in the game", function() {
 					variables.h.type( variables.ann, "n" )
 					hush()
-					expect( says( variables.bob, "gossip anyone on?" ) ).toBe( [ "You gossip, 'anyone on?'" ] )
-					expect( variables.ann.texts() ).toBe( [ "Bob gossips, 'anyone on?'" ] )
-					expect( variables.cy.texts() ).toBe( [ "Bob gossips, 'anyone on?'" ] )
+					expect( says( variables.bob, "gossip anyone on?" ) ).toBe( [ engine.Looks::chat( "gossip", "You gossip, 'anyone on?'" ) ] )
+					expect( variables.ann.texts() ).toBe( [ engine.Looks::chat( "gossip", "Bob gossips, 'anyone on?'" ) ] )
+					expect( variables.cy.texts() ).toBe( [ engine.Looks::chat( "gossip", "Bob gossips, 'anyone on?'" ) ] )
 					expect( says( variables.bob, "gos" ) ).toBe( [ "Gossip what?" ] )
 				} )
 
 				it( "never passes control or direction-override characters on", function() {
 					var dirty = "he" & char( 8238 ) & "l" & char( 155 ) & "l" & char( 8203 ) & "o" & char( 27 ) & "[31m" & char( 8232 ) & char( 8297 ) & " caf" & char( 233 )
 					variables.h.type( variables.bob, "gossip " & dirty )
-					expect( variables.ann.texts() ).toBe( [ "Bob gossips, 'hello[31m caf" & char( 233 ) & "'" ] )
+					expect( variables.ann.texts() ).toBe( [ engine.Looks::chat( "gossip", "Bob gossips, 'hello[31m caf" & char( 233 ) & "'" ) ] )
 				} )
 
 			} )
@@ -151,7 +156,7 @@ class extends="testbox.system.BaseSpec" {
 
 				it( "replaces the first word typed and keeps the rest of the line", function() {
 					variables.h.type( variables.bob, "alias gs gossip well," )
-					expect( says( variables.bob, "GS hello all" ) ).toBe( [ "You gossip, 'well, hello all'" ] )
+					expect( says( variables.bob, "GS hello all" ) ).toBe( [ engine.Looks::chat( "gossip", "You gossip, 'well, hello all'" ) ] )
 					expect( says( variables.bob, "gsx hello" ) ).toBe( [ "Huh? Type help for a list of commands." ] )
 				} )
 
@@ -163,7 +168,7 @@ class extends="testbox.system.BaseSpec" {
 
 				it( "wins over a command of the same name, but never over alias and unalias", function() {
 					variables.h.type( variables.bob, "alias k gossip" )
-					expect( says( variables.bob, "k hi" ) ).toBe( [ "You gossip, 'hi'" ] )
+					expect( says( variables.bob, "k hi" ) ).toBe( [ engine.Looks::chat( "gossip", "You gossip, 'hi'" ) ] )
 					expect( says( variables.bob, "alias alias look" ) ).toBe( [ "You can't alias that." ] )
 					expect( says( variables.bob, "alias unalias look" ) ).toBe( [ "You can't alias that." ] )
 					variables.h.type( variables.bob, "alias una look" )
@@ -186,8 +191,8 @@ class extends="testbox.system.BaseSpec" {
 				it( "keeps names that look like the same number apart", function() {
 					variables.h.type( variables.bob, "alias 7 gossip seven" )
 					expect( says( variables.bob, "alias 007 gossip bond" ) ).toBe( [ "Alias '007' set." ] )
-					expect( says( variables.bob, "7" ) ).toBe( [ "You gossip, 'seven'" ] )
-					expect( says( variables.bob, "007" ) ).toBe( [ "You gossip, 'bond'" ] )
+					expect( says( variables.bob, "7" ) ).toBe( [ engine.Looks::chat( "gossip", "You gossip, 'seven'" ) ] )
+					expect( says( variables.bob, "007" ) ).toBe( [ engine.Looks::chat( "gossip", "You gossip, 'bond'" ) ] )
 					expect( says( variables.bob, "unalias 7" ) ).toBe( [ "Alias '7' removed." ] )
 					expect( says( variables.bob, "alias" ) ).toBe( [ "Your aliases:" & char( 10 ) & "  007 = gossip bond" ] )
 				} )
@@ -208,7 +213,7 @@ class extends="testbox.system.BaseSpec" {
 					expect( variables.h.store.rows.bob.aliases ).toBe( [ { name: "kr", text: "kill rat" }, { name: "gs", text: "gossip" } ] )
 					var back = variables.h.login( "b2", "Bob" )
 					expect( says( back, "alias" ) ).toBe( [ "Your aliases:" & char( 10 ) & "  kr = kill rat" & char( 10 ) & "  gs = gossip" ] )
-					expect( says( back, "gs hi" ) ).toBe( [ "You gossip, 'hi'" ] )
+					expect( says( back, "gs hi" ) ).toBe( [ engine.Looks::chat( "gossip", "You gossip, 'hi'" ) ] )
 				} )
 
 			} )
@@ -300,7 +305,7 @@ class extends="testbox.system.BaseSpec" {
 					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Bob", "Ann", "Cal" ] )
 					expect( variables.h.mud.sessions().len() ).toBe( 3 )
 					expect( variables.h.sess( back ).linkDead ).toBeFalse()
-					expect( says( back, "gs back" ) ).toBe( [ "You gossip, 'back'" ] )
+					expect( says( back, "gs back" ) ).toBe( [ engine.Looks::chat( "gossip", "You gossip, 'back'" ) ] )
 					expect( says( variables.ann, "who" )[ 1 ] ).notToInclude( "link-dead" )
 					ticks( 80 )
 					expect( variables.h.names( "town:plaza" ) ).withContext( "no longer on the clock" ).toBe( [ "Bob", "Ann", "Cal" ] )

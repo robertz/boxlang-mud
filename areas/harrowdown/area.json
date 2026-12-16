@@ -285,6 +285,10 @@
 				{
 					"item": "chalice",
 					"chance": 50
+				},
+				{
+					"item": "tabard",
+					"chance": 30
 				}
 			]
 		},
@@ -573,6 +577,23 @@
 			"slot": "head",
 			"ac": 4,
 			"value": 350
+		},
+		{
+			"id": "tabard",
+			"name": "a chapel tabard",
+			"keywords": [
+				"tabard"
+			],
+			"long": "A chapel tabard lies here over a shirt of mail.",
+			"description": "The Keeper's door in faded blue over a shirt of good mail. The mail has been let out for a second person to shelter under.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 4,
+			"heal": 2,
+			"classes": [
+				"cleric"
+			],
+			"value": 200
 		}
 	],
 	"resets": [

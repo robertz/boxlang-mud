@@ -8,7 +8,7 @@
 		{ "means": "get * from *", "say": [ "loot * from *" ] },
 		{ "means": "drop", "say": [ "put down", "throw away", "discard", "get rid of" ] },
 		{ "means": "drop *", "say": [ "put * down", "throw * away" ] },
-		{ "means": "wear", "say": [ "put on", "don" ] },
+		{ "means": "wear", "say": [ "put on", "don", "hold" ] },
 		{ "means": "wear *", "say": [ "put * on" ] },
 		{ "means": "remove", "say": [ "take off", "unwield", "unequip" ] },
 		{ "means": "remove *", "say": [ "take * off" ] },

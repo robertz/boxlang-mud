@@ -157,6 +157,10 @@
 				{
 					"item": "hind",
 					"chance": 50
+				},
+				{
+					"item": "tunic",
+					"chance": 10
 				}
 			]
 		},
@@ -180,6 +184,10 @@
 				{
 					"item": "scourge",
 					"chance": 40
+				},
+				{
+					"item": "monstrance",
+					"chance": 10
 				}
 			]
 		},
@@ -227,6 +235,10 @@
 				{
 					"item": "ranseur",
 					"chance": 10
+				},
+				{
+					"item": "cuirass",
+					"chance": 5
 				}
 			]
 		},
@@ -251,6 +263,14 @@
 				{
 					"item": "inkhorn",
 					"chance": 40
+				},
+				{
+					"item": "folio",
+					"chance": 10
+				},
+				{
+					"item": "gaberdine",
+					"chance": 8
 				}
 			]
 		},
@@ -277,6 +297,10 @@
 				{
 					"item": "hatpin",
 					"chance": 10
+				},
+				{
+					"item": "chasuble",
+					"chance": 7
 				}
 			]
 		},
@@ -338,14 +362,14 @@
 			"long": "The Prior stands braced in the gap, with his back against the Door and his arms spread.",
 			"description": "He christened half the village. He is thin as a rake and very strong, and he has not let go for a moment since the spring. He is not guarding the Door. He is holding on to it.",
 			"level": 20,
-			"hp": 2000,
+			"hp": 2300,
 			"ac": -4,
-			"damage": "3d10+10",
+			"damage": "3d10+12",
 			"aggressive": true,
 			"boss": true,
 			"sweep": {
 				"every": 2,
-				"damage": "7d10+15",
+				"damage": "7d10+17",
 				"says": "The Prior flings his arms wide, and the Door groans, and the quiet behind it comes out like a wave."
 			},
 			"xp": 900,
@@ -573,6 +597,110 @@
 				"cleric"
 			],
 			"value": 700
+		},
+		{
+			"id": "folio",
+			"name": "a folio of true names",
+			"keywords": [
+				"folio"
+			],
+			"long": "A folio lies shut under its own strap.",
+			"description": "Every page is a list, and every list is in a different hand. Things flinch when the right line is read to them.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 1,
+			"spell": 4,
+			"mana": 1,
+			"classes": [
+				"mage"
+			],
+			"value": 520
+		},
+		{
+			"id": "monstrance",
+			"name": "a gilt monstrance",
+			"keywords": [
+				"monstrance"
+			],
+			"long": "A gilt monstrance stands here, its little door open.",
+			"description": "Gold rays about a small glass door, and nothing behind the glass. It is warm to hold, and whoever holds it stands straighter.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 3,
+			"heal": 7,
+			"mana": 1,
+			"classes": [
+				"cleric"
+			],
+			"value": 520
+		},
+		{
+			"id": "gaberdine",
+			"name": "a name-stitched gaberdine",
+			"keywords": [
+				"gaberdine"
+			],
+			"long": "A long coat stitched with names lies here.",
+			"description": "Names from collar to hem in thread the colour of the cloth. Yours is there, on the inside, unfinished.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 5,
+			"spell": 1,
+			"classes": [
+				"mage"
+			],
+			"value": 600
+		},
+		{
+			"id": "chasuble",
+			"name": "a gold-thread chasuble",
+			"keywords": [
+				"chasuble"
+			],
+			"long": "A stiff and shining chasuble lies here.",
+			"description": "More gold than cloth, and it turns a blade as well as plate does. It was made to be worn once a year, by someone very old.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 5,
+			"heal": 3,
+			"classes": [
+				"cleric"
+			],
+			"value": 600
+		},
+		{
+			"id": "cuirass",
+			"name": "a doorkeeper's cuirass",
+			"keywords": [
+				"cuirass"
+			],
+			"long": "A cuirass lies here, dented in the shape of a shoulder.",
+			"description": "Worn smooth on the left, where it has been put to a great many doors, from the one side and then from the other.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 5,
+			"hit": 2,
+			"classes": [
+				"warrior"
+			],
+			"value": 600
+		},
+		{
+			"id": "tunic",
+			"name": "a white hind tunic",
+			"keywords": [
+				"tunic"
+			],
+			"long": "A tunic of white hide lies here.",
+			"description": "White in the hand. On your back it is the colour of whatever is behind you.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 5,
+			"hit": 2,
+			"classes": [
+				"thief"
+			],
+			"value": 600
 		}
 	],
 	"resets": [

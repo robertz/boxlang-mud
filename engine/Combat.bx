@@ -277,7 +277,7 @@ class {
 		var target = arguments.target
 		engage( attacker, target )
 		var damage = 0
-		var targetAc = ( target.isMob ? target.ac : Items::armourClass( target.character ) ) + ( attacker.isMob ? 0 : Affects::total( attacker.character, "hit" ) ) + arguments.edge
+		var targetAc = ( target.isMob ? target.ac : Items::armourClass( target.character ) ) + ( attacker.isMob ? 0 : Items::edge( attacker.character ) ) + arguments.edge
 		// Someone sitting down cannot get out of the way.
 		var caughtResting = !target.isMob && target.resting
 		if ( attacker.isMob && attacker.blind > 0 && !caughtResting ) {
