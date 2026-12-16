@@ -20,7 +20,13 @@
 				"south": "foot",
 				"north": "pass",
 				"east": "cave"
-			}
+			},
+			"after": [
+				{
+					"quest": "stagshorn:wheelpin",
+					"description": "A long slope of loose stone that moves underfoot and goes on moving after you have stopped. Far below, a thread of river runs towards Stagbridge, blue where it used to be brown, and keeping to its banks. A cave mouth shows in the cliff to the east, with a thread of smoke at its lip. The cairn is south and the pass itself opens to the north."
+				}
+			]
 		},
 		{
 			"id": "cave",
@@ -104,7 +110,8 @@
 					],
 					"closed": true,
 					"locked": true,
-					"key": "hallkey"
+					"key": "hallkey",
+					"keeps": true
 				}
 			}
 		},
@@ -122,7 +129,13 @@
 			"description": "The keep is built against a mountain lake, and this room is the reason it was built at all: a stone sluice, a great wheel to raise the gate, and a ledger of levels kept for three hundred years and stopped last spring. The gate has been hauled out of its grooves and left open, and the lake goes roaring through it. So that is what took the bridge. The passage leads back west.",
 			"exits": {
 				"west": "keep"
-			}
+			},
+			"after": [
+				{
+					"quest": "stagshorn:wheelpin",
+					"description": "The keep is built against a mountain lake, and this room is the reason it was built at all: a stone sluice, a great wheel to raise the gate, and a ledger of levels kept for three hundred years. The gate is back in its grooves, and no more comes under it than a stream's worth. In the ledger, below the gap, one line has been added in a careful old hand: Shut. The passage leads back west."
+				}
+			]
 		},
 		{
 			"id": "hall",
@@ -574,7 +587,7 @@
 				"sluice"
 			],
 			"long": "An iron pin as long as a forearm lies here.",
-			"description": "The pin that holds the sluice wheel to its axle. Without it nobody turns the wheel, either way.",
+			"description": "The pin that holds the sluice wheel to its axle. Without it nobody turns the wheel, so nobody shuts the gate.",
 			"type": "other",
 			"value": 160
 		},
@@ -787,8 +800,8 @@
 			"name": "The sluice wheel-pin",
 			"giver": "hermit",
 			"level": 15,
-			"offer": "The Hornmen dammed my stream with their weir. Their weir-keeper holds the pin of the sluice wheel. Without it the wheel cannot be turned against me again. Bring it here.",
-			"done": "Then the water is its own master, and so am I. Take this.",
+			"offer": "The Hornmen hauled the sluice gate up and let the lake go. That is what took your bridge, to rob a road! Their weir-keeper carries the pin of the wheel, and without it the gate cannot be shut. Bring it here. I know a way in by the water.",
+			"done": "That is the one. I shall go tonight. Listen, when you are back by the river, and you will hear it go quiet. Take this.",
 			"goal": {
 				"fetch": "wheelpin",
 				"count": 1
@@ -796,6 +809,11 @@
 			"reward": {
 				"xp": 375,
 				"gold": 400
+			},
+			"news": {
+				"bridge:ferryman": "She dropped a yard in one night, and she has been sweet as milk ever since. I had to learn to row slower.",
+				"village:smith": "The river is back in its bed, and I have orders for two hundred iron cramps. Two hundred! They are putting up the bridge.",
+				"stagshorn:hermit": "I do not hear the water any more when I lie awake. I find that I do not lie awake."
 			}
 		},
 		{

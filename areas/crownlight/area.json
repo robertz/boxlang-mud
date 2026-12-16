@@ -10,7 +10,13 @@
 			"exits": {
 				"west": "strand:seawall",
 				"east": "landing"
-			}
+			},
+			"after": [
+				{
+					"quest": "crownlight:putitout",
+					"description": "A road of fitted stone runs straight across the water, a hand's breadth above it, with the sea sliding by on both sides. The stone has gone cold. The tower at the far end is so tall that it seems to lean over you, and there is nothing at the top of it but gulls. The shore is west, and the tower is east."
+				}
+			]
 		},
 		{
 			"id": "landing",
@@ -21,7 +27,13 @@
 				"north": "skerry",
 				"south": "chapel",
 				"east": "watergate"
-			}
+			},
+			"after": [
+				{
+					"quest": "crownlight:putitout",
+					"description": "The causeway ends at a shelf of rock with iron rings in it, and there is a rope's end through one of them, quite new. A boat has been. Every stone is cut with the Old Crown's mark, and lichen has made a start on it. A chapel door stands on the south side, a reef runs out to the north, a fortress gate opens to the east, and the causeway leads west."
+				}
+			]
 		},
 		{
 			"id": "skerry",
@@ -38,7 +50,13 @@
 			"exits": {
 				"north": "landing"
 			},
-			"safe": true
+			"safe": true,
+			"after": [
+				{
+					"quest": "crownlight:putitout",
+					"description": "A small plain room cut into the rock, with a door carved on the far wall that has no handle and no keyhole. There is one candle in it, yellow and ordinary, and on most nights it is now the only light on the island. Someone has swept. The landing is to the north."
+				}
+			]
 		},
 		{
 			"id": "watergate",
@@ -58,7 +76,13 @@
 				"north": "countinghouse",
 				"south": "barracks",
 				"east": "stairfoot"
-			}
+			},
+			"after": [
+				{
+					"quest": "crownlight:putitout",
+					"description": "The courtyard has its shadows back. They lie about under the walls in heaps, as if they had been delivered, and yours is among them. The grass between the flagstones is turning green from the root. A counting-house stands to the north and a barracks to the south, the water gate is west, and the foot of the tower fills the whole east side."
+				}
+			]
 		},
 		{
 			"id": "countinghouse",
@@ -120,7 +144,8 @@
 					],
 					"closed": true,
 					"locked": true,
-					"key": "lampkey"
+					"key": "lampkey",
+					"keeps": true
 				}
 			}
 		},
@@ -438,6 +463,10 @@
 				{
 					"item": "glory",
 					"chance": 100
+				},
+				{
+					"item": "oldcrown",
+					"chance": 100
 				}
 			]
 		},
@@ -723,6 +752,16 @@
 				"cleric"
 			],
 			"value": 520
+		},
+		{
+			"id": "oldcrown",
+			"name": "the Old Crown",
+			"keywords": [
+				"oldcrown"
+			],
+			"long": "A thin gold crown lies here, too hot to look at for long.",
+			"description": "A plain thin band with no stones in it. Three hundred years of light have been burned out of it, and it is hardly even scorched. It belongs on somebody's cushion.",
+			"type": "other"
 		}
 	],
 	"resets": [
@@ -858,6 +897,11 @@
 			"reward": {
 				"xp": 500,
 				"gold": 600
+			},
+			"news": {
+				"crownlight:ringer": "I ring it at noon and at dusk. Nobody comes to it. They hear it, and they know which way is home, and they go there.",
+				"strand:netmender": "I have cut a window in the boat, on the sea side. I sat at it all evening. There was nothing to see, and it was beautiful.",
+				"smoulder:lyewife": "We let the clamps go out last night, all of them at once, for the first time in a year. Nobody walked off. We just stood about and looked at the stars, like fools."
 			}
 		}
 	]

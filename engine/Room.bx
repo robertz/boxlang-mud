@@ -9,6 +9,7 @@ class {
 		this.name = arguments.data.name
 		this.area = arguments.data.area
 		this.description = arguments.data.description
+		this.after = arguments.data.after ?: []
 		this.exits = arguments.data.exits
 		this.safe = arguments.data.safe ?: false
 		this.occupants = []
@@ -16,6 +17,16 @@ class {
 		this.items = []
 		this.doors = {}
 		return this
+	}
+
+	/**
+	 * The description as one character sees it: what their finished
+	 * quests changed here, the last that applies, stays changed for them.
+	 */
+	function seenBy( character ) {
+		var journal = arguments.character.journal
+		var changed = this.after.filter( ( change ) => journal.keyExists( change.quest ) && journal[ change.quest ].done )
+		return changed.len() ? changed.last().description : this.description
 	}
 
 	function shut( direction ) {

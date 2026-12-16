@@ -125,7 +125,8 @@
 					],
 					"closed": true,
 					"locked": true,
-					"key": "priorkey"
+					"key": "priorkey",
+					"keeps": true
 				}
 			}
 		},

@@ -195,7 +195,27 @@ function hideTip() {
 	el( "map-tip" ).hidden = true;
 }
 
+const HOLD_MS = 450;
+let tipHeld = false;
+
+// A finger cannot hover, so holding one on the map says what a mouse would
+// be told, and the click that follows is not a step.
 function hint( node, text, onClick ) {
+	let timer = 0;
+	node.addEventListener( "touchstart", () => {
+		tipHeld = false;
+		timer = setTimeout( () => { tipHeld = true; showTip( node, text.replace( ": click to", ": tap to" ) ); }, HOLD_MS );
+	}, { passive: true } );
+	for ( const over of [ "touchend", "touchmove", "touchcancel" ] ) {
+		node.addEventListener( over, () => clearTimeout( timer ), { passive: true } );
+	}
+	node.addEventListener( "contextmenu", ( event ) => { if ( tipHeld ) { event.preventDefault(); } } );
+	node.addEventListener( "click", ( event ) => {
+		if ( tipHeld ) {
+			tipHeld = false;
+			event.stopImmediatePropagation();
+		}
+	} );
 	node.addEventListener( "mouseenter", () => showTip( node, text ) );
 	node.addEventListener( "mouseleave", hideTip );
 	node.addEventListener( "click", () => showTip( node, onClick || text ) );

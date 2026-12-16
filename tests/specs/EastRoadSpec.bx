@@ -85,7 +85,7 @@ class extends="testbox.system.BaseSpec" {
 					{ rooms: [ "stairfoot", "oilstore", "crownroom", "gallery", "lamp" ], levels: [ 18, 19, 20 ], aggressive: "all" }
 				],
 				safe: "chapel", keeper: "the bell-ringer", sold: 1,
-				boss: { name: "the Lampwright", level: 20, room: "lamp", xp: 520, sure: 3 },
+				boss: { name: "the Lampwright", level: 20, room: "lamp", xp: 520, sure: 4 },
 				best: { weapon: 22, armour: 4 },
 				pinned: {
 					"causeway a bull seal": [ 16, 135, 1, "2d9+2", false ],

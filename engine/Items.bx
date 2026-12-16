@@ -11,6 +11,7 @@ class {
 		STACK = 20
 		QUAFF_TICKS = 40
 		CORPSE_TICKS = 1800
+		LITTER_TICKS = 18000
 		BASE_AC = 10
 		BARE_HANDS = "1d4"
 		OUT_OF = [ "from", "off", "in", "inside", "out" ]
@@ -349,6 +350,7 @@ class {
 			arguments.corpse.contents = without( arguments.corpse.contents, arguments.item )
 			from = " from #arguments.corpse.name#"
 		}
+		arguments.item.decayAt = 0
 		sess.character.inventory.append( arguments.item )
 		sess.send( "You get #arguments.item.name##from#." )
 		variables.game.tellRoom( arguments.room, "#sess.character.name# gets #arguments.item.name##from#.", sess )
@@ -384,6 +386,7 @@ class {
 			var what = Items::label( stack[ 1 ].name, stack.len() )
 			for ( var item in stack ) {
 				c.inventory = without( c.inventory, item )
+				item.decayAt = variables.game.ticks() + static.LITTER_TICKS
 				room.items.append( item )
 			}
 			sess.send( "You drop #what#." )
@@ -628,12 +631,19 @@ class {
 		variables.game.getWorld().getRoom( mob.roomId ).items.append( corpse )
 	}
 
+	/**
+	 * Corpses, and what players dropped and nobody came back for. What
+	 * the area put on the floor has no time set, and stays.
+	 */
 	function decay() {
 		var now = variables.game.ticks()
 		for ( var room in variables.game.getWorld().rooms() ) {
-			for ( var item in room.items.filter( ( thing ) => thing.isCorpse && thing.decayAt <= now ) ) {
-				room.items = without( room.items, item )
-				variables.game.tellRoom( room, "#Combat::cap( item.name )# crumbles to dust." )
+			for ( var stack in Items::stacks( room.items.filter( ( thing ) => thing.decayAt > 0 && thing.decayAt <= now ) ) ) {
+				for ( var item in stack ) {
+					room.items = without( room.items, item )
+				}
+				var what = Items::label( stack[ 1 ].name, stack.len() )
+				variables.game.tellRoom( room, stack[ 1 ].isCorpse ? "#Combat::cap( what )# crumbles to dust." : "Nobody came back for #what#, and it is gone." )
 			}
 		}
 	}

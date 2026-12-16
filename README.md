@@ -132,7 +132,7 @@ client is usually given a whole network to pick addresses from.
 | `consider <target>` (`con`) | Judge a monster against your level before you fight it. |
 | `flee` | Run from a fight. It works three times in four, and avoids rooms with aggressive monsters when it can. |
 | `get <item>`, `get all` | Pick something up. `get <item> corpse` and `get all corpse` loot a corpse; `loot` empties every corpse here. `get all <thing>` takes all of a kind. |
-| `drop <item>`, `drop 3 <things>`, `drop all`, `drop all <thing>` | Put something down. |
+| `drop <item>`, `drop 3 <things>`, `drop all`, `drop all <thing>` | Put something down. What nobody picks up is gone in half an hour. |
 | `inventory` (`i`) | What you are carrying and your gold. You can carry 20 different things, and up to 20 of one kind count as one. |
 | `equipment` (`eq`) | What you are wearing and wielding. |
 | `wield <item>` | Fight with a weapon you are carrying. |
@@ -379,9 +379,16 @@ A room may have `"doors": { "west": { "name": "the oak door",
 must have the exit straight back, and it shares the door. `locked`
 needs `closed` and a `key`, which is an item. The room the door is
 declared in is its outside, where the key is needed; from the other
-side it locks and unlocks by a latch, so nobody is shut in. Doors
+side it locks and unlocks by a latch, so nobody is shut in. With
+`"keeps": true` the lock keeps the key: it breaks when the door is
+unlocked, as every boss's does. Doors
 return to this state when monsters respawn, unless a player is in
 either room.
+
+A room may have `"after": [ { "quest": "crownlight:putitout",
+"description": "..." } ]`: how it reads to a character who has finished
+that quest. The last in the list that applies wins, and nobody else sees
+it. Each must name the ways out, as the first description does.
 
 A room with `"safe": true` is a safe room; a reset cannot put an
 aggressive monster in one. A monster with `"wander": 2` may stray up to
