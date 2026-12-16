@@ -107,7 +107,7 @@ class extends="testbox.system.BaseSpec" {
 					says( variables.mia, "cast stone skin bob" )
 					expect( variables.bobSess.character.affects ).toBeEmpty()
 					expect( variables.m.affects.len() ).toBe( 1 )
-					variables.m.affects[ 1 ].seconds = 10
+					variables.m.affects[ 1 ].seconds = 1
 					variables.mia.clear()
 					variables.h.mud.getSpells().wearOff()
 					variables.h.settle()

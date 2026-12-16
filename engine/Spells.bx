@@ -10,9 +10,12 @@ class {
 		NO_SPELL = "You don't know that spell."
 		NOT_HERE = "They aren't here."
 		CAST_TICKS = 40
-		WEAR_SECONDS = 10
+		WEAR_SECONDS = 1
 		LASTS = 300
 		STONE_BASE = 5
+		IMAGES = 3
+		SANCTUARY_SECONDS = 20
+		HALLOWED_SECONDS = 60
 		CHILLED_BLOWS = 2
 		THAW_ROUNDS = 4
 		SNEAK_LASTS = "until seen"
@@ -28,7 +31,9 @@ class {
 			"stone skin": { mana: 12, aim: "caster" },
 			"cure all": { mana: 20, aim: "group" },
 			"frostbite": { mana: 10, aim: "foe" },
-			"smite": { mana: 8, aim: "foe" }
+			"smite": { mana: 8, aim: "foe" },
+			"mirror image": { mana: 14, aim: "caster", calm: true },
+			"sanctuary": { mana: 20, aim: "friend" }
 		}
 	}
 
@@ -147,7 +152,7 @@ class {
 	function sendAffects( sess ) {
 		var gone = ( variables.game.ticks() % Game::AFFECT_TICKS ) * static.WEAR_SECONDS / Game::AFFECT_TICKS
 		var rows = arguments.sess.character.affects.map( ( affect ) => {
-			return [ "name": affect.name, "seconds": javacast( "int", ceiling( affect.seconds - gone ) ), "amount": javacast( "int", affect.amount ?: 0 ) ]
+			return [ "name": affect.name, "seconds": javacast( "int", ceiling( affect.seconds - gone ) ), "amount": javacast( "int", affect.amount ?: 0 ), "counts": Affects::counts( affect.name ) ]
 		} )
 		var others = standing( arguments.sess )
 		for ( var other in others ) {
@@ -274,6 +279,16 @@ class {
 		if ( isNull( target ) ) {
 			return
 		}
+		// Castable in a fight, images would turn every blow of it.
+		if ( ( static.ALL[ spell ].calm ?: false ) && combat.engaged( sess ) ) {
+			sess.send( "You can't concentrate enough." )
+			return
+		}
+		// Kept up without a break it would win any fight.
+		if ( spell == "sanctuary" && Affects::has( target.character, "hallowed" ) ) {
+			sess.send( "It is too soon to wrap #target.id == sess.id ? "yourself" : target.character.name# in the light again." )
+			return
+		}
 		if ( aim == "group" && !hurtFriends( sess ).len() ) {
 			sess.send( "Everyone is already in perfect health." )
 			return
@@ -309,7 +324,22 @@ class {
 					cure( sess, member, variables.dice.roll( "1d8" ) + int( c.level / 2 ), "You feel better." )
 				}
 				return
+			case "mirror image":
+				if ( Affects::has( c, "stone skin" ) ) {
+					Affects::drop( c, "stone skin" )
+					sess.send( "The stone falls from your skin." )
+				}
+				Affects::add( c, "mirror image", static.LASTS, static.IMAGES )
+				sendAffects( sess )
+				return sess.send( "Three images of you step out of the air." )
+			case "sanctuary":
+				Affects::add( target.character, "hallowed", static.HALLOWED_SECONDS )
+				return bestow( sess, target, "sanctuary", "A white light wraps you round.", "You wrap #target.character.name# in white light.", static.SANCTUARY_SECONDS )
 			case "stone skin":
+				if ( Affects::has( c, "mirror image" ) ) {
+					Affects::drop( c, "mirror image" )
+					sess.send( "Your images fade." )
+				}
 				Affects::add( c, "stone skin", static.LASTS, Spells::stoneSkin( c.level ) )
 				sendAffects( sess )
 				return sess.send( "Your skin turns to stone." )
@@ -426,8 +456,8 @@ class {
 		arguments.target.sendData( "Char.Vitals", variables.game.vitals( arguments.target ) )
 	}
 
-	function bestow( sess, target, affect, toTarget, toCaster ) {
-		Affects::add( arguments.target.character, arguments.affect, static.LASTS )
+	function bestow( sess, target, affect, toTarget, toCaster, seconds = static.LASTS ) {
+		Affects::add( arguments.target.character, arguments.affect, arguments.seconds )
 		sendAffects( arguments.target )
 		told( arguments.sess, arguments.target, arguments.toTarget, arguments.toCaster )
 	}

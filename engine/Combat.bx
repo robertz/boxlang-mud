@@ -277,6 +277,9 @@ class {
 				return
 			}
 			damage = max( 1, variables.dice.roll( attacker.isMob ? attacker.damage : Items::weaponDice( attacker.character ) ) )
+			if ( !attacker.isMob ) {
+				damage += Affects::total( attacker.character, "damage" )
+			}
 			if ( attacker.isMob && attacker.chilled > 0 ) {
 				damage = max( 1, int( damage / 2 ) )
 				attacker.chilled--
@@ -284,6 +287,9 @@ class {
 					attacker.thawing = Spells::THAW_ROUNDS
 					variables.game.tellRoom( roomOf( attacker ), "#Combat::cap( attacker.name )# shakes off the cold." )
 				}
+			}
+			if ( !target.isMob && Affects::has( target.character, "sanctuary" ) ) {
+				damage = max( 1, int( damage / 2 ) )
 			}
 		}
 		announce( attacker, target, damage )
@@ -318,6 +324,14 @@ class {
 		var target = arguments.target
 		var hurt = sheet( target )
 		var damage = arguments.damage
+		if ( !target.isMob ) {
+			var images = Affects::shatter( hurt )
+			if ( images >= 0 ) {
+				target.send( images ? "An image of you takes the blow and shatters." : Looks::yellow( "The last image of you takes the blow and shatters." ) )
+				variables.game.getSpells().sendAffects( target )
+				return
+			}
+		}
 		if ( !target.isMob && Affects::has( hurt, "stone skin" ) ) {
 			damage -= Affects::soak( hurt, damage )
 			target.send( Affects::has( hurt, "stone skin" ) ? "Your stone skin turns the blow." : Looks::yellow( "Your stone skin shatters." ) )
@@ -389,18 +403,28 @@ class {
 			return
 		}
 		var room = roomOf( sess )
-		var exits = room.exits.keyArray().filter( ( way ) => !room.shut( way ) )
-		if ( !exits.len() || !variables.dice.chance( static.FLEE_PERCENT ) ) {
+		var ways = waysOut( room )
+		if ( !ways.len() || !variables.dice.chance( static.FLEE_PERCENT ) ) {
 			sess.send( "PANIC!  You couldn't escape!" )
 			return
 		}
-		var world = variables.game.getWorld()
-		var safe = exits.filter( ( way ) => !world.getRoom( room.exits[ way ] ).mobs.some( ( mob ) => mob.aggressive ) )
-		var direction = variables.dice.pick( safe.len() ? safe : exits )
+		var direction = variables.dice.pick( ways )
 		forget( sess )
 		sess.send( "You flee head over heels." )
 		variables.game.tellRoom( room, "#sess.character.name# has fled!", sess )
 		variables.game.moveTo( sess, room.exits[ direction ], direction )
+	}
+
+	/**
+	 * The open exits of a room to run through: those with nothing
+	 * aggressive beyond them, if there are any.
+	 */
+	function waysOut( room ) {
+		var room = arguments.room
+		var world = variables.game.getWorld()
+		var exits = room.exits.keyArray().filter( ( way ) => !room.shut( way ) )
+		var safe = exits.filter( ( way ) => !world.getRoom( room.exits[ way ] ).mobs.some( ( mob ) => mob.aggressive ) )
+		return safe.len() ? safe : exits
 	}
 
 	/**

@@ -127,7 +127,7 @@ const ENDING_SECONDS = 30;
 let effects = [];
 
 function showEffects( list ) {
-	effects = list.map( ( d ) => ( { name: String( d.name ), amount: d.amount, fixed: d.left, until: Date.now() + d.seconds * 1000 } ) );
+	effects = list.map( ( d ) => ( { name: String( d.name ), amount: d.amount, counts: d.counts || "damage", fixed: d.left, until: Date.now() + d.seconds * 1000 } ) );
 	el( "effects" ).replaceChildren( ...effects.map( ( effect ) => {
 		const row = document.createElement( "li" );
 		const name = document.createElement( "span" );
@@ -135,7 +135,7 @@ function showEffects( list ) {
 		effect.left.className = "left";
 		effect.row = row;
 		name.textContent = effect.name + ( effect.amount > 0 ? " (" + effect.amount + ")" : "" );
-		if ( effect.amount > 0 ) { name.title = "Takes " + effect.amount + " more damage for you"; }
+		if ( effect.amount > 0 ) { name.title = "Takes " + effect.amount + " more " + effect.counts + " for you"; }
 		row.append( name, effect.left );
 		return row;
 	} ) );

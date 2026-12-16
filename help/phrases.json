@@ -14,6 +14,7 @@
 		{ "means": "remove *", "say": [ "take * off" ] },
 		{ "means": "quaff", "say": [ "drink", "sip", "swallow" ] },
 		{ "means": "kill", "say": [ "attack", "fight", "slay", "strike" ] },
+		{ "means": "battlecry", "say": [ "warcry", "war cry", "roar" ] },
 		{ "means": "flee", "say": [ "run", "run away", "escape", "retreat" ] },
 		{ "means": "consider", "say": [ "size up" ] },
 		{ "means": "look at", "say": [ "examine", "inspect", "study", "x" ] },
