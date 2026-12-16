@@ -8,7 +8,7 @@ A DikuMUD-style text MUD in BoxLang on BoxExpress, backed by MySQL and played in
 
 ```bash
 ./start.sh                             # run the server on MUD_PORT (4000)
-boxlang run-tests.bxs                  # every spec, about 10 minutes
+boxlang run-tests.bxs                  # every spec, about 2 minutes
 boxlang run-tests.bxs LoginSpec        # one bundle from tests/specs/
 boxlang scripts/admin.bxs grant Bob    # also: revoke Bob, list
 ```

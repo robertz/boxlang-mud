@@ -298,12 +298,13 @@ class {
 		// Counted here, not when the row is written: a client that hangs
 		// up while its character is being made would never be counted.
 		game.count( "newCharacters", sess )
+		var rounds = game.getPasswordRounds()
 		var players = game.getPlayers()
 		var start = Classes::of( { job: job } )
 		var character = { name: name, roomId: game.getStartRoomId(), level: 1, xp: 0, hp: start.startHp, maxHp: start.startHp, mp: start.startMp, maxMp: start.startMp, job: job }
 		sess.waiting = true
 		game.runSlow(
-			() => services.Passwords::hash( password ),
+			() => services.Passwords::hash( password, rounds ),
 			( passwordHash, hashError ) => {
 				if ( !Login::stillHere( game, sess ) ) {
 					return
@@ -447,9 +448,10 @@ class {
 					return
 				}
 				sess.scratch = { changing: "saving" }
+				var rounds = game.getPasswordRounds()
 				sess.waiting = true
 				game.runSlow(
-					() => services.Passwords::hash( typed ),
+					() => services.Passwords::hash( typed, rounds ),
 					( passwordHash, hashError ) => {
 						if ( !Login::stillHere( game, sess ) ) {
 							return

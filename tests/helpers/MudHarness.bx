@@ -28,6 +28,8 @@ class {
 			players: this.store,
 			startRoomId: arguments.startRoomId,
 			dbInline: true,
+			// The real number takes most of a second a character.
+			passwordRounds: 1,
 			journalTo: ( text ) => journal.append( text )
 		} )
 		this.mud = new engine.Game( settings )
