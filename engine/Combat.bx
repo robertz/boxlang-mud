@@ -13,6 +13,9 @@ class {
 		RIPOSTE_PERCENT = 33
 		BLIND_PERCENT = 75
 		BRACED_ROUNDS = 2
+		STAND_SECONDS = 6
+		SPARED_SECONDS = 600
+		VENOM_DOSES = 5
 		PEACE = "Not here. This is a place of peace."
 		WORDS = [
 			{ upTo: 0, you: "miss", they: "misses" },
@@ -295,6 +298,7 @@ class {
 		announce( attacker, target, damage )
 		if ( damage ) {
 			hurt( target, damage )
+			poison( attacker, target )
 		} else {
 			riposte( target, attacker, static.RIPOSTE_PERCENT )
 		}
@@ -341,6 +345,9 @@ class {
 			}
 		}
 		hurt.hp -= damage
+		if ( hurt.hp <= 0 && !target.isMob ) {
+			cheatDeath( target )
+		}
 		if ( hurt.hp <= 0 ) {
 			if ( target.isMob ) {
 				slay( target, arguments.striker )
@@ -350,6 +357,70 @@ class {
 		} else if ( !target.isMob ) {
 			target.sendData( "Char.Vitals", variables.game.vitals( target ) )
 		}
+	}
+
+	/**
+	 * What may keep a player from dying of a blow: a deathward, or else a
+	 * warrior's last stand. Either way death is cheated once, and not
+	 * again by any means until the wait is over.
+	 */
+	function cheatDeath( sess ) {
+		var sess = arguments.sess
+		var c = sess.character
+		if ( Affects::has( c, "last stand" ) ) {
+			c.hp = 1
+			return
+		}
+		if ( Affects::has( c, "spared" ) ) {
+			return
+		}
+		if ( Affects::has( c, "deathward" ) ) {
+			Affects::drop( c, "deathward" )
+			c.hp = javacast( "int", max( 1, int( c.maxHp / 4 ) ) )
+			sess.send( Looks::yellow( "The ward breaks, and death passes you by." ) )
+			variables.game.tellRoom( roomOf( sess ), "A pale light breaks around #c.name#, who should be dead.", sess )
+		} else if ( Classes::knows( c, "last stand" ) ) {
+			Affects::add( c, "last stand", static.STAND_SECONDS )
+			c.hp = 1
+			sess.send( Looks::yellow( "You should be dead. You will not fall yet!" ) )
+			variables.game.tellRoom( roomOf( sess ), "#c.name# should be dead, and will not fall!", sess )
+		} else {
+			return
+		}
+		Affects::add( c, "spared", static.SPARED_SECONDS )
+		variables.game.getSpells().sendAffects( sess )
+	}
+
+	/**
+	 * The first weapon blow to land and not kill leaves a thief's venom
+	 * in the monster.
+	 */
+	function poison( thief, mob ) {
+		if ( arguments.thief.isMob || !arguments.mob.isMob || arguments.mob.hp <= 0 || !Affects::has( arguments.thief.character, "venom" ) ) {
+			return
+		}
+		Affects::drop( arguments.thief.character, "venom" )
+		arguments.mob.venom = static.VENOM_DOSES
+		arguments.mob.venomRests = true
+		// The thief may be gone before the venom is.
+		arguments.mob.venomHarm = int( arguments.thief.character.level / 2 )
+		arguments.mob.poisoner = arguments.thief
+		arguments.thief.send( "Your venom is in #arguments.mob.name#'s blood." )
+		variables.game.getSpells().sendAffects( arguments.thief )
+	}
+
+	/**
+	 * Venom bites every other round.
+	 */
+	function sicken( mob ) {
+		var mob = arguments.mob
+		mob.venomRests = !mob.venomRests
+		if ( mob.venomRests ) {
+			return
+		}
+		mob.venom--
+		variables.game.tellRoom( roomOf( mob ), "#Combat::cap( mob.name )# shudders as venom works in it." )
+		hurt( mob, variables.dice.roll( "1d8" ) + mob.venomHarm, mob.poisoner )
 	}
 
 	function announce( attacker, target, damage ) {
@@ -499,6 +570,12 @@ class {
 			}
 		}
 		for ( var mob in variables.game.getWorld().mobs() ) {
+			if ( mob.venom > 0 && mob.hp > 0 ) {
+				sicken( mob )
+				if ( mob.hp <= 0 ) {
+					continue
+				}
+			}
 			if ( mob.down > 0 ) {
 				mob.down--
 				if ( !mob.down ) {

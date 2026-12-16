@@ -213,7 +213,7 @@ class extends="testbox.system.BaseSpec" {
 						taught++
 					}
 				}
-				expect( taught ).toBe( 8 )
+				expect( taught ).toBe( 12 )
 			} )
 		} )
 	}

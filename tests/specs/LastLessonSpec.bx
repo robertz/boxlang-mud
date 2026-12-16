@@ -1,0 +1,197 @@
+import engine.Affects;
+import engine.Looks;
+
+/**
+ * What the old campaigner teaches at level 17.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function says( conn, line ) {
+		arguments.conn.clear()
+		variables.h.sess( arguments.conn ).busyUntil = 0
+		variables.h.type( arguments.conn, arguments.line )
+		return arguments.conn.texts()
+	}
+
+	function player( id, name, job, taught = true ) {
+		var conn = variables.h.create( arguments.id, arguments.name, "secret12", arguments.job )
+		var sess = variables.h.sess( conn )
+		sess.character.level = 17
+		sess.character.maxHp = 90
+		sess.character.hp = 90
+		sess.character.maxMp = 100
+		sess.character.mp = 100
+		for ( var quest in [ "firstlesson", "secondlesson" ] ) {
+			sess.character.journal[ "village:" & quest ] = { progress: 5, done: true }
+		}
+		sess.character.journal[ "village:lastlesson" ] = { progress: 4, done: arguments.taught }
+		sess.supports.append( "Char.Affects" )
+		variables.h.type( conn, "n" )
+		return conn
+	}
+
+	function sheet( conn ) {
+		return variables.h.sess( arguments.conn ).character
+	}
+
+	function start( conn ) {
+		variables.h.rolls.push( 1 )
+		says( arguments.conn, "kill rat" )
+	}
+
+	// A blow that takes this many hit points.
+	function struck( conn, damage ) {
+		arguments.conn.clear()
+		variables.h.combat.hurt( variables.h.sess( arguments.conn ), arguments.damage )
+		variables.h.settle()
+		return arguments.conn.texts()
+	}
+
+	function tick( count ) {
+		for ( var i = 1; i <= arguments.count; i++ ) {
+			variables.h.mud.tick()
+		}
+	}
+
+	function run() {
+		describe( "the last lesson", function() {
+
+			beforeEach( function() {
+				variables.h = new tests.helpers.MudHarness()
+				for ( var rat in variables.h.mobsIn( "town:hall" ) ) {
+					rat.hp = 200
+					rat.maxHp = 200
+					rat.aggressive = false
+				}
+				variables.rat = variables.h.mobsIn( "town:hall" )[ 1 ]
+			} )
+
+			it( "is needed, as well as the level", function() {
+				expect( says( player( "t", "Tom", "thief", false ), "envenom" ) ).toBe( [ "You don't know how to do that." ] )
+				expect( says( player( "m", "Mia", "mage", false ), "cast disintegrate rat" ) ).toBe( [ "You don't know that spell." ] )
+				expect( says( player( "c", "Cal", "cleric", false ), "cast deathward" ) ).toBe( [ "You don't know that spell." ] )
+				expect( struck( player( "b", "Bob", "warrior", false ), 500 ) ).toInclude( "You are dead!  R.I.P." )
+			} )
+
+			describe( "last stand", function() {
+
+				it( "keeps the warrior up for six seconds, whatever lands", function() {
+					var bob = player( "b", "Bob", "warrior" )
+					expect( struck( bob, 500 ) ).toInclude( Looks::yellow( "You should be dead. You will not fall yet!" ) )
+					expect( sheet( bob ).hp ).toBe( 1 )
+					expect( bob.messages().filter( ( frame ) => frame.t == "Char.Affects" ).last().d.map( ( row ) => row.name ) ).toBe( [ "last stand", "spared" ] )
+					expect( struck( bob, 500 ) ).notToInclude( "You are dead!  R.I.P." )
+					expect( sheet( bob ).hp ).toBe( 1 )
+					sheet( bob ).hp = 40
+					struck( bob, 15 )
+					expect( sheet( bob ).hp ).withContext( "healing still counts" ).toBe( 25 )
+					tick( 60 )
+					expect( struck( bob, 500 ) ).toInclude( "You are dead!  R.I.P." )
+				} )
+
+				it( "comes back after ten minutes", function() {
+					var bob = player( "b", "Bob", "warrior" )
+					struck( bob, 500 )
+					for ( var affect in sheet( bob ).affects ) { affect.seconds = 1 }
+					tick( 10 )
+					expect( sheet( bob ).affects ).toBeEmpty()
+					expect( struck( bob, 500 ) ).notToInclude( "You are dead!  R.I.P." )
+				} )
+			} )
+
+			describe( "deathward", function() {
+
+				it( "breaks instead of a friend, once", function() {
+					var cal = player( "c", "Cal", "cleric" )
+					var tom = player( "t", "Tom", "thief" )
+					expect( says( cal, "cast deathward tom" ) ).toBe( [ "You set a ward on Tom." ] )
+					expect( sheet( cal ).mp ).toBe( 70 )
+					struck( tom, 50 )
+					expect( Affects::has( sheet( tom ), "deathward" ) ).withContext( "only a killing blow breaks it" ).toBeTrue()
+					expect( struck( tom, 500 ) ).toInclude( Looks::yellow( "The ward breaks, and death passes you by." ) )
+					expect( sheet( tom ).hp ).toBe( 22 )
+					expect( says( cal, "cast deathward tom" ) ).toBe( [ "Death will not be cheated of Tom again so soon." ] )
+					expect( sheet( cal ).mp ).toBe( 70 )
+					expect( struck( tom, 500 ) ).toInclude( "You are dead!  R.I.P." )
+				} )
+
+				it( "and last stand do not save the same warrior twice", function() {
+					var cal = player( "c", "Cal", "cleric" )
+					var bob = player( "b", "Bob", "warrior" )
+					says( cal, "cast deathward bob" )
+					struck( bob, 500 )
+					expect( sheet( bob ).hp ).toBe( 22 )
+					expect( struck( bob, 500 ) ).toInclude( "You are dead!  R.I.P." )
+				} )
+			} )
+
+			describe( "envenom", function() {
+
+				beforeEach( function() {
+					variables.tom = player( "t", "Tom", "thief" )
+					sheet( variables.tom ).equipment.wield = variables.h.mud.getWorld().makeItem( "town:dagger" )
+				} )
+
+				it( "needs a weapon and no fight", function() {
+					start( variables.tom )
+					expect( says( variables.tom, "envenom" ) ).toBe( [ "Not while you are fighting." ] )
+					variables.h.combat.forget( variables.h.sess( variables.tom ) )
+					sheet( variables.tom ).equipment = {}
+					expect( says( variables.tom, "envenom" ) ).toBe( [ "You have no weapon to put venom on." ] )
+				} )
+
+				it( "goes in with the first blow to land, and bites every other round, five times", function() {
+					expect( says( variables.tom, "poison my blade" )[ 1 ] ).toInclude( "You work venom along" )
+					start( variables.tom )
+					expect( variables.rat.venom ).withContext( "a miss leaves it on the blade" ).toBe( 0 )
+					var sess = variables.h.sess( variables.tom )
+					variables.h.rolls.push( 20, 1 )
+					variables.h.combat.attack( sess, variables.rat )
+					expect( variables.rat.venom ).toBe( 5 )
+					expect( Affects::has( sheet( variables.tom ), "venom" ) ).toBeFalse()
+					variables.h.settle()
+					expect( variables.tom.messages().filter( ( frame ) => frame.t == "Char.Affects" ).last().d.last().left ).toBe( "5 doses" )
+					variables.h.combat.forget( sess )
+					var bites = 0
+					for ( var i = 1; i <= 12; i++ ) {
+						var before = variables.rat.hp
+						variables.h.rolls.push( 4 )
+						variables.h.combat.sicken( variables.rat )
+						if ( variables.rat.hp < before ) {
+							bites++
+							expect( before - variables.rat.hp ).toBe( 12 )
+						}
+						if ( !variables.rat.venom ) { break }
+					}
+					expect( [ bites, i ] ).toBe( [ 5, 9 ] )
+				} )
+
+				it( "can kill after the thief has gone", function() {
+					variables.rat.venom = 1
+					variables.rat.venomRests = true
+					variables.rat.venomHarm = 8
+					variables.rat.poisoner = variables.h.sess( variables.tom )
+					variables.rat.hp = 2
+					variables.h.leave( variables.tom )
+					var before = variables.h.mobsIn( "town:hall" ).len()
+					variables.h.combat.round()
+					expect( variables.h.mobsIn( "town:hall" ).len() ).toBe( before - 1 )
+				} )
+			} )
+
+			it( "gives a mage disintegrate", function() {
+				var mia = player( "m", "Mia", "mage" )
+				variables.h.rolls.push( 5, 5, 5, 5, 5, 5 )
+				expect( says( mia, "cast disintegrate at rat" ) ).toBe( [ "Your disintegrate strikes a large rat." ] )
+				expect( variables.rat.hp ).toBe( 153 )
+				expect( sheet( mia ).mp ).toBe( 74 )
+			} )
+
+			it( "comes after the second, from the same teacher", function() {
+				var quest = new engine.World().load( expandPath( "/areas" ) ).quests().filter( ( one ) => one.id == "village:lastlesson" )[ 1 ]
+				expect( [ quest.giver, quest.after, quest.kill, quest.level ] ).toBe( [ "village:campaigner", "village:secondlesson", "stagshorn:housecarl", 17 ] )
+			} )
+		} )
+	}
+
+}

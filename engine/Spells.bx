@@ -33,7 +33,9 @@ class {
 			"frostbite": { mana: 10, aim: "foe" },
 			"smite": { mana: 8, aim: "foe" },
 			"mirror image": { mana: 14, aim: "caster", calm: true },
-			"sanctuary": { mana: 20, aim: "friend" }
+			"sanctuary": { mana: 20, aim: "friend" },
+			"disintegrate": { mana: 26, aim: "foe" },
+			"deathward": { mana: 30, aim: "friend" }
 		}
 	}
 
@@ -112,6 +114,9 @@ class {
 		}
 		if ( mob.chilled > 0 ) {
 			states.append( { name: "chilled", left: counted( mob.chilled, "blow" ) } )
+		}
+		if ( mob.venom > 0 ) {
+			states.append( { name: "poisoned", left: counted( mob.venom, "dose" ) } )
 		}
 		return states
 	}
@@ -289,6 +294,10 @@ class {
 			sess.send( "It is too soon to wrap #target.id == sess.id ? "yourself" : target.character.name# in the light again." )
 			return
 		}
+		if ( spell == "deathward" && Affects::has( target.character, "spared" ) ) {
+			sess.send( target.id == sess.id ? "Death will not be cheated again so soon." : "Death will not be cheated of #target.character.name# again so soon." )
+			return
+		}
 		if ( aim == "group" && !hurtFriends( sess ).len() ) {
 			sess.send( "Everyone is already in perfect health." )
 			return
@@ -332,6 +341,10 @@ class {
 				Affects::add( c, "mirror image", static.LASTS, static.IMAGES )
 				sendAffects( sess )
 				return sess.send( "Three images of you step out of the air." )
+			case "disintegrate":
+				return strike( sess, target, spell, variables.dice.roll( "6d8" ) + c.level )
+			case "deathward":
+				return bestow( sess, target, "deathward", "Something stands between you and death.", "You set a ward on #target.character.name#." )
 			case "sanctuary":
 				Affects::add( target.character, "hallowed", static.HALLOWED_SECONDS )
 				return bestow( sess, target, "sanctuary", "A white light wraps you round.", "You wrap #target.character.name# in white light.", static.SANCTUARY_SECONDS )

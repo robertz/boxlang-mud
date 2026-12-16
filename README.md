@@ -136,6 +136,7 @@ client is usually given a whole network to pick addresses from.
 | `skills` | The skills of your class, and the level each is learned at. |
 | `cleave` | Warrior, in a fight, once taught: a blow at everything fighting you. |
 | `battle cry` | Warrior, in a fight, once taught: you and your group in the room hit more easily and harder for thirty seconds, once a minute. |
+| `envenom` | Thief, out of a fight, once taught: poison your weapon; the next blow to land leaves it in the monster. |
 | `vanish` | Thief, in a fight, once taught: leave it without fail, sneaking, once every two minutes. |
 | `kick`, `bash`, `rescue <player>` | Warrior, in a fight: an extra attack, knock your opponent down for two rounds, or take the monsters off a group member. |
 | `cast <spell> [target]` | Mage or cleric: cast a spell. The name may be shortened and needs no quotes. |
@@ -173,7 +174,10 @@ ability: cleave for a warrior (a blow at everything fighting them, when there
 are two or more, then four seconds' wait), riposte for a thief (a free
 blow after every dodge and a third of the blows that miss), frostbite for a mage and smite for a cleric.
 At level 14 his second quest teaches battle cry, vanish, mirror image or
-sanctuary.
+sanctuary. At level 17 his last teaches last stand (a blow that should kill a
+warrior leaves 1 hit point, and six seconds in which nothing can finish
+them), envenom, disintegrate or deathward. A last stand or a broken
+deathward cheats death once; neither works again for ten minutes.
 An aggressive monster attacks whoever walks into its room at
 once, unless they sneak past it.
 Characters made before
@@ -192,7 +196,9 @@ spells are frostbite, 2d8 plus the level and the next two blows the
 monster lands halved, and smite, 2d6 plus half the level. The level 14 spells
 are mirror image, three images that each take one whole blow (not castable in a fight; it and
 stone skin end each other), and sanctuary, which halves every blow on one
-player for twenty seconds, once a minute. A spell always works, costs mana,
+player for twenty seconds, once a minute. The level 17 spells are
+disintegrate, 6d8 plus the level, and deathward, which for five minutes
+turns a killing blow into a quarter of the hit points. A spell always works, costs mana,
 and costs four seconds like a skill. Armor, bless, stone skin and mirror image last five minutes,
 run down only while the character is in the game, and are saved with it.
 
