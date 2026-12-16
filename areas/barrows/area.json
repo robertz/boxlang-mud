@@ -405,7 +405,9 @@
 				}
 			],
 			"wander": 1,
-			"xp": 60
+			"xp": 60,
+			"arrives": "A marsh heron glides in on slow wings and folds itself up.",
+			"leaves": "A marsh heron unfolds and flaps away *."
 		},
 		{
 			"id": "ram",
@@ -428,7 +430,9 @@
 				}
 			],
 			"wander": 1,
-			"xp": 60
+			"xp": 60,
+			"arrives": "A wild ram wanders up, chewing.",
+			"leaves": "A wild ram ambles off *."
 		},
 		{
 			"id": "hound",

@@ -136,7 +136,9 @@
 					"chance": 50
 				}
 			],
-			"pet": "You reach up and scratch between the horns. The bull shuts its eyes, as far as you can tell, and breathes hay over you."
+			"pet": "You reach up and scratch between the horns. The bull shuts its eyes, as far as you can tell, and breathes hay over you.",
+			"arrives": "A shaggy hill bull plods up, cropping as it comes.",
+			"leaves": "A shaggy hill bull plods off *."
 		},
 		{
 			"id": "hillwolf",
@@ -145,7 +147,7 @@
 				"wolf",
 				"hill"
 			],
-			"long": "A hill wolf trots out of the gorse, in no hurry at all.",
+			"long": "A hill wolf paces to and fro, in no hurry at all.",
 			"description": "Long-legged and sandy, built to run all day. It is in no doubt how this will go.",
 			"level": 10,
 			"hp": 56,
@@ -158,7 +160,10 @@
 					"item": "brush",
 					"chance": 50
 				}
-			]
+			],
+			"wander": 2,
+			"arrives": "A hill wolf trots into view, nose down, and then looks up.",
+			"leaves": "A hill wolf lopes off *."
 		},
 		{
 			"id": "shepherd",

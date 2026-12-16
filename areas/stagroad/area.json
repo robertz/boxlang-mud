@@ -112,7 +112,7 @@
 				"rook",
 				"hill"
 			],
-			"long": "A hill rook struts along the top of the slide, eyeing you.",
+			"long": "A hill rook struts to and fro, eyeing you.",
 			"description": "Glossy, bare-faced and knowing. It has seen travellers come by here before.",
 			"level": 6,
 			"hp": 30,
@@ -125,7 +125,10 @@
 					"item": "quill",
 					"chance": 50
 				}
-			]
+			],
+			"wander": 1,
+			"arrives": "A hill rook drops out of the sky and folds its wings.",
+			"leaves": "A hill rook flaps off *, cawing."
 		},
 		{
 			"id": "leanwolf",
@@ -134,7 +137,7 @@
 				"wolf",
 				"lean"
 			],
-			"long": "A lean wolf stands in the road with its head low.",
+			"long": "A lean wolf stands with its head low, watching you.",
 			"description": "You could count its ribs. Hunger has made it brave.",
 			"level": 6,
 			"hp": 40,
@@ -147,7 +150,10 @@
 					"item": "tooth",
 					"chance": 50
 				}
-			]
+			],
+			"wander": 1,
+			"arrives": "A lean wolf slinks into view, belly low.",
+			"leaves": "A lean wolf slinks away *."
 		},
 		{
 			"id": "buck",
@@ -171,7 +177,9 @@
 					"item": "antler",
 					"chance": 50
 				}
-			]
+			],
+			"arrives": "A roe buck picks its way into view.",
+			"leaves": "A roe buck springs away *."
 		},
 		{
 			"id": "squatter",

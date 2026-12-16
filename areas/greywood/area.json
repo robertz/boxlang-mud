@@ -288,7 +288,7 @@
 				"crow",
 				"carrion"
 			],
-			"long": "A carrion crow watches you from a low branch.",
+			"long": "A carrion crow watches you, its head on one side.",
 			"description": "Its beak is stained, and it hops no farther off than it must.",
 			"level": 2,
 			"hp": 10,
@@ -300,7 +300,10 @@
 					"item": "feather",
 					"chance": 50
 				}
-			]
+			],
+			"wander": 1,
+			"arrives": "A carrion crow flaps down and looks you over.",
+			"leaves": "A carrion crow flaps away *."
 		},
 		{
 			"id": "boar",
@@ -322,7 +325,9 @@
 					"chance": 60
 				}
 			],
-			"wander": 1
+			"wander": 1,
+			"arrives": "A wild boar comes rooting into view.",
+			"leaves": "A wild boar trots off *, grunting."
 		},
 		{
 			"id": "fox",
@@ -344,7 +349,9 @@
 					"chance": 30
 				}
 			],
-			"wander": 2
+			"wander": 2,
+			"arrives": "A grey fox slips into view and freezes when it sees you.",
+			"leaves": "A grey fox slips away *."
 		},
 		{
 			"id": "adder",
@@ -382,7 +389,9 @@
 					"chance": 40
 				}
 			],
-			"wander": 2
+			"wander": 2,
+			"arrives": "A great stag steps into view without a sound.",
+			"leaves": "A great stag bounds away *."
 		},
 		{
 			"id": "wolf",

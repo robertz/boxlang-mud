@@ -253,7 +253,9 @@ class extends="testbox.system.BaseSpec" {
 			it( "describes its wanderers without saying where they stand", function() {
 				var wanderers = variables.world.mobs().filter( ( mob ) => mob.roomId.left( 4 ) == "fen:" && mob.wander > 0 )
 				expect( wanderers.len() ).toBeGTE( 2 )
-				expect( wanderers.filter( ( mob ) => mob.aggressive ) ).withContext( "nothing that attacks on sight can drift onto the causeway" ).toBe( [] )
+				for ( var hunter in wanderers.filter( ( mob ) => mob.aggressive ) ) {
+					expect( variables.world.reachOf( hunter.home, hunter.wander ).keyExists( "fen:logcauseway" ) ).withContext( "nothing that attacks on sight can drift onto the causeway" ).toBeFalse()
+				}
 				for ( var mob in wanderers ) {
 					expect( reFindNoCase( "reeds|causeway|mere|islet|water", mob.long ) ).withContext( mob.long ).toBe( 0 )
 				}

@@ -117,6 +117,36 @@ class extends="testbox.system.BaseSpec" {
 					expect( variables.rats.map( ( rat ) => rat.roomId ) ).toBe( [ "town:plaza", "town:tower" ] )
 				} )
 
+				it( "does not join a crowd if it is aggressive, and may if it is not", function() {
+					town()
+					for ( var i = 1; i <= 2; i++ ) {
+						var other = new engine.Mob( variables.world.mobTemplate( variables.rats[ 1 ].templateId ), "town:tower" )
+						other.aggressive = true
+						variables.h.room( "town:tower" ).mobs.append( other )
+					}
+					expect( variables.world.wanderWays( variables.rats[ 1 ] ) ).toInclude( "up" )
+					variables.rats[ 1 ].aggressive = true
+					expect( variables.world.wanderWays( variables.rats[ 1 ] ) ).notToInclude( "up" )
+					variables.h.room( "town:tower" ).mobs.deleteAt( 1 )
+					expect( variables.world.wanderWays( variables.rats[ 1 ] ) ).toInclude( "up" )
+				} )
+
+				it( "may come and go in words of its own", function() {
+					town( ( area ) => {
+						area.mobs[ 1 ].wander = 1
+						area.mobs[ 1 ].arrives = "A rat drops from the rafters."
+						area.mobs[ 1 ].leaves = "A rat scuttles *, squeaking."
+					} )
+					variables.h.type( variables.ann, "n" )
+					variables.h.type( variables.bob, "n" )
+					variables.h.type( variables.bob, "u" )
+					variables.bob.clear()
+					variables.ann.clear()
+					wander( 25, 2, 26 )
+					expect( variables.ann.texts() ).toBe( [ "A rat scuttles up, squeaking." ] )
+					expect( variables.bob.texts() ).toBe( [ "A rat drops from the rafters." ] )
+				} )
+
 				it( "stays where it is while it is fighting", function() {
 					town()
 					variables.h.type( variables.bob, "n" )
@@ -258,6 +288,8 @@ class extends="testbox.system.BaseSpec" {
 
 				it( "refuses wandering and safety that make no sense", function() {
 					var cases = [
+						"arrives": ( area ) => { area.mobs[ 1 ].arrives = 3 },
+						"leaves": ( area ) => { area.mobs[ 1 ].leaves = "A rat goes." },
 						"wander two": ( area ) => { area.mobs[ 1 ].wander = "two" },
 						"wander -1": ( area ) => { area.mobs[ 1 ].wander = -1 },
 						"wander 1.5": ( area ) => { area.mobs[ 1 ].wander = 1.5 },
@@ -293,16 +325,17 @@ class extends="testbox.system.BaseSpec" {
 					expect( hut.exits ).toBe( { east: "greywood:thicket" } )
 					expect( world.getRoom( "greywood:thicket" ).exits.west ).toBe( "greywood:hut" )
 					for ( var mob in world.mobs().filter( ( mob ) => mob.wander > 0 ) ) {
-						expect( reFindNoCase( "brook|earth|in the light|den\b", mob.long ) ).withContext( "#mob.long# reads right in any room" ).toBe( 0 )
+						expect( reFindNoCase( "brook|earth|in the light|den\b|\b(gorse|road|scree|slide|branch)\b", mob.long ) ).withContext( "#mob.long# reads right in any room" ).toBe( 0 )
 					}
 					expect( world.rooms().filter( ( room ) => room.safe ).map( ( room ) => room.id ).sort( "text" ) ).toBe( [ "barrows:camp", "fen:fowlerhut", "greywood:hut", "harrowdown:bothy", "stagroad:fence", "stagshorn:cave", "village:inn", "village:temple" ] )
 				} )
 
-				it( "keeps everything that hunts where it was put, and never gains or loses a monster", function() {
+				it( "lets only a few hunters roam, never in a crowd, and never gains or loses a monster", function() {
 					var world = new engine.World().load( expandPath( "/areas" ) )
 					var game = new engine.Game( { world: world, players: new tests.helpers.FakePlayerStore(), startRoomId: "village:square", respawnRoomId: "village:temple", dbInline: true } )
 					var count = world.mobs().len()
 					var seen = {}
+					var crowd = 0
 					for ( var pulse = 1; pulse <= 1500; pulse++ ) {
 						game.getCombat().wander()
 						if ( pulse % 6 == 0 ) {
@@ -311,11 +344,20 @@ class extends="testbox.system.BaseSpec" {
 						for ( var mob in world.mobs() ) {
 							seen[ mob.templateId & " " & mob.roomId ] = true
 						}
+						for ( var room in world.rooms() ) {
+							crowd = max( crowd, room.mobs.filter( ( mob ) => mob.aggressive ).len() )
+						}
 					}
 					expect( world.mobs().len() ).toBe( count )
 					var wolves = seen.keyArray().filter( ( key ) => key.listFirst( " " ) == "greywood:wolf" ).sort( "text" )
 					expect( wolves ).toBe( [ "greywood:wolf greywood:den" ] )
-					expect( world.mobs().filter( ( mob ) => mob.aggressive && mob.wander > 0 ) ).toBeEmpty()
+					expect( crowd ).toBe( 2 )
+					var hunters = {}
+					for ( var mob in world.mobs().filter( ( mob ) => mob.aggressive && mob.wander > 0 ) ) {
+						hunters[ mob.templateId ] = true
+					}
+					expect( hunters.keyArray().sort( "text" ) ).toBe( [ "fen:wisp", "harrowdown:hillwolf", "stagroad:leanwolf", "stagshorn:snowcat" ] )
+					expect( seen.keyArray().filter( ( key ) => key.listFirst( " " ) == "harrowdown:hillwolf" ).len() ).withContext( "the hill wolves roam" ).toBeGT( 2 )
 					var strayed = seen.keyArray().filter( ( key ) => key.listFirst( " " ) == "greywood:fox" ).len()
 					expect( strayed ).withContext( "the fox gets about" ).toBeGT( 2 )
 					for ( var key in seen ) {

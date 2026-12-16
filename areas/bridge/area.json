@@ -106,7 +106,9 @@
 					"item": "paw",
 					"chance": 50
 				}
-			]
+			],
+			"arrives": "A water rat scurries into view.",
+			"leaves": "A water rat scurries away *."
 		},
 		{
 			"id": "otter",
@@ -128,7 +130,9 @@
 					"item": "pearl",
 					"chance": 30
 				}
-			]
+			],
+			"arrives": "A river otter lopes up, whiskers dripping.",
+			"leaves": "A river otter slips away *."
 		},
 		{
 			"id": "drowned",

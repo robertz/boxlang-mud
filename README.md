@@ -326,7 +326,10 @@ aggressive monster in one. A monster with `"wander": 2` may stray up to
 two rooms from the room its reset puts it in (at most 10), one step at
 a time: one chance in four every half minute while it is not fighting.
 It never leaves its own area, respawn counts it at its home wherever it
-has got to, and a shopkeeper cannot wander.
+has got to, and a shopkeeper cannot wander. An aggressive one enters no
+safe room, nor one where two aggressive monsters already are. `"arrives"`
+and `"leaves"` give it its own words for coming and going, with a `*`
+in the second for the direction.
 
 An area may list `"quests"`. Each has an `id`, a `name`, the `giver` (a
 monster), what the giver says as the `offer` and when it is `done`, one
