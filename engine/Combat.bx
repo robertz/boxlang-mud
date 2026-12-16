@@ -577,15 +577,15 @@ class {
 			}
 			var from = roomOf( mob )
 			var direction = variables.dice.pick( ways )
-			variables.game.tellRoom( from, "#Combat::cap( mob.name )# leaves #direction#." )
+			variables.game.tellRoom( from, replace( mob.leaves, "*", direction ) )
 			world.moveMob( mob, from.exits[ direction ] )
-			variables.game.tellRoom( roomOf( mob ), "#Combat::cap( mob.name )# has arrived." )
+			variables.game.tellRoom( roomOf( mob ), mob.arrives )
 		}
 	}
 
 	function respawn() {
 		for ( var mob in variables.game.getWorld().resetAreas() ) {
-			variables.game.tellRoom( roomOf( mob ), "#Combat::cap( mob.name )# has arrived." )
+			variables.game.tellRoom( roomOf( mob ), mob.arrives )
 		}
 	}
 

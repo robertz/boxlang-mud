@@ -155,7 +155,9 @@
 					"item": "ibexhorn",
 					"chance": 50
 				}
-			]
+			],
+			"arrives": "A mountain ibex clatters down into view.",
+			"leaves": "A mountain ibex clatters away *."
 		},
 		{
 			"id": "snowcat",
@@ -164,7 +166,7 @@
 				"cat",
 				"snow"
 			],
-			"long": "A snow cat flows across the scree without moving a stone.",
+			"long": "A snow cat flows from rock to rock without moving a stone.",
 			"description": "White, smoke-ringed and heavy-tailed. You only see it because it has let you.",
 			"level": 14,
 			"hp": 120,
@@ -177,7 +179,10 @@
 					"item": "mask",
 					"chance": 50
 				}
-			]
+			],
+			"wander": 1,
+			"arrives": "A snow cat is here. You did not see it come.",
+			"leaves": "A snow cat pads off * and is lost among the stones."
 		},
 		{
 			"id": "eagle",

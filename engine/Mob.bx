@@ -25,6 +25,8 @@ class {
 		this.pet = t.pet ?: ""
 		this.giver = t.giver ?: false
 		this.wander = t.wander ?: 0
+		this.arrives = t.arrives ?: ""
+		this.leaves = t.leaves ?: ""
 		this.home = arguments.roomId
 		this.roomId = arguments.roomId
 		this.fighting = ""

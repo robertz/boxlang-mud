@@ -424,7 +424,9 @@
 					"chance": 60
 				}
 			],
-			"wander": 1
+			"wander": 1,
+			"arrives": "A giant leech humps itself into view, long and wet.",
+			"leaves": "A giant leech oozes away *."
 		},
 		{
 			"id": "adder",
@@ -469,7 +471,10 @@
 					"item": "wispglass",
 					"chance": 50
 				}
-			]
+			],
+			"wander": 1,
+			"arrives": "A cold pale light drifts in, though there is no wind.",
+			"leaves": "The pale light drifts away *, a little slower than you could follow."
 		},
 		{
 			"id": "fowler",
