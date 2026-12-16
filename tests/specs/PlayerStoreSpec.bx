@@ -18,7 +18,7 @@ class extends="testbox.system.BaseSpec" {
 				var id = variables.store.create( newPlayer( "Bob" ) )
 				expect( id ).toBeGT( 0 )
 				var found = variables.store.findByName( "bOB" )
-				expect( found ).toBe( { id: id, name: "Bob", passwordHash: "hash-for-Bob", roomId: "village:square", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10, xp: 0, gold: 0, items: [], aliases: [], affects: [], quests: [], rooms: [], isAdmin: false, job: "warrior" } )
+				expect( found ).toBe( { id: id, name: "Bob", passwordHash: "hash-for-Bob", roomId: "village:square", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10, xp: 0, gold: 0, items: [], aliases: [], affects: [], quests: [], rooms: [], isAdmin: false, job: "warrior", description: "" } )
 			} )
 
 			it( "keeps the class a player was made with, through a save", function() {
@@ -105,6 +105,17 @@ class extends="testbox.system.BaseSpec" {
 				expect( variables.store.findByName( "Bob" ).aliases.len() ).toBe( 2 )
 				variables.store.save( sheet.append( { aliases: [ { name: "gs", text: "gossip" } ] } ) )
 				expect( variables.store.findByName( "Bob" ).aliases ).toBe( [ { name: "gs", text: "gossip" } ] )
+			} )
+
+			it( "saves a description of any 500 characters, clears it, and leaves it alone when a save has none", function() {
+				var id = variables.store.create( newPlayer( "Bob" ) )
+				var sheet = { id: id, roomId: "village:inn", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10 }
+				var text = repeatString( "é", 499 ) & "?"
+				variables.store.save( structCopy( sheet ).append( { description: text } ) )
+				variables.store.save( sheet )
+				expect( compare( variables.store.findByName( "Bob" ).description, text ) ).toBe( 0 )
+				variables.store.save( structCopy( sheet ).append( { description: "" } ) )
+				expect( variables.store.findByName( "Bob" ).description ).toBe( "" )
 			} )
 
 			it( "adds the rooms a player has visited, each once, and leaves them alone when a save has none", function() {

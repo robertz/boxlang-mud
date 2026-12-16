@@ -562,5 +562,12 @@
 			"pet"
 		],
 		"text": "pet <animal>\n\nMake friends with an animal, if it is tame enough. Nothing comes of it but goodwill, and most things out there would rather you did not."
+	},
+	{
+		"keywords": [
+			"describe",
+			"description"
+		],
+		"text": "describe <text>\ndescribe\ndescribe clear\n\nWrites what others see when they look at you, in up to 500 characters: describe A tall man with a scar. It takes the place of the one you had. describe alone shows it, and describe clear takes it away. Everyone can read it, so keep it fit for company."
 	}
 ]

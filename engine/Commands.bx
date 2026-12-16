@@ -7,6 +7,7 @@ class {
 	static {
 		NL = char( 10 )
 		DIRECTIONS = [ "north", "east", "south", "west", "up", "down" ]
+		MAX_DESCRIPTION = 500
 		NO_WAY = "No way!  You are fighting for your life!"
 		RISING = [ "kill", "hit", "kick", "bash", "backstab", "circle", "gouge", "rescue", "sneak", "envenom", "cast", "flee" ]
 	}
@@ -82,6 +83,8 @@ class {
 				return game.saveAsked( sess )
 			case "pet":
 				return Commands::pet( game, sess, arguments.args )
+			case "describe":
+				return Commands::describe( game, sess, arguments.args )
 			case "password":
 				return Login::startChange( game, sess, arguments.args )
 			case "kill":
@@ -200,6 +203,31 @@ class {
 		}
 		sess.send( mob.pet )
 		arguments.game.tellRoom( room, "#sess.character.name# pets #mob.name#.", sess )
+	}
+
+	/**
+	 * What others read when they look at this character.
+	 */
+	static function describe( game, sess, args ) {
+		var sess = arguments.sess
+		var c = sess.character
+		var text = trim( arguments.args )
+		if ( !len( text ) ) {
+			sess.send( len( c.description ) ? "Whoever looks at you sees:#static.NL##c.description#" : "You have no description. Type describe and what others see when they look at you." )
+			return
+		}
+		// Before anything is taken off it: a longer line arrives already cut.
+		if ( len( text ) > static.MAX_DESCRIPTION ) {
+			sess.send( "A description is at most #static.MAX_DESCRIPTION# characters. Yours has not changed." )
+			return
+		}
+		if ( arguments.game.tooChatty( sess ) ) {
+			return
+		}
+		text = reReplaceNoCase( text, "^(me|myself) as\s+", "" )
+		c.description = lCase( text ) == "clear" ? "" : text
+		arguments.game.save( sess )
+		sess.send( len( c.description ) ? "Whoever looks at you now sees:#static.NL##c.description#" : "You have no description now." )
 	}
 
 	static function say( game, sess, text ) {

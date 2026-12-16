@@ -160,6 +160,7 @@ client is usually given a whole network to pick addresses from.
 | `rest`, `stand` | Sit down to mend twice as fast, and get up again. |
 | `map` (`m`) | Draw the visited rooms around you, up to three rooms away. |
 | `follow <player>`, `group [player]`, `gtell <text>` (`gt`) | Walk after another player; as leader, take a follower into your group or list it; talk to the group. |
+| `describe <text>`, `describe`, `describe clear` | Write what others see when they look at you, up to 500 characters; see it; or take it away. |
 | `quit` | Leave. Must be typed in full. Not while fighting. |
 
 Fights follow DikuMUD rules: each side rolls a d20 against the other's
@@ -357,6 +358,11 @@ in the second for the direction.
 Monsters that have died come back together, every three minutes. One with
 `"boss": true` misses the first of those, so it stays away for three
 minutes at least and six at most.
+
+A monster may have a `"sweep": { "every": 2, "damage": "6d10+14", "says":
+"It spins." }`: every second round of a fight, in place of its usual
+blow, the room is told what it `says` and everyone there is struck at,
+fighting or not, unless they are sneaking.
 
 An area may list `"quests"`. Each has an `id`, a `name`, the `giver` (a
 monster), what the giver says as the `offer` and when it is `done`, one

@@ -11,7 +11,7 @@ class {
 
 	struct function findByName( required string name ) {
 		var q = variables.db.query(
-			"SELECT id, name, password_hash, room_id, level, xp, gold, hp, max_hp, mp, max_mp, is_admin, class_name FROM players WHERE name = ?",
+			"SELECT id, name, password_hash, room_id, level, xp, gold, hp, max_hp, mp, max_mp, is_admin, class_name, description FROM players WHERE name = ?",
 			[ arguments.name ]
 		)
 		if ( !q.recordCount ) {
@@ -40,7 +40,7 @@ class {
 		return {
 			id: q.id, name: q.name, passwordHash: q.password_hash, roomId: q.room_id,
 			level: q.level, xp: q.xp, gold: q.gold, hp: q.hp, maxHp: q.max_hp, mp: q.mp, maxMp: q.max_mp, items: items, aliases: aliases, affects: affects, quests: quests, rooms: rooms,
-			isAdmin: q.is_admin ? true : false, job: q.class_name
+			isAdmin: q.is_admin ? true : false, job: q.class_name, description: q.description
 		}
 	}
 
@@ -62,15 +62,15 @@ class {
 
 	/**
 	 * The player and everything they carry are saved together or not at
-	 * all. A snapshot without `items`, `aliases`, `affects`, `quests`, `xp` or `gold` leaves the saved
-	 * ones alone. `rooms` only ever adds: a room once visited stays visited.
+	 * all. A snapshot without `items`, `aliases`, `affects`, `quests`, `xp`, `gold` or
+	 * `description` leaves the saved ones alone. `rooms` only ever adds: a room once visited stays visited.
 	 */
 	function save( required struct player ) {
 		var p = arguments.player
 		transaction {
 			variables.db.execute(
-				"UPDATE players SET room_id = ?, level = ?, xp = COALESCE( ?, xp ), gold = COALESCE( ?, gold ), hp = ?, max_hp = ?, mp = ?, max_mp = ? WHERE id = ?",
-				[ p.roomId, p.level, { value: p.xp ?: 0, null: !p.keyExists( "xp" ) }, { value: p.gold ?: 0, null: !p.keyExists( "gold" ) }, p.hp, p.maxHp, p.mp, p.maxMp, p.id ]
+				"UPDATE players SET room_id = ?, level = ?, xp = COALESCE( ?, xp ), gold = COALESCE( ?, gold ), description = COALESCE( ?, description ), hp = ?, max_hp = ?, mp = ?, max_mp = ? WHERE id = ?",
+				[ p.roomId, p.level, { value: p.xp ?: 0, null: !p.keyExists( "xp" ) }, { value: p.gold ?: 0, null: !p.keyExists( "gold" ) }, { value: p.description ?: "", null: !p.keyExists( "description" ) }, p.hp, p.maxHp, p.mp, p.maxMp, p.id ]
 			)
 			if ( p.keyExists( "items" ) ) {
 				variables.db.execute( "DELETE FROM player_items WHERE player_id = ?", [ p.id ] )

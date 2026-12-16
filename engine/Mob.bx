@@ -41,6 +41,9 @@ class {
 		this.venomHarm = 0
 		this.poisoner = ""
 		this.struck = -1
+		this.sweep = t.sweep ?: ""
+		// Rounds of this fight so far, to know when the next sweep is due.
+		this.swings = 0
 		return this
 	}
 

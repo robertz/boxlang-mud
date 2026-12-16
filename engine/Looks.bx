@@ -164,6 +164,9 @@ class {
 	static function person( game, sess ) {
 		var c = arguments.sess.character
 		var lines = [ "#c.name# is a level #c.level# #lCase( Classes::of( c ).name )#." ]
+		if ( len( c.description ) ) {
+			lines.append( c.description )
+		}
 		var worn = arguments.game.getItems().worn( c )
 		if ( worn.len() ) {
 			lines.append( "#c.name# is using:" ).append( worn, true )

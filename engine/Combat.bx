@@ -261,7 +261,10 @@ class {
 		}
 	}
 
-	function attack( attacker, target ) {
+	/**
+	 * dice is what the blow does when that is not the attacker's usual.
+	 */
+	function attack( attacker, target, dice = "" ) {
 		var attacker = arguments.attacker
 		var target = arguments.target
 		engage( attacker, target )
@@ -291,7 +294,8 @@ class {
 				riposte( target, attacker, 100 )
 				return
 			}
-			damage = max( 1, variables.dice.roll( attacker.isMob ? attacker.damage : Items::weaponDice( attacker.character ) ) )
+			var usual = attacker.isMob ? attacker.damage : Items::weaponDice( attacker.character )
+			damage = max( 1, variables.dice.roll( len( arguments.dice ) ? arguments.dice : usual ) )
 			if ( !attacker.isMob ) {
 				damage += Affects::total( attacker.character, "damage" )
 			}
@@ -316,6 +320,25 @@ class {
 		}
 		if ( caughtResting && target.resting ) {
 			stand( target, "You scramble to your feet." )
+		}
+	}
+
+	/**
+	 * One blow at everyone in the room, so that a crowd does not only
+	 * share out the harm. Anyone it has not seen is spared.
+	 */
+	function sweep( mob ) {
+		var mob = arguments.mob
+		var room = roomOf( mob )
+		variables.game.tellRoom( room, mob.sweep.says )
+		for ( var sess in room.occupants.filter( ( sess ) => !sess.sneaking ) ) {
+			// A riposte may have killed it, or sent someone home.
+			if ( mob.hp <= 0 ) {
+				return
+			}
+			if ( compare( sess.character.roomId, room.id ) == 0 ) {
+				attack( mob, sess, mob.sweep.damage )
+			}
 		}
 	}
 
@@ -618,12 +641,19 @@ class {
 			if ( mob.struck == variables.game.ticks() ) {
 				continue
 			}
+			if ( !engaged( mob ) ) {
+				mob.swings = 0
+			}
 			if ( engaged( mob ) ) {
 				var foes = roomOf( mob ).occupants.filter( ( sess ) => Combat::same( sess.fighting, mob ) )
 				if ( foes.len() > 1 ) {
 					mob.fighting = variables.dice.pick( foes )
 				}
-				attack( mob, mob.fighting )
+				if ( isStruct( mob.sweep ) && ++mob.swings % mob.sweep.every == 0 ) {
+					sweep( mob )
+				} else {
+					attack( mob, mob.fighting )
+				}
 			} else if ( mob.aggressive && !roomOf( mob ).safe ) {
 				var prey = roomOf( mob ).occupants.filter( ( sess ) => !overlooks( mob, sess ) )
 				if ( prey.len() ) {

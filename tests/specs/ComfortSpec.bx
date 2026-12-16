@@ -213,6 +213,58 @@ class extends="testbox.system.BaseSpec" {
 
 			} )
 
+			describe( "a description of your own", function() {
+
+				it( "is what others see when they look at you, between your name and your gear", function() {
+					expect( says( variables.bob, "describe A tall man with  a scar." ) ).toBe( [ "Whoever looks at you now sees:#char( 10 )#A tall man with  a scar." ] )
+					expect( variables.ann.texts() ).withContext( "writing one is private" ).toBe( [] )
+					variables.bobSess.character.equipment = { wield: variables.h.mud.getWorld().makeItem( "town:dagger" ) }
+					var lines = says( variables.ann, "look at bob" )[ 1 ].listToArray( char( 10 ) )
+					expect( lines.slice( 1, 3 ) ).toBe( [ "Bob is a level 1 warrior.", "A tall man with  a scar.", "Bob is using:" ] )
+					expect( says( variables.bob, "look me" )[ 1 ] ).toInclude( "A tall man with  a scar." )
+					expect( says( variables.bob, "look at ann" ) ).toBe( [ "Ann is a level 1 warrior." ] )
+				} )
+
+				it( "is shown, replaced and cleared", function() {
+					var none = "You have no description. Type describe and what others see when they look at you."
+					expect( says( variables.bob, "describe" ) ).toBe( [ none ] )
+					says( variables.bob, "describe Old." )
+					says( variables.bob, "describe me as Young." )
+					expect( says( variables.bob, "describe" ) ).toBe( [ "Whoever looks at you sees:#char( 10 )#Young." ] )
+					expect( says( variables.bob, "describe clear" ) ).toBe( [ "You have no description now." ] )
+					expect( says( variables.bob, "describe" ) ).toBe( [ none ] )
+					expect( says( variables.ann, "look at bob" ) ).toBe( [ "Bob is a level 1 warrior." ] )
+				} )
+
+				it( "takes 500 characters and refuses more, rather than cutting it short", function() {
+					var longest = repeatString( "x", 500 )
+					says( variables.bob, "describe #longest#" )
+					expect( variables.bobSess.character.description ).toBe( longest )
+					for ( var typed in [ "describe #longest#y", "describe #repeatString( 'y', 900 )#", "describe me as #repeatString( 'y', 900 )#" ] ) {
+						expect( says( variables.bob, typed ) ).toBe( [ "A description is at most 500 characters. Yours has not changed." ] )
+					}
+					expect( variables.bobSess.character.description ).toBe( longest )
+				} )
+
+				it( "cannot be changed faster than anyone may talk", function() {
+					for ( var i = 1; i <= 30; i++ ) {
+						says( variables.bob, "describe number #i#" )
+					}
+					expect( variables.bob.texts() ).toBe( [ "You are talking too fast. Take a breath." ] )
+				} )
+
+				it( "is saved with the character", function() {
+					says( variables.bob, "describe A tall man." )
+					variables.h.settle()
+					expect( variables.h.store.rows.bob.description ).toBe( "A tall man." )
+					variables.h.type( variables.bob, "quit" )
+					variables.h.settle()
+					var again = variables.h.login( "b2", "Bob" )
+					expect( says( again, "describe" )[ 1 ] ).toInclude( "A tall man." )
+				} )
+
+			} )
+
 			describe( "losing the link", function() {
 
 				it( "leaves the character in the room, and says so", function() {
