@@ -36,6 +36,10 @@ class {
 		this.wary = 0
 		this.chilled = 0
 		this.thawing = 0
+		this.venom = 0
+		this.venomRests = false
+		this.venomHarm = 0
+		this.poisoner = ""
 		this.struck = -1
 		return this
 	}

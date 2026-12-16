@@ -14,6 +14,10 @@ class {
 			"mirror image": { ac: 0, hit: 0, ends: "Your images fade.", counts: "blows" },
 			"sanctuary": { ac: 0, hit: 0, ends: "The white light about you fades." },
 			"battle cry": { ac: 0, hit: 2, damage: 2, ends: "Your blood cools." },
+			"last stand": { ac: 0, hit: 0, ends: "The strength goes out of you." },
+			"venom": { ac: 0, hit: 0, ends: "The venom on your blade dries." },
+			"deathward": { ac: 0, hit: 0, ends: "Nothing stands between you and death now." },
+			"spared": { ac: 0, hit: 0, ends: "You could cheat death again.", wait: true },
 			"hallowed": { ac: 0, hit: 0, ends: "You could bear the white light again.", wait: true },
 			"hoarse": { ac: 0, hit: 0, ends: "You have your voice back.", wait: true },
 			"winded": { ac: 0, hit: 0, ends: "You have your breath back.", wait: true }

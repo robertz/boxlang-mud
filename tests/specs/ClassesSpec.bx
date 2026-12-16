@@ -168,7 +168,8 @@ class extends="testbox.system.BaseSpec" {
 						"  second attack   level 6  (not yet)",
 						"  rescue          level 9  (not yet)",
 						"  cleave          level 11  (not yet)",
-						"  battle cry      level 14  (not yet)"
+						"  battle cry      level 14  (not yet)",
+						"  last stand      level 17  (not yet)"
 					].toList( char( 10 ) ) ] )
 					expect( says( variables.tom, "skills" ) ).toBe( [ [
 						"Thief skills:",
@@ -178,7 +179,8 @@ class extends="testbox.system.BaseSpec" {
 						"  dodge           level 7  (not yet)",
 						"  gouge           level 9  (not yet)",
 						"  riposte         level 11  (not yet)",
-						"  vanish          level 14  (not yet)"
+						"  vanish          level 14  (not yet)",
+						"  envenom         level 17  (not yet)"
 					].toList( char( 10 ) ) ] )
 				} )
 

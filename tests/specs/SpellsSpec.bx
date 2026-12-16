@@ -100,7 +100,8 @@ class extends="testbox.system.BaseSpec" {
 						"  fireball        level 7  12 mana  (not yet)",
 						"  stone skin      level 9  12 mana  (not yet)",
 						"  frostbite       level 11 10 mana  (not yet)",
-						"  mirror image    level 14 14 mana  (not yet)"
+						"  mirror image    level 14 14 mana  (not yet)",
+						"  disintegrate    level 17 26 mana  (not yet)"
 					].toList( char( 10 ) ) ] )
 					variables.c.level = 4
 					expect( says( variables.cal, "spells" ) ).toBe( [ [
@@ -111,7 +112,8 @@ class extends="testbox.system.BaseSpec" {
 						"  cure serious    level 6  16 mana  (not yet)",
 						"  cure all        level 9  20 mana  (not yet)",
 						"  smite           level 11  8 mana  (not yet)",
-						"  sanctuary       level 14 20 mana  (not yet)"
+						"  sanctuary       level 14 20 mana  (not yet)",
+						"  deathward       level 17 30 mana  (not yet)"
 					].toList( char( 10 ) ) ] )
 				} )
 

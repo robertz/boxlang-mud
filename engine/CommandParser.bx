@@ -21,7 +21,7 @@ class {
 			{ name: "follow" }, { name: "group" }, { name: "gtell" },
 			{ name: "map" }, { name: "quaff" },
 			{ name: "open" }, { name: "close" }, { name: "lock" }, { name: "unlock" },
-			{ name: "quests" }, { name: "accept" }, { name: "password" }, { name: "pet" }, { name: "talk" }, { name: "cleave" }, { name: "battlecry" }, { name: "vanish" }, { name: "compare" }
+			{ name: "quests" }, { name: "accept" }, { name: "password" }, { name: "pet" }, { name: "talk" }, { name: "cleave" }, { name: "battlecry" }, { name: "vanish" }, { name: "envenom" }, { name: "compare" }
 		]
 	}
 

@@ -992,6 +992,22 @@
 			"reward": {
 				"xp": 375
 			}
+		},
+		{
+			"id": "lastlesson",
+			"name": "The last lesson",
+			"giver": "campaigner",
+			"after": "secondlesson",
+			"level": 17,
+			"offer": "There is one thing left, and I learned it too late for the fingers. The Stag Lord's housecarls keep the hall door, two by two. Put down four of them. Then, before you go through that door, come back to me.",
+			"done": "Four housecarls, and you walked here on your own feet. I have nothing more to teach you after this. Go and knock on his door.",
+			"goal": {
+				"kill": "stagshorn:housecarl",
+				"count": 4
+			},
+			"reward": {
+				"xp": 425
+			}
 		}
 	]
 }

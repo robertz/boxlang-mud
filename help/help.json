@@ -215,7 +215,7 @@
 			"mage",
 			"cleric"
 		],
-		"text": "You choose a class when you make a character, and it cannot be changed.\n\nA warrior gains the most hit points, may use any weapon or armour, and learns kick, bash and, later, second attack, rescue, cleave and a battle cry.\n\nA thief gains fewer hit points and may not use shields or heavy gear, but learns backstab, circle and sneak, and later to dodge, gouge, riposte and vanish.\n\nA mage is frail and wears no shield or heavy gear, but starts with the most mana and casts magic missile, armor, lightning bolt, fireball, stone skin, frostbite and mirror image.\n\nA cleric is sturdier, may bear a shield and heavy armour though not a warrior's weapons, and casts cure light, bless, word of recall, cure serious, cure all, smite and sanctuary.\n\nA pot lid is nobody's idea of a shield, and anyone may hold one.\n\nSee skills and spells for what your class learns and when."
+		"text": "You choose a class when you make a character, and it cannot be changed.\n\nA warrior gains the most hit points, may use any weapon or armour, and learns kick, bash and, later, second attack, rescue, cleave, a battle cry and a last stand.\n\nA thief gains fewer hit points and may not use shields or heavy gear, but learns backstab, circle and sneak, and later to dodge, gouge, riposte, vanish and envenom.\n\nA mage is frail and wears no shield or heavy gear, but starts with the most mana and casts magic missile, armor, lightning bolt, fireball, stone skin, frostbite, mirror image and disintegrate.\n\nA cleric is sturdier, may bear a shield and heavy armour though not a warrior's weapons, and casts cure light, bless, word of recall, cure serious, cure all, smite, sanctuary and deathward.\n\nA pot lid is nobody's idea of a shield, and anyone may hold one.\n\nSee skills and spells for what your class learns and when."
 	},
 	{
 		"keywords": [
@@ -437,6 +437,30 @@
 			"sanctuary"
 		],
 		"text": "cast sanctuary [player]\n\nCleric, level 14, 20 mana. For twenty seconds every blow that lands on you, or on the player you name, does half its damage. The same player cannot be wrapped in it again until a minute after it was cast. The old campaigner in the Leaning Stag teaches it, in his second lesson: see quests."
+	},
+	{
+		"keywords": [
+			"last stand"
+		],
+		"text": "last stand\n\nWarrior, level 17. A blow that should kill you leaves you on your feet with 1 hit point, and for six seconds nothing can finish you: use them. There is nothing to type. Death cannot be cheated again for ten minutes, by this or by a cleric's deathward. The old campaigner in the Leaning Stag teaches it, in his last lesson: see quests."
+	},
+	{
+		"keywords": [
+			"envenom"
+		],
+		"text": "envenom\n\nThief, level 17. Out of a fight, put venom on your weapon. It keeps for five minutes. The next blow, backstab or circle that lands without killing leaves it in the monster, which then takes 1d8 damage and one more for every two levels you have, every four seconds, five times. It costs you four seconds. The old campaigner in the Leaning Stag teaches it, in his last lesson: see quests."
+	},
+	{
+		"keywords": [
+			"disintegrate"
+		],
+		"text": "cast disintegrate <monster>\n\nMage, level 17, 26 mana. Does 6d8 damage plus your level. It never misses. It starts a fight; in one, it needs no target. The old campaigner in the Leaning Stag teaches it, in his last lesson: see quests."
+	},
+	{
+		"keywords": [
+			"deathward"
+		],
+		"text": "cast deathward [player]\n\nCleric, level 17, 30 mana. For five minutes you, or the player you name, are warded. A blow that should kill breaks the ward instead, and leaves them with a quarter of their hit points. Once one has broken, death cannot be cheated again for ten minutes, by this or by a warrior's last stand. The old campaigner in the Leaning Stag teaches it, in his last lesson: see quests."
 	},
 	{
 		"keywords": [
