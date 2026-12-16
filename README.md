@@ -186,7 +186,9 @@ warrior leaves 1 hit point, and six seconds in which nothing can finish
 them), envenom, disintegrate or deathward. A last stand or a broken
 deathward cheats death once; neither works again for ten minutes.
 An aggressive monster attacks whoever walks into its room at
-once, unless they sneak past it.
+once, unless they sneak past it. It gets one look at a sneaking thief, with
+one chance in four of seeing them; if it misses, they stay hidden from it until
+one of them leaves the room or the thief attacks or sits down to rest.
 Characters made before
 there were classes are warriors.
 

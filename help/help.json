@@ -253,7 +253,7 @@
 		"keywords": [
 			"sneak"
 		],
-		"text": "sneak\n\nThief, level 1. Move silently: other players do not see you come and go, and a monster that would attack on sight will usually fail to notice you. Each such monster has one chance in four of seeing you as you walk in, and again every round you stay, and then you are sneaking no longer. Attacking anything ends it too. It cannot be started in a fight. Type sneak again to stop. It costs no delay."
+		"text": "sneak\n\nThief, level 1. Move silently: other players do not see you come and go, and a monster that would attack on sight will usually fail to notice you. Each such monster gets one look at you, when you walk in or when it does, and has one chance in four of seeing you, and then you are sneaking no longer. One that misses you goes on missing you for as long as you both stay. Attacking anything ends sneaking, and so does sitting down to rest. It cannot be started in a fight. Type sneak again to stop. It costs no delay."
 	},
 	{
 		"keywords": [
@@ -355,7 +355,7 @@
 			"rest",
 			"stand"
 		],
-		"text": "rest\nstand\n\nSit down and rest, and hit points and mana come back faster: a fifth every half minute instead of a tenth, or a third instead of a fifth in a safe room. You cannot rest in a fight. Walking, attacking, casting, using a skill or fleeing stands you up first, even if it then comes to nothing, and so does a leader you follow walking on; talking and looking do not.\n\nResting is a risk anywhere that is not safe. The first blow from anything that finds you sitting lands without fail, and then you are on your feet and fighting."
+		"text": "rest\nstand\n\nSit down and rest, and hit points and mana come back faster: a fifth every half minute instead of a tenth, or a third instead of a fifth in a safe room. You cannot rest in a fight, and you cannot sneak sitting down. Walking, attacking, casting, using a skill or fleeing stands you up first, even if it then comes to nothing, and so does a leader you follow walking on; talking and looking do not.\n\nResting is a risk anywhere that is not safe. The first blow from anything that finds you sitting lands without fail, and then you are on your feet and fighting."
 	},
 	{
 		"keywords": [

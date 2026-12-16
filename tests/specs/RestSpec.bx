@@ -64,6 +64,12 @@ class extends="testbox.system.BaseSpec" {
 				expect( variables.bobSess.resting ).toBeFalse()
 			} )
 
+			it( "ends sneaking: nobody sits down unseen", function() {
+				variables.bobSess.sneaking = true
+				expect( says( variables.bob, "rest" ) ).toBe( [ "You stop sneaking.", "You sit down and rest." ] )
+				expect( variables.bobSess.sneaking ).toBeFalse()
+			} )
+
 			it( "ends when the rester walks, fights, casts or uses a skill", function() {
 				variables.h.type( variables.bob, "rest" )
 				variables.ann.clear()
