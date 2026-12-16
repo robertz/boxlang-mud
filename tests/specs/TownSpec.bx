@@ -1,0 +1,224 @@
+/**
+ * What a city adds to a village: people who only talk, a vault and a
+ * job board.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function town( options = {} ) {
+		variables.dir = tests.helpers.TempAreas::copy()
+		tests.helpers.TempAreas::edit( variables.dir, "town", ( area ) => {
+			var person = { level: 5, hp: 50, ac: 5, damage: "1d6", aggressive: false, xp: 0 }
+			area.mobs.append( structCopy( person ).append( { id: "keeper", name: "the vault-keeper", keywords: [ "keeper" ], long: "The vault-keeper is here.", vault: true } ) )
+			area.mobs.append( structCopy( person ).append( { id: "clerk", name: "the clerk", keywords: [ "clerk" ], long: "The clerk is here.", board: true } ) )
+			area.mobs.append( structCopy( person ).append( { id: "fishwife", name: "a fishwife", keywords: [ "fishwife" ], long: "A fishwife is here.", talks: [ "Fresh today.", "Fresh yesterday." ] } ) )
+			area.mobs.append( { id: "wolf", name: "a grey wolf", keywords: [ "wolf" ], long: "A wolf is here.", level: 2, hp: 1, ac: 10, damage: "1d2", aggressive: true, xp: 10 } )
+			area.mobs.append( { id: "bear", name: "a brown bear", keywords: [ "bear" ], long: "A bear is here.", level: 1, hp: 1, ac: 10, damage: "1d2", aggressive: true, xp: 10 } )
+			for ( var id in [ "keeper", "clerk", "fishwife" ] ) {
+				area.resets.append( { mob: id, room: "hall", max: 1 } )
+			}
+			area.resets.append( { mob: "wolf", room: "tower", max: 6 } )
+			area.resets.append( { mob: "bear", room: "tower", max: 2 } )
+		} )
+		var settings = { areasDir: variables.dir, respawnRoomId: "town:plaza" }
+		settings.append( arguments.options )
+		variables.h = new tests.helpers.MudHarness( "good", "town:hall", settings )
+		variables.conn = variables.h.create( "c1", "Bob" )
+		variables.c = variables.h.sess( variables.conn ).character
+	}
+
+	function typed( line ) {
+		variables.conn.clear()
+		variables.h.type( variables.conn, arguments.line )
+		return variables.conn.texts().toList( char( 10 ) )
+	}
+
+	function give( id, count = 1 ) {
+		for ( var i = 1; i <= arguments.count; i++ ) {
+			variables.c.inventory.append( variables.h.mud.getWorld().makeItem( arguments.id ) )
+		}
+	}
+
+	function run() {
+		describe( "a town", function() {
+
+			afterEach( function() {
+				tests.helpers.TempAreas::remove( variables.dir )
+			} )
+
+			describe( "people who talk", function() {
+
+				it( "have a line of their own for anyone, and cannot be fought", function() {
+					town()
+					expect( typed( "look" ) ).toInclude( "Type talk fishwife" )
+					variables.h.rolls.push( 2 )
+					expect( typed( "talk fishwife" ) ).toInclude( 'A fishwife says, "Fresh yesterday."' )
+					typed( "kill fishwife" )
+					expect( isSimpleValue( variables.h.sess( variables.conn ).fighting ) ).toBeTrue()
+				} )
+
+				it( "are who a bare talk means when nobody here has work", function() {
+					town()
+					variables.h.rolls.push( 1 )
+					expect( typed( "talk" ) ).toInclude( "Fresh today." )
+				} )
+
+				it( "must have something to say, and may not attack on sight", function() {
+					for ( var wrong in [ { talks: [] }, { talks: [ "" ] }, { talks: "hello" }, { talks: [ "hello" ], aggressive: true }, { vault: true, aggressive: true }, { board: true, wander: 1 }, { vault: "yes please" } ] ) {
+						variables.dir = tests.helpers.TempAreas::copy()
+						var change = wrong
+						tests.helpers.TempAreas::edit( variables.dir, "town", ( area ) => area.mobs[ 1 ].append( change ) )
+						var folder = variables.dir
+						expect( () => tests.helpers.TempAreas::load( folder ) ).toThrow( type = "Mud.BadArea" )
+						tests.helpers.TempAreas::remove( folder )
+					}
+				} )
+
+			} )
+
+			describe( "the vault", function() {
+
+				it( "keeps gold, all of it or some, and never more than there is", function() {
+					town()
+					variables.c.gold = 100
+					expect( typed( "deposit 30" ) ).toInclude( "You leave 30 gold coins in your vault. It holds 30 now." )
+					typed( "deposit 20 gold" )
+					expect( [ variables.c.gold, variables.c.vault.gold ] ).toBe( [ 50, 50 ] )
+					expect( typed( "deposit 51 gold" ) ).toInclude( "You don't have that much gold." )
+					expect( typed( "deposit 0" ) ).toInclude( "You don't have that much gold." )
+					typed( "deposit all gold" )
+					expect( [ variables.c.gold, variables.c.vault.gold ] ).toBe( [ 0, 100 ] )
+					expect( typed( "withdraw 101 gold" ) ).toInclude( "holds only 100 gold coins" )
+					typed( "withdraw 40" )
+					expect( [ variables.c.gold, variables.c.vault.gold ] ).toBe( [ 40, 60 ] )
+					typed( "withdraw gold" )
+					expect( [ variables.c.gold, variables.c.vault.gold ] ).toBe( [ 100, 0 ] )
+				} )
+
+				it( "keeps things by the stack and gives them back", function() {
+					town()
+					give( "town:stone", 5 )
+					give( "town:cap" )
+					expect( typed( "deposit 3 stone" ) ).toInclude( "(3) in your vault." )
+					typed( "deposit all" )
+					expect( variables.c.inventory ).toBe( [] )
+					expect( variables.c.vault.items ).toBe( [ { item: "town:stone", count: 5 }, { item: "town:cap", count: 1 } ] )
+					expect( typed( "vault" ) ).toInclude( "(5)" ).toInclude( "a leather cap" ).toInclude( "2 of 40 places" )
+					expect( typed( "withdraw 9 stone" ) ).toInclude( "You don't have that many here." )
+					typed( "withdraw 2 stone" )
+					typed( "withdraw cap" )
+					expect( variables.c.inventory.map( ( item ) => item.templateId ) ).toBe( [ "town:stone", "town:stone", "town:cap" ] )
+					expect( variables.c.vault.items ).toBe( [ { item: "town:stone", count: 3 } ] )
+					typed( "withdraw all" )
+					expect( variables.c.vault.items ).toBe( [] )
+					expect( typed( "withdraw stone" ) ).toInclude( "That is not in your vault." )
+				} )
+
+				it( "takes nothing it has no place for, and hands out no more than can be carried", function() {
+					town()
+					variables.c.vault.items = [ { item: "town:stone", count: 800 } ]
+					give( "town:cap" )
+					expect( typed( "deposit cap" ) ).toInclude( "Your vault is full." )
+					expect( variables.c.inventory.len() ).toBe( 1 )
+					expect( typed( "withdraw all stone" ) ).toInclude( "You can't carry any more." )
+					expect( variables.c.inventory.len() ).withContext( "nineteen places of twenty, beside the cap" ).toBe( 381 )
+					expect( variables.c.vault.items[ 1 ].count ).toBe( 420 )
+				} )
+
+				it( "is only where its keeper is, and not in a fight", function() {
+					town()
+					typed( "south" )
+					for ( var line in [ "vault", "deposit 1", "withdraw 1" ] ) {
+						expect( typed( line ) ).toInclude( "There is no vault here. There is one in Test Town." )
+					}
+				} )
+
+				it( "is there after logging out and in", function() {
+					town()
+					variables.c.gold = 10
+					give( "town:stone", 2 )
+					typed( "deposit all" )
+					typed( "deposit 10" )
+					variables.h.leave( variables.conn )
+					variables.conn = variables.h.login( "c2", "Bob" )
+					expect( variables.h.sess( variables.conn ).character.vault ).toBe( { gold: 10, items: [ { item: "town:stone", count: 2 } ] } )
+				} )
+
+			} )
+
+			describe( "the job board", function() {
+
+				it( "offers the several monsters near a character's level that attack on sight", function() {
+					town()
+					var jobs = variables.h.mud.getJobs()
+					var ids = ( level ) => jobs.choices( level ).map( ( entry ) => entry.mob )
+					expect( ids( 2 ) ).toBe( [ "town:wolf", "town:bear" ] )
+					expect( ids( 1 ) ).toBe( [ "town:bear" ] )
+					expect( ids( 20 ) ).withContext( "the nearest, when none is near" ).toBe( [ "town:wolf" ] )
+				} )
+
+				it( "gives a job, counts the kills, pays once, and has another the next day", function() {
+					var date = { is: "2026-12-16" }
+					town( { today: () => date.is } )
+					variables.h.mud.getLevels().gain( variables.h.sess( variables.conn ), 100 )
+					expect( variables.c.level ).toBe( 2 )
+					variables.h.rolls.push( 1 )
+					expect( typed( "jobs" ) ).toInclude( "Kill a grey wolf, 5 times, in Test Town." ).toInclude( "30 experience, 30 gold coins" )
+					expect( typed( "jobs" ) ).toInclude( "a grey wolf (0 of 5)" )
+					expect( typed( "quests" ) ).toInclude( "Job: a grey wolf (0 of 5)" )
+					var wolf = variables.h.mobsIn( "town:tower" ).filter( ( mob ) => mob.templateId == "town:wolf" )[ 1 ]
+					for ( var i = 1; i <= 6; i++ ) {
+						variables.h.mud.getJobs().killed( wolf, [ variables.h.sess( variables.conn ) ] )
+					}
+					expect( variables.c.work.progress ).toBe( 5 )
+					expect( typed( "quests" ) ).toInclude( "Go back to a job board to be paid." )
+					var xp = variables.c.xp
+					expect( typed( "jobs" ) ).toInclude( "You receive 30 gold coins." )
+					expect( [ variables.c.gold, variables.c.xp - xp ] ).toBe( [ 30, 30 ] )
+					expect( typed( "jobs" ) ).toInclude( "You have done today's job." )
+					expect( typed( "jobs new" ) ).toInclude( "You have done today's job." )
+					date.is = "2026-12-17"
+					expect( typed( "jobs" ) ).toInclude( "writes your name on it" )
+				} )
+
+				it( "changes a job for a different one, from nothing", function() {
+					town()
+					variables.c.level = 2
+					variables.h.rolls.push( 1 )
+					typed( "jobs" )
+					variables.c.work.progress = 3
+					expect( typed( "jobs new" ) ).toInclude( "a brown bear" )
+					expect( variables.c.work ).toBe( { mob: "town:bear", progress: 0, paid: "" } )
+				} )
+
+				it( "counts a real kill, and tells those elsewhere where the board is", function() {
+					town()
+					typed( "jobs" )
+					variables.c.work.mob = "town:wolf"
+					var wolf = variables.h.mobsIn( "town:tower" ).filter( ( mob ) => mob.templateId == "town:wolf" )[ 1 ]
+					variables.h.mud.relocate( variables.h.sess( variables.conn ), "town:tower" )
+					variables.h.combat.slay( wolf, variables.h.sess( variables.conn ) )
+					expect( variables.c.work.progress ).toBe( 1 )
+					variables.c.work.mob = ""
+					variables.h.combat.forget( variables.h.sess( variables.conn ) )
+					variables.h.mud.relocate( variables.h.sess( variables.conn ), "town:plaza" )
+					expect( typed( "jobs" ) ).toInclude( "You have no job. There is a job board in The Hall, in Test Town." )
+				} )
+
+				it( "keeps a job through logging out, and forgets one whose monster is gone", function() {
+					town()
+					typed( "jobs" )
+					var mine = duplicate( variables.c.work )
+					variables.h.leave( variables.conn )
+					variables.conn = variables.h.login( "c2", "Bob" )
+					variables.c = variables.h.sess( variables.conn ).character
+					expect( variables.c.work ).toBe( mine )
+					variables.c.work.mob = "town:nobody"
+					expect( typed( "jobs" ) ).toInclude( "writes your name on it" )
+				} )
+
+			} )
+
+		} )
+	}
+
+}

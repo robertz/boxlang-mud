@@ -811,6 +811,9 @@
 				"gold": 400
 			},
 			"news": {
+				"stagwater:lockkeeper": "She is back between her walls. I measured it twice and then I wrote it down, and then I sat down. The harbour-master in Kingsmouth will want to hear who did it.",
+				"kingsmouth:regent": "So you are the one who shut the sluice. Sit down, please. Everyone, stand up. The harbour-master has work for you, if you are not tired of us already.",
+				"kingsmouth:pilot": "She is running clean! Did you see? She is digging! Give her a month and I will have somewhere to put a ship.",
 				"bridge:ferryman": "She dropped a yard in one night, and she has been sweet as milk ever since. I had to learn to row slower.",
 				"village:smith": "The river is back in its bed, and I have orders for two hundred iron cramps. Two hundred! They are putting up the bridge.",
 				"stagshorn:hermit": "I do not hear the water any more when I lie awake. I find that I do not lie awake."

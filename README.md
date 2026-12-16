@@ -16,7 +16,11 @@ breaking up what is left on the far side. Past them the Stag Road
 (levels 6 to 9) runs through outlaw country to Harrowdown (levels 10 to
 13), a hill village whose people are still standing on the green, and
 on up to the Stagshorn (levels 14 to 17), the mountain hold that sent
-the flood down, with a locked hall at the top of it. East of the village
+the flood down, with a locked hall at the top of it. From the ferry
+landing the Stag Water (levels 5 to 8) follows the river to Kingsmouth, a
+city with a market, shops, a vault, a job board and people to talk to,
+where every street is safe; past its sea-gate lies a silted harbour
+(levels 14 to 17), and whoever has shut the sluice can open it again. East of the village
 is the road the reeve closed: the Tithe Fields (levels 3 to 6), farms
 whose people all got up and walked the same way; the Smoulder (levels 6
 to 9), a wood the charcoal burners keep full of smoke; the Grey Strand
@@ -143,8 +147,10 @@ client is usually given a whole network to pick addresses from.
 | `list`, `buy <item>`, `buy 5 <things>` | In a shop: see what is for sale, with its price and its damage or armour, and buy one or several. |
 | `compare <item>`, `compare <item> with <item>` | Set something for sale here, or something you carry, beside what you are using, or beside another thing. |
 | `sell <item>`, `sell 3 <things>`, `sell all <thing>`, `sell loot`, `value <item>` | In a shop: sell something you carry for half its worth, so many or all of a kind, or every trophy at once, or ask what it would fetch. `sell loot` leaves gear and potions, and keeps what an unfinished quest asks for. |
-| `talk [someone]`, `accept` | With someone who has work for you (`look` says who): hear the quest, take it, and come back to be paid. |
-| `quests` | The quests you have taken, wherever you are. |
+| `talk [someone]`, `accept` | With someone who has work for you (`look` says who): hear the quest, take it, and come back to be paid. Some people only talk. |
+| `quests` | The quests and the job you have taken, wherever you are. |
+| `vault`, `deposit <item>`, `deposit 100 gold`, `withdraw <item>` | With the vault-keeper in Kingsmouth: see what you have left there, leave things or gold, and take them back. Forty places, up to 20 of a kind in each. |
+| `jobs`, `jobs new` | With the clerk in Kingsmouth's Guildhall: take a job near your level, be paid for it, or change it. One is paid a day, counted from midnight UTC. Anywhere else, see how far along it is. |
 | `pet <animal>` | Pet a tame animal. |
 | `skills` | The skills of your class, and the level each is learned at. |
 | `cleave` | Warrior, in a fight, once taught: a blow at everything fighting you. |
@@ -364,6 +370,13 @@ A monster with `"pet": "Its tail thumps twice."` is tame: `pet` shows
 that text to whoever pets it, and does nothing else. It cannot also be
 aggressive.
 
+A monster with `"talks": [ "Fresh eels!" ]` is someone to talk to: `talk`
+gives one of the lines, unless they have a quest or news for that player.
+One with `"vault": true` keeps the vault, and one with `"board": true`
+keeps a job board. None of them can be fought or be aggressive, and the
+last two cannot wander. The board sends players after any monster that is
+aggressive, is not a boss and has at least two in the world.
+
 `help/phrases.json` holds `moves` (words like `go` that take a
 direction), `phrases` (what a player may `say` and the command it
 `means`, with `*` for the words in between, as in `pick * up`) and
@@ -431,7 +444,8 @@ from anyone lower, and `"after": "rats"` until that quest is finished.
 `"news": { "village:verger": "All quiet." }` is what each person named says,
 from then on, to a character who has finished the quest, when they `talk`
 and there is no work to offer.
-A giver offers its quests in the order listed, one at a time (one
+A quest's `after` may be someone else's quest; the giver should then have
+`talks` that say what they are waiting for. A giver offers its quests in the order listed, one at a time (one
 already taken comes before any new offer), and each character can do
 each once. Whoever gives a quest cannot be attacked,
 and so cannot be aggressive or wander; what is fetched cannot be

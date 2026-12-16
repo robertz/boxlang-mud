@@ -11,7 +11,7 @@ class {
 
 	struct function findByName( required string name ) {
 		var q = variables.db.query(
-			"SELECT id, name, password_hash, room_id, level, xp, gold, hp, max_hp, mp, max_mp, is_admin, class_name, description, lessons_paid, lessons_undone FROM players WHERE name = ?",
+			"SELECT id, name, password_hash, room_id, level, xp, gold, hp, max_hp, mp, max_mp, is_admin, class_name, description, lessons_paid, lessons_undone, vault_gold, work_mob, work_progress, work_paid FROM players WHERE name = ?",
 			[ arguments.name ]
 		)
 		if ( !q.recordCount ) {
@@ -41,11 +41,17 @@ class {
 		for ( var row in variables.db.query( "SELECT ability FROM player_training WHERE player_id = ? ORDER BY id", [ q.id ] ) ) {
 			trained.append( row.ability )
 		}
+		var stored = []
+		for ( var row in variables.db.query( "SELECT item, quantity FROM player_vault WHERE player_id = ? ORDER BY position", [ q.id ] ) ) {
+			stored.append( { item: row.item, count: row.quantity } )
+		}
 		return {
 			id: q.id, name: q.name, passwordHash: q.password_hash, roomId: q.room_id,
 			level: q.level, xp: q.xp, gold: q.gold, hp: q.hp, maxHp: q.max_hp, mp: q.mp, maxMp: q.max_mp, items: items, aliases: aliases, affects: affects, quests: quests, rooms: rooms,
 			isAdmin: q.is_admin ? true : false, job: q.class_name, description: q.description,
-			training: { abilities: trained, paid: q.lessons_paid, undone: q.lessons_undone }
+			training: { abilities: trained, paid: q.lessons_paid, undone: q.lessons_undone },
+			vault: { gold: q.vault_gold, items: stored },
+			work: { mob: q.work_mob, progress: q.work_progress, paid: q.work_paid }
 		}
 	}
 
@@ -68,7 +74,7 @@ class {
 	/**
 	 * The player and everything they carry are saved together or not at
 	 * all. A snapshot without `items`, `aliases`, `affects`, `quests`, `xp`, `gold`,
-	 * `description` or `training` leaves the saved ones alone. `rooms` only ever adds: a room once visited stays visited.
+	 * `description`, `training`, `vault` or `work` leaves the saved ones alone. `rooms` only ever adds: a room once visited stays visited.
 	 */
 	function save( required struct player ) {
 		var p = arguments.player
@@ -105,6 +111,17 @@ class {
 						[ p.id, row.quest, row.progress, row.done ? 1 : 0 ]
 					)
 				}
+			}
+			if ( p.keyExists( "vault" ) ) {
+				variables.db.execute( "UPDATE players SET vault_gold = ? WHERE id = ?", [ p.vault.gold, p.id ] )
+				variables.db.execute( "DELETE FROM player_vault WHERE player_id = ?", [ p.id ] )
+				var shelf = 0
+				for ( var row in p.vault.items ) {
+					variables.db.execute( "INSERT INTO player_vault ( player_id, position, item, quantity ) VALUES ( ?, ?, ?, ? )", [ p.id, ++shelf, row.item, row.count ] )
+				}
+			}
+			if ( p.keyExists( "work" ) ) {
+				variables.db.execute( "UPDATE players SET work_mob = ?, work_progress = ?, work_paid = ? WHERE id = ?", [ p.work.mob, p.work.progress, p.work.paid, p.id ] )
 			}
 			if ( p.keyExists( "training" ) ) {
 				variables.db.execute( "UPDATE players SET lessons_paid = ?, lessons_undone = ? WHERE id = ?", [ p.training.paid, p.training.undone, p.id ] )

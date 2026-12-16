@@ -25,6 +25,9 @@ class {
 		this.pet = t.pet ?: ""
 		this.trains = t.trains ?: ""
 		this.giver = t.giver ?: false
+		this.talks = t.talks ?: []
+		this.vault = t.vault ?: false
+		this.board = t.board ?: false
 		this.wander = t.wander ?: 0
 		this.arrives = t.arrives ?: ""
 		this.leaves = t.leaves ?: ""

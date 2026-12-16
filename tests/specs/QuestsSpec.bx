@@ -472,6 +472,7 @@ class extends="testbox.system.BaseSpec" {
 					var world = new engine.World().load( expandPath( "/areas" ) )
 					var bosses = {
 						village: "ratking", greywood: "chief", barrows: "king", fen: "abbot", bridge: "wreckmaster", stagroad: "captain",
+						stagwater: "bargemaster", kingsmouth: "chainwarden",
 						harrowdown: "greyback", stagshorn: "staglord", tithe: "harvestking", smoulder: "collier", strand: "widow", crownlight: "lampwright",
 						lychway: "lastbearer", vesper: "tollmaster", longdusk: "king", threshold: "prior"
 					}
@@ -507,13 +508,17 @@ class extends="testbox.system.BaseSpec" {
 
 				it( "opens no quest before the one it follows", function() {
 					var byId = {}
-					var quests = new engine.World().load( expandPath( "/areas" ) ).quests()
+					var world = new engine.World().load( expandPath( "/areas" ) )
+					var quests = world.quests()
 					for ( var quest in quests ) {
 						byId[ quest.id ] = quest
 					}
 					for ( var quest in quests.filter( ( quest ) => len( quest.after ) ) ) {
 						expect( quest.level ).withContext( quest.id ).toBeGTE( byId[ quest.after ].level )
-						expect( byId[ quest.after ].giver ).withContext( quest.id ).toBe( quest.giver )
+						// Someone else's quest may open one, if the giver says what they are waiting for.
+						if ( byId[ quest.after ].giver != quest.giver ) {
+							expect( world.mobTemplate( quest.giver ).talks.len() ).withContext( quest.id ).toBeGT( 0 )
+						}
 					}
 				} )
 

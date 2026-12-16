@@ -35,9 +35,10 @@
 		{
 			"id": "landing",
 			"name": "The Ferry Landing",
-			"description": "A stage of tarred planks juts into the river beside a hut with its door hanging off. Somebody has been running a ferry since the bridge fell: a rope as thick as a wrist is made fast to a post here and runs out north over the water, sagging towards the far side, with a flat-bottomed punt tied under it. The path leads back west along the bank.",
+			"description": "A stage of tarred planks juts into the river beside a hut with its door hanging off. Somebody has been running a ferry since the bridge fell: a rope as thick as a wrist is made fast to a post here and runs out north over the water, sagging towards the far side, with a flat-bottomed punt tied under it. The path leads back west along the bank, and an old towpath goes off east beside the water.",
 			"exits": {
 				"west": "bank",
+				"east": "stagwater:towpath",
 				"north": "rope"
 			}
 		},
