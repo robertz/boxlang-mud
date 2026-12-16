@@ -24,6 +24,14 @@ class {
 		return static.ESC & "[" & static.CHAT_COLOURS[ arguments.kind ] & "m" & arguments.text & static.ESC & "[0m"
 	}
 
+	/**
+	 * Something said, in the story and for a page that keeps talk apart.
+	 */
+	static function said( sess, kind, text ) {
+		arguments.sess.send( Looks::chat( arguments.kind, arguments.text ) )
+		arguments.sess.sendData( "Comm.Chat", [ "kind": arguments.kind, "text": arguments.text ] )
+	}
+
 	static function run( game, sess, args ) {
 		var words = Targets::words( arguments.args )
 		if ( words.len() && static.INSIDE.findNoCase( words[ 1 ] ) ) {

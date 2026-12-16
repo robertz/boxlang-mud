@@ -11,6 +11,8 @@
 <body>
 <header class="topbar">
 	<h1>Stagbridge</h1>
+	<p class="place"><span id="room-name"></span> <span id="room-area" class="dim"></span></p>
+	<p id="who" class="who"></p>
 	<p id="status" class="status" data-state="connecting">Connecting&hellip;</p>
 </header>
 <div id="banner" class="banner" hidden>
@@ -18,57 +20,59 @@
 	<button id="reconnect" type="button">Reconnect</button>
 </div>
 <div class="layout">
-	<main class="terminal">
+	<main class="story">
 		<div id="output" class="output" aria-live="polite"></div>
+		<div id="foe" class="foe" hidden>
+			<span id="foe-name" class="foe-name"></span>
+			<div class="bar"><div id="foe-bar" class="fill hp"></div></div>
+			<span id="foe-text" class="value"></span>
+		</div>
+		<div class="vitals playing-only">
+			<div class="vital hp" title="Hit points"><span class="name">HP</span><div class="bar"><div id="hp-bar" class="fill hp"></div></div><span id="hp-text" class="value">&ndash;</span></div>
+			<div class="vital mp" title="Mana"><span class="name">MP</span><div class="bar"><div id="mp-bar" class="fill mp"></div></div><span id="mp-text" class="value">&ndash;</span></div>
+			<div class="vital xp" title="Experience"><span class="name">XP</span><div class="bar"><div id="xp-bar" class="fill xp"></div></div><span id="xp-text" class="value">&ndash;</span></div>
+			<ul id="effects" class="effects" aria-label="Effects"></ul>
+		</div>
+		<div id="exits" class="chips exits playing-only" role="group" aria-label="Exits"></div>
+		<div id="actions" class="chips playing-only" role="group" aria-label="Actions"></div>
+		<div class="entry">
+			<span id="prompt" aria-hidden="true">&rsaquo;</span>
+			<input id="input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command" autofocus>
+		</div>
 	</main>
-	<aside class="sidebar">
-		<section class="card vitals">
-			<h2>Level <span id="level-text">&ndash;</span></h2>
-			<div class="vital">
-				<span class="name">HP</span>
-				<div class="bar"><div id="hp-bar" class="fill hp"></div></div>
-				<span id="hp-text" class="value">&ndash;</span>
+	<aside class="side playing-only">
+		<section id="map-card" class="map" aria-label="Map">
+			<svg id="map" role="group" aria-label="Rooms around you"></svg>
+			<div id="ways" class="ways"></div>
+			<div class="zoom">
+				<button id="zoom-in" type="button" title="Zoom in" aria-label="Zoom in">+</button>
+				<button id="zoom-out" type="button" title="Zoom out" aria-label="Zoom out">&minus;</button>
+				<button id="zoom-fit" type="button" title="Show the whole map" aria-label="Show the whole map">&#x26F6;</button>
+				<button id="zoom-here" type="button" title="Back to where you are" aria-label="Back to where you are">&#x25CE;</button>
 			</div>
-			<div class="vital">
-				<span class="name">MP</span>
-				<div class="bar"><div id="mp-bar" class="fill mp"></div></div>
-				<span id="mp-text" class="value">&ndash;</span>
-			</div>
-			<div class="vital">
-				<span class="name">XP</span>
-				<div class="bar"><div id="xp-bar" class="fill xp"></div></div>
-				<span id="xp-text" class="value">&ndash;</span>
-			</div>
-		</section>
-		<section class="card effects">
-			<h2>Effects</h2>
-			<ul id="effects"></ul>
-			<p id="no-effects" class="dim">None</p>
-		</section>
-		<section class="card place">
-			<h2>Location</h2>
-			<p id="room-name" class="room">&ndash;</p>
-			<p id="room-area" class="dim"></p>
-			<div id="compass" class="compass" role="group" aria-label="Exits">
-				<button type="button" data-dir="north" title="north" disabled>N</button>
-				<button type="button" data-dir="west" title="west" disabled>W</button>
-				<button type="button" data-dir="east" title="east" disabled>E</button>
-				<button type="button" data-dir="south" title="south" disabled>S</button>
-				<button type="button" data-dir="up" title="up" disabled>U</button>
-				<button type="button" data-dir="down" title="down" disabled>D</button>
-			</div>
-		</section>
-		<section class="card map">
-			<h2>Map</h2>
-			<svg id="map" aria-hidden="true"></svg>
 			<p id="map-tip" class="tip" hidden></p>
+		</section>
+		<section class="nearby">
+			<h2>Here</h2>
+			<ul id="here"></ul>
+			<p id="here-none" class="dim">Nobody and nothing but you.</p>
+		</section>
+		<section class="tabs">
+			<div class="tablist" role="tablist">
+				<button type="button" role="tab" id="tab-pack" aria-controls="panel-pack" aria-selected="true">Pack</button>
+				<button type="button" role="tab" id="tab-gear" aria-controls="panel-gear" aria-selected="false" tabindex="-1">Gear</button>
+				<button type="button" role="tab" id="tab-quests" aria-controls="panel-quests" aria-selected="false" tabindex="-1">Quests</button>
+				<button type="button" role="tab" id="tab-chat" aria-controls="panel-chat" aria-selected="false" tabindex="-1">Chat<span id="chat-new" class="new" hidden></span></button>
+			</div>
+			<div id="panel-pack" class="panel" role="tabpanel" aria-labelledby="tab-pack"></div>
+			<div id="panel-gear" class="panel" role="tabpanel" aria-labelledby="tab-gear" hidden></div>
+			<div id="panel-quests" class="panel" role="tabpanel" aria-labelledby="tab-quests" hidden></div>
+			<div id="panel-chat" class="panel chat" role="tabpanel" aria-labelledby="tab-chat" hidden></div>
 		</section>
 	</aside>
 </div>
-<footer class="entry">
-	<span id="prompt"></span>
-	<input id="input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command" autofocus>
-</footer>
+<script src="map.js"></script>
+<script src="panels.js"></script>
 <script src="client.js"></script>
 </body>
 </html>

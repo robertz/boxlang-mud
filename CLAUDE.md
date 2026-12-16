@@ -29,7 +29,7 @@ boxlang scripts/admin.bxs grant Bob    # also: revoke Bob, list
 
 **Subsystems.** `Combat`, `Items`, `Spells`, `Skills`, `Quests`, `Shops`, `Groups`, `Doors` and `Levels` are instances owned by `Game` and reached through its getters (`game.getCombat()`). `Commands`, `Looks`, `Gear`, `Targets`, `Classes`, `Login`, `Aliases` and `Admin` are static helpers that take `game` and `sess`. Use `Targets` to match what a player typed to a thing. All randomness goes through `Dice`, so specs can script it.
 
-**Output.** `sess.send()` buffers text and `sess.sendData()` buffers structured frames; both go out as one frame at the end of the tick. The engine knows a connection only by `id`, `address`, `send()` and `close()`.
+**Output.** `sess.send()` buffers text and `sess.sendData()` buffers structured frames; both go out as one frame at the end of the tick. `engine/Panels.bx` builds what the page shows beside the story; every few ticks `Game.tellPanels` sends the ones that changed. A button carries the line it sends, built with `Targets::handle`, so the client holds no rules: a new thing to click is added there, not in `public/`. The engine knows a connection only by `id`, `address`, `send()` and `close()`.
 
 **Persistence.** The database is not live state. `PlayerStore` reads a character at login and writes snapshots later. Schema changes are new numbered files in `migrations/`, applied at startup. A failed file is not rolled back, and statements are split on semicolons that end a line.
 

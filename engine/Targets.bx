@@ -88,6 +88,22 @@ class {
 	}
 
 	/**
+	 * The shortest words that pick out exactly this one of the things:
+	 * "rat", or "2.rat" for the second. For a button to send.
+	 */
+	static function handle( things, thing ) {
+		var wanted = arguments.thing.id
+		var best = { word: arguments.thing.keywords[ 1 ], nth: 0 }
+		for ( var word in arguments.thing.keywords ) {
+			var nth = Targets::named( arguments.things, [ word ] ).find( ( other ) => compare( other.id, wanted ) == 0 )
+			if ( nth && ( !best.nth || nth < best.nth ) ) {
+				best = { word: word, nth: nth }
+			}
+		}
+		return best.nth > 1 ? "#best.nth#.#best.word#" : best.word
+	}
+
+	/**
 	 * Index of the one thing meant, or 0. "second rat" and "2.rat" are
 	 * the second that "rat" names, and "it" is whatever this player
 	 * last named. Given a session, remembers the thing as its "it".

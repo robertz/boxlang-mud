@@ -2,7 +2,8 @@
 
 A classic text MUD in the DikuMUD tradition, written in [BoxLang](https://boxlang.io)
 on [BoxExpress](https://github.com/robertz/boxlang-express). You play it in a
-browser: a terminal-style page talks to the server over a websocket.
+browser: a page with the story, a map and buttons talks to the server
+over a websocket. Every button sends a line that can also be typed.
 
 You can create a character, learn the ropes in the village of Stagbridge,
 with a smith, an outfitter, a temple that sells potions and an undertown
@@ -161,7 +162,7 @@ client is usually given a whole network to pick addresses from.
 | `vanish` | Thief, in a fight, once taught: leave it without fail, sneaking, once every two minutes. |
 | `kick`, `bash`, `rescue <player>` | Warrior, in a fight: an extra attack, knock your opponent down for two rounds, or take the monsters off a group member. |
 | `cast <spell> [target]` | Mage or cleric: cast a spell. The name may be shortened and needs no quotes. |
-| `spells`, `affects` | The spells of your class with their level and cost; what is at work on you, and on the monster you are fighting. The web page shows the same under Effects. |
+| `spells`, `affects` | The spells of your class with their level and cost; what is at work on you, and on the monster you are fighting. The web page shows the same beside your hit points and mana. |
 | `backstab <target>`, `circle`, `gouge`, `sneak` | Thief: open a fight with a dagger in the back, stab again mid-fight, blind your opponent, or move unseen. |
 | `train`, `train <ability>`, `train forget <ability>` | With the master of your class's guild: see what a lesson would improve, spend one, or take one back. Anywhere else, hear where your guild is. |
 | `quaff <potion>` | Drink a potion you carry: red for hit points, blue for mana. Takes as long as a spell. |
@@ -320,6 +321,16 @@ Each connection that closes is logged with who it was, how long it was
 open and why: `idle timeout (1006)` is a player whose computer went to
 sleep or whose network vanished, since the server gives up on a
 connection that has not answered it for a minute.
+
+### The page
+
+Beside the story are the map, who and what is here, and tabs for your
+pack, gear, quests and what has been said. On the map, click a room next
+to you to walk there or a door beside you to open or close it, drag to
+look around, and use the wheel or the buttons to zoom; ways with no room
+to click, such as up and down, are buttons on it. Under the story are
+your bars, the monster you are fighting, and what you can do at this
+moment. A phone shows the story, the bars, the exits and those buttons.
 
 ## Building and running the world
 
@@ -527,6 +538,19 @@ Server to client:
 | `Char.Status` | `{ "level", "xp", "tnl", "span" }`: experience still needed for the next level, and the size of the current level |
 | `Room.Info` | `{ "id", "name", "area", "exits" }` |
 | `Room.Map` | `{ "rooms": [ { "x", "y", "seen", "here", "name", "up", "down" } ], "links": [ { "x", "y", "way", "fog", "door" } ], "away": [ { "x", "y", "way", "area" } ] }`: the character's level of the area, laid out around them at 0,0. An unseen room is an outline with no name. A link runs `east` or `south` from its `x`,`y`; `fog` means one end is unseen; `door` is `""`, `"open"` or `"closed"`. `away` is a way into another area. Sent on entering the game, on every move, after a reload, and when a door beside the character opens or closes. |
+| `Char.Affects` | `[ { "name", "seconds", "amount", "counts", "left" } ]`: what is at work on the character. A row with `left` is shown as it is and not counted down. |
+| `Session.Resume` | `{ "token", "seconds" }`: what to send back in `hello` to pick the character up again, and for how long it is good. An empty token means log in. |
+| `Char.Name` | `{ "name", "class" }` |
+| `Room.Here` | `[ { "kind", "name", "state", "news", "buttons" } ]`: who and what is in the room. `kind` is `person`, `monster`, `player` or `thing`; `news` is `offer` or `ready` for someone with a quest, or `""`. |
+| `Char.Foe` | `{ "name", "percent" }`: the monster being fought and the health it has left, or `{}` |
+| `Char.Items` | `{ "gold", "pack": [ { "name", "count", "about", "description", "buttons" } ], "gear": [ { "place", "name", "about", "description", "buttons" } ] }` |
+| `Char.Quests` | `[ { "name", "goal", "so", "count", "back" } ]`: quests and the job in hand; `back` is who to return to |
+| `Char.Actions` | `[ { "label", "line", "mana" } ]`: what the character can do now without naming a target |
+| `Comm.Chat` | `{ "kind", "text" }`: something said, which is also sent as `text`. `kind` is `say`, `tell`, `gossip` or `group`. |
+
+`buttons` is a list of `{ "label", "line" }`, where `line` is the command to
+send. The frames from `Char.Name` to `Char.Actions` are sent on entering the
+game and then when they change, at most about three times a second.
 
 Client to server:
 
@@ -535,7 +559,7 @@ Client to server:
 | `hello` | `{ "client", "version", "supports": [ ... ] }`, sent first |
 | `cmd` | One typed line |
 
-`Char.Vitals`, `Char.Status`, `Room.Info` and `Room.Map` are sent only to a client that lists them in
+Every frame but `text`, `prompt` and `input` is sent only to a client that lists it in
 `supports`. Their names follow GMCP so a telnet client can use the same
 data later. A frame from the client may be at most 4096 bytes.
 

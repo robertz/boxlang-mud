@@ -1,0 +1,261 @@
+import engine.Targets;
+
+/**
+ * What the web page shows beside the story, and the lines its buttons send.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	static {
+		PANELS = [ "Char.Name", "Room.Here", "Char.Foe", "Char.Items", "Char.Quests", "Char.Actions", "Comm.Chat" ]
+	}
+
+	function player( id, name, job = "warrior" ) {
+		var conn = variables.h.create( arguments.id, arguments.name, "secret12", arguments.job )
+		variables.h.sess( conn ).supports.append( static.PANELS, true )
+		variables.h.settle()
+		return conn
+	}
+
+	function told( conn, type ) {
+		var type = arguments.type
+		return arguments.conn.messages().filter( ( frame ) => frame.t == type ).map( ( frame ) => frame.d )
+	}
+
+	function row( rows, name ) {
+		var name = arguments.name
+		return arguments.rows.filter( ( one ) => one.name == name )[ 1 ]
+	}
+
+	function lineOf( buttons, label ) {
+		var label = arguments.label
+		var found = arguments.buttons.filter( ( one ) => one.label == label )
+		return found.len() ? found[ 1 ].line : ""
+	}
+
+	function labels( buttons ) {
+		return arguments.buttons.map( ( one ) => one.label )
+	}
+
+	function give( conn, id ) {
+		var item = variables.h.mud.getWorld().makeItem( arguments.id )
+		variables.h.sess( arguments.conn ).character.inventory.append( item )
+		variables.h.settle()
+		return item
+	}
+
+	function run() {
+		describe( "the panels", function() {
+
+			beforeEach( function() {
+				variables.h = new tests.helpers.MudHarness()
+				variables.bob = player( "b", "Bob" )
+				variables.bobSess = variables.h.sess( variables.bob )
+			} )
+
+			it( "are sent once each, and again only when they change", function() {
+				for ( var type in [ "Char.Name", "Room.Here", "Char.Foe", "Char.Items", "Char.Quests", "Char.Actions" ] ) {
+					expect( told( variables.bob, type ).len() ).withContext( type ).toBe( 1 )
+				}
+				expect( told( variables.bob, "Char.Name" )[ 1 ] ).toBe( { "name": "Bob", "class": "warrior" } )
+				variables.bob.clear()
+				variables.h.settle()
+				expect( variables.bob.sent ).toBeEmpty()
+			} )
+
+			it( "are not sent to a client that did not ask", function() {
+				var amy = variables.h.create( "a", "Amy" )
+				variables.h.type( amy, "n" )
+				variables.h.type( amy, "say hello" )
+				for ( var type in static.PANELS ) {
+					expect( told( amy, type ) ).withContext( type ).toBeEmpty()
+				}
+			} )
+
+			it( "are all sent again to a client that takes the character over", function() {
+				var again = variables.h.connect( "b2" )
+				variables.h.sess( again ).supports.append( static.PANELS, true )
+				variables.h.type( again, "Bob" )
+				variables.h.type( again, "secret12" )
+				variables.h.settle()
+				expect( told( again, "Room.Here" ).len() ).toBe( 1 )
+				expect( told( again, "Char.Items" ).len() ).toBe( 1 )
+			} )
+
+			it( "tell two monsters of one name apart", function() {
+				variables.h.type( variables.bob, "n" )
+				var rats = variables.h.mobsIn( "town:hall" )
+				expect( rats.len() ).toBe( 2 )
+				var rows = told( variables.bob, "Room.Here" ).last()
+				expect( rows.map( ( one ) => lineOf( one.buttons, "attack" ) ) ).toBe( [ "kill rat", "kill 2.rat" ] )
+				variables.h.rolls.push( 1 )
+				variables.h.type( variables.bob, lineOf( rows[ 2 ].buttons, "attack" ) )
+				expect( variables.bobSess.fighting.id ).toBe( rats[ 2 ].id )
+			} )
+
+			it( "show the foe and what it has left, then that it is gone", function() {
+				variables.h.type( variables.bob, "n" )
+				variables.h.rolls.push( 1 )
+				variables.h.type( variables.bob, "kill rat" )
+				expect( told( variables.bob, "Char.Foe" ).last() ).toBe( { "name": "a large rat", "percent": 100 } )
+				expect( labels( told( variables.bob, "Char.Actions" ).last() ) ).toBe( [ "kick", "flee" ] )
+				var rat = variables.bobSess.fighting
+				rat.hp = 1
+				variables.h.settle()
+				expect( told( variables.bob, "Char.Foe" ).last().percent ).toBe( 13 )
+				variables.h.combat.hurt( rat, 50 )
+				variables.h.settle()
+				expect( told( variables.bob, "Char.Foe" ).last() ).toBeEmpty()
+				expect( labels( told( variables.bob, "Char.Actions" ).last() ) ).toBe( [ "rest" ] )
+			} )
+
+			it( "do not offer to attack where nobody may", function() {
+				variables.h.room( "town:hall" ).safe = true
+				variables.h.type( variables.bob, "n" )
+				expect( labels( told( variables.bob, "Room.Here" ).last()[ 1 ].buttons ) ).toBe( [ "look" ] )
+			} )
+
+			it( "loot the corpse they are beside, and not an empty one", function() {
+				variables.h.type( variables.bob, "n" )
+				var rats = variables.h.mobsIn( "town:hall" )
+				var world = variables.h.mud.getWorld()
+				for ( var rat in duplicate( rats, false ) ) {
+					variables.h.combat.hurt( rat, 50 )
+				}
+				var corpses = variables.h.room( "town:hall" ).items
+				expect( corpses.len() ).toBe( 2 )
+				corpses[ 2 ].contents.append( world.makeItem( "town:cap" ) )
+				variables.h.settle()
+				var rows = told( variables.bob, "Room.Here" ).last()
+				expect( rows[ 1 ].state ).toBe( "empty" )
+				expect( rows[ 1 ].buttons ).toBeEmpty()
+				variables.h.type( variables.bob, lineOf( rows[ 2 ].buttons, "loot" ) )
+				expect( variables.bobSess.character.inventory.map( ( item ) => item.name ) ).toBe( [ "a leather cap" ] )
+			} )
+
+			it( "wear and take off what they show", function() {
+				give( variables.bob, "town:cap" )
+				give( variables.bob, "town:stone" )
+				give( variables.bob, "town:stone" )
+				var items = told( variables.bob, "Char.Items" ).last()
+				expect( row( items.pack, "a smooth stone" ).count ).toBe( 2 )
+				expect( labels( row( items.pack, "a smooth stone" ).buttons ) ).toBe( [ "drop" ] )
+				variables.h.type( variables.bob, lineOf( row( items.pack, "a leather cap" ).buttons, "wear" ) )
+				items = told( variables.bob, "Char.Items" ).last()
+				expect( items.pack.len() ).toBe( 1 )
+				expect( row( items.gear, "a leather cap" ).place ).toBe( "head" )
+				give( variables.bob, "town:cap" )
+				items = told( variables.bob, "Char.Items" ).last()
+				expect( labels( row( items.pack, "a leather cap" ).buttons ) ).toBe( [ "compare", "drop" ] )
+				variables.h.type( variables.bob, lineOf( row( items.gear, "a leather cap" ).buttons, "remove" ) )
+				expect( variables.bobSess.character.equipment ).toBeEmpty()
+			} )
+
+			it( "pick up what lies here", function() {
+				variables.h.mud.relocate( variables.bobSess, "town:tower" )
+				variables.h.settle()
+				var rows = told( variables.bob, "Room.Here" ).last()
+				variables.h.type( variables.bob, lineOf( row( rows, "a rusty dagger" ).buttons, "get" ) )
+				expect( variables.bobSess.character.inventory[ 1 ].name ).toBe( "a rusty dagger" )
+			} )
+
+			it( "give a mage spells with their cost, those for a foe only in a fight", function() {
+				var mia = player( "m", "Mia", "mage" )
+				variables.h.sess( mia ).character.level = 4
+				variables.h.settle()
+				var calm = told( mia, "Char.Actions" ).last()
+				expect( labels( calm ) ).toBe( [ "armor", "rest" ] )
+				expect( calm[ 1 ].mana ).toBe( 6 )
+				variables.h.type( mia, "n" )
+				variables.h.rolls.push( 1 )
+				variables.h.type( mia, "kill rat" )
+				var row = told( mia, "Char.Actions" ).last()
+				expect( labels( row ) ).toBe( [ "magic missile", "armor", "flee" ] )
+				mia.clear()
+				variables.h.type( mia, row[ 1 ].line )
+				expect( mia.texts().toList( " " ) ).toInclude( "magic missile" )
+			} )
+
+			it( "show other players, and what is said, to those who hear it", function() {
+				var amy = player( "a", "Amy" )
+				expect( row( told( variables.bob, "Room.Here" ).last(), "Amy" ).kind ).toBe( "player" )
+				variables.h.type( amy, "say hello" )
+				variables.h.type( amy, "tell bob psst" )
+				expect( told( variables.bob, "Comm.Chat" ) ).toBe( [ { "kind": "say", "text": "Amy says, 'hello'" }, { "kind": "tell", "text": "Amy tells you, 'psst'" } ] )
+				expect( told( amy, "Comm.Chat" ).len() ).toBe( 2 )
+			} )
+		} )
+
+		describe( "a handle", function() {
+			it( "is the shortest words that pick out one thing", function() {
+				var thing = ( id, words ) => { return { id: id, name: "a " & words.last(), keywords: words } }
+				var all = [ thing( "1", [ "rat", "grey" ] ), thing( "2", [ "rat", "brown" ] ), thing( "3", [ "rat", "grey" ] ) ]
+				expect( all.map( ( one ) => Targets::handle( all, one ) ) ).toBe( [ "rat", "brown", "2.grey" ] )
+				for ( var i = 1; i <= all.len(); i++ ) {
+					expect( Targets::pick( all, [ Targets::handle( all, all[ i ] ) ] ) ).toBe( i )
+				}
+			} )
+		} )
+
+		describe( "in every room of the real world", function() {
+			it( "the buttons name the one they are beside", function() {
+				var h = new tests.helpers.MudHarness()
+				var conn = h.create( "r", "Rob" )
+				var sess = h.sess( conn )
+				sess.character.roomId = "village:square"
+				h.mud.swapWorld( new engine.World().load( expandPath( "/areas" ) ), h.mud.getHelp() )
+				var wrong = []
+				for ( var room in h.mud.getWorld().rooms() ) {
+					sess.character.roomId = room.id
+					engine.Panels::here( h.mud, sess )
+					for ( var mob in room.mobs ) {
+						var word = Targets::handle( room.mobs, mob )
+						var at = Targets::pick( room.mobs, [ word ] )
+						if ( !at || room.mobs[ at ].id != mob.id ) {
+							wrong.append( "#word# in #room.id#" )
+						}
+					}
+				}
+				expect( wrong ).toBeEmpty()
+			} )
+
+			it( "a quest is taken and handed in, and a potion drunk, by their buttons", function() {
+				var h = new tests.helpers.MudHarness()
+				variables.h = h
+				var conn = h.create( "r", "Rob" )
+				var sess = h.sess( conn )
+				sess.character.roomId = "village:square"
+				h.mud.swapWorld( new engine.World().load( expandPath( "/areas" ) ), h.mud.getHelp() )
+				sess.supports.append( static.PANELS, true )
+				var world = h.mud.getWorld()
+				h.mud.relocate( sess, "village:temple" )
+				h.settle()
+				var acolyte = () => row( told( conn, "Room.Here" ).last(), "the acolyte" )
+				expect( acolyte().news ).toBe( "offer" )
+				h.type( conn, lineOf( acolyte().buttons, "talk" ) )
+				h.type( conn, lineOf( acolyte().buttons, "accept" ) )
+				var taken = told( conn, "Char.Quests" ).last()
+				expect( taken.len() ).toBe( 1 )
+				expect( taken[ 1 ].so ).toBe( 0 )
+				expect( taken[ 1 ].count ).toBe( 5 )
+				var id = sess.character.journal.keyArray()[ 1 ]
+				sess.character.journal[ id ].progress = 5
+				h.settle()
+				expect( acolyte().news ).toBe( "ready" )
+				h.type( conn, lineOf( acolyte().buttons, "talk" ) )
+				expect( sess.character.journal[ id ].done ).toBeTrue()
+				expect( told( conn, "Char.Quests" ).last() ).toBeEmpty()
+
+				sess.character.inventory = [ world.makeItem( "village:redpotion" ), world.makeItem( "village:redpotion" ) ]
+				sess.character.hp = 1
+				h.settle()
+				var drink = told( conn, "Char.Actions" ).last().filter( ( one ) => one.line.left( 5 ) == "quaff" )
+				expect( drink.len() ).toBe( 1 )
+				expect( drink[ 1 ].label ).toBe( "red potion (2)" )
+				h.type( conn, drink[ 1 ].line )
+				expect( sess.character.inventory.len() ).toBe( 1 )
+				expect( sess.character.hp ).toBeGT( 1 )
+			} )
+		} )
+	}
+
+}

@@ -274,7 +274,7 @@
 		"keywords": [
 			"affects"
 		],
-		"text": "affects\n\nLists the spells at work on you and roughly how long each has left. They run down only while you are in the game, and are kept when you quit. Casting one again renews it.\n\nAlso says when you are sneaking, and whether the monster you are fighting is down, blinded or chilled and for how many more of its rounds or blows. The web client shows all of this under Effects."
+		"text": "affects\n\nLists the spells at work on you and roughly how long each has left. They run down only while you are in the game, and are kept when you quit. Casting one again renews it.\n\nAlso says when you are sneaking, and whether the monster you are fighting is down, blinded or chilled and for how many more of its rounds or blows. The web client shows all of this beside your hit points and mana."
 	},
 	{
 		"keywords": [

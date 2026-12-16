@@ -1,0 +1,274 @@
+/**
+ * What the web page shows beside the story: who and what is here, the
+ * monster being fought, what is carried and worn, quests, and what there
+ * is to do now. Each button comes with the line it sends, one the player
+ * could have typed, so the page knows nothing of the rules. Everything
+ * here runs on the game thread.
+ */
+class {
+
+	static {
+		PLACES = [ wield: "weapon", head: "head", body: "body", legs: "legs", feet: "feet", hands: "hands", shield: "off hand" ]
+		// Skills that need no target, by when they can be used. The rest
+		// work by themselves, or are a button beside what they are used on.
+		IN_FIGHT = [ "kick", "bash", "circle", "gouge", "cleave", "battle cry", "vanish" ]
+		IN_PEACE = [ "sneak", "envenom" ]
+		NEEDS_DAGGER = [ "circle" ]
+		VERBS = { "battle cry": "battlecry" }
+	}
+
+	/**
+	 * Things change in many places, so each panel is compared with what
+	 * the client was last told, and only one that differs is sent.
+	 */
+	static function tell( game, sess ) {
+		var game = arguments.game
+		var sess = arguments.sess
+		var panels = [
+			"Char.Name": () => Panels::name( sess ),
+			"Room.Here": () => Panels::here( game, sess ),
+			"Char.Foe": () => Panels::foe( game, sess ),
+			"Char.Items": () => Panels::things( game, sess ),
+			"Char.Quests": () => Panels::quests( game, sess ),
+			"Char.Actions": () => Panels::actions( game, sess )
+		]
+		for ( var type in panels ) {
+			if ( !sess.supports.find( type ) ) {
+				continue
+			}
+			var build = panels[ type ]
+			var data = build()
+			var print = jsonSerialize( data )
+			if ( compare( sess.toldPanels[ type ] ?: "", print ) != 0 ) {
+				sess.toldPanels[ type ] = print
+				sess.sendData( type, data )
+			}
+		}
+	}
+
+	static function button( label, line ) {
+		return [ "label": arguments.label, "line": arguments.line ]
+	}
+
+	static function name( sess ) {
+		return [ "name": arguments.sess.character.name, "class": Classes::of( arguments.sess.character ).name ]
+	}
+
+	static function here( game, sess ) {
+		var game = arguments.game
+		var sess = arguments.sess
+		var room = game.getWorld().getRoom( sess.character.roomId )
+		var rows = []
+		for ( var mob in room.mobs ) {
+			var news = mob.giver ? game.getQuests().standing( sess, mob ).kind : ""
+			rows.append( [
+				"kind": Combat::civil( mob ) ? "person" : "monster",
+				"name": mob.name,
+				"state": isSimpleValue( mob.fighting ) ? "" : "fighting " & ( Combat::same( mob.fighting, sess ) ? "you" : mob.fighting.character.name ),
+				"news": [ "offer", "ready" ].find( news ) ? news : "",
+				"buttons": Panels::forMob( game, sess, room, mob )
+			] )
+		}
+		for ( var other in room.occupants ) {
+			if ( other.id != sess.id ) {
+				rows.append( [
+					"kind": "player",
+					"name": other.character.name,
+					"state": other.linkDead ? "staring into space" : !isSimpleValue( other.fighting ) ? "fighting #other.fighting.name#" : other.resting ? "resting" : "",
+					"news": "",
+					"buttons": Panels::forPlayer( game, sess, room, other )
+				] )
+			}
+		}
+		var loose = room.items.filter( ( item ) => !item.isCorpse )
+		for ( var corpse in room.items.filter( ( item ) => item.isCorpse ) ) {
+			var full = room.items.filter( ( item ) => item.isCorpse && item.contents.len() )
+			rows.append( [
+				"kind": "thing", "name": corpse.name, "state": corpse.contents.len() ? "" : "empty", "news": "",
+				"buttons": corpse.contents.len() ? [ Panels::button( "loot", "get all from #Targets::handle( full, corpse )#" ) ] : []
+			] )
+		}
+		for ( var stack in Items::stacks( loose ) ) {
+			rows.append( [
+				"kind": "thing", "name": Items::label( stack[ 1 ].name, stack.len() ), "state": "", "news": "",
+				"buttons": [ Panels::button( "get", "get " & Targets::handle( loose, stack[ 1 ] ) ) ]
+			] )
+		}
+		return rows
+	}
+
+	static function forMob( game, sess, room, mob ) {
+		var mob = arguments.mob
+		var sess = arguments.sess
+		var word = Targets::handle( arguments.room.mobs, mob )
+		var buttons = []
+		if ( isSimpleValue( sess.fighting ) ) {
+			if ( mob.giver || mob.talks.len() ) {
+				buttons.append( Panels::button( "talk", "talk #word#" ) )
+			}
+			if ( mob.giver ) {
+				var found = arguments.game.getQuests().standing( sess, mob )
+				if ( found.kind == "offer" && compare( found.quest.id, sess.heard ) == 0 ) {
+					buttons.append( Panels::button( "accept", "accept" ) )
+				}
+			}
+			if ( !isSimpleValue( mob.shop ) ) {
+				buttons.append( Panels::button( "list", "list" ) ).append( Panels::button( "sell loot", "sell loot" ) )
+			}
+			if ( len( mob.trains ) && compare( mob.trains, sess.character.job ) == 0 ) {
+				buttons.append( Panels::button( "train", "train" ) )
+			}
+			if ( mob.vault ) {
+				buttons.append( Panels::button( "vault", "vault" ) )
+			}
+			if ( mob.board ) {
+				buttons.append( Panels::button( "jobs", "jobs" ) )
+			}
+			if ( !arguments.room.safe && !Combat::civil( mob ) ) {
+				buttons.append( Panels::button( "attack", "kill #word#" ) )
+				if ( Classes::knows( sess.character, "backstab" ) && Panels::dagger( sess ) && isSimpleValue( mob.fighting ) && mob.hp >= mob.maxHp ) {
+					buttons.append( Panels::button( "backstab", "backstab #word#" ) )
+				}
+				buttons.append( Panels::button( "consider", "consider #word#" ) )
+			}
+			if ( len( mob.pet ) && isSimpleValue( mob.fighting ) ) {
+				buttons.append( Panels::button( "pet", "pet #word#" ) )
+			}
+		}
+		return buttons.append( Panels::button( "look", "look at #word#" ) )
+	}
+
+	static function forPlayer( game, sess, room, other ) {
+		var sess = arguments.sess
+		var other = arguments.other
+		var who = other.character.name
+		var buttons = [ Panels::button( "look", "look at #who#" ) ]
+		var mine = arguments.game.getGroups().members( sess ).some( ( member ) => member.id == other.id )
+		if ( mine && Classes::knows( sess.character, "rescue" ) && arguments.room.mobs.some( ( mob ) => Combat::same( mob.fighting, other ) ) ) {
+			buttons.prepend( Panels::button( "rescue", "rescue #who#" ) )
+		}
+		if ( other.character.following == sess.character.id ) {
+			buttons.append( Panels::button( other.character.grouped ? "ungroup" : "group", "group #who#" ) )
+		} else if ( !len( other.character.following ) && sess.character.following != other.character.id ) {
+			buttons.append( Panels::button( "follow", "follow #who#" ) )
+		}
+		return buttons
+	}
+
+	static function dagger( sess ) {
+		var worn = arguments.sess.character.equipment
+		return worn.keyExists( "wield" ) && worn.wield.dagger
+	}
+
+	/**
+	 * The monster being fought, or an empty struct.
+	 */
+	static function foe( game, sess ) {
+		if ( !arguments.game.getCombat().engaged( arguments.sess ) ) {
+			return {}
+		}
+		var mob = arguments.sess.fighting
+		return [ "name": mob.name, "percent": javacast( "int", max( 0, min( 100, ceiling( mob.hp * 100 / mob.maxHp ) ) ) ) ]
+	}
+
+	static function things( game, sess ) {
+		var game = arguments.game
+		var c = arguments.sess.character
+		var calm = isSimpleValue( arguments.sess.fighting )
+		var buying = calm && game.getWorld().getRoom( c.roomId ).mobs.some( ( mob ) => !isSimpleValue( mob.shop ) )
+		var pack = Items::stacks( c.inventory ).map( ( stack ) => {
+			var item = stack[ 1 ]
+			var word = Targets::handle( c.inventory, item )
+			var slot = Gear::slotOf( item )
+			var buttons = []
+			if ( item.type == "potion" ) {
+				buttons.append( Panels::button( "quaff", "quaff " & Targets::handle( c.inventory.filter( ( other ) => other.type == "potion" ), item ) ) )
+			} else if ( len( slot ) ) {
+				if ( Gear::usable( item, c ) && !c.equipment.keyExists( slot ) ) {
+					buttons.append( slot == "wield" ? Panels::button( "wield", "wield #word#" ) : Panels::button( slot == "shield" ? "hold" : "wear", "wear #word#" ) )
+				}
+				if ( !buying ) {
+					// Where things are sold, compare looks at those first.
+					buttons.append( Panels::button( "compare", "compare #word#" ) )
+				}
+			}
+			if ( buying && game.getShops().offer( item ) > 0 ) {
+				buttons.append( Panels::button( "sell", "sell #word#" ) )
+			}
+			buttons.append( Panels::button( "drop", "drop #word#" ) )
+			return [ "name": item.name, "count": javacast( "int", stack.len() ), "about": Gear::brief( item, c ), "description": item.description, "buttons": buttons ]
+		} )
+		var slots = static.PLACES.keyArray().filter( ( slot ) => c.equipment.keyExists( slot ) )
+		var worn = slots.map( ( slot ) => c.equipment[ slot ] )
+		var gear = []
+		for ( var slot in static.PLACES ) {
+			var item = c.equipment[ slot ] ?: ""
+			gear.append( isSimpleValue( item )
+				? [ "place": static.PLACES[ slot ], "name": "", "about": "", "description": "", "buttons": [] ]
+				: [ "place": static.PLACES[ slot ], "name": item.name, "about": Gear::brief( item, c ), "description": item.description, "buttons": [ Panels::button( "remove", "remove " & Targets::handle( worn, item ) ) ] ]
+			)
+		}
+		return [ "gold": c.gold, "pack": pack, "gear": gear ]
+	}
+
+	static function quests( game, sess ) {
+		var game = arguments.game
+		var sess = arguments.sess
+		var world = game.getWorld()
+		var journal = sess.character.journal
+		var taken = world.quests().filter( ( quest ) => journal.keyExists( quest.id ) && !journal[ quest.id ].done )
+		var rows = taken.map( ( quest ) => {
+			var so = len( quest.kill ) ? journal[ quest.id ].progress : game.getQuests().carried( sess, quest )
+			return [
+				"name": quest.name, "goal": game.getQuests().goal( quest ),
+				"so": javacast( "int", min( so, quest.count ) ), "count": javacast( "int", quest.count ),
+				"back": world.mobTemplate( quest.giver ).name
+			]
+		} )
+		var work = game.getJobs().current( sess )
+		if ( !isNull( work ) ) {
+			rows.append( [
+				"name": "Job", "goal": Jobs::describe( work ),
+				"so": javacast( "int", min( sess.character.work.progress, Jobs::COUNT ) ), "count": javacast( "int", Jobs::COUNT ),
+				"back": "a job board"
+			] )
+		}
+		return rows
+	}
+
+	/**
+	 * The buttons along the bottom: what this character can do at this
+	 * moment without naming anyone.
+	 */
+	static function actions( game, sess ) {
+		var sess = arguments.sess
+		var c = sess.character
+		var fighting = arguments.game.getCombat().engaged( sess )
+		var rows = []
+		for ( var skill in ( fighting ? static.IN_FIGHT : static.IN_PEACE ) ) {
+			if ( Classes::knows( c, skill ) && ( Panels::dagger( sess ) || !static.NEEDS_DAGGER.find( skill ) ) ) {
+				rows.append( Panels::action( skill == "sneak" && sess.sneaking ? "stop sneaking" : skill, static.VERBS[ skill ] ?: skill ) )
+			}
+		}
+		for ( var entry in Classes::of( c ).spells ) {
+			if ( Classes::has( c, entry ) && Spells::ready( entry.name, fighting ) ) {
+				rows.append( Panels::action( entry.name, "cast #entry.name#", Spells::costTo( c, entry.name ) ) )
+			}
+		}
+		var potions = c.inventory.filter( ( item ) => item.type == "potion" )
+		for ( var stack in Items::stacks( potions ) ) {
+			rows.append( Panels::action( Items::label( reReplaceNoCase( stack[ 1 ].name, "^(a|an|the|some) ", "" ), stack.len() ), "quaff " & Targets::handle( potions, stack[ 1 ] ) ) )
+		}
+		if ( fighting ) {
+			rows.append( Panels::action( "flee", "flee" ) )
+		} else {
+			rows.append( sess.resting ? Panels::action( "stand", "stand" ) : Panels::action( "rest", "rest" ) )
+		}
+		return rows
+	}
+
+	static function action( label, line, mana = 0 ) {
+		return [ "label": arguments.label, "line": arguments.line, "mana": javacast( "int", arguments.mana ) ]
+	}
+
+}
