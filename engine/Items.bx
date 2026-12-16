@@ -8,6 +8,7 @@ class {
 	static {
 		NL = char( 10 )
 		MAX_CARRY = 20
+		STACK = 20
 		QUAFF_TICKS = 40
 		CORPSE_TICKS = 1800
 		BASE_AC = 10
@@ -149,12 +150,47 @@ class {
 		return variables.game.getWorld().getRoom( arguments.sess.character.roomId )
 	}
 
-	static function maxCarry() {
-		return static.MAX_CARRY
+	/**
+	 * Things of the same kind together, in the order each kind first
+	 * comes. Corpses are each their own.
+	 */
+	static function stacks( things ) {
+		var stacks = []
+		var at = {}
+		for ( var thing in arguments.things ) {
+			var kind = thing.templateId
+			if ( len( kind ) && at.keyExists( kind ) ) {
+				stacks[ at[ kind ] ].append( thing )
+			} else {
+				stacks.append( [ thing ] )
+				at[ kind ] = stacks.len()
+			}
+		}
+		return stacks
 	}
 
-	function full( sess ) {
-		return arguments.sess.character.inventory.len() >= static.MAX_CARRY
+	static function label( text, count ) {
+		return arguments.text & ( arguments.count > 1 ? " (#arguments.count#)" : "" )
+	}
+
+	/**
+	 * Whether one more of a kind can be carried with these. A stack takes
+	 * one of the places however many are in it, until it is full.
+	 */
+	static function hasRoom( things, templateId ) {
+		var id = arguments.templateId
+		var places = 0
+		for ( var stack in Items::stacks( arguments.things ) ) {
+			if ( compare( stack[ 1 ].templateId, id ) == 0 && stack.len() % static.STACK ) {
+				return true
+			}
+			places += ceiling( stack.len() / static.STACK )
+		}
+		return places < static.MAX_CARRY
+	}
+
+	function full( sess, templateId ) {
+		return !Items::hasRoom( arguments.sess.character.inventory, arguments.templateId )
 	}
 
 	function without( things, item ) {
@@ -187,11 +223,7 @@ class {
 				var full = room.items.some( ( item ) => item.isCorpse && item.contents.len() )
 				sess.send( which.len() ? "You don't see that here." : ( full ? "There is nothing loose here to take. Try get all corpse." : "There is nothing here to take." ) )
 			}
-			for ( var item in taking ) {
-				if ( !pickUp( sess, room, item ) ) {
-					return
-				}
-			}
+			pickUpAll( sess, room, taking.map( ( item ) => { return { item: item, corpse: "" } } ) )
 			return
 		}
 		var at = Targets::pick( loose, words, sess )
@@ -251,16 +283,14 @@ class {
 			}
 			corpses = [ one ]
 		}
-		var found = false
+		var taking = []
 		for ( var corpse in corpses ) {
 			for ( var item in ( what.len() > 1 ? Targets::every( corpse.contents, what.slice( 2 ) ) : corpse.contents ) ) {
-				found = true
-				if ( !pickUp( sess, arguments.room, item, corpse ) ) {
-					return
-				}
+				taking.append( { item: item, corpse: corpse } )
 			}
 		}
-		if ( !found ) {
+		pickUpAll( sess, arguments.room, taking )
+		if ( !taking.len() ) {
 			sess.send( "You don't see that in #corpses.len() == 1 ? corpses[ 1 ].name : 'any of them'#." )
 		}
 	}
@@ -286,13 +316,28 @@ class {
 	}
 
 	/**
-	 * False when the character's hands are full.
+	 * Goes on past what there is no room for, since something later may
+	 * join a stack.
 	 */
+	function pickUpAll( sess, room, taking ) {
+		var left = false
+		for ( var each in arguments.taking ) {
+			if ( full( arguments.sess, each.item.templateId ) ) {
+				left = true
+			} else {
+				pickUp( arguments.sess, arguments.room, each.item, each.corpse )
+			}
+		}
+		if ( left ) {
+			arguments.sess.send( "You can't carry any more." )
+		}
+	}
+
 	function pickUp( sess, room, item, corpse = "" ) {
 		var sess = arguments.sess
-		if ( full( sess ) ) {
+		if ( full( sess, arguments.item.templateId ) ) {
 			sess.send( "You can't carry any more." )
-			return false
+			return
 		}
 		var from = ""
 		if ( isSimpleValue( arguments.corpse ) ) {
@@ -304,7 +349,6 @@ class {
 		sess.character.inventory.append( arguments.item )
 		sess.send( "You get #arguments.item.name##from#." )
 		variables.game.tellRoom( arguments.room, "#sess.character.name# gets #arguments.item.name##from#.", sess )
-		return true
 	}
 
 	function drop( sess, args ) {
@@ -322,20 +366,40 @@ class {
 				sess.send( words.len() > 1 ? "You don't have that." : "You aren't carrying anything." )
 			}
 		} else {
-			var at = Targets::pick( c.inventory, words, sess )
-			if ( !at ) {
+			var asked = Targets::counted( words )
+			dropping = Targets::meant( c.inventory, asked.words, sess )
+			if ( !dropping.len() ) {
 				sess.send( "You don't have that." )
 				return
 			}
-			dropping = [ c.inventory[ at ] ]
+			if ( asked.count ) {
+				dropping = someOf( sess, dropping[ 1 ], asked.count )
+			}
 		}
 		var room = roomOf( sess )
-		for ( var item in dropping ) {
-			c.inventory = without( c.inventory, item )
-			room.items.append( item )
-			sess.send( "You drop #item.name#." )
-			variables.game.tellRoom( room, "#c.name# drops #item.name#.", sess )
+		for ( var stack in Items::stacks( dropping ) ) {
+			var what = Items::label( stack[ 1 ].name, stack.len() )
+			for ( var item in stack ) {
+				c.inventory = without( c.inventory, item )
+				room.items.append( item )
+			}
+			sess.send( "You drop #what#." )
+			variables.game.tellRoom( room, "#c.name# drops #what#.", sess )
 		}
+	}
+
+	/**
+	 * So many carried things of one kind. Says so and gives none if there
+	 * are not that many.
+	 */
+	function someOf( sess, item, count ) {
+		var kind = arguments.item.templateId
+		var have = arguments.sess.character.inventory.filter( ( thing ) => compare( thing.templateId, kind ) == 0 )
+		if ( have.len() < arguments.count ) {
+			arguments.sess.send( "You don't have that many. You have #Items::label( arguments.item.name, have.len() )#." )
+			return []
+		}
+		return have.slice( 1, arguments.count )
 	}
 
 	function wield( sess, args ) {
@@ -477,11 +541,11 @@ class {
 	function takeOff( sess, slot ) {
 		var sess = arguments.sess
 		var c = sess.character
-		if ( full( sess ) ) {
+		var item = c.equipment[ arguments.slot ]
+		if ( full( sess, item.templateId ) ) {
 			sess.send( "You can't carry any more." )
 			return false
 		}
-		var item = c.equipment[ arguments.slot ]
 		c.equipment.delete( arguments.slot )
 		c.inventory.append( item )
 		sess.send( "You stop using #item.name#." )
@@ -491,8 +555,8 @@ class {
 
 	function inventory( sess ) {
 		var lines = [ "You are carrying:" ]
-		for ( var item in arguments.sess.character.inventory ) {
-			lines.append( "  " & item.name )
+		for ( var stack in Items::stacks( arguments.sess.character.inventory ) ) {
+			lines.append( "  " & Items::label( stack[ 1 ].name, stack.len() ) )
 		}
 		arguments.sess.send( listing( lines ) & static.NL & Shops::purse( arguments.sess.character ) )
 	}
@@ -525,8 +589,8 @@ class {
 	function showInside( sess, corpse ) {
 		var corpse = arguments.corpse
 		var lines = [ "#Combat::cap( corpse.name )# holds:" ]
-		for ( var item in corpse.contents ) {
-			lines.append( "  " & item.name )
+		for ( var stack in Items::stacks( corpse.contents ) ) {
+			lines.append( "  " & Items::label( stack[ 1 ].name, stack.len() ) )
 		}
 		arguments.sess.send( listing( lines ) )
 	}

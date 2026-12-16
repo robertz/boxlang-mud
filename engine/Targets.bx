@@ -65,6 +65,29 @@ class {
 	}
 
 	/**
+	 * "3 tails" as how many and of what. count is 0 when the player gave
+	 * no number, or nothing after it.
+	 */
+	static function counted( words ) {
+		var words = arguments.words
+		if ( words.len() > 1 && reFind( "^[1-9][0-9]{0,3}$", words[ 1 ] ) ) {
+			return { count: val( words[ 1 ] ), words: words.slice( 2 ) }
+		}
+		return { count: 0, words: words }
+	}
+
+	/**
+	 * The one thing the words pick out, or every one if they are a plural.
+	 */
+	static function meant( things, words, sess = "" ) {
+		var at = Targets::pick( arguments.things, arguments.words, arguments.sess )
+		if ( at ) {
+			return [ arguments.things[ at ] ]
+		}
+		return arguments.words.len() ? Targets::every( arguments.things, arguments.words ) : []
+	}
+
+	/**
 	 * Index of the one thing meant, or 0. "second rat" and "2.rat" are
 	 * the second that "rat" names, and "it" is whatever this player
 	 * last named. Given a session, remembers the thing as its "it".

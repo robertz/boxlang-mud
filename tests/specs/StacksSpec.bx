@@ -1,0 +1,137 @@
+import tests.helpers.TempAreas;
+import engine.Items;
+
+/**
+ * Things of one kind carried, shown, dropped and sold together.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function says( line ) {
+		variables.bob.clear()
+		variables.h.type( variables.bob, arguments.line )
+		return variables.bob.texts()
+	}
+
+	function give( templateId, count = 1 ) {
+		for ( var i = 1; i <= arguments.count; i++ ) {
+			variables.c.inventory.append( variables.h.mud.getWorld().makeItem( arguments.templateId ) )
+		}
+	}
+
+	function have( templateId ) {
+		var id = arguments.templateId
+		return variables.c.inventory.filter( ( item ) => item.templateId == id ).len()
+	}
+
+	function run() {
+		describe( "stacks", function() {
+
+			beforeEach( function() {
+				variables.dir = TempAreas::copy()
+				TempAreas::edit( variables.dir, "town", ( area ) => {
+					area.items[ 2 ].value = 10
+					area.items.append( { id: "tail", name: "a rat tail", keywords: [ "tail" ], long: "A rat tail lies here.", type: "other", value: 8 } )
+					area.items.append( { id: "ear", name: "a rat ear", keywords: [ "ear" ], long: "A rat ear lies here.", type: "other", value: 4 } )
+					area.mobs.append( {
+						id: "smith", name: "the smith", keywords: [ "smith" ], long: "The smith works the bellows here.",
+						level: 10, hp: 100, ac: 0, damage: "1d8", shop: { sells: [ "cap" ] }
+					} )
+					area.mobs.append( {
+						id: "elder", name: "the elder", keywords: [ "elder" ], long: "The elder sits here.",
+						level: 10, hp: 100, ac: 0, damage: "1d8"
+					} )
+					area.quests = [ {
+						id: "ears", name: "Ears", giver: "elder", level: 5, offer: "Bring me ears.", done: "Thank you.",
+						goal: { fetch: "ear", count: 2 }, reward: { gold: 100 }
+					} ]
+					area.resets = area.resets.filter( ( reset ) => ( reset.item ?: "" ) != "cap" )
+					area.resets.append( { mob: "smith", room: "plaza", max: 1 } )
+					area.resets.append( { mob: "elder", room: "hall", max: 1 } )
+				} )
+				variables.h = new tests.helpers.MudHarness( options = { areasDir: variables.dir } )
+				variables.bob = variables.h.create( "b", "Bob" )
+				variables.ann = variables.h.create( "a", "Ann" )
+				variables.c = variables.h.sess( variables.bob ).character
+				variables.ann.clear()
+			} )
+
+			afterEach( function() {
+				TempAreas::remove( variables.dir )
+			} )
+
+			it( "lists each kind once with how many, wherever things lie", function() {
+				give( "town:tail", 2 )
+				give( "town:cap" )
+				give( "town:tail" )
+				expect( says( "inventory" )[ 1 ] ).toInclude( "  a rat tail (3)" & char( 10 ) & "  a leather cap" & char( 10 ) )
+				expect( says( "drop all" ) ).toBe( [ "You drop a rat tail (3).", "You drop a leather cap." ] )
+				expect( variables.ann.texts() ).toBe( [ "Bob drops a rat tail (3).", "Bob drops a leather cap." ] )
+				expect( says( "look" )[ 1 ] ).toInclude( "A rat tail lies here. (3)" ).toInclude( "A leather cap" )
+			} )
+
+			it( "never takes two corpses for a stack", function() {
+				expect( Items::stacks( [ { templateId: "" }, { templateId: "" } ] ).len() ).toBe( 2 )
+			} )
+
+			it( "takes one place for up to 20 of a kind", function() {
+				var world = variables.h.mud.getWorld()
+				var things = []
+				for ( var i = 1; i <= 20; i++ ) {
+					for ( var n = 1; n <= ( i == 20 ? 19 : 20 ); n++ ) {
+						things.append( { templateId: "a:kind#i#" } )
+					}
+				}
+				expect( Items::hasRoom( things, "a:kind20" ) ).withContext( "a place left in the stack" ).toBeTrue()
+				expect( Items::hasRoom( things, "a:kind19" ) ).withContext( "a full stack would start another" ).toBeFalse()
+				expect( Items::hasRoom( things, "a:new" ) ).toBeFalse()
+			} )
+
+			it( "picks up what still fits when something before it does not", function() {
+				give( "town:tail", 5 )
+				give( "town:dagger", 380 )
+				var room = variables.h.mud.getWorld().getRoom( variables.c.roomId )
+				room.items = [ "town:cap", "town:tail", "town:cap" ].map( ( id ) => variables.h.mud.getWorld().makeItem( id ) )
+				expect( says( "get all" ) ).toBe( [ "You get a rat tail.", "You can't carry any more." ] )
+				expect( room.items.len() ).toBe( 2 )
+			} )
+
+			it( "drops and sells so many of a kind", function() {
+				give( "town:tail", 6 )
+				expect( says( "drop 2 tails" ) ).toBe( [ "You drop a rat tail (2)." ] )
+				expect( says( "sell 3 tails" ) ).toBe( [ "You sell a rat tail (3) for 12 gold coins." ] )
+				expect( variables.c.gold ).toBe( 12 )
+				give( "town:tail" )
+				expect( says( "sell 3 tail" ) ).toBe( [ "You don't have that many. You have a rat tail (2)." ] )
+				expect( have( "town:tail" ) ).toBe( 2 )
+				expect( says( "sell 2 moons" )[ 1 ] ).toInclude( "You don't have that." )
+			} )
+
+			it( "sells one by a single name and every one by a plural", function() {
+				give( "town:tail", 4 )
+				expect( says( "value tail" ) ).toBe( [ "The smith would give you 4 gold coins for a rat tail, or 16 for all 4." ] )
+				expect( says( "sell tail" ) ).toBe( [ "You sell a rat tail for 4 gold coins." ] )
+				expect( says( "sell tails" ) ).toBe( [ "You sell a rat tail (3) for 12 gold coins." ] )
+				give( "town:tail", 2 )
+				expect( says( "sell all tails" ) ).toBe( [ "You sell a rat tail (2) for 8 gold coins." ] )
+			} )
+
+			it( "sells loot, and keeps gear and what a quest will want", function() {
+				expect( says( "sell loot" )[ 1 ] ).toInclude( "You have no loot to sell." )
+				give( "town:tail", 2 )
+				give( "town:ear", 3 )
+				give( "town:cap" )
+				give( "town:dagger" )
+				expect( says( "sell loot" ) ).toBe( [
+					"You sell a rat tail (2) for 8 gold coins.", "You sell a rat ear for 2 gold coins.", "That comes to 10 gold coins.",
+					"You keep a rat ear (2) for a quest. To sell it anyway, name it."
+				] )
+				expect( variables.c.gold ).toBe( 10 )
+				expect( have( "town:cap" ) + have( "town:dagger" ) + have( "town:ear" ) ).toBe( 4 )
+				variables.c.journal[ "town:ears" ] = { progress: 0, done: true }
+				expect( says( "sell all loot" ) ).toBe( [ "You sell a rat ear (2) for 4 gold coins." ] )
+			} )
+
+		} )
+	}
+
+}

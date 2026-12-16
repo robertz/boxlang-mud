@@ -76,19 +76,19 @@
 			"get",
 			"take"
 		],
-		"text": "get <item>\nget all\nget <item> <corpse>\nget all <item>\nget all <corpse>\nloot\n\nPick something up from the ground, or loot a corpse. get all takes only what lies loose; a corpse is emptied with get all corpse, and loot empties every corpse in the room. You can carry 20 things."
+		"text": "get <item>\nget all\nget <item> <corpse>\nget all <item>\nget all <corpse>\nloot\n\nPick something up from the ground, or loot a corpse. get all takes only what lies loose; a corpse is emptied with get all corpse, and loot empties every corpse in the room. You can carry 20 different things, and up to 20 of the same kind count as one."
 	},
 	{
 		"keywords": [
 			"drop"
 		],
-		"text": "drop <item>\ndrop all\ndrop all <item>\n\nPut something you carry on the ground."
+		"text": "drop <item>\ndrop <number> <item>\ndrop all\ndrop all <item>\n\nPut something you carry on the ground. drop 3 tails drops three."
 	},
 	{
 		"keywords": [
 			"inventory"
 		],
-		"text": "inventory\n\nLists what you carry and are not using, and how much gold you have."
+		"text": "inventory\n\nLists what you carry and are not using, and how much gold you have. Things of the same kind are shown together with how many there are. You can carry 20 different things, and up to 20 of the same kind count as one."
 	},
 	{
 		"keywords": [
@@ -178,7 +178,7 @@
 		"keywords": [
 			"sell"
 		],
-		"text": "sell <item>\nsell all <item>\n\nIn a shop, sells something you are carrying for half what it is worth. sell all tails sells every tail you carry; sell all on its own sells nothing, since what is sold cannot be had back. Take off what you are wearing first. A shopkeeper has no use for things that are worth nothing."
+		"text": "sell <item>\nsell <number> <item>\nsell all <item>\nsell loot\n\nIn a shop, sells something you are carrying for half what it is worth. sell tail sells one, sell 3 tails sells three, and sell tails or sell all tails sells every tail you carry.\n\nsell loot sells all your trophies at once. It leaves your gear and potions alone, and keeps back what a quest you have not finished asks for. sell all on its own sells nothing, since what is sold cannot be had back. Take off what you are wearing first. A shopkeeper has no use for things that are worth nothing."
 	},
 	{
 		"keywords": [

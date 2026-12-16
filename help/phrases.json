@@ -26,6 +26,7 @@
 		{ "means": "stand", "say": [ "stand up", "get up", "wake", "wake up" ] },
 		{ "means": "list", "say": [ "browse" ] },
 		{ "means": "buy", "say": [ "purchase" ] },
+		{ "means": "sell loot", "say": [ "sell junk", "sell trophies" ] },
 		{ "means": "value", "say": [ "appraise", "price" ] },
 		{ "means": "talk", "say": [ "talk to", "talk with", "speak", "speak to", "speak with" ] },
 		{ "means": "quests", "say": [ "journal", "my quests", "list quests", "show quests" ] },

@@ -273,10 +273,10 @@ class extends="testbox.system.BaseSpec" {
 					for ( var i = 1; i <= 2; i++ ) {
 						give( "town:stone" )
 					}
-					for ( var i = 1; i <= 18; i++ ) {
+					for ( var i = 1; i <= 380; i++ ) {
 						give( "town:dagger" )
 					}
-					expect( says( "talk" ) ).withContext( "two stones go and a cap comes: 19 carried" ).toInclude( "The elder gives you a leather cap." )
+					expect( says( "talk" ) ).withContext( "two stones go and a cap comes: 20 places" ).toInclude( "The elder gives you a leather cap." )
 					TempAreas::remove( variables.dir )
 					town( ( area ) => { area.quests[ 2 ].goal = { kill: "rat", count: 1 } } )
 					play()
@@ -284,7 +284,7 @@ class extends="testbox.system.BaseSpec" {
 					ratsDone()
 					says( "accept" )
 					variables.c.journal[ "town:stones" ].progress = 1
-					for ( var i = 1; i <= 20; i++ ) {
+					for ( var i = 1; i <= 400; i++ ) {
 						give( "town:dagger" )
 					}
 					expect( says( "talk" ) ).toBe( [ "You can't carry what the elder would give you. Make room and come back." ] )

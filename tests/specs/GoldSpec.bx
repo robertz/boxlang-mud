@@ -176,7 +176,7 @@ class extends="testbox.system.BaseSpec" {
 						"  a smooth stone   5 gold",
 						"To buy something, type buy and its name: buy cap.",
 						"To check it against your own, type compare and its name: compare cap.",
-						"To sell something you carry, type sell and its name. value asks what it would fetch."
+						"To sell something you carry, type sell and its name. sell loot sells every trophy at once. value asks what it would fetch."
 					].toList( char( 10 ) ) ] )
 				} )
 
@@ -246,7 +246,7 @@ class extends="testbox.system.BaseSpec" {
 					variables.c.gold = 9
 					expect( says( "buy cap" ) ).toBe( [ "You can't afford it." ] )
 					variables.c.gold = 100
-					for ( var i = 1; i <= 20; i++ ) {
+					for ( var i = 1; i <= 400; i++ ) {
 						give( "town:dagger" )
 					}
 					expect( says( "buy cap" ) ).toBe( [ "You can't carry any more." ] )

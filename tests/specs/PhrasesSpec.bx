@@ -187,9 +187,9 @@ class extends="testbox.system.BaseSpec" {
 				for ( var id in [ "town:stone", "town:cap", "town:stone" ] ) {
 					give( id )
 				}
-				expect( says( "drop all stones" ) ).toBe( [ "You drop a smooth stone.", "You drop a smooth stone." ] )
+				expect( says( "drop all stones" ) ).toBe( [ "You drop a smooth stone (2)." ] )
 				expect( says( "take all the stones" ) ).toBe( [ "You get a smooth stone.", "You get a smooth stone." ] )
-				expect( says( "drop everything" ).len() ).toBe( 3 )
+				expect( says( "drop everything" ).len() ).toBe( 2 )
 				expect( says( "take all" ).len() ).toBe( 3 )
 			} )
 
@@ -211,7 +211,7 @@ class extends="testbox.system.BaseSpec" {
 				expect( says( "sell all" )[ 1 ] ).toInclude( "Sell all of what?" )
 				expect( says( "sell everything" )[ 1 ] ).toInclude( "Sell all of what?" )
 				expect( carried().len() ).toBe( 3 )
-				expect( says( "sell all rings to the smith" ) ).toBe( [ "You sell a silver ring for 4 gold coins.", "You sell a gold ring for 10 gold coins." ] )
+				expect( says( "sell all rings to the smith" ) ).toBe( [ "You sell a silver ring for 4 gold coins.", "You sell a gold ring for 10 gold coins.", "That comes to 14 gold coins." ] )
 				expect( variables.c.gold ).toBe( 14 )
 				expect( carried() ).toBe( [ "a leather cap" ] )
 			} )
