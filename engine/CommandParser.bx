@@ -30,7 +30,7 @@ class {
 	 * matched, so these never change what an abbreviation means.
 	 */
 	static function adminVerbs() {
-		return [ { name: "reload", exact: true }, { name: "goto" }, { name: "where" }, { name: "stat" }, { name: "boot" } ]
+		return [ { name: "reload", exact: true }, { name: "goto" }, { name: "where" }, { name: "stat" }, { name: "boot" }, { name: "undescribe" } ]
 	}
 
 	function init( verbs ) {

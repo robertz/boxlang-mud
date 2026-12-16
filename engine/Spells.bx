@@ -192,8 +192,11 @@ class {
 	/**
 	 * The spell a typed name means to this caster, or "": the start of
 	 * its name, or failing that the start of any one word of it.
+	 * Several typed words must end on a word of the name, or the start
+	 * of a target's name would be taken for part of the spell; not so
+	 * if `cut`, which lets the last one stop short.
 	 */
-	function named( character, typed ) {
+	function named( character, typed, cut = false ) {
 		var typed = lCase( trim( arguments.typed ) )
 		if ( !len( typed ) ) {
 			return ""
@@ -201,9 +204,8 @@ class {
 		var character = arguments.character
 		var known = Classes::of( character ).spells.filter( ( entry ) => Classes::has( character, entry ) ).map( ( entry ) => entry.name )
 		var starts = ( text ) => text.len() >= typed.len() && compare( text.left( typed.len() ), typed ) == 0
-		// Several typed words must end on a word of the name, or the
-		// start of a target's name would be taken for part of the spell.
-		var whole = known.filter( ( name ) => starts( name ) && ( !typed.find( " " ) || name.len() == typed.len() || mid( name, typed.len() + 1, 1 ) == " " ) )
+		var cut = arguments.cut
+		var whole = known.filter( ( name ) => starts( name ) && ( cut || !typed.find( " " ) || name.len() == typed.len() || mid( name, typed.len() + 1, 1 ) == " " ) )
 		if ( whole.len() ) {
 			return whole[ 1 ]
 		}
@@ -217,20 +219,29 @@ class {
 	/**
 	 * Splits "magic missile wolf" into the spell and the rest. The
 	 * name may be in quotes; without them the longest run of words
-	 * that names a spell is taken.
+	 * that names a spell is taken. A last word cut short counts when it
+	 * picks out another spell than the words before it do: "cure s" is
+	 * cure serious, but "magic m" is magic missile at something with M.
 	 */
 	function parse( character, text ) {
 		var text = trim( arguments.text )
 		if ( text.left( 1 ) == "'" ) {
 			var closeAt = find( "'", text, 2 )
 			return {
-				spell: named( arguments.character, closeAt ? mid( text, 2, closeAt - 2 ) : mid( text, 2, len( text ) ) ),
+				spell: named( arguments.character, closeAt ? mid( text, 2, closeAt - 2 ) : mid( text, 2, len( text ) ), true ),
 				rest: closeAt ? trim( mid( text, closeAt + 1, len( text ) ) ) : ""
 			}
 		}
 		var words = text.listToArray( " " )
 		for ( var count = min( words.len(), 3 ); count >= 1; count-- ) {
-			var spell = named( arguments.character, words.slice( 1, count ).toList( " " ) )
+			var typed = words.slice( 1, count ).toList( " " )
+			var spell = named( arguments.character, typed )
+			if ( !len( spell ) && count > 1 ) {
+				spell = named( arguments.character, typed, true )
+				if ( spell == named( arguments.character, words.slice( 1, count - 1 ).toList( " " ) ) ) {
+					spell = ""
+				}
+			}
 			if ( len( spell ) ) {
 				return { spell: spell, rest: count < words.len() ? words.slice( count + 1 ).toList( " " ) : "" }
 			}

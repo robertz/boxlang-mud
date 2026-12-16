@@ -35,11 +35,11 @@ class extends="testbox.system.BaseSpec" {
 			describe( "admins", function() {
 
 				it( "have commands that do not exist for anyone else", function() {
-					for ( var typed in [ "reload", "goto town:hall", "where", "stat", "boot bob", "got town:hall", "whe", "boo bob" ] ) {
+					for ( var typed in [ "reload", "goto town:hall", "where", "stat", "boot bob", "undescribe bob", "got town:hall", "whe", "boo bob" ] ) {
 						var told = says( variables.ann, typed )
 						expect( told.len() ).withContext( typed ).toBe( 1 )
 						expect( told[ 1 ].left( 4 ) ).withContext( typed ).toBe( "Huh?" )
-						expect( told[ 1 ] ).withContext( typed ).notToMatch( "mean (reload|goto|where|stat|boot)\?" )
+						expect( told[ 1 ] ).withContext( typed ).notToMatch( "mean (reload|goto|where|stat|boot|undescribe)\?" )
 					}
 					expect( variables.h.names( "town:plaza" ) ).toBe( [ "Bob", "Ann" ] )
 					expect( says( variables.ann, "help" )[ 1 ] ).notToInclude( "goto" )
@@ -119,6 +119,18 @@ class extends="testbox.system.BaseSpec" {
 						expect( player ).withContext( part ).toInclude( part )
 					}
 					expect( says( variables.bob, "stat dragon" ) ).toBe( [ "Nothing here by that name." ] )
+				} )
+
+				it( "take away a description that is not fit to read", function() {
+					says( variables.ann, "describe Something rude." )
+					variables.h.type( variables.ann, "n" )
+					variables.ann.clear()
+					expect( says( variables.bob, "undescribe an" ) ).toBe( [ "Ann's description is gone. It was:#char( 10 )#Something rude." ] )
+					expect( variables.ann.texts() ).toBe( [ "Your description has been taken away. Keep it fit for company." ] )
+					expect( variables.h.store.rows.ann.description ).toBe( "" )
+					expect( says( variables.bob, "undescribe ann" ) ).toBe( [ "Ann has no description." ] )
+					expect( says( variables.bob, "undescribe zed" ) ).toBe( [ "No-one by that name here." ] )
+					expect( says( variables.bob, "undescribe" ) ).toBe( [ "Undescribe whom?" ] )
 				} )
 
 				it( "boot a player out, fight or no fight, saving them first", function() {

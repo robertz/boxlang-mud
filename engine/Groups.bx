@@ -22,17 +22,45 @@ class {
 	}
 
 	function inRoom( sess, word ) {
+		var found = matching( roomOf( arguments.sess ).occupants, arguments.word )
+		if ( isNull( found ) ) {
+			arguments.sess.send( static.NOT_HERE )
+			return javacast( "null", "" )
+		}
+		return found
+	}
+
+	/**
+	 * The one a typed word names: by the whole name, or failing that by
+	 * the start of it. Null if nobody.
+	 */
+	function matching( people, word, whole = false ) {
 		var word = lCase( arguments.word.listToArray( " " )[ 1 ] )
-		var here = roomOf( arguments.sess ).occupants
-		var found = here.filter( ( other ) => compare( lCase( other.character.name ), word ) == 0 )
-		if ( !found.len() ) {
-			found = here.filter( ( other ) => compare( lCase( other.character.name ).left( word.len() ), word ) == 0 )
+		var found = arguments.people.filter( ( other ) => compare( lCase( other.character.name ), word ) == 0 )
+		if ( !found.len() && !arguments.whole ) {
+			found = arguments.people.filter( ( other ) => compare( lCase( other.character.name ).left( word.len() ), word ) == 0 )
 		}
-		if ( found.len() ) {
-			return found[ 1 ]
+		return found.len() ? found[ 1 ] : javacast( "null", "" )
+	}
+
+	/**
+	 * Whom the leader means: someone in the room, or a member who has
+	 * wandered off and can still be put out.
+	 */
+	function meant( sess, word ) {
+		var taken = followersOf( arguments.sess ).filter( ( other ) => other.character.grouped )
+		var found = matching( taken, arguments.word, true )
+		if ( isNull( found ) ) {
+			found = matching( roomOf( arguments.sess ).occupants, arguments.word )
 		}
-		arguments.sess.send( static.NOT_HERE )
-		return javacast( "null", "" )
+		if ( isNull( found ) ) {
+			found = matching( taken, arguments.word )
+		}
+		if ( isNull( found ) ) {
+			arguments.sess.send( static.NOT_HERE )
+			return javacast( "null", "" )
+		}
+		return found
 	}
 
 	function byId( id ) {
@@ -168,7 +196,7 @@ class {
 			sess.send( "Only the leader can do that." )
 			return
 		}
-		var target = inRoom( sess, arguments.args )
+		var target = meant( sess, arguments.args )
 		if ( isNull( target ) ) {
 			return
 		}
@@ -194,11 +222,14 @@ class {
 			return
 		}
 		var lines = [ "#all[ 1 ].character.name#'s group:" ]
+		var widest = ( key ) => all.reduce( ( most, member ) => max( most, len( member.character[ key ] ) ), 0 )
+		var wide = { name: max( 12, widest( "name" ) + 1 ), hp: widest( "hp" ), maxHp: widest( "maxHp" ), mp: widest( "mp" ), maxMp: widest( "maxMp" ) }
+		var pair = ( now, most, nowWide, mostWide ) => repeatString( " ", 2 + nowWide - len( now ) ) & now & "/" & most & repeatString( " ", mostWide - len( most ) )
 		for ( var member in all ) {
 			var c = member.character
 			lines.append(
-				"  [" & right( "  " & c.level, 2 ) & " " & Classes::of( c ).short & "] " & c.name & repeatString( " ", max( 1, 12 - len( c.name ) ) )
-				& right( "    " & c.hp, 4 ) & "/" & c.maxHp & " hp " & right( "    " & c.mp, 4 ) & "/" & c.maxMp & " mana"
+				"  [" & right( "  " & c.level, 2 ) & " " & Classes::of( c ).short & "] " & c.name & repeatString( " ", wide.name - len( c.name ) )
+				& pair( c.hp, c.maxHp, wide.hp, wide.maxHp ) & " hp " & pair( c.mp, c.maxMp, wide.mp, wide.maxMp ) & " mana"
 				& ( member.id == all[ 1 ].id ? "  (leader)" : "" )
 			)
 		}

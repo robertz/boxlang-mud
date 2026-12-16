@@ -74,6 +74,15 @@ class extends="testbox.system.BaseSpec" {
 					expect( isSimpleValue( variables.sess.fighting ) ).toBeTrue()
 				} )
 
+				it( "is not swung at another monster when the first blow killed", function() {
+					variables.rats[ 2 ].fighting = variables.sess
+					variables.rat.hp = 1
+					variables.h.rolls.push( 15, 3, 20, 15, 4 )
+					fightRound( variables.bob )
+					expect( variables.rats[ 2 ].hp ).toBe( 100 )
+					expect( engine.Combat::same( variables.sess.fighting, variables.rats[ 2 ] ) ).withContext( "he turns to it all the same" ).toBeTrue()
+				} )
+
 				it( "is listed among a warrior's skills", function() {
 					expect( says( variables.bob, "skills" )[ 1 ] ).toInclude( "second attack   level 6" )
 				} )

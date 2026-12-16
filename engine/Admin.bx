@@ -20,6 +20,8 @@ class {
 				return Admin::stat( arguments.game, arguments.sess, arguments.args )
 			case "boot":
 				return Admin::boot( arguments.game, arguments.sess, arguments.args )
+			case "undescribe":
+				return Admin::undescribe( arguments.game, arguments.sess, arguments.args )
 		}
 	}
 
@@ -138,6 +140,29 @@ class {
 			}
 		}
 		return lines.toList( static.NL )
+	}
+
+	static function undescribe( game, sess, args ) {
+		var sess = arguments.sess
+		var words = arguments.args.listToArray( " " )
+		if ( !words.len() ) {
+			sess.send( "Undescribe whom?" )
+			return
+		}
+		var target = Admin::playerNamed( arguments.game, words[ 1 ] )
+		if ( isNull( target ) ) {
+			sess.send( "No-one by that name here." )
+			return
+		}
+		var c = target.character
+		if ( !len( c.description ) ) {
+			sess.send( "#c.name# has no description." )
+			return
+		}
+		sess.send( "#c.name#'s description is gone. It was:#static.NL##c.description#" )
+		c.description = ""
+		arguments.game.save( target )
+		target.send( "Your description has been taken away. Keep it fit for company." )
 	}
 
 	static function boot( game, sess, args ) {

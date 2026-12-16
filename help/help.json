@@ -261,7 +261,7 @@
 			"magic",
 			"mana"
 		],
-		"text": "cast <spell>\ncast <spell> <target>\n\nCast one of your class's spells. The name may be shortened to its start or to the start of any of its words, and needs no quotes: cast magic wolf, cast mis wolf and cast 'magic missile' wolf are the same. You may put at or on before the target: cast magic missile at wolf. A spell always works. Each costs mana, which comes back slowly (faster in a safe room), and four seconds in which your next command waits. In a fight a spell can only be thrown at what you are fighting. A spell that helps someone falls on you unless you name another player; me and self also mean you. A cast that is refused costs nothing.\n\nSee spells for what you can cast."
+		"text": "cast <spell>\ncast <spell> <target>\n\nCast one of your class's spells. The name may be shortened to its start or to the start of any of its words, and needs no quotes: cast magic wolf, cast mis wolf and cast 'magic missile' wolf are the same. cast cure s is cure serious; to cure someone whose name starts with S, type more of it. You may put at or on before the target: cast magic missile at wolf. A spell always works. Each costs mana, which comes back slowly (faster in a safe room), and four seconds in which your next command waits. In a fight a spell can only be thrown at what you are fighting. A spell that helps someone falls on you unless you name another player; me and self also mean you. A cast that is refused costs nothing.\n\nSee spells for what you can cast."
 	},
 	{
 		"keywords": [
@@ -349,6 +349,13 @@
 		],
 		"admin": true,
 		"text": "boot <player>\n\nSaves a player and closes their connection, whether or not they are fighting."
+	},
+	{
+		"keywords": [
+			"undescribe"
+		],
+		"admin": true,
+		"text": "undescribe <player>\n\nTakes away what a player has written about themselves with describe, and shows you what it was. They must be in the game, are told, and can write another."
 	},
 	{
 		"keywords": [
@@ -498,7 +505,7 @@
 			"group",
 			"party"
 		],
-		"text": "group\ngroup <player>\n\nThe one being followed is the leader, and takes a follower into the group, or puts them out again, with group <player>. On its own, group lists the group with everyone's hit points and mana.\n\nWhen a monster dies its experience and gold are split among everyone who fought it and every member of their group in the room. Experience is split evenly and then counted at each one's own level; odd coins go to the first who fought. A member who only stood by is paid if they are no more than three levels below the best of those who fought. A monster with more than one player fighting it chooses which to hit each round.\n\nSee follow and gtell."
+		"text": "group\ngroup <player>\n\nThe one being followed is the leader, and takes a follower into the group, or puts them out again, with group <player>, wherever they have got to. On its own, group lists the group with everyone's hit points and mana.\n\nWhen a monster dies its experience and gold are split among everyone who fought it and every member of their group in the room. Experience is split evenly and then counted at each one's own level; odd coins go to the first who fought. A member who only stood by is paid if they are no more than three levels below the best of those who fought. A monster with more than one player fighting it chooses which to hit each round.\n\nSee follow and gtell."
 	},
 	{
 		"keywords": [

@@ -289,7 +289,7 @@ boxlang scripts/admin.bxs grant Bob
 ```
 
 `revoke Bob` takes it away and `list` shows who has it. Admins have
-five more commands, which do not exist for anyone else:
+six more commands, which do not exist for anyone else:
 
 | Command | |
 |---|---|
@@ -298,6 +298,7 @@ five more commands, which do not exist for anyone else:
 | `where` | Every character and the room it is in. |
 | `stat`, `stat <monster or player>` | The insides of the room, or of something in it. |
 | `boot <player>` | Save a player and close their connection. |
+| `undescribe <player>` | Take away the description of a player who is in the game. |
 
 `reload` checks everything first. A mistake in a file is reported and
 the running world is left as it was. When it succeeds, monsters and

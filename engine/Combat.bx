@@ -608,8 +608,10 @@ class {
 	function round() {
 		for ( var sess in variables.game.playing() ) {
 			if ( engaged( sess ) ) {
-				attack( sess, sess.fighting )
-				if ( Classes::knows( sess.character, "second attack" ) && engaged( sess ) && variables.dice.chance( static.SECOND_PERCENT ) ) {
+				var foe = sess.fighting
+				attack( sess, foe )
+				// If that killed it the warrior may already face another.
+				if ( Classes::knows( sess.character, "second attack" ) && engaged( sess ) && Combat::same( sess.fighting, foe ) && variables.dice.chance( static.SECOND_PERCENT ) ) {
 					attack( sess, sess.fighting )
 				}
 			}
