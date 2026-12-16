@@ -117,6 +117,24 @@ class extends="testbox.system.BaseSpec" {
 					expect( variables.h.rolls.asked.slice( asked + 1 ).find( 100 ) ).toBe( 0 )
 				} )
 
+				it( "works forty times in a hundred when more than one monster is on the thief", function() {
+					var rats = variables.h.mobsIn( "town:hall" )
+					expect( rats.len() ).toBe( 2 )
+					var fights = variables.h.combat
+					expect( fights.dodgeChance( variables.sess ) ).toBe( 15 )
+					rats[ 2 ].fighting = variables.h.sess( variables.bob )
+					expect( fights.dodgeChance( variables.sess ) ).withContext( "one of them is on somebody else" ).toBe( 15 )
+					rats[ 2 ].fighting = variables.sess
+					expect( fights.dodgeChance( variables.sess ) ).toBe( 40 )
+					variables.tia.clear()
+					variables.h.rolls.push( 15, 40 )
+					fights.attack( rats[ 1 ], variables.sess )
+					variables.h.rolls.push( 15, 41, 3 )
+					fights.attack( rats[ 1 ], variables.sess )
+					variables.h.settle()
+					expect( variables.tia.texts() ).toBe( [ "You dodge a large rat's attack.", "A large rat grazes you." ] )
+				} )
+
 				it( "is listed among a thief's skills", function() {
 					expect( says( variables.tia, "skills" )[ 1 ] ).toInclude( "dodge           level 7" )
 				} )

@@ -18,6 +18,7 @@ Carried over from the review of the rest, boss, abilities and groups work:
 - Mage mana: damage spells made cheaper (missile 4, bolt 8, fireball 12), on `main` 2026-12-12. The level 5 mage is now the best class in the two hard level 5 fights.
 - Any two characters kill the Barrow King nearly every time from level 6.
 - The Stag Lord falls to a simulated warrior and cleric of level 14 in 97 fights of 100.
+- The thief is still the weakest alone against the last bosses: 40 fights in 100 against the Stag Lord and 20 against the Lampwright, where the better dodge against a crowd (2026-12-16) does not help.
 - A leader cannot put out a group member who is in another room.
 - `cast cure s` means cure light on someone whose name starts with S; cure serious needs `cast serious`.
 - Group list columns drift with three-digit hit points.
