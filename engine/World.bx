@@ -427,10 +427,15 @@ class {
 	function resetAreas() {
 		var spawned = []
 		// A monster counts at its home, wherever it has wandered to.
-		var living = mobs()
+		// Counted once for them all: a count for each reset outlasts a tick.
+		var living = {}
+		for ( var mob in mobs() ) {
+			var key = mob.templateId & " " & mob.home
+			living[ key ] = ( living[ key ] ?: 0 ) + 1
+		}
 		for ( var reset in variables.resets ) {
 			var room = variables.roomsById[ reset.room ]
-			var alive = living.filter( ( mob ) => mob.templateId == reset.mob && mob.home == reset.room ).len()
+			var alive = living[ reset.mob & " " & reset.room ] ?: 0
 			for ( var i = alive + 1; i <= reset.max; i++ ) {
 				var mob = new Mob( variables.mobTemplates[ reset.mob ], room.id )
 				room.mobs.append( mob )
