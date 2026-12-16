@@ -127,7 +127,7 @@ const ENDING_SECONDS = 30;
 let effects = [];
 
 function showEffects( list ) {
-	effects = list.map( ( d ) => ( { name: String( d.name ), amount: d.amount, until: Date.now() + d.seconds * 1000 } ) );
+	effects = list.map( ( d ) => ( { name: String( d.name ), amount: d.amount, fixed: d.left, until: Date.now() + d.seconds * 1000 } ) );
 	el( "effects" ).replaceChildren( ...effects.map( ( effect ) => {
 		const row = document.createElement( "li" );
 		const name = document.createElement( "span" );
@@ -145,6 +145,10 @@ function showEffects( list ) {
 
 function countDown() {
 	for ( const effect of effects ) {
+		if ( effect.fixed ) {
+			effect.left.textContent = effect.fixed;
+			continue;
+		}
 		const seconds = Math.max( 0, Math.ceil( ( effect.until - Date.now() ) / 1000 ) );
 		effect.left.textContent = Math.floor( seconds / 60 ) + ":" + String( seconds % 60 ).padStart( 2, "0" );
 		effect.row.classList.toggle( "ending", seconds <= ENDING_SECONDS );

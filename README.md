@@ -137,7 +137,7 @@ client is usually given a whole network to pick addresses from.
 | `cleave` | Warrior, in a fight, once taught: a blow at everything fighting you. |
 | `kick`, `bash`, `rescue <player>` | Warrior, in a fight: an extra attack, knock your opponent down for two rounds, or take the monsters off a group member. |
 | `cast <spell> [target]` | Mage or cleric: cast a spell. The name may be shortened and needs no quotes. |
-| `spells`, `affects` | The spells of your class with their level and cost; the spells at work on you. |
+| `spells`, `affects` | The spells of your class with their level and cost; what is at work on you, and on the monster you are fighting. The web page shows the same under Effects. |
 | `backstab <target>`, `circle`, `gouge`, `sneak` | Thief: open a fight with a dagger in the back, stab again mid-fight, blind your opponent, or move unseen. |
 | `quaff <potion>` | Drink a potion you carry: red for hit points, blue for mana. Takes as long as a spell. |
 | `open`, `close`, `unlock`, `lock <door>` | Work a door, named by its direction or by what it is. Locked doors need their key. |

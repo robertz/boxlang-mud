@@ -1,0 +1,131 @@
+/**
+ * What the Effects panel and `affects` show besides spells with a
+ * clock: sneaking, and what has been done to the monster being fought.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function says( conn, line ) {
+		arguments.conn.clear()
+		variables.h.sess( arguments.conn ).busyUntil = 0
+		variables.h.type( arguments.conn, arguments.line )
+		return arguments.conn.texts()
+	}
+
+	function player( id, name, job ) {
+		var conn = variables.h.create( arguments.id, arguments.name, "secret12", arguments.job )
+		var sess = variables.h.sess( conn )
+		sess.character.level = 11
+		sess.character.maxHp = 90
+		sess.character.hp = 90
+		sess.character.maxMp = 60
+		sess.character.mp = 60
+		sess.character.journal[ "village:firstlesson" ] = { progress: 5, done: true }
+		sess.supports.append( "Char.Affects" )
+		variables.h.type( conn, "n" )
+		conn.clear()
+		return conn
+	}
+
+	function told( conn ) {
+		return arguments.conn.messages().filter( ( frame ) => frame.t == "Char.Affects" ).map( ( frame ) => frame.d.map( ( row ) => row.name & "=" & ( row.left ?: row.seconds ) ).toList() )
+	}
+
+	function fightRound( conn ) {
+		arguments.conn.clear()
+		variables.h.combat.round()
+		variables.h.settle()
+	}
+
+	function run() {
+		describe( "the effects panel", function() {
+
+			beforeEach( function() {
+				variables.h = new tests.helpers.MudHarness()
+				for ( var mob in variables.h.mobsIn( "town:hall" ) ) {
+					mob.hp = 100
+					mob.maxHp = 100
+					mob.aggressive = false
+				}
+				variables.rat = variables.h.mobsIn( "town:hall" )[ 1 ]
+			} )
+
+			it( "shows sneaking until it ends, however it ends", function() {
+				var tom = player( "t", "Tom", "thief" )
+				says( tom, "sneak" )
+				expect( told( tom ) ).toBe( [ "sneaking=until seen" ] )
+				expect( says( tom, "affects" ) ).toBe( [ "You are affected by:" & char( 10 ) & "  sneaking  until seen" ] )
+				expect( told( tom ) ).withContext( "nothing changed" ).toBeEmpty()
+				says( tom, "sneak" )
+				expect( told( tom ) ).toBe( [ "" ] )
+				says( tom, "sneak" )
+				variables.h.rolls.push( 1 )
+				says( tom, "kill rat" )
+				expect( told( tom ) ).toBe( [ "" ] )
+				expect( says( tom, "affects" ) ).toBe( [ "You are affected by nothing." ] )
+			} )
+
+			it( "shows sneaking to the client that takes the character over", function() {
+				var tom = player( "t", "Tom", "thief" )
+				says( tom, "sneak" )
+				var again = variables.h.connect( "t2" )
+				variables.h.sess( again ).supports.append( "Char.Affects" )
+				variables.h.type( again, "Tom" )
+				variables.h.type( again, "secret12" )
+				expect( told( again ).last() ).toBe( "sneaking=until seen" )
+			} )
+
+			it( "counts down a bashed foe by rounds", function() {
+				var bob = player( "b", "Bob", "warrior" )
+				variables.h.rolls.push( 1 )
+				says( bob, "kill rat" )
+				variables.h.rolls.push( 1 )
+				says( bob, "bash" )
+				expect( variables.rat.down ).toBe( 2 )
+				expect( told( bob ) ).toBe( [ "foe down=2 rounds" ] )
+				expect( says( bob, "affects" ) ).toBe( [ [ "You are affected by nothing.", "A large rat is:", "  down    2 rounds" ].toList( char( 10 ) ) ] )
+				fightRound( bob )
+				expect( told( bob ) ).toBe( [ "foe down=1 round" ] )
+				fightRound( bob )
+				expect( told( bob ) ).toBe( [ "" ] )
+			} )
+
+			it( "counts down a blinded or chilled foe by blows, beside any spell", function() {
+				var tom = player( "t", "Tom", "thief" )
+				variables.h.rolls.push( 1 )
+				says( tom, "kill rat" )
+				variables.h.rolls.push( 20 )
+				says( tom, "gouge" )
+				expect( told( tom ) ).toBe( [ "foe blinded=4 blows" ] )
+				fightRound( tom )
+				expect( told( tom ) ).toBe( [ "foe blinded=3 blows" ] )
+
+				var mia = player( "m", "Mia", "mage" )
+				says( mia, "cast stone skin" )
+				says( mia, "cast frostbite rat" )
+				var last = told( mia ).last()
+				expect( last ).toInclude( "stone skin=" ).toInclude( "foe blinded=3 blows" ).toInclude( "foe chilled=2 blows" )
+			} )
+
+			it( "drops a foe that is dead or left behind", function() {
+				var tom = player( "t", "Tom", "thief" )
+				variables.h.rolls.push( 1 )
+				says( tom, "kill rat" )
+				variables.rat.blind = 4
+				variables.h.settle()
+				expect( told( tom ).last() ).toBe( "foe blinded=4 blows" )
+				tom.clear()
+				variables.h.combat.hurt( variables.rat, 500 )
+				variables.h.settle()
+				expect( told( tom ) ).toBe( [ "" ] )
+			} )
+
+			it( "is not sent to a client that did not ask", function() {
+				var tom = player( "t", "Tom", "thief" )
+				variables.h.sess( tom ).supports = []
+				says( tom, "sneak" )
+				expect( told( tom ) ).toBeEmpty()
+			} )
+		} )
+	}
+
+}

@@ -89,6 +89,8 @@ class {
 		onPulse( arguments.options.wanderTicks ?: static.WANDER_TICKS, () => game.getCombat().wander() )
 		onPulse( static.DECAY_TICKS, () => game.getItems().decay() )
 		onPulse( static.AFFECT_TICKS, () => game.getSpells().wearOff() )
+		// After everything else, so a tick's changes go out together.
+		onPulse( 1, () => game.getSpells().tellStanding() )
 		return this
 	}
 
