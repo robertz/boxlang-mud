@@ -715,6 +715,39 @@
 	],
 	"quests": [
 		{
+			"id": "plumes",
+			"name": "Plumes for a lady",
+			"giver": "pedlar",
+			"level": 5,
+			"offer": "There is a lady two towns over who will pay silly money for heron plumes. I am too old to chase a heron through a bog. Bring me three.",
+			"done": "Not even muddy. She will look ridiculous, and I will be able to buy a mule.",
+			"goal": {
+				"fetch": "plume",
+				"count": 3
+			},
+			"reward": {
+				"xp": 110,
+				"gold": 60
+			}
+		},
+		{
+			"id": "bones",
+			"name": "Noises in the field",
+			"giver": "pedlar",
+			"after": "plumes",
+			"level": 6,
+			"offer": "I cannot sleep for the clattering. There are skeletons walking about in the field by the mounds, all night, every night. Put four of them back to bed.",
+			"done": "Listen to that. Nothing at all. I may weep.",
+			"goal": {
+				"kill": "skeleton",
+				"count": 4
+			},
+			"reward": {
+				"xp": 140,
+				"gold": 70
+			}
+		},
+		{
 			"id": "torc",
 			"name": "The King's torc",
 			"giver": "pedlar",

@@ -738,6 +738,39 @@
 	],
 	"quests": [
 		{
+			"id": "leeches",
+			"name": "Leech-skins",
+			"giver": "fowler",
+			"level": 9,
+			"offer": "Nothing keeps the wet out like leech-skin, and I have a roof to patch before the rains. Four good skins. Mind they do not keep you.",
+			"done": "Look at the size of them. The roof will outlast me now.",
+			"goal": {
+				"fetch": "leechskin",
+				"count": 4
+			},
+			"reward": {
+				"xp": 225,
+				"gold": 120
+			}
+		},
+		{
+			"id": "pilgrims",
+			"name": "Still walking",
+			"giver": "fowler",
+			"after": "leeches",
+			"level": 10,
+			"offer": "Pilgrims went down the sunk road to the abbey the night the water came, and they are walking it yet. It is not decent. Let five of them stop.",
+			"done": "I used to hear their feet at night. Thank you for that.",
+			"goal": {
+				"kill": "pilgrim",
+				"count": 5
+			},
+			"reward": {
+				"xp": 250,
+				"gold": 150
+			}
+		},
+		{
 			"id": "signet",
 			"name": "The abbot's signet",
 			"giver": "fowler",

@@ -46,7 +46,7 @@ class extends="testbox.system.BaseSpec" {
 				var cases = [
 					[ "take Sword", "get Sword" ], [ "pick up the sword", "get the sword" ], [ "pick the sword up", "get the sword" ],
 					[ "PUT ON cap", "wear cap" ], [ "put the cap on", "wear the cap" ], [ "take the cap off", "remove the cap" ],
-					[ "take off cap", "remove cap" ], [ "take cap off the corpse", "get cap off the corpse" ],
+					[ "take off cap", "remove cap" ], [ "unwield dagger", "remove dagger" ], [ "unequip cap", "remove cap" ], [ "take cap off the corpse", "get cap off the corpse" ],
 					[ "loot", "get all corpses" ], [ "loot all", "get all corpses" ], [ "loot rat", "get all from rat" ],
 					[ "loot all the corpses", "get all from the corpses" ], [ "loot tail from rat", "get tail from rat" ],
 					[ "talk to the smith", "talk the smith" ], [ "run away", "flee" ], [ "run", "flee" ], [ "x rat", "look at rat" ],

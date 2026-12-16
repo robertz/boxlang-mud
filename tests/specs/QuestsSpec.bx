@@ -211,6 +211,15 @@ class extends="testbox.system.BaseSpec" {
 					ratsDone()
 				} )
 
+				it( "comes before a new offer once taken, though it is listed after it", function() {
+					variables.c.journal = { "town:stones": { progress: 0, done: false } }
+					expect( says( "talk" )[ 1 ] ).toInclude( "still waiting. Stones for the well" )
+					give( "town:stone" )
+					give( "town:stone" )
+					expect( says( "talk" ).toList( " " ) ).toInclude( "You have finished the quest: Stones for the well." )
+					expect( says( "talk" )[ 1 ] ).withContext( "and then the new one is offered" ).toInclude( "Quest: Rats in the hall." )
+				} )
+
 				it( "is offered only after the one before it, and at its level", function() {
 					expect( says( "talk" )[ 1 ] ).toInclude( "Quest: Stones for the well. Bring a smooth stone, 2 of them." ).toInclude( "Reward: 10 experience, a leather cap." )
 				} )
@@ -383,6 +392,46 @@ class extends="testbox.system.BaseSpec" {
 						expect( refusal( cases[ expected ] ) ).withContext( expected ).toInclude( expected )
 					}
 					expect( refusal( "" ) ).withContext( "the fixture itself is sound" ).toBe( "" )
+				} )
+
+				it( "gives every area at least three quests, one of them for its boss, and every level to 19 something to do", function() {
+					var world = new engine.World().load( expandPath( "/areas" ) )
+					var bosses = {
+						village: "ratking", greywood: "chief", barrows: "king", fen: "abbot", bridge: "wreckmaster", stagroad: "captain",
+						harrowdown: "greyback", stagshorn: "staglord", tithe: "harvestking", smoulder: "collier", strand: "widow", crownlight: "lampwright"
+					}
+					var areas = {}
+					for ( var room in world.rooms() ) {
+						areas[ room.id.listFirst( ":" ) ] = []
+					}
+					expect( areas.keyArray().sort( "text" ) ).withContext( "every area has its boss listed here" ).toBe( bosses.keyArray().sort( "text" ) )
+					var levels = {}
+					for ( var quest in world.quests() ) {
+						var target = len( quest.kill ) ? quest.kill : quest.fetch
+						areas[ target.listFirst( ":" ) ].append( target )
+						levels[ quest.level ] = true
+					}
+					for ( var area in areas ) {
+						expect( areas[ area ].len() ).withContext( "quests in #area#" ).toBeGTE( 3 )
+						var boss = world.mobTemplate( area & ":" & bosses[ area ] )
+						var wanted = boss.loot.filter( ( entry ) => entry.chance == 100 ).map( ( entry ) => entry.item ).append( area & ":" & bosses[ area ] )
+						expect( areas[ area ].some( ( target ) => wanted.find( target ) > 0 ) ).withContext( "a quest for #boss.name#" ).toBeTrue()
+					}
+					for ( var level = 1; level <= 19; level++ ) {
+						expect( levels.keyExists( level ) ).withContext( "a quest that opens at level #level#" ).toBeTrue()
+					}
+				} )
+
+				it( "opens no quest before the one it follows", function() {
+					var byId = {}
+					var quests = new engine.World().load( expandPath( "/areas" ) ).quests()
+					for ( var quest in quests ) {
+						byId[ quest.id ] = quest
+					}
+					for ( var quest in quests.filter( ( quest ) => len( quest.after ) ) ) {
+						expect( quest.level ).withContext( quest.id ).toBeGTE( byId[ quest.after ].level )
+						expect( byId[ quest.after ].giver ).withContext( quest.id ).toBe( quest.giver )
+					}
 				} )
 
 				it( "loads the shipped quests: every giver in a room, every reward within reason", function() {

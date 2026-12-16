@@ -53,7 +53,7 @@
 		{
 			"id": "hut",
 			"name": "A Woodcutter's Hut",
-			"description": "One room of split logs under a turf roof, with a cold hearth, a chopping block for a table and a bed of dry bracken. Whoever built it is long gone, but the door still bars from the inside and nothing in the wood has ever got through it. The thicket is back to the east.",
+			"description": "One room of split logs under a turf roof, with a small fire on the hearth, a chopping block for a table and a bed of dry bracken. Whoever built it is long gone, but the door still bars from the inside and nothing in the wood has ever got through it. The thicket is back to the east.",
 			"exits": {
 				"east": "thicket"
 			},
@@ -495,6 +495,22 @@
 				}
 			],
 			"gold": "3d10"
+		},
+		{
+			"id": "forester",
+			"name": "the old forester",
+			"keywords": [
+				"forester",
+				"old"
+			],
+			"long": "An old forester sits on the chopping block with one boot off, waiting for the wood to be quiet.",
+			"description": "Grey stubble, a split boot and an axe he plainly would rather use on trees.",
+			"level": 10,
+			"hp": 120,
+			"ac": 2,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0
 		}
 	],
 	"resets": [
@@ -542,6 +558,46 @@
 			"mob": "chief",
 			"room": "top",
 			"max": 1
+		},
+		{
+			"mob": "forester",
+			"room": "hut",
+			"max": 1
+		}
+	],
+	"quests": [
+		{
+			"id": "wolves",
+			"name": "Wolves at the woodpile",
+			"giver": "forester",
+			"level": 2,
+			"offer": "I came for a load of ash poles and I have been in here nine days, because of the wolves down in the den. Kill four, and I can at least get to the woodpile.",
+			"done": "Four! I heard them stop, one at a time. Warm yourself, and take this.",
+			"goal": {
+				"kill": "wolf",
+				"count": 4
+			},
+			"reward": {
+				"xp": 60,
+				"gold": 20
+			}
+		},
+		{
+			"id": "bandits",
+			"name": "Smoke from the tower",
+			"giver": "forester",
+			"after": "wolves",
+			"level": 3,
+			"offer": "That is not my smoke you can see to the south. There are bandits camped in the old courtyard, burning my ash poles. Four fewer would save me a winter's work.",
+			"done": "Good. They never even split it first. Savages.",
+			"goal": {
+				"kill": "bandit",
+				"count": 4
+			},
+			"reward": {
+				"xp": 95,
+				"gold": 35
+			}
 		}
 	]
 }

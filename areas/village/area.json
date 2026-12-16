@@ -140,8 +140,9 @@
 		{
 			"id": "egate",
 			"name": "The East Gate",
-			"description": "A yard of trampled earth inside the east gate. The gate itself is shut and barred with a beam as thick as a man's leg, and a board nailed across it, sealed with the reeve's mark in red wax, says only: ROAD CLOSED BY ORDER. The smithy's wide door stands open to the south, and the street runs back west.",
+			"description": "A yard of trampled earth inside the east gate. The beam that barred it, as thick as a man's leg, lies in the mud in two pieces, broken from this side, and the gate stands open on the road east. A board nailed to one leaf, sealed with the reeve's mark in red wax, still says: ROAD CLOSED BY ORDER. The smithy's wide door stands open to the south, and the street runs back west.",
 			"exits": {
+				"east": "tithe:eastroad",
 				"west": "estreet",
 				"south": "smithy"
 			}
@@ -898,6 +899,23 @@
 			}
 		},
 		{
+			"id": "ratking",
+			"name": "The Rat King",
+			"giver": "acolyte",
+			"after": "rats",
+			"level": 2,
+			"offer": "The rats come back because something sends them. There is a nest behind the grate in the old cistern, and a thing in it the others bow to. Make an end of it.",
+			"done": "Then the temple bread is safe, and so are our ankles. The Keeper's thanks, and mine.",
+			"goal": {
+				"kill": "ratking",
+				"count": 1
+			},
+			"reward": {
+				"xp": 75,
+				"gold": 25
+			}
+		},
+		{
 			"id": "silk",
 			"name": "Thread for the outfitter",
 			"giver": "outfitter",
@@ -910,6 +928,57 @@
 			"reward": {
 				"xp": 50,
 				"gold": 20
+			}
+		},
+		{
+			"id": "strawmen",
+			"name": "Off their poles",
+			"giver": "acolyte",
+			"after": "rats",
+			"level": 3,
+			"offer": "The farms past the east gate have gone quiet, and the scarecrows have not. They walk the barley at night, and by day now too. Put four of them down, and tell me if you see anyone out there.",
+			"done": "Four, and nobody living? Then I will light a candle for each farm, and ask the Keeper to hold the door.",
+			"goal": {
+				"kill": "tithe:strawman",
+				"count": 4
+			},
+			"reward": {
+				"xp": 90,
+				"gold": 30
+			}
+		},
+		{
+			"id": "gleaners",
+			"name": "What the farms left",
+			"giver": "acolyte",
+			"after": "strawmen",
+			"level": 4,
+			"offer": "Gleaners have been going through the empty farms with sacks. Those people may come home yet, and I would like them to find their spoons. Drive off four.",
+			"done": "Bless you. I will keep the doors in my prayers, since nobody has shut them.",
+			"goal": {
+				"kill": "tithe:gleaner",
+				"count": 4
+			},
+			"reward": {
+				"xp": 110,
+				"gold": 50
+			}
+		},
+		{
+			"id": "harvestking",
+			"name": "The last sheaf",
+			"giver": "acolyte",
+			"after": "gleaners",
+			"level": 5,
+			"offer": "Every year the farms burn a straw king, so that the harvest knows it is over. Nobody burned this one. It is sitting in the tithe barn making itself a people. Go and end the harvest.",
+			"done": "Then it is autumn, and about time. The farms gave this for the festival. I think you have earned it.",
+			"goal": {
+				"kill": "tithe:harvestking",
+				"count": 1
+			},
+			"reward": {
+				"xp": 150,
+				"gold": 100
 			}
 		},
 		{

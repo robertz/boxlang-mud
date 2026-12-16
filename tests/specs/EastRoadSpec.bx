@@ -1,0 +1,344 @@
+/**
+ * The road east of the village: what the Tithe Fields, the Smoulder, the
+ * Grey Strand and the Crown Light promise about their shape, their danger
+ * and their gear. Each joins the one before it.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function plans() {
+		return [
+			{
+				id: "tithe", name: "The Tithe Fields", from: "village:egate", entry: "eastroad", way: "east",
+				tiers: [
+					{ rooms: [ "eastroad", "fieldcross", "barley", "orchard" ], levels: [ 3, 4 ], aggressive: "some" },
+					{ rooms: [ "cartway", "farmyard", "farmhouse" ], levels: [ 5 ], aggressive: "all" },
+					{ rooms: [ "barnend", "tithebarn" ], levels: [ 5, 6 ], aggressive: "all" }
+				],
+				safe: "", keeper: "", sold: 0,
+				boss: { name: "the Harvest King", level: 6, room: "tithebarn", xp: 225, sure: 2 },
+				best: { weapon: 9, armour: 0 },
+				pinned: {
+					"eastroad a farm goose": [ 3, 15, 7, "1d5", false ],
+					"fieldcross a straw man": [ 4, 24, 6, "1d6+1", true ],
+					"barley a straw man": [ 4, 24, 6, "1d6+1", true ],
+					"orchard an orchard badger": [ 4, 26, 4, "1d6", false ],
+					"cartway a masterless dog": [ 5, 34, 6, "1d8", true ],
+					"farmyard a gleaner": [ 5, 26, 5, "1d8", true ],
+					"farmhouse a dead ploughman": [ 5, 34, 6, "1d8", true ],
+					"barnend a straw reaper": [ 5, 26, 5, "1d8", true ],
+					"tithebarn the Harvest King": [ 6, 60, 4, "2d5", true ]
+				}
+			},
+			{
+				id: "smoulder", name: "The Smoulder", from: "tithe:barnend", entry: "singed", way: "east",
+				tiers: [
+					{ rooms: [ "singed", "ride", "birches", "sawpit" ], levels: [ 6, 7 ], aggressive: "some" },
+					{ rooms: [ "cordyard", "ashfield", "smokeway" ], levels: [ 7, 8 ], aggressive: "all" },
+					{ rooms: [ "clamps", "ring", "masterhut" ], levels: [ 8, 9 ], aggressive: "all" }
+				],
+				safe: "dugout", keeper: "the lye-wife", sold: 2,
+				boss: { name: "the Master Collier", level: 9, room: "masterhut", xp: 240, sure: 2 },
+				best: { weapon: 11, armour: 3 },
+				pinned: {
+					"singed a sooty jackdaw": [ 6, 30, 6, "1d8", false ],
+					"ride a scorched lynx": [ 6, 40, 5, "2d4", true ],
+					"birches a smoke-blind doe": [ 6, 36, 6, "1d8", false ],
+					"sawpit a pit-sawyer": [ 7, 46, 4, "2d5", true ],
+					"cordyard a charcoal burner": [ 7, 42, 5, "1d8+2", true ],
+					"smokeway a smoke-watcher": [ 8, 46, 4, "2d5", true ],
+					"ashfield a cinder man": [ 8, 60, 3, "2d6", true ],
+					"clamps a clamp-tender": [ 8, 50, 4, "2d5+1", true ],
+					"ring a soot hound": [ 8, 48, 5, "2d5", true ],
+					"masterhut the Master Collier": [ 9, 90, 2, "3d6", true ]
+				}
+			},
+			{
+				id: "strand", name: "The Grey Strand", from: "smoulder:smokeway", entry: "dunes", way: "east",
+				tiers: [
+					{ rooms: [ "dunes", "strandline", "rockpools" ], levels: [ 10 ], aggressive: "some" },
+					{ rooms: [ "saltroad", "pans", "boilhouse", "longshed" ], levels: [ 11, 12 ], aggressive: "all" },
+					{ rooms: [ "seawall", "jetty", "wrecks", "hulk" ], levels: [ 12, 13 ], aggressive: "all" }
+				],
+				safe: "boat", keeper: "the net-mender", sold: 0,
+				boss: { name: "the Salt Widow", level: 13, room: "hulk", xp: 325, sure: 2 },
+				best: { weapon: 13, armour: 4 },
+				pinned: {
+					"dunes a dune pony": [ 10, 70, 5, "2d6", false ],
+					"strandline a reaver crab": [ 10, 56, 3, "2d6+1", true ],
+					"rockpools a reaver crab": [ 10, 56, 3, "2d6+1", true ],
+					"saltroad a salt-carrier": [ 11, 85, 2, "2d8", true ],
+					"pans a pan-raker": [ 11, 80, 2, "2d8+1", true ],
+					"boilhouse the brine-boiler": [ 12, 110, 1, "2d8+2", true ],
+					"longshed an open-eyed sleeper": [ 11, 78, 2, "2d7+2", true ],
+					"longshed a shed overseer": [ 12, 92, 1, "2d8+2", true ],
+					"seawall a lamp-drunk wrecker": [ 12, 82, 2, "2d8+1", true ],
+					"jetty the tide-caller": [ 12, 120, 1, "2d8+3", true ],
+					"wrecks a wrecked sailor": [ 12, 85, 1, "2d8+1", true ],
+					"hulk the Salt Widow": [ 13, 170, 0, "4d7+2", true ]
+				}
+			},
+			{
+				id: "crownlight", name: "The Crown Light", from: "strand:seawall", entry: "causeway", way: "east",
+				tiers: [
+					{ rooms: [ "causeway", "landing", "skerry" ], levels: [ 16 ], aggressive: "some" },
+					{ rooms: [ "watergate", "court", "barracks", "countinghouse" ], levels: [ 17, 18 ], aggressive: "all" },
+					{ rooms: [ "stairfoot", "oilstore", "crownroom", "gallery", "lamp" ], levels: [ 18, 19, 20 ], aggressive: "all" }
+				],
+				safe: "chapel", keeper: "the bell-ringer", sold: 1,
+				boss: { name: "the Lampwright", level: 20, room: "lamp", xp: 520, sure: 3 },
+				best: { weapon: 22, armour: 4 },
+				pinned: {
+					"causeway a bull seal": [ 16, 135, 1, "2d9+2", false ],
+					"landing a lamplit sentry": [ 16, 150, -1, "2d10+3", true ],
+					"skerry a great skua": [ 16, 130, -1, "2d9+4", true ],
+					"watergate a lamplit halberdier": [ 17, 160, -1, "2d10+4", true ],
+					"court a lamplit guardsman": [ 17, 160, -2, "2d10+5", true ],
+					"countinghouse the reeve of Stagbridge": [ 18, 290, -2, "3d9+8", true ],
+					"barracks a lamplit sergeant": [ 18, 175, -2, "2d10+6", true ],
+					"stairfoot a knight of the Old Crown": [ 19, 175, -2, "2d10+6", true ],
+					"oilstore the lamp-feeder": [ 18, 290, -2, "3d9+8", true ],
+					"crownroom the Crown Herald": [ 19, 300, -3, "4d8+8", true ],
+					"gallery a lamp moth": [ 18, 170, -3, "2d10+5", true ],
+					"lamp the Lampwright": [ 20, 370, -3, "4d10+9", true ]
+				}
+			}
+		]
+	}
+
+	function roomsOf( plan ) {
+		var prefix = arguments.plan.id & ":"
+		return variables.world.rooms().filter( ( room ) => room.id.left( prefix.len() ) == prefix )
+	}
+
+	function fighters( plan, ids ) {
+		var mobs = []
+		for ( var id in arguments.ids ) {
+			mobs.append( variables.world.getRoom( arguments.plan.id & ":" & id ).mobs.filter( ( mob ) => isSimpleValue( mob.shop ) ), true )
+		}
+		return mobs
+	}
+
+	function things( plan ) {
+		var seen = {}
+		var found = []
+		for ( var here in roomsOf( arguments.plan ) ) {
+			for ( var mob in here.mobs ) {
+				var ids = mob.loot.map( ( entry ) => entry.item )
+				if ( !isSimpleValue( mob.shop ) ) {
+					ids.append( mob.shop.sells, true )
+				}
+				for ( var id in ids ) {
+					if ( id.listFirst( ":" ) == arguments.plan.id && !seen.keyExists( id ) ) {
+						seen[ id ] = true
+						found.append( variables.world.makeItem( id ) )
+					}
+				}
+			}
+		}
+		return found
+	}
+
+	function run() {
+		describe( "the road east of the village", function() {
+
+			beforeEach( function() {
+				variables.world = new engine.World().load( expandPath( "/areas" ) )
+			} )
+
+			it( "is four areas, each entered east from the one before, and both sides say so", function() {
+				for ( var plan in plans() ) {
+					var ids = []
+					for ( var tier in plan.tiers ) {
+						ids.append( tier.rooms, true )
+					}
+					if ( len( plan.safe ) ) {
+						ids.append( plan.safe )
+					}
+					var rooms = roomsOf( plan )
+					expect( rooms.map( ( room ) => room.id.listLast( ":" ) ).sort( "text" ) ).withContext( plan.id ).toBe( ids.sort( "text" ) )
+					expect( rooms[ 1 ].area ).toBe( plan.name )
+					var entry = plan.id & ":" & plan.entry
+					expect( variables.world.getRoom( plan.from ).exits[ plan.way ] ).withContext( plan.id ).toBe( entry )
+					expect( variables.world.getRoom( entry ).exits.west ).withContext( plan.id ).toBe( plan.from )
+					expect( variables.world.getRoom( entry ).mobs.filter( ( mob ) => mob.aggressive ) ).withContext( "the way into #plan.id# is a place to turn back" ).toBe( [] )
+				}
+				expect( variables.world.getRoom( "crownlight:lamp" ).exits ).withContext( "the road ends at the top" ).toBe( { down: "crownlight:gallery" } )
+			} )
+
+			it( "names every way out of a room in its description, and no way that is not there", function() {
+				for ( var plan in plans() ) {
+					for ( var here in roomsOf( plan ) ) {
+						for ( var way in [ "north", "east", "south", "west", "up", "down" ] ) {
+							var named = reFindNoCase( "\b#way#(ward)?\b", here.description ) > 0
+							expect( named ).withContext( "#here.id# and its way #way#" ).toBe( here.exits.keyExists( way ) )
+						}
+					}
+				}
+			} )
+
+			it( "can be walked from the east gate to every room and back", function() {
+				var back = { north: "south", south: "north", east: "west", west: "east", up: "down", down: "up" }
+				var mine = [ "tithe", "smoulder", "strand", "crownlight" ]
+				var reached = { "tithe:eastroad": true }
+				var queue = [ "tithe:eastroad" ]
+				while ( queue.len() ) {
+					var here = variables.world.getRoom( queue[ 1 ] )
+					queue.deleteAt( 1 )
+					for ( var way in here.exits ) {
+						var next = here.exits[ way ]
+						if ( !mine.find( next.listFirst( ":" ) ) ) {
+							continue
+						}
+						expect( variables.world.getRoom( next ).exits[ back[ way ] ] ?: "" ).withContext( "#here.id# #way# has no way straight back" ).toBe( here.id )
+						if ( !reached.keyExists( next ) ) {
+							reached[ next ] = true
+							queue.append( next )
+						}
+					}
+				}
+				expect( reached.count() ).toBe( 9 + 11 + 12 + 13 )
+			} )
+
+			it( "gets more dangerous in three tiers", function() {
+				for ( var plan in plans() ) {
+					for ( var tier in plan.tiers ) {
+						var mobs = fighters( plan, tier.rooms )
+						expect( mobs.len() ).withContext( "#plan.id# #tier.rooms[ 1 ]#" ).toBeGTE( 3 )
+						for ( var mob in mobs ) {
+							expect( tier.levels.find( mob.level ) ).withContext( "#plan.id# #mob.name# level #mob.level#" ).toBeGT( 0 )
+						}
+						var hostile = mobs.filter( ( mob ) => mob.aggressive ).len()
+						if ( tier.aggressive == "all" ) {
+							expect( hostile ).withContext( "#plan.id# #tier.rooms[ 1 ]#" ).toBe( mobs.len() )
+						} else {
+							expect( hostile > 0 && hostile < mobs.len() ).withContext( "#plan.id# #tier.rooms[ 1 ]#" ).toBeTrue()
+						}
+					}
+					for ( var here in roomsOf( plan ) ) {
+						expect( here.items ).withContext( "nothing lies free in #here.id#" ).toBe( [] )
+						expect( here.mobs.len() ).withContext( "no more than two at once in #here.id#" ).toBeLTE( 2 )
+					}
+				}
+			} )
+
+			it( "puts each monster where the design does, at the strength the simulation settled", function() {
+				for ( var plan in plans() ) {
+					var found = {}
+					for ( var here in roomsOf( plan ) ) {
+						for ( var mob in here.mobs.filter( ( mob ) => isSimpleValue( mob.shop ) ) ) {
+							found[ here.id.listLast( ":" ) & " " & mob.name ] = [ mob.level, mob.hp, mob.ac, mob.damage, mob.aggressive ]
+						}
+					}
+					expect( found ).withContext( plan.id ).toBe( plan.pinned )
+				}
+			} )
+
+			it( "has one safe room in each but the first, whose keeper sells potions and nothing a monster drops", function() {
+				var help = fileRead( expandPath( "./help/help.json" ) )
+				for ( var needle in [ "lye-wife in the Smoulder", "net-mender on the Grey Strand", "bell-ringer at the Crown Light", "lye-wife's dugout", "net-mender's upturned boat", "chapel at the Crown Light" ] ) {
+					expect( help ).withContext( "help names the #needle#" ).toInclude( needle )
+				}
+				for ( var plan in plans() ) {
+					var safe = roomsOf( plan ).filter( ( room ) => room.safe )
+					if ( !len( plan.safe ) ) {
+						expect( safe ).withContext( "#plan.id# is next door to the village" ).toBe( [] )
+						continue
+					}
+					expect( safe.map( ( room ) => room.id ) ).toBe( [ plan.id & ":" & plan.safe ] )
+					var keepers = safe[ 1 ].mobs.filter( ( mob ) => !isSimpleValue( mob.shop ) )
+					expect( keepers.map( ( mob ) => mob.name ) ).toBe( [ plan.keeper ] )
+					var sold = keepers[ 1 ].shop.sells
+					expect( sold.slice( 1, 2 ) ).toBe( [ "village:redpotion", "village:bluepotion" ] )
+					expect( sold.len() - 2 ).withContext( "#plan.keeper# sells this much gear" ).toBe( plan.sold )
+					for ( var mob in variables.world.mobs() ) {
+						for ( var entry in mob.loot ) {
+							expect( sold.find( entry.item ) ).withContext( "#mob.name# drops what #plan.keeper# sells" ).toBe( 0 )
+						}
+					}
+				}
+			} )
+
+			it( "ends each at a boss who is alone, worth more, and sure to drop", function() {
+				for ( var plan in plans() ) {
+					var top = fighters( plan, [ plan.boss.room ] )
+					expect( top.map( ( mob ) => mob.name ) ).toBe( [ plan.boss.name ] )
+					expect( [ top[ 1 ].level, top[ 1 ].xp, top[ 1 ].aggressive ] ).withContext( plan.boss.name ).toBe( [ plan.boss.level, plan.boss.xp, true ] )
+					var all = []
+					for ( var tier in plan.tiers ) {
+						all.append( fighters( plan, tier.rooms ), true )
+					}
+					expect( all.filter( ( mob ) => mob.level >= plan.boss.level ).len() ).withContext( "nothing else in #plan.id# is the boss's level" ).toBe( 1 )
+					var sure = top[ 1 ].loot.filter( ( entry ) => entry.chance == 100 ).map( ( entry ) => variables.world.makeItem( entry.item ) )
+					expect( sure.len() ).withContext( plan.boss.name ).toBe( plan.boss.sure )
+					expect( sure.filter( ( item ) => item.type == "other" && item.value > 0 ).len() ).withContext( "#plan.boss.name# drops one trophy" ).toBe( 1 )
+				}
+			} )
+
+			it( "locks the lamp room, and gives the key to the reeve alone in the counting-house", function() {
+				var way = variables.world.getRoom( "crownlight:gallery" ).doors.up
+				expect( [ way.closed, way.locked, way.key ] ).toBe( [ true, true, "crownlight:lampkey" ] )
+				expect( way.inside ).withContext( "the lamp is the inside, where the latch is" ).toBe( "crownlight:lamp" )
+				var office = variables.world.getRoom( "crownlight:countinghouse" )
+				expect( office.exits.keyArray() ).toBe( [ "south" ] )
+				expect( office.mobs.map( ( mob ) => mob.name ) ).toBe( [ "the reeve of Stagbridge" ] )
+				expect( office.mobs[ 1 ].loot.filter( ( entry ) => entry.item == "crownlight:lampkey" && entry.chance == 100 ).len() ).toBe( 1 )
+				expect( variables.world.itemTemplate( "crownlight:lampkey" ).value ).withContext( "a key is not for selling" ).toBe( 0 )
+			} )
+
+			it( "gives gear a step at a time, and never more than the design allows", function() {
+				for ( var plan in plans() ) {
+					for ( var item in things( plan ) ) {
+						if ( item.type == "weapon" ) {
+							var dice = engine.Dice::parse( item.damage )
+							expect( dice.count * dice.sides + dice.bonus ).withContext( "#plan.id# #item.name#" ).toBeLTE( plan.best.weapon )
+						} else if ( item.type == "armour" ) {
+							expect( item.ac ).withContext( "#plan.id# #item.name#" ).toBeLTE( plan.best.armour )
+						}
+					}
+				}
+				var boss = variables.world.getRoom( "crownlight:lamp" ).mobs[ 1 ]
+				var sure = boss.loot.map( ( entry ) => variables.world.makeItem( entry.item ) ).reduce( ( total, item ) => total + item.value, 0 )
+				expect( sure ).withContext( "one kill of the Lampwright does not pay for the ringer's partisan" ).toBeLT( variables.world.itemTemplate( "crownlight:boarspear" ).value )
+			} )
+
+			it( "pays what the north road does for the same level", function() {
+				for ( var plan in plans() ) {
+					for ( var tier in plan.tiers ) {
+						for ( var mob in fighters( plan, tier.rooms ).filter( ( mob ) => mob.name != plan.boss.name && mob.level >= 5 ) ) {
+							expect( mob.xp ).withContext( "#plan.id# #mob.name#" ).toBeLTE( mob.level * 15 )
+						}
+					}
+				}
+			} )
+
+			it( "gives its things words that mean nothing else a player may be carrying", function() {
+				var all = []
+				var mine = [ "tithe", "smoulder", "strand", "crownlight" ]
+				for ( var area in [ "village", "greywood", "barrows", "fen", "bridge", "stagroad", "harrowdown", "stagshorn" ].append( mine, true ) ) {
+					for ( var item in jsonDeserialize( fileRead( expandPath( "/areas/#area#/area.json" ) ) ).items ) {
+						all.append( { id: "#area#:#item.id#", keywords: item.keywords } )
+					}
+				}
+				for ( var thing in all.filter( ( item ) => mine.find( item.id.listFirst( ":" ) ) > 0 ) ) {
+					for ( var other in all.filter( ( item ) => item.id != thing.id ) ) {
+						for ( var word in thing.keywords.filter( ( word ) => word != "pair" ) ) {
+							for ( var theirs in other.keywords ) {
+								var short = min( len( word ), len( theirs ) )
+								expect( left( word, short ) == left( theirs, short ) ).withContext( "#thing.id# '#word#' and #other.id# '#theirs#'" ).toBeFalse()
+							}
+						}
+					}
+				}
+			} )
+
+			it( "is named in the README", function() {
+				var readme = fileRead( expandPath( "./README.md" ) )
+				for ( var name in [ "Tithe Fields", "Smoulder", "Grey Strand", "Crown" ] ) {
+					expect( readme ).toInclude( name )
+				}
+			} )
+
+		} )
+	}
+
+}

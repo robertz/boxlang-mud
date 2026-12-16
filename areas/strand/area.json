@@ -1,0 +1,730 @@
+{
+	"id": "strand",
+	"name": "The Grey Strand",
+	"start": "dunes",
+	"rooms": [
+		{
+			"id": "dunes",
+			"name": "The Dunes",
+			"description": "The smoke stops as if at a wall, and there is the sea: flat, grey and enormous. Marram grass bends over the sand, and wild ponies have made paths in it. At the edge of the sky, though it is broad day, there is a point of light that you find you are already looking at. The smoke is west, and the footprints go on east to the beach.",
+			"exits": {
+				"west": "smoulder:smokeway",
+				"east": "strandline"
+			}
+		},
+		{
+			"id": "strandline",
+			"name": "The Strand Line",
+			"description": "Weed, rope, broken crates and shoes, hundreds of shoes, lie along the mark of the last tide. Everyone who came this way took them off here. The dunes are west, rocks run out into the water to the north, and a raised road leads east along the shore.",
+			"exits": {
+				"west": "dunes",
+				"east": "saltroad",
+				"north": "rockpools"
+			}
+		},
+		{
+			"id": "rockpools",
+			"name": "The Rock Pools",
+			"description": "Black rock, slick with weed, with pools in it as clear as windows. Things have been cracked open here against the stone: mussels, mostly. The beach is back to the south.",
+			"exits": {
+				"south": "strandline"
+			}
+		},
+		{
+			"id": "saltroad",
+			"name": "The Salt Road",
+			"description": "A causeway of packed shell between the beach and the marsh, white with spilled salt. The carts that use it are pulled by people. An upturned boat with a chimney lies against the south side of the road, the beach is west, and the salt pans glitter to the east.",
+			"exits": {
+				"west": "strandline",
+				"east": "pans",
+				"south": "boat"
+			}
+		},
+		{
+			"id": "boat",
+			"name": "The Upturned Boat",
+			"description": "A fishing boat, turned over and tarred, with a door cut in the side and a stove where the mast was. Nets hang from every rib. There is no window facing the water, and wool for your ears on a hook by the door. Whatever walks the strand at night goes round this place. The salt road is to the north.",
+			"exits": {
+				"north": "saltroad"
+			},
+			"safe": true
+		},
+		{
+			"id": "pans",
+			"name": "The Salt Pans",
+			"description": "Acres of shallow water, divided by clay banks into squares like a chequerboard, each one a different grey. Farmers from the tithe fields walk the banks with rakes, back and forth, and their hands have split to the bone. The salt road is west and the sea wall east. A boiling-house steams to the north, and a long low shed lies to the south.",
+			"exits": {
+				"west": "saltroad",
+				"east": "seawall",
+				"north": "boilhouse",
+				"south": "longshed"
+			}
+		},
+		{
+			"id": "boilhouse",
+			"name": "The Boiling-House",
+			"description": "Iron pans the size of ponds stand over trenches of fire, and the steam is so thick with salt that it crusts on your lashes. Cones of finished salt stand along the wall in hundreds. Nobody has come to collect them. The door is to the south.",
+			"exits": {
+				"south": "pans"
+			}
+		},
+		{
+			"id": "longshed",
+			"name": "The Long Shed",
+			"description": "Two rows of pallets, and beside each a peg with a name. Those who rest here lie with their eyes open, and all their faces are turned the same way. The door is in the north wall.",
+			"exits": {
+				"north": "pans"
+			}
+		},
+		{
+			"id": "seawall",
+			"name": "The Sea Wall",
+			"description": "A wall of fitted stone, older than the pans, with a small crown cut in every tenth block. The wind never stops, and the light is bright enough here to throw your shadow behind you. The pans are west, a jetty runs out to the north, a path goes south among wrecks, and to the east a causeway sets off across the sea towards a tower.",
+			"exits": {
+				"west": "pans",
+				"north": "jetty",
+				"south": "wrecks",
+				"east": "crownlight:causeway"
+			}
+		},
+		{
+			"id": "jetty",
+			"name": "The Broken Jetty",
+			"description": "The last third of the jetty has gone into the sea, and the rest is thinking about it. A row of candles has been set along the planks, burning in the wind without a flicker. The wall is back to the south.",
+			"exits": {
+				"south": "seawall"
+			}
+		},
+		{
+			"id": "wrecks",
+			"name": "The Wrecks",
+			"description": "Ships steer by a light, and this one has steered eleven of them ashore. They lie among the rocks at every angle, ribs showing, spilling bales and barrels. The wall is north. The largest of the hulks has settled upright to the south, with a lamp in its stern window.",
+			"exits": {
+				"north": "seawall",
+				"south": "hulk"
+			}
+		},
+		{
+			"id": "hulk",
+			"name": "The Stern Cabin",
+			"description": "A great ship's cabin, tilted, furnished from eleven ships. Everything in it is white: the table, the curtains, the plates and the food on them are all crusted an inch deep in salt, and so is the chair by the window and what is sitting in it. The door hangs open to the north.",
+			"exits": {
+				"north": "wrecks"
+			}
+		}
+	],
+	"mobs": [
+		{
+			"id": "pony",
+			"name": "a dune pony",
+			"keywords": [
+				"pony",
+				"dune"
+			],
+			"long": "A dune pony watches you through its fringe, chewing.",
+			"description": "Short, shaggy and the colour of wet sand, with a tail full of burrs.",
+			"level": 10,
+			"hp": 70,
+			"ac": 5,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 125,
+			"wander": 1,
+			"pet": "The pony lets you pull a burr out of its mane, then leans its whole weight on you until you stop.",
+			"arrives": "A dune pony ambles into view.",
+			"leaves": "A dune pony canters off *.",
+			"loot": [
+				{
+					"item": "horsehair",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "crab",
+			"name": "a reaver crab",
+			"keywords": [
+				"crab",
+				"reaver"
+			],
+			"long": "A reaver crab raises two claws as long as your arm.",
+			"description": "Broad as a cart wheel and armoured like a knight, with something's boot caught in one joint.",
+			"level": 10,
+			"hp": 56,
+			"ac": 3,
+			"damage": "2d6+1",
+			"aggressive": true,
+			"xp": 125,
+			"wander": 1,
+			"arrives": "A reaver crab comes clattering sideways into view.",
+			"leaves": "A reaver crab scuttles off *.",
+			"loot": [
+				{
+					"item": "pincer",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "carrier",
+			"name": "a salt-carrier",
+			"keywords": [
+				"carrier",
+				"salt-carrier"
+			],
+			"long": "A salt-carrier puts down the shafts of a cart and comes towards you.",
+			"description": "A farm girl's plait and a farm girl's shoulders. There is a tiny light in each of her eyes, and it is not a reflection.",
+			"level": 11,
+			"hp": 85,
+			"ac": 2,
+			"damage": "2d8",
+			"aggressive": true,
+			"xp": 143,
+			"gold": "6d10",
+			"loot": [
+				{
+					"item": "yoke",
+					"chance": 40
+				},
+				{
+					"item": "hobnails",
+					"chance": 12
+				}
+			]
+		},
+		{
+			"id": "raker",
+			"name": "a pan-raker",
+			"keywords": [
+				"raker",
+				"pan-raker"
+			],
+			"long": "A pan-raker stops raking and turns round.",
+			"description": "He is barefoot and smiling. He would like you to come and see the light too, and will break your legs to help you.",
+			"level": 11,
+			"hp": 80,
+			"ac": 2,
+			"damage": "2d8+1",
+			"aggressive": true,
+			"xp": 143,
+			"gold": "6d10",
+			"loot": [
+				{
+					"item": "saltcone",
+					"chance": 40
+				},
+				{
+					"item": "saltrake",
+					"chance": 12
+				}
+			]
+		},
+		{
+			"id": "boiler",
+			"name": "the brine-boiler",
+			"keywords": [
+				"boiler",
+				"brine-boiler"
+			],
+			"long": "The brine-boiler looms out of the steam with a ladle the size of a shovel.",
+			"description": "Boiled red, crusted white. He does not seem to have noticed either.",
+			"level": 12,
+			"hp": 110,
+			"ac": 1,
+			"damage": "2d8+2",
+			"aggressive": true,
+			"xp": 156,
+			"gold": "8d10",
+			"loot": [
+				{
+					"item": "ladle",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "sleeper",
+			"name": "an open-eyed sleeper",
+			"keywords": [
+				"sleeper",
+				"open-eyed"
+			],
+			"long": "An open-eyed sleeper gets up off a pallet, all in one movement.",
+			"description": "Her chest rises and falls as a sleeper's does. The rest of her is coming for you.",
+			"level": 11,
+			"hp": 78,
+			"ac": 2,
+			"damage": "2d7+2",
+			"aggressive": true,
+			"xp": 143,
+			"gold": "6d10",
+			"loot": [
+				{
+					"item": "namepeg",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "overseer",
+			"name": "a shed overseer",
+			"keywords": [
+				"overseer",
+				"shed"
+			],
+			"long": "A shed overseer walks between the rows, tapping a spike against his palm.",
+			"description": "He was a ship's bosun, and still has the whistle and the manner.",
+			"level": 12,
+			"hp": 92,
+			"ac": 1,
+			"damage": "2d8+2",
+			"aggressive": true,
+			"xp": 156,
+			"gold": "8d10",
+			"loot": [
+				{
+					"item": "bosunpipe",
+					"chance": 40
+				},
+				{
+					"item": "marlinspike",
+					"chance": 12
+				}
+			]
+		},
+		{
+			"id": "wrecker",
+			"name": "a lamp-drunk wrecker",
+			"keywords": [
+				"wrecker",
+				"lamp-drunk"
+			],
+			"long": "A lamp-drunk wrecker turns from the sea with a cutlass in his hand.",
+			"description": "He came to rob the ships and looked where they were looking. He still robs, when he remembers to.",
+			"level": 12,
+			"hp": 82,
+			"ac": 2,
+			"damage": "2d8+1",
+			"aggressive": true,
+			"xp": 156,
+			"gold": "8d10",
+			"loot": [
+				{
+					"item": "compass",
+					"chance": 40
+				},
+				{
+					"item": "seaboots",
+					"chance": 12
+				}
+			]
+		},
+		{
+			"id": "tidecaller",
+			"name": "the tide-caller",
+			"keywords": [
+				"tide-caller",
+				"caller"
+			],
+			"long": "The tide-caller stands at the last plank with her arms raised.",
+			"description": "A thin woman in a robe of net and cork. The sea goes out when she breathes in.",
+			"level": 12,
+			"hp": 120,
+			"ac": 1,
+			"damage": "2d8+3",
+			"aggressive": true,
+			"xp": 156,
+			"gold": "8d10",
+			"loot": [
+				{
+					"item": "conch",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "sailor",
+			"name": "a wrecked sailor",
+			"keywords": [
+				"sailor",
+				"wrecked"
+			],
+			"long": "A wrecked sailor climbs out of the ribs of a ship, streaming.",
+			"description": "He drowned a hundred yards from shore, steering straight for the harbour light. He would like a word with someone about it.",
+			"level": 12,
+			"hp": 85,
+			"ac": 1,
+			"damage": "2d8+1",
+			"aggressive": true,
+			"xp": 156,
+			"gold": "8d10",
+			"loot": [
+				{
+					"item": "doubloon",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "widow",
+			"name": "the Salt Widow",
+			"keywords": [
+				"widow",
+				"salt"
+			],
+			"long": "The Salt Widow rises from the chair by the window, and salt falls from her like snow.",
+			"description": "She set a lamp in this window for a husband who did not come, and the great light answered it. She runs the pans now, and she has all the company she could want.",
+			"level": 13,
+			"hp": 170,
+			"ac": 0,
+			"damage": "4d7+2",
+			"aggressive": true,
+			"xp": 325,
+			"gold": "12d10+50",
+			"loot": [
+				{
+					"item": "mantle",
+					"chance": 100
+				},
+				{
+					"item": "teardrop",
+					"chance": 100
+				}
+			]
+		},
+		{
+			"id": "netmender",
+			"name": "the net-mender",
+			"keywords": [
+				"net-mender",
+				"mender"
+			],
+			"long": "The net-mender works a needle through a torn net without looking at it.",
+			"description": "Blind from birth, and the only person on this shore who has never been tempted to look at the light.",
+			"level": 15,
+			"hp": 180,
+			"ac": 0,
+			"damage": "2d8",
+			"aggressive": false,
+			"xp": 0,
+			"shop": {
+				"sells": [
+					"village:redpotion",
+					"village:bluepotion"
+				]
+			}
+		}
+	],
+	"items": [
+		{
+			"id": "horsehair",
+			"name": "a hank of horsehair",
+			"keywords": [
+				"horsehair",
+				"hank"
+			],
+			"long": "A hank of pale horsehair lies here.",
+			"description": "Good for bowstrings, fishing lines and stuffing chairs.",
+			"type": "other",
+			"value": 45
+		},
+		{
+			"id": "pincer",
+			"name": "a reaver crab's pincer",
+			"keywords": [
+				"pincer"
+			],
+			"long": "A pincer as long as your arm lies here.",
+			"description": "It is still opening and closing, slowly.",
+			"type": "other",
+			"value": 50
+		},
+		{
+			"id": "yoke",
+			"name": "a carrier's yoke-strap",
+			"keywords": [
+				"yoke-strap"
+			],
+			"long": "A broad leather strap lies here.",
+			"description": "Worn black in the middle where it crossed somebody's chest.",
+			"type": "other",
+			"value": 60
+		},
+		{
+			"id": "saltcone",
+			"name": "a cone of fine salt",
+			"keywords": [
+				"cone"
+			],
+			"long": "A cone of white salt lies here.",
+			"description": "A village could live a winter on this.",
+			"type": "other",
+			"value": 60
+		},
+		{
+			"id": "ladle",
+			"name": "a copper ladle",
+			"keywords": [
+				"ladle",
+				"copper"
+			],
+			"long": "A huge copper ladle lies here.",
+			"description": "Green at the rim and bright in the bowl.",
+			"type": "other",
+			"value": 100
+		},
+		{
+			"id": "namepeg",
+			"name": "a name-peg",
+			"keywords": [
+				"name-peg"
+			],
+			"long": "A wooden peg lies here, with a name cut in it.",
+			"description": "You know the family. They farm by the stone cross.",
+			"type": "other",
+			"value": 70
+		},
+		{
+			"id": "bosunpipe",
+			"name": "a bosun's pipe",
+			"keywords": [
+				"pipe",
+				"bosun"
+			],
+			"long": "A silver pipe lies here.",
+			"description": "One note. Every head in the shed turns at it.",
+			"type": "other",
+			"value": 80
+		},
+		{
+			"id": "compass",
+			"name": "a ship's compass",
+			"keywords": [
+				"compass"
+			],
+			"long": "A brass compass lies here, its glass cracked.",
+			"description": "The needle points out to sea. It points there wherever you stand.",
+			"type": "other",
+			"value": 80
+		},
+		{
+			"id": "conch",
+			"name": "a tide-caller's conch",
+			"keywords": [
+				"conch"
+			],
+			"long": "A great pink conch lies here.",
+			"description": "Hold it to your ear and you hear nothing at all, which is wrong.",
+			"type": "other",
+			"value": 100
+		},
+		{
+			"id": "doubloon",
+			"name": "a crusted doubloon",
+			"keywords": [
+				"doubloon",
+				"crusted"
+			],
+			"long": "A gold coin lies here, crusted with weed.",
+			"description": "From a mint that closed before your grandfather was born.",
+			"type": "other",
+			"value": 80
+		},
+		{
+			"id": "teardrop",
+			"name": "the Widow's tear",
+			"keywords": [
+				"tear"
+			],
+			"long": "A clear drop of salt the size of an egg lies here.",
+			"description": "It has never dried, and it has never fallen.",
+			"type": "other",
+			"value": 140
+		},
+		{
+			"id": "saltrake",
+			"name": "an iron salt-rake",
+			"keywords": [
+				"salt-rake"
+			],
+			"long": "An iron salt-rake lies here.",
+			"description": "Long in the handle, and every tooth has been filed.",
+			"type": "weapon",
+			"damage": "2d6+1",
+			"value": 260
+		},
+		{
+			"id": "marlinspike",
+			"name": "a bosun's marlinspike",
+			"keywords": [
+				"marlinspike"
+			],
+			"long": "A steel marlinspike lies here.",
+			"description": "For parting the strands of a rope, or anything else with strands.",
+			"type": "weapon",
+			"damage": "1d10+1",
+			"value": 220,
+			"dagger": true
+		},
+		{
+			"id": "hobnails",
+			"name": "a pair of salt-stiff slops",
+			"keywords": [
+				"slops"
+			],
+			"long": "A pair of salt-stiff slops lies here.",
+			"description": "Sailor's breeches, canvas and brine. They could stand without you.",
+			"type": "armour",
+			"slot": "legs",
+			"ac": 3,
+			"value": 240
+		},
+		{
+			"id": "seaboots",
+			"name": "a pair of tarred sea-boots",
+			"keywords": [
+				"sea-boots",
+				"tarred"
+			],
+			"long": "A pair of tarred sea-boots lies here.",
+			"description": "Off a captain, by the buckles.",
+			"type": "armour",
+			"slot": "feet",
+			"ac": 3,
+			"value": 240
+		},
+		{
+			"id": "mantle",
+			"name": "the Widow's mantle",
+			"keywords": [
+				"mantle",
+				"widow"
+			],
+			"long": "A white mantle lies here, stiff with salt.",
+			"description": "Wedding lace, crusted so thick that it turns a blade. It is lighter than it has any right to be.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 4,
+			"value": 400
+		}
+	],
+	"resets": [
+		{
+			"mob": "pony",
+			"room": "dunes",
+			"max": 2
+		},
+		{
+			"mob": "crab",
+			"room": "strandline",
+			"max": 1
+		},
+		{
+			"mob": "crab",
+			"room": "rockpools",
+			"max": 2
+		},
+		{
+			"mob": "carrier",
+			"room": "saltroad",
+			"max": 2
+		},
+		{
+			"mob": "netmender",
+			"room": "boat",
+			"max": 1
+		},
+		{
+			"mob": "raker",
+			"room": "pans",
+			"max": 2
+		},
+		{
+			"mob": "boiler",
+			"room": "boilhouse",
+			"max": 1
+		},
+		{
+			"mob": "sleeper",
+			"room": "longshed",
+			"max": 1
+		},
+		{
+			"mob": "overseer",
+			"room": "longshed",
+			"max": 1
+		},
+		{
+			"mob": "wrecker",
+			"room": "seawall",
+			"max": 2
+		},
+		{
+			"mob": "tidecaller",
+			"room": "jetty",
+			"max": 1
+		},
+		{
+			"mob": "sailor",
+			"room": "wrecks",
+			"max": 2
+		},
+		{
+			"mob": "widow",
+			"room": "hulk",
+			"max": 1
+		}
+	],
+	"quests": [
+		{
+			"id": "crabs",
+			"name": "Claws in the nets",
+			"giver": "netmender",
+			"level": 10,
+			"offer": "I mend by day and the reaver crabs unmend by night. I can hear them now, clicking. Six fewer would let me finish a net.",
+			"done": "Quiet, at last. I had forgotten what the sea sounds like on its own.",
+			"goal": {
+				"kill": "crab",
+				"count": 6
+			},
+			"reward": {
+				"xp": 250,
+				"gold": 150
+			}
+		},
+		{
+			"id": "rakers",
+			"name": "Hands off the rakes",
+			"giver": "netmender",
+			"after": "crabs",
+			"level": 11,
+			"offer": "I hear the rakes all day, and I can tell you every farm they come from. They will not stop for me, or for hunger. You will have to stop them. Five, and gently, if there is a gentle way.",
+			"done": "I counted the rakes. Five fewer. It is a terrible thing to be thankful for.",
+			"goal": {
+				"kill": "raker",
+				"count": 5
+			},
+			"reward": {
+				"xp": 275,
+				"gold": 200
+			}
+		},
+		{
+			"id": "widow",
+			"name": "The lamp in the window",
+			"giver": "netmender",
+			"after": "rakers",
+			"level": 12,
+			"offer": "There is a small lamp in the stern of the biggest wreck, and a woman who sits by it. She calls the hands to the pans for the great light's sake. I knew her before. Let her rest.",
+			"done": "Thank you. She sang beautifully, once. Take this; I have no use for what it looks like.",
+			"goal": {
+				"kill": "widow",
+				"count": 1
+			},
+			"reward": {
+				"xp": 325,
+				"gold": 300
+			}
+		}
+	]
+}
