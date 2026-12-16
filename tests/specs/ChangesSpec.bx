@@ -179,7 +179,7 @@ class extends="testbox.system.BaseSpec" {
 						}
 					}
 				}
-				expect( kept.len() ).toBe( 6 )
+				expect( kept.len() ).toBe( 7 )
 			} )
 
 			it( "puts out the Light, shuts the sluice and gives the King his crown", function() {

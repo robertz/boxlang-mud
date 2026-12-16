@@ -1,0 +1,107 @@
+/**
+ * The Undercrown: the drains, the thieves' market and the old mint beneath
+ * Kingsmouth, and the Fool who was told to mind the chair.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function below() {
+		return variables.world.rooms().filter( ( room ) => room.id.left( 11 ) == "undercrown:" )
+	}
+
+	function run() {
+		describe( "the Undercrown", function() {
+
+			beforeEach( function() {
+				variables.world = new engine.World().load( expandPath( "/areas" ) )
+			} )
+
+			it( "opens by a hatch in the Bell Buoy, with one safe room near the top", function() {
+				expect( below().len() ).toBe( 14 )
+				expect( variables.world.getRoom( "kingsmouth:buoy" ).exits.down ).toBe( "undercrown:hatch" )
+				expect( variables.world.getRoom( "undercrown:hatch" ).exits.up ).toBe( "kingsmouth:buoy" )
+				expect( variables.world.getRoom( "undercrown:hatch" ).mobs ).withContext( "a place to turn back" ).toBe( [] )
+				expect( below().filter( ( room ) => room.safe ).map( ( room ) => room.id ) ).toBe( [ "undercrown:nook" ] )
+			} )
+
+			it( "names every way out of a room, however the room has changed, and no way that is not there", function() {
+				for ( var here in below() ) {
+					for ( var text in [ here.description ].append( here.after.map( ( change ) => change.description ), true ) ) {
+						for ( var way in [ "north", "east", "south", "west", "up", "down" ] ) {
+							var named = reFindNoCase( "\b#way#(ward)?\b", text ) > 0
+							expect( named ).withContext( "#here.id# and its way #way#" ).toBe( here.exits.keyExists( way ) )
+						}
+					}
+				}
+			} )
+
+			it( "puts each monster where the design does, at the strength the simulation settled", function() {
+				var found = {}
+				for ( var here in below() ) {
+					expect( here.items ).withContext( "nothing lies free in #here.id#" ).toBe( [] )
+					expect( here.mobs.len() ).withContext( "no more than two at once in #here.id#" ).toBeLTE( 2 )
+					for ( var mob in here.mobs.filter( ( mob ) => !engine.Combat::civil( mob ) ) ) {
+						found[ here.id.listLast( ":" ) & " " & mob.name ] = [ mob.level, mob.hp, mob.ac, mob.damage, mob.aggressive ]
+					}
+				}
+				expect( found ).toBe( {
+					"drain a drain rat": [ 8, 48, 5, "2d5", true ],
+					"sump a cistern-lurker": [ 9, 66, 4, "2d6", true ],
+					"bond a smuggler": [ 9, 58, 3, "2d6", true ],
+					"undermarket a cutpurse": [ 9, 52, 3, "2d6+1", true ],
+					"arcade a false beggar": [ 9, 60, 3, "2d6", true ],
+					"cells a grey debtor": [ 10, 70, 3, "2d7+1", true ],
+					"kings a headless king": [ 10, 92, 1, "2d7", true ],
+					"diggings a tunneller": [ 10, 72, 3, "2d7+1", true ],
+					"mint a coiner": [ 11, 80, 2, "2d8+1", true ],
+					"furnace the Master of the Mint": [ 12, 145, 1, "3d7+1", true ],
+					"court a mock courtier": [ 11, 85, 2, "2d8+1", true ],
+					"chair the King's Fool": [ 12, 155, 1, "4d6+1", true ]
+				} )
+			} )
+
+			it( "keeps the Fool behind a locked door right under the throne, and the key with the Master of the Mint", function() {
+				var door = variables.world.getRoom( "undercrown:court" ).doors.north
+				expect( door.locked ).toBeTrue()
+				expect( door.keeps ).toBeTrue()
+				expect( door.key ).toBe( "undercrown:mintkey" )
+				var sure = variables.world.mobTemplate( "undercrown:mintmaster" ).loot.filter( ( entry ) => entry.chance == 100 )
+				expect( sure.map( ( entry ) => entry.item ) ).toBe( [ "undercrown:mintkey" ] )
+				expect( variables.world.getRoom( "undercrown:chair" ).mobs.map( ( mob ) => mob.templateId ) ).toBe( [ "undercrown:fool" ] )
+			} )
+
+			it( "lets the Regent speak of the Fool only to someone who has brought the bad money, and the city remember him", function() {
+				var byId = {}
+				for ( var quest in variables.world.quests() ) {
+					byId[ quest.id ] = quest
+				}
+				expect( [ byId[ "undercrown:florins" ].giver, byId[ "undercrown:fool" ].giver ] ).toBe( [ "kingsmouth:regent", "kingsmouth:regent" ] )
+				expect( byId[ "undercrown:fool" ].after ).toBe( "undercrown:florins" )
+				var done = { journal: { "undercrown:fool": { progress: 1, done: true } } }
+				expect( variables.world.getRoom( "undercrown:chair" ).seenBy( done ) ).toInclude( "RELIEVED" )
+				expect( variables.world.getRoom( "kingsmouth:crownsquare" ).seenBy( done ) ).toInclude( "cap with bells" )
+				expect( variables.world.getRoom( "kingsmouth:crownsquare" ).seenBy( { journal: {} } ) ).notToInclude( "cap with bells" )
+			} )
+
+			it( "gives its things words that mean nothing else a player may be carrying", function() {
+				var all = []
+				for ( var area in directoryList( expandPath( "/areas" ), false, "name" ) ) {
+					for ( var item in jsonDeserialize( fileRead( expandPath( "/areas/#area#/area.json" ) ) ).items ) {
+						all.append( { id: "#area#:#item.id#", keywords: item.keywords } )
+					}
+				}
+				for ( var thing in all.filter( ( item ) => item.id.left( 11 ) == "undercrown:" ) ) {
+					for ( var other in all.filter( ( item ) => item.id != thing.id ) ) {
+						for ( var word in thing.keywords ) {
+							for ( var theirs in other.keywords ) {
+								var short = min( len( word ), len( theirs ) )
+								expect( left( word, short ) == left( theirs, short ) ).withContext( "#thing.id# '#word#' and #other.id# '#theirs#'" ).toBeFalse()
+							}
+						}
+					}
+				}
+			} )
+
+		} )
+	}
+
+}

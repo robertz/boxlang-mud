@@ -22,8 +22,10 @@ the flood down, with a locked hall at the top of it. From the ferry
 landing the Stag Water (levels 5 to 8) follows the river to Kingsmouth, a
 city with a market, shops, a vault, a job board and people to talk to,
 where every street is safe; past its sea-gate lies a silted harbour
-(levels 14 to 17), and whoever has shut the sluice can open it again. East of the village
-is the road the reeve closed: the Tithe Fields (levels 3 to 6), farms
+(levels 14 to 17), and whoever has shut the sluice can open it again.
+Under the city, by a hatch in the Bell Buoy, is the Undercrown (levels 8
+to 12): drains, a thieves' market, a mint that should have stopped, and
+a locked door beneath the throne. East of the village is the road the reeve closed: the Tithe Fields (levels 3 to 6), farms
 whose people all got up and walked the same way; the Smoulder (levels 6
 to 9), a wood the charcoal burners keep full of smoke; the Grey Strand
 (levels 10 to 13), where the farmers are raking salt; and the Crown
@@ -265,7 +267,8 @@ half minute. In a safe room (the village inn and temple, the
 woodcutter's hut in the Greywood, the pedlar's camp in the Barrows, and
 the fowler's hut in the Drowned Fen, the green and the farm kitchen in
 Hollin Vale, and one room in each area on the
-north and east roads but the first, and in each on the road west)
+north and east roads but the first, and in each on the road west, the lock-keeper's cottage on the Stag Water,
+every street of Kingsmouth, and the tosher's nook beneath it)
 they come back twice as fast, nothing can be attacked, and aggressive
 monsters neither attack nor wander in.
 Some monsters roam a few rooms from where they live. `rest` speeds it
