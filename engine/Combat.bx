@@ -10,6 +10,7 @@ class {
 		SNEAK_PERCENT = 75
 		SECOND_PERCENT = 20
 		DODGE_PERCENT = 15
+		CROWDED_DODGE_PERCENT = 40
 		RIPOSTE_PERCENT = 33
 		BLIND_PERCENT = 75
 		BRACED_ROUNDS = 2
@@ -284,7 +285,7 @@ class {
 			}
 		}
 		if ( caughtResting || Combat::hits( sheet( attacker ).level, targetAc, variables.dice.d( 20 ) ) ) {
-			if ( !caughtResting && !target.isMob && Classes::knows( target.character, "dodge" ) && variables.dice.chance( static.DODGE_PERCENT ) ) {
+			if ( !caughtResting && !target.isMob && Classes::knows( target.character, "dodge" ) && variables.dice.chance( dodgeChance( target ) ) ) {
 				target.send( "You dodge #sheet( attacker ).name#'s attack." )
 				variables.game.tellRoom( roomOf( target ), "#target.character.name# dodges #sheet( attacker ).name#'s attack.", target )
 				riposte( target, attacker, 100 )
@@ -316,6 +317,16 @@ class {
 		if ( caughtResting && target.resting ) {
 			stand( target, "You scramble to your feet." )
 		}
+	}
+
+	/**
+	 * Monsters that share a thief get in each other's way. The other
+	 * classes can stun, burn or outlast a second one; a thief cannot.
+	 */
+	function dodgeChance( thief ) {
+		var thief = arguments.thief
+		var foes = roomOf( thief ).mobs.filter( ( mob ) => Combat::same( mob.fighting, thief ) )
+		return foes.len() > 1 ? static.CROWDED_DODGE_PERCENT : static.DODGE_PERCENT
 	}
 
 	/**

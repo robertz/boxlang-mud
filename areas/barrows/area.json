@@ -597,9 +597,9 @@
 			"long": "A barrow guard bars the way, shield up, eyes like cold lamps.",
 			"description": "The armour is whole and the face inside it is not. It has stood here since the door was shut.",
 			"level": 7,
-			"hp": 45,
-			"ac": 3,
-			"damage": "2d6+1",
+			"hp": 42,
+			"ac": 4,
+			"damage": "2d6",
 			"aggressive": true,
 			"loot": [
 				{

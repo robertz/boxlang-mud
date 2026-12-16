@@ -59,6 +59,7 @@ Quest text is printed as `<giver> says, "..."`, so write it as speech. Monster s
 
 - Never name a variable after a scope (`url`, `form`, `session`, `request`). A session is `sess`.
 - Inside a closure, `arguments` is the closure's own. Copy what you need to a local first (`var game = arguments.game`).
+- A variable cannot share a name with an import, whatever the case (`var combat` after `import engine.Combat`). The file does not compile, and a spec run then ends with a stack trace and no totals.
 - An unqualified call can resolve to a built-in function instead of a class's own method of the same name.
 - Regex strings have no backslash escapes to double: write `"\s"`, not `"\\s"`.
 - Use `char( 10 )`, not `chr( 10 )`.

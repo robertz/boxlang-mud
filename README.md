@@ -169,7 +169,8 @@ idea of a shield, and anyone may hold one). Each skill has a level:
 kick 1, bash 3, second attack 6 and rescue 9 for a warrior; backstab 1,
 sneak 1, circle 3, dodge 7 and gouge 9 for a thief. Second attack and dodge need no
 typing: one round in five a warrior swings twice, and a thief avoids
-fifteen blows in a hundred that would have landed. After a skill other than sneak your next command waits (eight
+fifteen blows in a hundred that would have landed, or forty when two or more
+monsters are fighting them. After a skill other than sneak your next command waits (eight
 seconds for circle, six for kick or a failed bash, four for backstab,
 two for a bash that works), and runs when the wait is over; up to five commands
 are kept. Rescue turns every monster attacking a group member on the
