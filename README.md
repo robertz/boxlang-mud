@@ -140,7 +140,7 @@ client is usually given a whole network to pick addresses from.
 | `remove <item>`, `remove all` | Take off something you are using. |
 | `look in corpse` | See what a corpse holds. |
 | `score` (`sc`) | Your level, hit points, armour class, damage, experience and gold. |
-| `list`, `buy <item>` | In a shop: see what is for sale, with its price and its damage or armour, and buy it. |
+| `list`, `buy <item>`, `buy 5 <things>` | In a shop: see what is for sale, with its price and its damage or armour, and buy one or several. |
 | `compare <item>`, `compare <item> with <item>` | Set something for sale here, or something you carry, beside what you are using, or beside another thing. |
 | `sell <item>`, `sell 3 <things>`, `sell all <thing>`, `sell loot`, `value <item>` | In a shop: sell something you carry for half its worth, so many or all of a kind, or every trophy at once, or ask what it would fetch. `sell loot` leaves gear and potions, and keeps what an unfinished quest asks for. |
 | `talk [someone]`, `accept` | With someone who has work for you (`look` says who): hear the quest, take it, and come back to be paid. |

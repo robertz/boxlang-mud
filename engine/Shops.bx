@@ -116,7 +116,7 @@ class {
 				gear.append( template )
 			}
 		}
-		lines.append( "To buy something, type buy and its name: buy #forSale[ 1 ].keywords[ 1 ]#." )
+		lines.append( "To buy something, type buy and its name: buy #forSale[ 1 ].keywords[ 1 ]#, or buy 5 #forSale[ 1 ].keywords[ 1 ]# for five." )
 		if ( gear.len() ) {
 			lines.append( "To check it against your own, type compare and its name: compare #gear[ 1 ].keywords[ 1 ]#." )
 		}
@@ -135,28 +135,35 @@ class {
 			sess.send( "Buy what? " & static.SEE_LIST )
 			return
 		}
+		var asked = Targets::counted( words )
 		var forSale = stock( keeper )
-		var at = Targets::pick( forSale, words )
-		if ( !at ) {
+		var found = asked.count ? Targets::meant( forSale, asked.words ) : []
+		var at = asked.count ? 0 : Targets::pick( forSale, words )
+		if ( !at && !found.len() ) {
 			sess.send( "#Combat::cap( keeper.name )# doesn't sell that. " & static.SEE_LIST )
 			return
 		}
 		var c = sess.character
-		var template = forSale[ at ]
-		if ( c.gold < template.value ) {
-			sess.send( "You can't afford it." )
+		var template = at ? forSale[ at ] : found[ 1 ]
+		var count = max( 1, asked.count )
+		var price = template.value * count
+		if ( c.gold < price ) {
+			sess.send( count == 1 ? "You can't afford it." : "You can't afford that many. #Combat::cap( Items::label( template.name, count ) )# would cost #Shops::coins( price )#, and you have #c.gold#." )
 			return
 		}
-		if ( variables.game.getItems().full( sess, template.templateId ) ) {
-			sess.send( "You can't carry any more." )
+		if ( variables.game.getItems().full( sess, template.templateId, count ) ) {
+			sess.send( count == 1 ? "You can't carry any more." : "You can't carry that many." )
 			return
 		}
-		c.gold = javacast( "int", c.gold - template.value )
-		var bought = variables.game.getWorld().makeItem( template.templateId )
-		c.inventory.append( bought )
-		sess.it = bought.id
-		sess.send( "You buy #template.name# for #Shops::coins( template.value )#." )
-		variables.game.tellRoom( variables.game.getWorld().getRoom( c.roomId ), "#c.name# buys #template.name#.", sess )
+		c.gold = javacast( "int", c.gold - price )
+		for ( var i = 1; i <= count; i++ ) {
+			var bought = variables.game.getWorld().makeItem( template.templateId )
+			c.inventory.append( bought )
+			sess.it = bought.id
+		}
+		var what = Items::label( template.name, count )
+		sess.send( "You buy #what# for #Shops::coins( price )#." )
+		variables.game.tellRoom( variables.game.getWorld().getRoom( c.roomId ), "#c.name# buys #what#.", sess )
 	}
 
 	/**

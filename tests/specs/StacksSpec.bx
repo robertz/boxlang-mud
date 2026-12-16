@@ -115,6 +115,28 @@ class extends="testbox.system.BaseSpec" {
 				expect( says( "sell all tails" ) ).toBe( [ "You sell a rat tail (2) for 8 gold coins." ] )
 			} )
 
+			it( "buys so many at once, or none", function() {
+				variables.c.gold = 55
+				expect( says( "buy 6 caps" ) ).toBe( [ "You can't afford that many. A leather cap (6) would cost 60 gold coins, and you have 55." ] )
+				expect( says( "buy 3 caps" ) ).toBe( [ "You buy a leather cap (3) for 30 gold coins." ] )
+				expect( variables.ann.texts() ).toBe( [ "Bob buys a leather cap (3)." ] )
+				expect( says( "buy 1 leather cap" ) ).toBe( [ "You buy a leather cap for 10 gold coins." ] )
+				expect( variables.c.gold ).toBe( 15 )
+				expect( have( "town:cap" ) ).toBe( 4 )
+				expect( says( "buy 0 caps" )[ 1 ] ).toInclude( "doesn't sell that" )
+				expect( says( "buy 3 moons" )[ 1 ] ).toInclude( "doesn't sell that" )
+			} )
+
+			it( "buys no more than there is room for", function() {
+				variables.c.gold = 10000
+				give( "town:cap", 15 )
+				give( "town:dagger", 380 )
+				expect( says( "buy 6 caps" ) ).toBe( [ "You can't carry that many." ] )
+				expect( variables.c.gold ).toBe( 10000 )
+				expect( says( "buy 5 caps" ) ).toBe( [ "You buy a leather cap (5) for 50 gold coins." ] )
+				expect( says( "buy cap" ) ).toBe( [ "You can't carry any more." ] )
+			} )
+
 			it( "sells loot, and keeps gear and what a quest will want", function() {
 				expect( says( "sell loot" )[ 1 ] ).toInclude( "You have no loot to sell." )
 				give( "town:tail", 2 )

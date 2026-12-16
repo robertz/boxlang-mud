@@ -174,23 +174,26 @@ class {
 	}
 
 	/**
-	 * Whether one more of a kind can be carried with these. A stack takes
-	 * one of the places however many are in it, until it is full.
+	 * Whether so many more of a kind can be carried with these. A stack
+	 * takes one of the places however many are in it, until it is full.
 	 */
-	static function hasRoom( things, templateId ) {
+	static function hasRoom( things, templateId, count = 1 ) {
 		var id = arguments.templateId
+		var have = 0
 		var places = 0
 		for ( var stack in Items::stacks( arguments.things ) ) {
-			if ( compare( stack[ 1 ].templateId, id ) == 0 && stack.len() % static.STACK ) {
-				return true
+			if ( compare( stack[ 1 ].templateId, id ) == 0 ) {
+				have = stack.len()
+			} else {
+				places += ceiling( stack.len() / static.STACK )
 			}
-			places += ceiling( stack.len() / static.STACK )
 		}
-		return places < static.MAX_CARRY
+		var need = ceiling( ( have + arguments.count ) / static.STACK )
+		return need == ceiling( have / static.STACK ) || places + need <= static.MAX_CARRY
 	}
 
-	function full( sess, templateId ) {
-		return !Items::hasRoom( arguments.sess.character.inventory, arguments.templateId )
+	function full( sess, templateId, count = 1 ) {
+		return !Items::hasRoom( arguments.sess.character.inventory, arguments.templateId, arguments.count )
 	}
 
 	function without( things, item ) {
