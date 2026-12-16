@@ -128,7 +128,13 @@
 				"west": "archive",
 				"east": "minster"
 			},
-			"safe": true
+			"safe": true,
+			"after": [
+				{
+					"quest": "undercrown:fool",
+					"description": "A paved square with a plinth in the middle and a pair of bronze feet on the plinth. Children have put a stick where the king's head would be, and on the stick, these days, there is a cap with bells. People touch their hats to it as they go by. Crown Street goes south, the palace gate is north, the archive is in the long building to the west, and the minster fills the whole of the east side."
+				}
+			]
 		},
 		{
 			"id": "archive",
@@ -244,15 +250,16 @@
 		{
 			"id": "buoy",
 			"name": "The Bell Buoy",
-			"description": "A cellar with a bar in it, or possibly the other way about. The bell that hangs over the counter came off a real buoy and is rung for a free round when a ship comes in. There is a cobweb on it. Steps lead out to the west.",
+			"description": "A cellar with a bar in it, or possibly the other way about. The bell that hangs over the counter came off a real buoy and is rung for a free round when a ship comes in. There is a cobweb on it. A hatch behind the bar stands open on a ladder going down, and nobody seems to be in charge of it. Steps lead out to the west.",
 			"exits": {
-				"west": "lowertown"
+				"west": "lowertown",
+				"down": "undercrown:hatch"
 			},
 			"safe": true,
 			"after": [
 				{
 					"quest": "kingsmouth:chain",
-					"description": "A cellar with a bar in it, or possibly the other way about. The bell that hangs over the counter came off a real buoy and is rung for a free round when a ship comes in. It has been polished, and there is a crack in it that was not there before. Nobody is sorry. Steps lead out to the west."
+					"description": "A cellar with a bar in it, or possibly the other way about. The bell that hangs over the counter came off a real buoy and is rung for a free round when a ship comes in. It has been polished, and there is a crack in it that was not there before. Nobody is sorry. A hatch behind the bar stands open on a ladder going down. Steps lead out to the west."
 				}
 			]
 		},
@@ -562,7 +569,8 @@
 			"talks": [
 				"All's well. Nothing has come in to make it otherwise.",
 				"Lost? Everything starts from the market cross.",
-				"I had a cousin went out on the flats for cockles. He came back, but he does not talk about it."
+				"I had a cousin went out on the flats for cockles. He came back, but he does not talk about it.",
+				"There's a city under the city. I don't go. You get in by the hatch at the Bell Buoy, if you must."
 			]
 		},
 		{
@@ -701,7 +709,8 @@
 			"xp": 0,
 			"talks": [
 				"We do not need a king. We need a harbour. People will keep confusing the two.",
-				"The flood came by the river and the river comes from the Stagshorn. If I had someone who could shut that sluice, I would stand up for them when they came in."
+				"The flood came by the river and the river comes from the Stagshorn. If I had someone who could shut that sluice, I would stand up for them when they came in.",
+				"Somebody is passing bad money in the market. When I find a person who knows their way about below, I shall ask them to look into it."
 			]
 		},
 		{
@@ -777,7 +786,8 @@
 			"xp": 0,
 			"talks": [
 				"The river made this mud and only the river can shift it. But it must run clean, and it will not run clean while there is a lake pouring out of the Stagshorn.",
-				"Out on the flats there are marines who have been standing to attention for three hundred years. Do not salute. They salute back, and they are holding swords."
+				"Out on the flats there are marines who have been standing to attention for three hundred years. Do not salute. They salute back, and they are holding swords.",
+				"The hatch? That goes to the Undercrown: drains, and worse. No place for a beginner, and the far end is no place for anyone on their own until they know their trade."
 			]
 		},
 		{
