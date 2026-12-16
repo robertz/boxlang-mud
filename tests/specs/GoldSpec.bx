@@ -174,7 +174,7 @@ class extends="testbox.system.BaseSpec" {
 						"The smith sells:",
 						"  a leather cap   10 gold  1 armour, head",
 						"  a smooth stone   5 gold",
-						"To buy something, type buy and its name: buy cap.",
+						"To buy something, type buy and its name: buy cap, or buy 5 cap for five.",
 						"To check it against your own, type compare and its name: compare cap.",
 						"To sell something you carry, type sell and its name. sell loot sells every trophy at once. value asks what it would fetch."
 					].toList( char( 10 ) ) ] )

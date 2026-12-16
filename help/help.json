@@ -172,7 +172,7 @@
 		"keywords": [
 			"buy"
 		],
-		"text": "buy <item>\n\nIn a shop, buys one of the things on its list for the price shown. Name it by any word of its name, or by the whole name as the list shows it: buy dagger, or buy a steel dagger. You need the gold and a free hand to carry it."
+		"text": "buy <item>\nbuy <number> <item>\n\nIn a shop, buys one of the things on its list for the price shown. Name it by any word of its name, or by the whole name as the list shows it: buy dagger, or buy a steel dagger. You need the gold and a free hand to carry it. buy 5 red buys five red potions, if you can pay for and carry them all."
 	},
 	{
 		"keywords": [
