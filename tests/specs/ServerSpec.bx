@@ -125,6 +125,7 @@ class extends="testbox.system.BaseSpec" {
 				readUntil( bob.client, "Ann has entered the game." )
 				type( ann.client, "say hello Bob" )
 				readUntil( bob.client, "Ann says, 'hello Bob'" )
+				expect( variables.svc.players.findByName( "Bob" ).passwordHash ).withContext( "a real character's password is hashed at full strength" ).toMatch( "^pbkdf2\$210000\$" )
 
 				type( bob.client, "south" )
 				var moved = readUntil( bob.client, "Muddy Lane" )

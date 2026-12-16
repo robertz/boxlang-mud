@@ -69,6 +69,7 @@ class {
 		variables.help = new Help().load( variables.helpFile, CommandParser::defaultVerbs(), CommandParser::adminVerbs(), variables.phrases )
 		variables.worldLoader = arguments.options.worldLoader ?: ""
 		variables.reloading = false
+		variables.passwordRounds = arguments.options.passwordRounds ?: services.Passwords::rounds()
 		variables.resumes = new Resumes( argumentCollection = arguments.options.resumes ?: {} )
 		variables.journalTo = arguments.options.journalTo ?: ( ( text ) => println( "[mud] " & text ) )
 		variables.linkDeadTicks = arguments.options.linkDeadTicks ?: static.LINK_DEAD_TICKS
@@ -143,6 +144,10 @@ class {
 
 	function getShops() {
 		return variables.shops
+	}
+
+	function getPasswordRounds() {
+		return variables.passwordRounds
 	}
 
 	function getItems() {
