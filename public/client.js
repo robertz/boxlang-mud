@@ -133,6 +133,8 @@ const handlers = {
 	"Char.Items": showItems,
 	"Char.Quests": showQuests,
 	"Char.Actions": showActions,
+	"Char.Wait": showWait,
+	"Room.Shop": showShop,
 	"Comm.Chat": showChat
 };
 
@@ -186,6 +188,7 @@ function countDown() {
 		effect.left.textContent = Math.floor( seconds / 60 ) + ":" + String( seconds % 60 ).padStart( 2, "0" );
 		effect.row.classList.toggle( "ending", seconds <= ENDING_SECONDS );
 	}
+	markActions( effects );
 }
 setInterval( countDown, 1000 );
 
@@ -232,7 +235,7 @@ function connect() {
 	setStatus( "connecting", resume ? "Reconnecting…" : "Connecting…" );
 	mine.onopen = () => {
 		if ( !resume ) { setStatus( "connected", "Connected" ); }
-		const hello = { client: "web", version: "1", supports: [ "Char.Vitals", "Room.Info", "Char.Status", "Char.Affects", "Room.Map", "Session.Resume", "Char.Name", "Room.Here", "Char.Foe", "Char.Items", "Char.Quests", "Char.Actions", "Comm.Chat" ] };
+		const hello = { client: "web", version: "1", supports: [ "Char.Vitals", "Room.Info", "Char.Status", "Char.Affects", "Room.Map", "Session.Resume", "Char.Name", "Room.Here", "Char.Foe", "Char.Items", "Char.Quests", "Char.Actions", "Char.Wait", "Room.Shop", "Comm.Chat" ] };
 		if ( resume ) { hello.resume = resume.token; }
 		mine.send( JSON.stringify( [ { t: "hello", d: hello } ] ) );
 		input.focus();

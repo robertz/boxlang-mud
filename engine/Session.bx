@@ -32,6 +32,7 @@ class {
 		this.toldStanding = ""
 		// Each panel as the client was last sent it.
 		this.toldPanels = {}
+		this.toldUntil = 0
 		// The id of the quest talk last offered them.
 		this.heard = ""
 		this.resting = false

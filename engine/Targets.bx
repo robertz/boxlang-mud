@@ -89,13 +89,14 @@ class {
 
 	/**
 	 * The shortest words that pick out exactly this one of the things:
-	 * "rat", or "2.rat" for the second. For a button to send.
+	 * "rat", or "2.rat" for the second. For a button to send. What a
+	 * shop sells has no id, and goes by its templateId.
 	 */
 	static function handle( things, thing ) {
-		var wanted = arguments.thing.id
+		var wanted = arguments.thing.id ?: arguments.thing.templateId
 		var best = { word: arguments.thing.keywords[ 1 ], nth: 0 }
 		for ( var word in arguments.thing.keywords ) {
-			var nth = Targets::named( arguments.things, [ word ] ).find( ( other ) => compare( other.id, wanted ) == 0 )
+			var nth = Targets::named( arguments.things, [ word ] ).find( ( other ) => compare( other.id ?: other.templateId, wanted ) == 0 )
 			if ( nth && ( !best.nth || nth < best.nth ) ) {
 				best = { word: word, nth: nth }
 			}

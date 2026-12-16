@@ -6,7 +6,7 @@ import engine.Targets;
 class extends="testbox.system.BaseSpec" {
 
 	static {
-		PANELS = [ "Char.Name", "Room.Here", "Char.Foe", "Char.Items", "Char.Quests", "Char.Actions", "Comm.Chat" ]
+		PANELS = [ "Char.Name", "Room.Here", "Char.Foe", "Char.Items", "Char.Quests", "Char.Actions", "Room.Shop", "Char.Wait", "Comm.Chat" ]
 	}
 
 	function player( id, name, job = "warrior" ) {
@@ -175,6 +175,26 @@ class extends="testbox.system.BaseSpec" {
 				expect( mia.texts().toList( " " ) ).toInclude( "magic missile" )
 			} )
 
+			it( "say how long the next command waits, and what has to wear off first", function() {
+				variables.bobSess.character.level = 14
+				variables.bobSess.character.hp = 500
+				variables.bobSess.character.journal[ "village:secondlesson" ] = { progress: 1, done: true }
+				variables.h.type( variables.bob, "n" )
+				for ( var rat in variables.h.mobsIn( "town:hall" ) ) {
+					rat.hp = 500
+					rat.maxHp = 500
+				}
+				variables.h.rolls.push( 1 )
+				variables.h.type( variables.bob, "kill rat" )
+				var cry = () => told( variables.bob, "Char.Actions" ).last().filter( ( one ) => one.label == "battle cry" )[ 1 ]
+				expect( cry().after ).toBe( "" )
+				expect( told( variables.bob, "Char.Wait" ) ).toBeEmpty()
+				variables.h.type( variables.bob, cry().line )
+				expect( cry().after ).toBe( "hoarse" )
+				expect( told( variables.bob, "Char.Wait" ).len() ).toBe( 1 )
+				expect( told( variables.bob, "Char.Wait" )[ 1 ].ms ).toBeGTE( 1800 ).toBeLTE( 2000 )
+			} )
+
 			it( "show other players, and what is said, to those who hear it", function() {
 				var amy = player( "a", "Amy" )
 				expect( row( told( variables.bob, "Room.Here" ).last(), "Amy" ).kind ).toBe( "player" )
@@ -254,6 +274,42 @@ class extends="testbox.system.BaseSpec" {
 				h.type( conn, drink[ 1 ].line )
 				expect( sess.character.inventory.len() ).toBe( 1 )
 				expect( sess.character.hp ).toBeGT( 1 )
+			} )
+
+			it( "a shop's goods are bought and compared by their buttons, and gone outside it", function() {
+				var h = new tests.helpers.MudHarness()
+				variables.h = h
+				var conn = h.create( "r", "Rob" )
+				var sess = h.sess( conn )
+				sess.character.roomId = "village:square"
+				h.mud.swapWorld( new engine.World().load( expandPath( "/areas" ) ), h.mud.getHelp() )
+				sess.supports.append( static.PANELS, true )
+				var wrong = []
+				for ( var keeper in h.mud.getWorld().mobs().filter( ( mob ) => !isSimpleValue( mob.shop ) ) ) {
+					sess.character.roomId = keeper.roomId
+					for ( var sold in engine.Panels::shop( h.mud, sess ).goods ) {
+						sess.character.gold = sold.price
+						sess.character.inventory = []
+						sess.character.equipment = {}
+						h.type( conn, lineOf( sold.buttons, "buy" ) )
+						if ( sess.character.inventory.len() != 1 || sess.character.inventory[ 1 ].name != sold.name || sess.character.gold != 0 ) {
+							wrong.append( "#sold.name# from #keeper.name#" )
+						}
+						conn.clear()
+						if ( len( lineOf( sold.buttons, "compare" ) ) ) {
+							h.type( conn, lineOf( sold.buttons, "compare" ) )
+							if ( !conn.texts()[ 1 ].findNoCase( sold.name ) ) {
+								wrong.append( "comparing #sold.name#" )
+							}
+						}
+					}
+				}
+				expect( wrong ).toBeEmpty()
+				expect( told( conn, "Room.Shop" ).len() ).toBeLTE( 1 )
+				conn.clear()
+				h.mud.relocate( sess, "village:square" )
+				h.settle()
+				expect( told( conn, "Room.Shop" ).last() ).toBeEmpty()
 			} )
 		} )
 	}

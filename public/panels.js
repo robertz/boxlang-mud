@@ -32,7 +32,41 @@ function buttonsFor( data ) {
 	return row;
 }
 
+// A phone has no room for the list, so each name is a button that opens
+// its own. The one open stays open while it is still there.
+let nearRows = [];
+let nearOpen = "";
+
+function showNear() {
+	const rows = nearRows.filter( ( data ) => data.buttons.length );
+	if ( goods.length ) {
+		rows.push( { key: "shop", name: "For sale", buttons: goods.map( ( data ) => ( { label: data.name + ", " + data.price, line: data.buttons[ 0 ].line, price: data.price } ) ) } );
+	}
+	const open = rows.find( ( data ) => data.key === nearOpen );
+	document.getElementById( "near" ).replaceChildren( ...rows.map( ( data ) => {
+		const button = make( "button", data.kind, data.name + ( data.news ? " " + NEWS[ data.news ][ 0 ] : "" ) );
+		button.type = "button";
+		button.setAttribute( "aria-expanded", data === open );
+		button.addEventListener( "click", () => {
+			nearOpen = nearOpen === data.key ? "" : data.key;
+			showNear();
+		} );
+		return button;
+	} ) );
+	document.getElementById( "near-buttons" ).replaceChildren( ...( open ? open.buttons : [] ).map( ( one ) => {
+		const button = actButton( one, open.name );
+		button.disabled = one.price > gold;
+		return button;
+	} ) );
+}
+
 function showHere( rows ) {
+	const met = {};
+	nearRows = rows.map( ( data ) => {
+		const nth = met[ data.name ] = ( met[ data.name ] || 0 ) + 1;
+		return { ...data, key: data.kind + ":" + data.name + ":" + nth };
+	} );
+	showNear();
 	document.getElementById( "here" ).replaceChildren( ...rows.map( ( data ) => {
 		const row = make( "li", data.kind );
 		const mark = make( "span", "mark", KIND_MARK[ data.kind ] || "" );
@@ -77,10 +111,53 @@ function thingRow( data, label ) {
 	return row;
 }
 
+let gold = 0;
+let goods = [];
+
+function showShop( shop ) {
+	goods = ( shop && shop.goods ) || [];
+	const tab = document.getElementById( "tab-shop" );
+	const panel = document.getElementById( "panel-shop" );
+	if ( !goods.length && tab.getAttribute( "aria-selected" ) === "true" ) { openTab( document.getElementById( "tab-pack" ) ); }
+	tab.hidden = !goods.length;
+	panel.replaceChildren( ...goods.map( ( data ) => {
+		const row = thingRow( data, "shop:" );
+		row.querySelector( "summary" ).append( " ", make( "span", "price", data.price + " gold" ) );
+		return row;
+	} ) );
+	if ( goods.length ) { panel.prepend( make( "p", "purse" ) ); }
+	markPrices();
+	showNear();
+}
+
+// What costs more than they have cannot be pressed.
+function markPrices() {
+	const panel = document.getElementById( "panel-shop" );
+	const rows = panel.querySelectorAll( ".thing" );
+	goods.forEach( ( data, i ) => {
+		rows[ i ].classList.toggle( "dear", data.price > gold );
+		data.buttons.forEach( ( one, n ) => {
+			const many = /^buy (\d+) /.exec( one.line );
+			if ( one.line.startsWith( "buy " ) ) {
+				rows[ i ].querySelectorAll( ".buttons button" )[ n ].disabled = data.price * ( many ? Number( many[ 1 ] ) : 1 ) > gold;
+			}
+		} );
+	} );
+	const purse = panel.querySelector( ".purse" );
+	if ( purse ) { purse.textContent = "You have " + coins( gold ); }
+}
+
+function coins( count ) {
+	return count === 1 ? "1 gold coin" : count.toLocaleString() + " gold coins";
+}
+
 function showItems( items ) {
+	gold = items.gold;
+	markPrices();
+	showNear();
 	const pack = document.getElementById( "panel-pack" );
 	pack.replaceChildren(
-		make( "p", "purse", items.gold === 1 ? "1 gold coin" : items.gold.toLocaleString() + " gold coins" ),
+		make( "p", "purse", coins( gold ) ),
 		...items.pack.map( ( data ) => thingRow( data, "pack:" ) )
 	);
 	if ( !items.pack.length ) { pack.append( make( "p", "dim", "You are carrying nothing." ) ); }
@@ -111,8 +188,38 @@ let mana = 0;
 
 function setMana( now ) {
 	mana = now;
+	markActions();
+}
+
+let atWork = [];
+
+// A button waits for mana, or for what its last use left to wear off.
+function markActions( effects ) {
+	atWork = effects || atWork;
 	for ( const button of document.getElementById( "actions" ).children ) {
-		button.disabled = Number( button.dataset.mana ) > mana;
+		const after = button.dataset.after;
+		button.disabled = !!after || Number( button.dataset.mana ) > mana;
+		if ( after ) {
+			const effect = atWork.find( ( one ) => one.name === after );
+			const seconds = effect ? Math.max( 0, Math.ceil( ( effect.until - Date.now() ) / 1000 ) ) : 0;
+			button.querySelector( ".left" ).textContent = seconds ? seconds + "s" : "";
+		}
+	}
+}
+
+let waitTimer = 0;
+
+// A skill or spell holds up whatever is typed or pressed next. It is still
+// taken, and runs when the bar is empty, so nothing here is disabled.
+function showWait( wait ) {
+	const bar = document.getElementById( "wait" );
+	const ms = wait ? wait.ms : 0;
+	clearTimeout( waitTimer );
+	bar.getAnimations().forEach( ( one ) => one.cancel() );
+	document.getElementById( "actions" ).classList.toggle( "waiting", ms > 0 );
+	if ( ms > 0 ) {
+		bar.animate( [ { transform: "scaleX( 1 )" }, { transform: "scaleX( 0 )" } ], { duration: ms } );
+		waitTimer = setTimeout( () => showWait( null ), ms );
 	}
 }
 
@@ -120,10 +227,12 @@ function showActions( rows ) {
 	document.getElementById( "actions" ).replaceChildren( ...rows.map( ( data ) => {
 		const button = actButton( data );
 		button.dataset.mana = data.mana;
+		button.dataset.after = data.after;
 		if ( data.mana ) { button.append( " ", make( "span", "cost", data.mana ) ); }
+		if ( data.after ) { button.append( " ", make( "span", "left" ) ); }
 		return button;
 	} ) );
-	setMana( mana );
+	markActions();
 }
 
 function showChat( said ) {
@@ -140,6 +249,8 @@ function clearPanels() {
 	showHere( [] );
 	showFoe( null );
 	showActions( [] );
+	showShop( null );
+	showWait( null );
 }
 
 const tabs = [ ...document.querySelectorAll( "[role=tab]" ) ];
@@ -163,7 +274,8 @@ for ( const tab of tabs ) {
 	tab.addEventListener( "keydown", ( event ) => {
 		const step = { ArrowRight: 1, ArrowLeft: -1 }[ event.key ];
 		if ( step ) {
-			const next = tabs[ ( tabs.indexOf( tab ) + step + tabs.length ) % tabs.length ];
+			const shown = tabs.filter( ( one ) => !one.hidden );
+			const next = shown[ ( shown.indexOf( tab ) + step + shown.length ) % shown.length ];
 			openTab( next );
 			next.focus();
 		}

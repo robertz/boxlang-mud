@@ -333,7 +333,12 @@ to you to walk there or a door beside you to open or close it, drag to
 look around, and use the wheel or the buttons to zoom; ways with no room
 to click, such as up and down, are buttons on it. Under the story are
 your bars, the monster you are fighting, and what you can do at this
-moment. A phone shows the story, the bars, the exits and those buttons.
+moment. A line drains above those buttons while your next command has to
+wait, and one that cannot be used again yet counts down. Where there is a
+shop, a tab lists what it sells, to buy or compare. A phone has no map or
+tabs: it shows the story, the bars, the exits and those buttons, and the
+name of everyone and everything here, to press for what can be done with
+it, or for what is for sale.
 
 ## Building and running the world
 
@@ -548,11 +553,13 @@ Server to client:
 | `Char.Foe` | `{ "name", "percent" }`: the monster being fought and the health it has left, or `{}` |
 | `Char.Items` | `{ "gold", "pack": [ { "name", "count", "about", "description", "buttons" } ], "gear": [ { "place", "name", "about", "description", "buttons" } ] }` |
 | `Char.Quests` | `[ { "name", "goal", "so", "count", "back" } ]`: quests and the job in hand; `back` is who to return to |
-| `Char.Actions` | `[ { "label", "line", "mana" } ]`: what the character can do now without naming a target |
+| `Char.Actions` | `[ { "label", "line", "mana", "after" } ]`: what the character can do now without naming a target. `after` names the affect that has to wear off first, or is `""`. |
+| `Room.Shop` | `{ "keeper", "goods": [ { "name", "price", "about", "description", "buttons" } ] }`: what is for sale here, or `{}` |
+| `Char.Wait` | `{ "ms" }`: how long the next command has to wait, sent when a skill, spell or potion sets it |
 | `Comm.Chat` | `{ "kind", "text" }`: something said, which is also sent as `text`. `kind` is `say`, `tell`, `gossip` or `group`. |
 
 `buttons` is a list of `{ "label", "line" }`, where `line` is the command to
-send. The frames from `Char.Name` to `Char.Actions` are sent on entering the
+send. The frames from `Char.Name` to `Room.Shop` are sent on entering the
 game and then when they change, at most about three times a second.
 
 Client to server:

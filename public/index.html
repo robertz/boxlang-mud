@@ -33,7 +33,10 @@
 			<div class="vital xp" title="Experience"><span class="name">XP</span><div class="bar"><div id="xp-bar" class="fill xp"></div></div><span id="xp-text" class="value">&ndash;</span></div>
 			<ul id="effects" class="effects" aria-label="Effects"></ul>
 		</div>
+		<div id="near" class="chips phone-only playing-only" role="group" aria-label="Here"></div>
+		<div id="near-buttons" class="chips near-buttons phone-only playing-only" role="group" aria-label="What to do with it"></div>
 		<div id="exits" class="chips exits playing-only" role="group" aria-label="Exits"></div>
+		<div id="wait" class="wait playing-only" aria-hidden="true"></div>
 		<div id="actions" class="chips playing-only" role="group" aria-label="Actions"></div>
 		<div class="entry">
 			<span id="prompt" aria-hidden="true">&rsaquo;</span>
@@ -62,11 +65,13 @@
 				<button type="button" role="tab" id="tab-pack" aria-controls="panel-pack" aria-selected="true">Pack</button>
 				<button type="button" role="tab" id="tab-gear" aria-controls="panel-gear" aria-selected="false" tabindex="-1">Gear</button>
 				<button type="button" role="tab" id="tab-quests" aria-controls="panel-quests" aria-selected="false" tabindex="-1">Quests</button>
+				<button type="button" role="tab" id="tab-shop" aria-controls="panel-shop" aria-selected="false" tabindex="-1" hidden>Shop</button>
 				<button type="button" role="tab" id="tab-chat" aria-controls="panel-chat" aria-selected="false" tabindex="-1">Chat<span id="chat-new" class="new" hidden></span></button>
 			</div>
 			<div id="panel-pack" class="panel" role="tabpanel" aria-labelledby="tab-pack"></div>
 			<div id="panel-gear" class="panel" role="tabpanel" aria-labelledby="tab-gear" hidden></div>
 			<div id="panel-quests" class="panel" role="tabpanel" aria-labelledby="tab-quests" hidden></div>
+			<div id="panel-shop" class="panel" role="tabpanel" aria-labelledby="tab-shop" hidden></div>
 			<div id="panel-chat" class="panel chat" role="tabpanel" aria-labelledby="tab-chat" hidden></div>
 		</section>
 	</aside>

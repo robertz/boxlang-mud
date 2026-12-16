@@ -14,6 +14,8 @@ class {
 		IN_FIGHT = [ "kick", "bash", "circle", "gouge", "cleave", "battle cry", "vanish" ]
 		IN_PEACE = [ "sneak", "envenom" ]
 		NEEDS_DAGGER = [ "circle" ]
+		// What each leaves on the character that keeps it from being used again.
+		TIRED_BY = { "battle cry": "hoarse", "vanish": "winded", "sanctuary": "hallowed", "deathward": "spared" }
 		VERBS = { "battle cry": "battlecry" }
 	}
 
@@ -29,6 +31,7 @@ class {
 			"Room.Here": () => Panels::here( game, sess ),
 			"Char.Foe": () => Panels::foe( game, sess ),
 			"Char.Items": () => Panels::things( game, sess ),
+			"Room.Shop": () => Panels::shop( game, sess ),
 			"Char.Quests": () => Panels::quests( game, sess ),
 			"Char.Actions": () => Panels::actions( game, sess )
 		]
@@ -211,6 +214,41 @@ class {
 		return [ "gold": c.gold, "pack": pack, "gear": gear ]
 	}
 
+	/**
+	 * What is for sale here, or an empty struct. Nobody trades in a fight.
+	 */
+	static function shop( game, sess ) {
+		var c = arguments.sess.character
+		var keepers = arguments.game.getWorld().getRoom( c.roomId ).mobs.filter( ( mob ) => !isSimpleValue( mob.shop ) )
+		if ( !keepers.len() || !isSimpleValue( arguments.sess.fighting ) ) {
+			return {}
+		}
+		var forSale = arguments.game.getShops().stock( keepers[ 1 ] )
+		return [ "keeper": keepers[ 1 ].name, "goods": forSale.map( ( template ) => {
+			var word = Targets::handle( forSale, template )
+			var buttons = [ Panels::button( "buy", "buy #word#" ) ]
+			if ( template.type == "potion" ) {
+				buttons.append( Panels::button( "buy 5", "buy 5 #word#" ) )
+			}
+			if ( len( Gear::slotOf( template ) ) ) {
+				buttons.append( Panels::button( "compare", "compare #word#" ) )
+			}
+			return [ "name": template.name, "price": javacast( "int", template.value ), "about": Gear::brief( template, c ), "description": template.description ?: "", "buttons": buttons ]
+		} ) ]
+	}
+
+	/**
+	 * How long the next command has to wait, for the page to count down by
+	 * itself. Checked every tick: the shortest wait is two seconds.
+	 */
+	static function wait( game, sess ) {
+		var sess = arguments.sess
+		if ( sess.busyUntil != sess.toldUntil && sess.supports.find( "Char.Wait" ) ) {
+			sess.toldUntil = sess.busyUntil
+			sess.sendData( "Char.Wait", [ "ms": javacast( "int", max( 0, sess.busyUntil - arguments.game.ticks() ) * Game::TICK_MS ) ] )
+		}
+	}
+
 	static function quests( game, sess ) {
 		var game = arguments.game
 		var sess = arguments.sess
@@ -247,12 +285,12 @@ class {
 		var rows = []
 		for ( var skill in ( fighting ? static.IN_FIGHT : static.IN_PEACE ) ) {
 			if ( Classes::knows( c, skill ) && ( Panels::dagger( sess ) || !static.NEEDS_DAGGER.find( skill ) ) ) {
-				rows.append( Panels::action( skill == "sneak" && sess.sneaking ? "stop sneaking" : skill, static.VERBS[ skill ] ?: skill ) )
+				rows.append( Panels::action( skill == "sneak" && sess.sneaking ? "stop sneaking" : skill, static.VERBS[ skill ] ?: skill, 0, Panels::spent( c, skill ) ) )
 			}
 		}
 		for ( var entry in Classes::of( c ).spells ) {
 			if ( Classes::has( c, entry ) && Spells::ready( entry.name, fighting ) ) {
-				rows.append( Panels::action( entry.name, "cast #entry.name#", Spells::costTo( c, entry.name ) ) )
+				rows.append( Panels::action( entry.name, "cast #entry.name#", Spells::costTo( c, entry.name ), Panels::spent( c, entry.name ) ) )
 			}
 		}
 		var potions = c.inventory.filter( ( item ) => item.type == "potion" )
@@ -267,8 +305,17 @@ class {
 		return rows
 	}
 
-	static function action( label, line, mana = 0 ) {
-		return [ "label": arguments.label, "line": arguments.line, "mana": javacast( "int", arguments.mana ) ]
+	/**
+	 * The affect that has to wear off before an ability can be used
+	 * again, or "".
+	 */
+	static function spent( character, ability ) {
+		var left = static.TIRED_BY[ arguments.ability ] ?: ""
+		return len( left ) && Affects::has( arguments.character, left ) ? left : ""
+	}
+
+	static function action( label, line, mana = 0, after = "" ) {
+		return [ "label": arguments.label, "line": arguments.line, "mana": javacast( "int", arguments.mana ), "after": arguments.after ]
 	}
 
 }
