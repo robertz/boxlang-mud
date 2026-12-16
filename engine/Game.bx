@@ -803,6 +803,7 @@ class {
 		Quests::load( sess.character )
 		sess.character.isAdmin = sess.character.isAdmin ?: false
 		sess.character.gold = javacast( "int", sess.character.gold ?: 0 )
+		sess.character.description = sess.character.description ?: ""
 		sess.character.following = ""
 		sess.character.grouped = false
 		sess.character.job = lCase( sess.character.job ?: "" )
@@ -1049,7 +1050,7 @@ class {
 
 	function snapshotOf( sess ) {
 		var c = arguments.sess.character
-		return { id: c.id, roomId: c.roomId, level: c.level, hp: c.hp, maxHp: c.maxHp, mp: c.mp, maxMp: c.maxMp, xp: c.xp, gold: c.gold, items: Items::saved( c ), aliases: Aliases::saved( c ), affects: Affects::saved( c ), quests: Quests::saved( c ), rooms: c.visited.keyArray() }
+		return { id: c.id, roomId: c.roomId, level: c.level, hp: c.hp, maxHp: c.maxHp, mp: c.mp, maxMp: c.maxMp, xp: c.xp, gold: c.gold, items: Items::saved( c ), aliases: Aliases::saved( c ), affects: Affects::saved( c ), quests: Quests::saved( c ), rooms: c.visited.keyArray(), description: c.description }
 	}
 
 	function save( sess ) {

@@ -1,0 +1,1 @@
+ALTER TABLE players ADD COLUMN description VARCHAR(500) NOT NULL DEFAULT '';

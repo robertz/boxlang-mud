@@ -229,6 +229,7 @@ class {
 			rooms: row.rooms ?: [],
 			affects: row.affects ?: [],
 			quests: row.quests ?: [],
+			description: row.description ?: "",
 			isAdmin: row.isAdmin ?: false
 		} )
 	}
