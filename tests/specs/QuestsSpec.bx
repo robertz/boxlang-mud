@@ -472,7 +472,7 @@ class extends="testbox.system.BaseSpec" {
 					var world = new engine.World().load( expandPath( "/areas" ) )
 					var bosses = {
 						village: "ratking", greywood: "chief", barrows: "king", fen: "abbot", bridge: "wreckmaster", stagroad: "captain",
-						hollin: "hob", stagwater: "bargemaster", kingsmouth: "chainwarden",
+						hollin: "hob", undercrown: "fool", stagwater: "bargemaster", kingsmouth: "chainwarden",
 						harrowdown: "greyback", stagshorn: "staglord", tithe: "harvestking", smoulder: "collier", strand: "widow", crownlight: "lampwright",
 						lychway: "lastbearer", vesper: "tollmaster", longdusk: "king", threshold: "prior"
 					}

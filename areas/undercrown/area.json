@@ -1,0 +1,997 @@
+{
+	"id": "undercrown",
+	"name": "The Undercrown",
+	"rooms": [
+		{
+			"id": "hatch",
+			"name": "Under the Bell Buoy",
+			"description": "Barrels that never paid duty stand along the walls, each chalked with the name of somebody respectable. It is cool and dry and smells of brandy. A ladder goes up through a hatch to the sound of the bar, and an arch has been knocked through the bricks to the west, where it is not dry at all.",
+			"exits": {
+				"up": "kingsmouth:buoy",
+				"west": "drain"
+			}
+		},
+		{
+			"id": "drain",
+			"name": "The Long Drain",
+			"description": "A brick tunnel as high as a church door, with a stream along the middle and a kerb on either side to walk on. Whoever built it cut a small crown into every tenth brick, where nobody would ever see. An arch opens east into a cellar, lamplight shows in a doorway to the west, and the tunnel runs on north under the city.",
+			"exits": {
+				"east": "hatch",
+				"west": "nook",
+				"north": "sump"
+			}
+		},
+		{
+			"id": "nook",
+			"name": "The Tosher's Nook",
+			"description": "A dry little room that was built for the man who minded the drains. It has a stove, a kettle, a rag rug and a shelf of things that people have dropped: spectacles, wedding rings, a great many left shoes. Everything on the shelf has been washed. The door opens east on the drain.",
+			"exits": {
+				"east": "drain"
+			},
+			"safe": true
+		},
+		{
+			"id": "sump",
+			"name": "The King's Cistern",
+			"description": "Forty pillars stand in black water with a causeway of planks between them. This held a year's drinking for the whole city, in case of a siege, and then nobody came. Something has been moving the planks. The long drain leaves to the south, a low door stands open to the east, and to the north there are voices and a light.",
+			"exits": {
+				"south": "drain",
+				"east": "bond",
+				"north": "undermarket"
+			}
+		},
+		{
+			"id": "bond",
+			"name": "The Bonded Store",
+			"description": "Tea, lace, tobacco, a crated harp. It all came in by night before the harbour filled, and now that nothing comes in at all the last of it is being guarded like a child. A ledger hangs on a nail, scrupulously kept. The only door is to the west.",
+			"exits": {
+				"west": "sump"
+			}
+		},
+		{
+			"id": "undermarket",
+			"name": "The Undermarket",
+			"description": "Exactly beneath the market cross there is another cross, hung by its foot from the roof with a lantern on it. Stalls go round it in rings. This is where a thing comes on the day after you lose it. Tunnels lead off west and east, a marble stair that has seen better days rises a little way to the north, and the cistern drips to the south.",
+			"exits": {
+				"south": "sump",
+				"west": "arcade",
+				"east": "cells",
+				"north": "kings"
+			}
+		},
+		{
+			"id": "arcade",
+			"name": "The Beggars' Wardrobe",
+			"description": "Crutches hang along one wall by order of size. There are racks of rags, carefully torn, a tray of glass eyes, and a long mirror with candles round it for putting on sores. It might be the back room of any theatre. The undermarket lies to the east.",
+			"exits": {
+				"east": "undermarket"
+			}
+		},
+		{
+			"id": "cells",
+			"name": "The Debtors' Side",
+			"description": "A corridor of cells with every door standing open. The walls are covered from floor to roof in sums, scratched small, each carried over from the one before, and not one of them comes out. You can hear a faint scratching. The only way out is west, to the undermarket.",
+			"exits": {
+				"west": "undermarket"
+			}
+		},
+		{
+			"id": "kings",
+			"name": "The Hall of Kings",
+			"description": "When the last king was painted out of everything, the statues had to go somewhere. They stand here in a crowd under sheets, marble and bronze, every one the same man and not one with its head on. The marble stair leads south to the undermarket. There is a hole in the wall to the west, with a heap of spoil beside it, and a steady thumping from the north.",
+			"exits": {
+				"south": "undermarket",
+				"west": "diggings",
+				"north": "mint"
+			}
+		},
+		{
+			"id": "diggings",
+			"name": "The Diggings",
+			"description": "A tunnel propped with bed-legs, heading straight for the vault and stopping a foot short of it against a wall of solid iron. Somebody has written NEARLY on the iron, with a date, and under it NEARLY again, with a later one. The oldest is two hundred years ago. The hole goes back east.",
+			"exits": {
+				"east": "kings"
+			}
+		},
+		{
+			"id": "mint",
+			"name": "The Old Mint",
+			"description": "The royal mint, and it is working. A great screw-press comes round and drops with a thump that you feel in your teeth, and a bright new coin rolls along a chute into a bucket. The coins are tin. The heat comes from an arch to the east, the hall of statues is to the south, and a red carpet, much darned, begins at a doorway to the north.",
+			"exits": {
+				"south": "kings",
+				"east": "furnace",
+				"north": "court"
+			}
+		},
+		{
+			"id": "furnace",
+			"name": "The Melting Room",
+			"description": "A furnace fills one wall, and everything that is to be money is heaped in front of it: pewter plates, toy soldiers, organ pipes, the lead from somebody's roof. A pair of scales as tall as a man stands by, and it has been most beautifully polished. The arch leads back west.",
+			"exits": {
+				"west": "mint"
+			}
+		},
+		{
+			"id": "court",
+			"name": "The Mock Court",
+			"description": "A long hall dressed as a palace by someone who had one described to them. The chandelier is spoons. The tapestries are painted on sacking, and everybody's places are marked on the floor in chalk: DUKE. DUKE. BISHOP. DUKE. The red carpet runs from the mint in the south to a tall white door in the north with a tin crown nailed over it.",
+			"exits": {
+				"south": "mint",
+				"north": "chair"
+			},
+			"doors": {
+				"north": {
+					"name": "the white door",
+					"keywords": [
+						"door",
+						"white"
+					],
+					"closed": true,
+					"locked": true,
+					"key": "mintkey",
+					"keeps": true
+				}
+			}
+		},
+		{
+			"id": "chair",
+			"name": "Beneath the Chair",
+			"description": "A round room at the bottom of a shaft. A long way overhead, through a grating, you can see the underside of a plain oak chair. Somebody has sat here and looked at it for so long that the flagstone is worn into the shape of them. Round the walls, in chalk, in fives, are the days. The white door is to the south.",
+			"exits": {
+				"south": "court"
+			},
+			"after": [
+				{
+					"quest": "undercrown:fool",
+					"description": "A round room at the bottom of a shaft. A long way overhead, through a grating, you can see the underside of a plain oak chair. The chalk marks go all the way round the walls, in fives, day after day for three hundred years, and beside the last of them, in a different hand, someone has written: RELIEVED. The white door is to the south."
+				}
+			]
+		}
+	],
+	"mobs": [
+		{
+			"id": "tosher",
+			"name": "Nan Tosher",
+			"keywords": [
+				"tosher",
+				"nan"
+			],
+			"long": "Nan Tosher sits by the stove in thigh boots, washing somebody's spectacles.",
+			"description": "A tosher walks the drains and picks up what the city lets fall. She has a lantern on her chest, a hoe nine feet long, and the cleanest hands you have ever seen.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"shop": {
+				"sells": [
+					"village:redpotion",
+					"village:bluepotion"
+				]
+			},
+			"talks": [
+				"Everything comes down here in the end, dear. Rings, teeth, kings.",
+				"North is the cistern, and after it the undermarket. Keep your hands in your own pockets, and they will have to work for it.",
+				"There is a white door past the mint. The Master of the Mint has the key to it, and he has it on a chain, and the chain is round his neck.",
+				"He is not wicked, that one under the chair. He was told to wait. It is only that nobody came."
+			]
+		},
+		{
+			"id": "drainrat",
+			"name": "a drain rat",
+			"keywords": [
+				"rat"
+			],
+			"long": "A drain rat as long as your arm sits up on the kerb and does not move over.",
+			"description": "Grey, wet and extremely well fed. It looks at your boots as you might look at a menu.",
+			"level": 8,
+			"hp": 48,
+			"ac": 5,
+			"damage": "2d5",
+			"aggressive": true,
+			"xp": 100,
+			"loot": [
+				{
+					"item": "cork",
+					"chance": 55
+				}
+			]
+		},
+		{
+			"id": "lurker",
+			"name": "a cistern-lurker",
+			"keywords": [
+				"lurker",
+				"cistern-lurker"
+			],
+			"long": "A cistern-lurker hangs under the planks, all arms, with its eyes just out of the water.",
+			"description": "It is the colour of nothing. It has been here since the water was clean, and it has missed the light.",
+			"level": 9,
+			"hp": 66,
+			"ac": 4,
+			"damage": "2d6",
+			"aggressive": true,
+			"xp": 112,
+			"loot": [
+				{
+					"item": "jelly",
+					"chance": 60
+				}
+			]
+		},
+		{
+			"id": "smuggler",
+			"name": "a smuggler",
+			"keywords": [
+				"smuggler"
+			],
+			"long": "A smuggler sits on a crate with a cosh across his knees, guarding lace.",
+			"description": "He has not had a ship in since April, and he is taking it out on people.",
+			"level": 9,
+			"hp": 58,
+			"ac": 3,
+			"damage": "2d6",
+			"aggressive": true,
+			"xp": 112,
+			"gold": "5d10",
+			"loot": [
+				{
+					"item": "spigot",
+					"chance": 50
+				},
+				{
+					"item": "cosh",
+					"chance": 20
+				},
+				{
+					"item": "slippers",
+					"chance": 15
+				}
+			]
+		},
+		{
+			"id": "cutpurse",
+			"name": "a cutpurse",
+			"keywords": [
+				"cutpurse"
+			],
+			"long": "A cutpurse is admiring your buckles.",
+			"description": "Thin, quick, and wearing four watches that all tell a different time.",
+			"level": 9,
+			"hp": 52,
+			"ac": 3,
+			"damage": "2d6+1",
+			"aggressive": true,
+			"xp": 112,
+			"gold": "6d10",
+			"loot": [
+				{
+					"item": "card",
+					"chance": 50
+				},
+				{
+					"item": "razor",
+					"chance": 20
+				}
+			]
+		},
+		{
+			"id": "beggar",
+			"name": "a false beggar",
+			"keywords": [
+				"beggar"
+			],
+			"long": "A false beggar takes off one leg, scratches it, and stands up on the other two.",
+			"description": "Blind on weekdays and lame on Sundays.",
+			"level": 9,
+			"hp": 60,
+			"ac": 3,
+			"damage": "2d6",
+			"aggressive": true,
+			"xp": 112,
+			"gold": "5d10",
+			"loot": [
+				{
+					"item": "tin",
+					"chance": 60
+				},
+				{
+					"item": "crutch",
+					"chance": 15
+				}
+			]
+		},
+		{
+			"id": "debtor",
+			"name": "a grey debtor",
+			"keywords": [
+				"debtor"
+			],
+			"long": "A grey debtor is scratching at the wall with a nail, getting it wrong, and starting again.",
+			"description": "You can see the sums through him.",
+			"level": 10,
+			"hp": 70,
+			"ac": 3,
+			"damage": "2d7+1",
+			"aggressive": true,
+			"xp": 125,
+			"loot": [
+				{
+					"item": "promissory",
+					"chance": 50
+				},
+				{
+					"item": "fetters",
+					"chance": 20
+				}
+			]
+		},
+		{
+			"id": "statue",
+			"name": "a headless king",
+			"keywords": [
+				"headless"
+			],
+			"long": "A headless king steps off its plinth, trailing a dust-sheet.",
+			"description": "Bronze, crowned with nothing, with one hand held out as though to be kissed. The hand is a fist now.",
+			"level": 10,
+			"hp": 92,
+			"ac": 1,
+			"damage": "2d7",
+			"aggressive": true,
+			"xp": 125,
+			"loot": [
+				{
+					"item": "beard",
+					"chance": 70
+				}
+			]
+		},
+		{
+			"id": "tunneller",
+			"name": "a tunneller",
+			"keywords": [
+				"tunneller"
+			],
+			"long": "A tunneller in a hat with a candle on it is hitting the iron wall, for the principle of the thing.",
+			"description": "His father dug here, and his father's father. They are nearly there.",
+			"level": 10,
+			"hp": 72,
+			"ac": 3,
+			"damage": "2d7+1",
+			"aggressive": true,
+			"xp": 125,
+			"gold": "6d10",
+			"loot": [
+				{
+					"item": "crowbar",
+					"chance": 20
+				},
+				{
+					"item": "candlehat",
+					"chance": 20
+				},
+				{
+					"item": "bluntpick",
+					"chance": 45
+				}
+			]
+		},
+		{
+			"id": "coiner",
+			"name": "a coiner",
+			"keywords": [
+				"coiner"
+			],
+			"long": "A coiner with burnt eyebrows feeds tin into the press.",
+			"description": "He has tin in the creases of his hands that will never come out. He thinks of himself as an artist.",
+			"level": 11,
+			"hp": 80,
+			"ac": 2,
+			"damage": "2d8+1",
+			"aggressive": true,
+			"xp": 143,
+			"gold": "7d10",
+			"loot": [
+				{
+					"item": "florin",
+					"chance": 65
+				},
+				{
+					"item": "punch",
+					"chance": 20
+				},
+				{
+					"item": "oversleeves",
+					"chance": 20
+				}
+			]
+		},
+		{
+			"id": "mintmaster",
+			"name": "the Master of the Mint",
+			"keywords": [
+				"master"
+			],
+			"long": "The Master of the Mint stands with his thumb on the scales, in a coat sewn all over with coins.",
+			"description": "He jingles when he breathes. A key hangs round his neck on a chain, and he touches it now and then, to be sure.",
+			"level": 12,
+			"hp": 145,
+			"ac": 1,
+			"damage": "3d7+1",
+			"aggressive": true,
+			"xp": 156,
+			"gold": "10d10",
+			"loot": [
+				{
+					"item": "mintkey",
+					"chance": 100
+				},
+				{
+					"item": "coincoat",
+					"chance": 30
+				}
+			]
+		},
+		{
+			"id": "courtier",
+			"name": "a mock courtier",
+			"keywords": [
+				"courtier"
+			],
+			"long": "A mock courtier in a curtain and a paper ruff bows very low, and comes out of the bow with a knife.",
+			"description": "He has been a duke since Thursday.",
+			"level": 11,
+			"hp": 85,
+			"ac": 2,
+			"damage": "2d8+1",
+			"aggressive": true,
+			"xp": 143,
+			"gold": "6d10",
+			"loot": [
+				{
+					"item": "domino",
+					"chance": 20
+				},
+				{
+					"item": "goblet",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "fool",
+			"name": "the King's Fool",
+			"keywords": [
+				"fool"
+			],
+			"long": "The King's Fool sits bolt upright on the bare stone in a crown cut from a biscuit tin, minding the chair.",
+			"description": "An old, old man in motley worn to string. The last king patted him on the head on the way out, and told him to mind the chair until he got back. The bells on his cap have lost their tongues. He is not joking.",
+			"level": 12,
+			"hp": 155,
+			"ac": 1,
+			"damage": "4d6+1",
+			"aggressive": true,
+			"xp": 310,
+			"boss": true,
+			"gold": "12d10+40",
+			"loot": [
+				{
+					"item": "biscuitcrown",
+					"chance": 100
+				},
+				{
+					"item": "marotte",
+					"chance": 60
+				},
+				{
+					"item": "motley",
+					"chance": 50
+				}
+			]
+		}
+	],
+	"items": [
+		{
+			"id": "mintkey",
+			"name": "the mint-key",
+			"keywords": [
+				"mint-key"
+			],
+			"long": "A white key on a broken chain lies here.",
+			"description": "Enamelled white, with a little tin crown for a bow.",
+			"type": "other"
+		},
+		{
+			"id": "cork",
+			"name": "a gnawed cork",
+			"keywords": [
+				"cork"
+			],
+			"long": "A cork lies here, gnawed to a point.",
+			"description": "From a good year.",
+			"type": "other",
+			"value": 12
+		},
+		{
+			"id": "jelly",
+			"name": "a lump of cold jelly",
+			"keywords": [
+				"jelly"
+			],
+			"long": "A lump of clear jelly lies here, shining a little.",
+			"description": "It still shrinks when you touch it.",
+			"type": "other",
+			"value": 18
+		},
+		{
+			"id": "spigot",
+			"name": "a barrel spigot",
+			"keywords": [
+				"spigot"
+			],
+			"long": "A barrel spigot lies here.",
+			"description": "It has been licked clean.",
+			"type": "other",
+			"value": 16
+		},
+		{
+			"id": "card",
+			"name": "a marked card",
+			"keywords": [
+				"card"
+			],
+			"long": "A playing card lies here, face to the floor.",
+			"description": "The king of hearts. Somebody has scratched out his face.",
+			"type": "other",
+			"value": 17
+		},
+		{
+			"id": "tin",
+			"name": "a collecting-tin",
+			"keywords": [
+				"collecting-tin"
+			],
+			"long": "A collecting-tin lies here, with a slot in the lid.",
+			"description": "FOR THE SEAMEN OF THE ALMSHOUSE, it says. It rattles.",
+			"type": "other",
+			"value": 18
+		},
+		{
+			"id": "promissory",
+			"name": "a promissory note",
+			"keywords": [
+				"promissory"
+			],
+			"long": "A slip of grey paper lies here.",
+			"description": "I promise to pay. The rest has been worn away by folding.",
+			"type": "other",
+			"value": 20
+		},
+		{
+			"id": "beard",
+			"name": "a bronze beard",
+			"keywords": [
+				"beard"
+			],
+			"long": "A curled bronze beard lies here, by itself.",
+			"description": "Every curl was chased by hand. It must have been a fine face.",
+			"type": "other",
+			"value": 24
+		},
+		{
+			"id": "bluntpick",
+			"name": "a worn-out drill",
+			"keywords": [
+				"drill"
+			],
+			"long": "A worn-out drill lies here.",
+			"description": "Ground away to the length of a thumb against something much harder.",
+			"type": "other",
+			"value": 20
+		},
+		{
+			"id": "florin",
+			"name": "a tin florin",
+			"keywords": [
+				"florin"
+			],
+			"long": "A bright tin florin lies here.",
+			"description": "The face on it wears a cap with bells, and looks very serious.",
+			"type": "other",
+			"value": 22
+		},
+		{
+			"id": "goblet",
+			"name": "a gilt-paper goblet",
+			"keywords": [
+				"goblet"
+			],
+			"long": "A goblet of gilt paper lies here.",
+			"description": "You could not drink from it. They have all been too polite to say so.",
+			"type": "other",
+			"value": 24
+		},
+		{
+			"id": "cosh",
+			"name": "a sand-filled cosh",
+			"keywords": [
+				"cosh"
+			],
+			"long": "A sand-filled cosh lies here.",
+			"description": "Eelskin, and a pound and a half of the Grey Strand.",
+			"type": "weapon",
+			"damage": "2d6+1",
+			"value": 260
+		},
+		{
+			"id": "razor",
+			"name": "a cutpurse's razor",
+			"keywords": [
+				"razor"
+			],
+			"long": "A razor lies here, folded.",
+			"description": "Ground so thin that it rings.",
+			"type": "weapon",
+			"damage": "1d10+1",
+			"dagger": true,
+			"value": 220
+		},
+		{
+			"id": "crutch",
+			"name": "a carved crutch",
+			"keywords": [
+				"crutch"
+			],
+			"long": "A carved crutch lies here.",
+			"description": "Hollow, and not empty. Something in it hums when you point it at people.",
+			"type": "weapon",
+			"damage": "2d5",
+			"classes": [
+				"mage"
+			],
+			"spell": 1,
+			"value": 260
+		},
+		{
+			"id": "crowbar",
+			"name": "a long crowbar",
+			"keywords": [
+				"crowbar"
+			],
+			"long": "A long crowbar lies here.",
+			"description": "Three generations of hands have worn it as smooth as a spoon.",
+			"type": "weapon",
+			"damage": "2d8",
+			"classes": [
+				"warrior",
+				"cleric"
+			],
+			"value": 400
+		},
+		{
+			"id": "punch",
+			"name": "a coining-punch",
+			"keywords": [
+				"coining-punch"
+			],
+			"long": "A steel coining-punch lies here.",
+			"description": "It leaves a small crown wherever it goes in.",
+			"type": "weapon",
+			"damage": "1d10+2",
+			"dagger": true,
+			"value": 300
+		},
+		{
+			"id": "slippers",
+			"name": "a pair of list slippers",
+			"keywords": [
+				"slippers"
+			],
+			"long": "A pair of list slippers lies here.",
+			"description": "Soled with felt, for walking past a customs house.",
+			"type": "armour",
+			"slot": "feet",
+			"ac": 3,
+			"value": 240
+		},
+		{
+			"id": "fetters",
+			"name": "a pair of broken fetters",
+			"keywords": [
+				"fetters"
+			],
+			"long": "A pair of broken fetters lies here.",
+			"description": "The chain has been filed through. It must have taken years. They turn a blade well enough.",
+			"type": "armour",
+			"slot": "hands",
+			"ac": 3,
+			"value": 200
+		},
+		{
+			"id": "candlehat",
+			"name": "a candle-hat",
+			"keywords": [
+				"candle-hat"
+			],
+			"long": "A hard leather hat lies here with a stub of candle on the brim.",
+			"description": "Boiled leather, dripped all over with wax.",
+			"type": "armour",
+			"slot": "head",
+			"ac": 3,
+			"value": 220
+		},
+		{
+			"id": "oversleeves",
+			"name": "a pair of scorched oversleeves",
+			"keywords": [
+				"oversleeves"
+			],
+			"long": "A pair of scorched oversleeves lies here.",
+			"description": "Thick hide to the elbow, spattered with tin.",
+			"type": "armour",
+			"slot": "hands",
+			"ac": 3,
+			"value": 240
+		},
+		{
+			"id": "coincoat",
+			"name": "a coat of sewn coins",
+			"keywords": [
+				"coin-coat"
+			],
+			"long": "A coat sewn all over with coins lies here.",
+			"description": "A thousand good silver pennies, overlapped like scales. He never trusted the tin.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 5,
+			"classes": [
+				"warrior",
+				"cleric"
+			],
+			"value": 1500
+		},
+		{
+			"id": "domino",
+			"name": "a black domino",
+			"keywords": [
+				"domino"
+			],
+			"long": "A black silk domino lies here.",
+			"description": "It covers the top half of a face, and improves most of them.",
+			"type": "armour",
+			"slot": "head",
+			"ac": 3,
+			"classes": [
+				"mage",
+				"thief"
+			],
+			"mana": 1,
+			"value": 300
+		},
+		{
+			"id": "biscuitcrown",
+			"name": "a crown cut from a biscuit tin",
+			"keywords": [
+				"biscuit"
+			],
+			"long": "A crown cut from a biscuit tin lies here.",
+			"description": "Somebody has filed the edges so that they would not scratch. ASSORTED, it says, on the inside.",
+			"type": "armour",
+			"slot": "head",
+			"ac": 4,
+			"value": 350
+		},
+		{
+			"id": "marotte",
+			"name": "the Fool's marotte",
+			"keywords": [
+				"marotte"
+			],
+			"long": "A stick with a little carved head on it lies here.",
+			"description": "The head wears a crown, and has the last king's face. It is the only likeness of him left. It looks worried.",
+			"type": "weapon",
+			"damage": "2d6+1",
+			"classes": [
+				"mage",
+				"cleric"
+			],
+			"spell": 2,
+			"heal": 2,
+			"value": 900
+		},
+		{
+			"id": "motley",
+			"name": "a suit of old motley",
+			"keywords": [
+				"motley"
+			],
+			"long": "A suit of old motley lies here, red and yellow once.",
+			"description": "Darned until there is more darn than suit. Nothing has ever quite managed to hit what is inside it.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 4,
+			"classes": [
+				"thief",
+				"mage"
+			],
+			"hit": 1,
+			"value": 900
+		}
+	],
+	"resets": [
+		{
+			"mob": "drainrat",
+			"room": "drain",
+			"max": 2
+		},
+		{
+			"mob": "tosher",
+			"room": "nook",
+			"max": 1
+		},
+		{
+			"mob": "lurker",
+			"room": "sump",
+			"max": 1
+		},
+		{
+			"mob": "smuggler",
+			"room": "bond",
+			"max": 2
+		},
+		{
+			"mob": "cutpurse",
+			"room": "undermarket",
+			"max": 2
+		},
+		{
+			"mob": "beggar",
+			"room": "arcade",
+			"max": 2
+		},
+		{
+			"mob": "debtor",
+			"room": "cells",
+			"max": 2
+		},
+		{
+			"mob": "statue",
+			"room": "kings",
+			"max": 1
+		},
+		{
+			"mob": "tunneller",
+			"room": "diggings",
+			"max": 2
+		},
+		{
+			"mob": "coiner",
+			"room": "mint",
+			"max": 2
+		},
+		{
+			"mob": "mintmaster",
+			"room": "furnace",
+			"max": 1
+		},
+		{
+			"mob": "courtier",
+			"room": "court",
+			"max": 2
+		},
+		{
+			"mob": "fool",
+			"room": "chair",
+			"max": 1
+		}
+	],
+	"quests": [
+		{
+			"id": "rats",
+			"name": "Things that bump the kettle",
+			"giver": "tosher",
+			"level": 8,
+			"offer": "Wipe your feet, dear. Now, I do not mind a rat. I have known some very decent rats. But these come off the flood as long as your arm, and they have had my kettle over twice. Five fewer, and I could turn my back on the door.",
+			"done": "Five! I have not heard a splash all morning. Sit by the stove. You will want to burn those socks.",
+			"goal": {
+				"kill": "drainrat",
+				"count": 5
+			},
+			"reward": {
+				"xp": 200,
+				"gold": 130
+			}
+		},
+		{
+			"id": "tins",
+			"name": "For the seamen",
+			"giver": "kingsmouth:almsman",
+			"level": 9,
+			"offer": "We put out tins, you know, for coal in the winter. One on every bar in the city. This year they have all walked off. They tell me there are beggars below the Bell Buoy who were never at sea in their lives, and who rattle when they run. If you should come by three of them, we might have a fire.",
+			"done": "Listen to that! That is coal, that is. That is coal until March. You must come and look through the telescope whenever you like. I will put you on the rota.",
+			"goal": {
+				"fetch": "tin",
+				"count": 3
+			},
+			"reward": {
+				"xp": 225,
+				"gold": 140
+			}
+		},
+		{
+			"id": "debtors",
+			"name": "Carried over",
+			"giver": "tosher",
+			"after": "rats",
+			"level": 10,
+			"offer": "You will have heard the scratching. They were put in the debtors' side in the old king's day, to stay until they had paid, and then the king went away and nobody could say what they owed. They have been adding it up ever since. Go and stop four of them, dear, and tell them that it comes to nothing.",
+			"done": "Comes to nothing. Yes. That is all they wanted to hear. I have swept the cells and left a candle in each.",
+			"goal": {
+				"kill": "debtor",
+				"count": 4
+			},
+			"reward": {
+				"xp": 250,
+				"gold": 160
+			}
+		},
+		{
+			"id": "beard",
+			"name": "The rest of the king",
+			"giver": "kingsmouth:archivist",
+			"after": "kingsmouth:faces",
+			"level": 10,
+			"offer": "I have his face from a coin, the size of my thumbnail. But there were statues! Forty, the receipts say, and nothing in the accounts to show they were ever melted. They were only sent below. If one of them has any part of its head about it, I could take a proper measurement. Anything. An ear.",
+			"done": "A beard. He had a beard! It is not on the coin, they must have thought it undignified. Three hundred years of scholarship, and nobody knew that he had a beard.",
+			"goal": {
+				"fetch": "beard"
+			},
+			"reward": {
+				"xp": 250,
+				"gold": 180
+			}
+		},
+		{
+			"id": "florins",
+			"name": "Bad money",
+			"giver": "kingsmouth:regent",
+			"level": 11,
+			"offer": "Bite this. Go on. Tin. There are more of them in the market every week, and when people stop trusting the money they will start to stop trusting each other. It comes from below, from the old mint. Bring me four, fresh from the press, so that I can show the Council they are not dreaming.",
+			"done": "Look at the face on it. That is no king. He has bells on his hat. I do not think that this is a forger at all. I think that it is somebody who believes he is in charge.",
+			"goal": {
+				"fetch": "florin",
+				"count": 4
+			},
+			"reward": {
+				"xp": 275,
+				"gold": 220
+			}
+		},
+		{
+			"id": "fool",
+			"name": "Minding the chair",
+			"giver": "kingsmouth:regent",
+			"after": "florins",
+			"level": 12,
+			"offer": "I have had the old household books out. When the last king left he took the crown, the plate and the dogs, and he told his Fool to mind the chair until he got back. There is no entry after that. Nobody ever told the man to stop. He is under the throne hall with a court and a mint and a white door, and he will fight for that chair. The Master of the Mint keeps the key. Go and relieve him. I do not know a kinder word for it.",
+			"done": "So he held it for three hundred years, against everybody, for a king who had forgotten he was there. I have sat in that council for ten. I shall think about him when I am tempted to go home early. Take this, from the city. The good money.",
+			"goal": {
+				"kill": "fool",
+				"count": 1
+			},
+			"reward": {
+				"xp": 300,
+				"gold": 350
+			},
+			"news": {
+				"tosher": "I saw him go by, dear, in the night, walking along the drain with his shoes in his hand. He asked me if it was all right to go now. I said that it was.",
+				"kingsmouth:regent": "I had the grating under the chair opened, and a lamp let down. The Council voted on it. Eleven to nothing. We have never been eleven to nothing.",
+				"kingsmouth:sweeper": "There was somebody under there the whole time? And I used to hear it, at night, when I was dusting. I used to say good night back.",
+				"kingsmouth:watchman": "The money's good again. I bit some.",
+				"longdusk:piper": "The Fool? He was left to mind the chair, yes. It was meant for a joke. I do not think that the King ever told a joke again, after he remembered."
+			}
+		}
+	]
+}
