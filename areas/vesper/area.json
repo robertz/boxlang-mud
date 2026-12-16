@@ -1,0 +1,589 @@
+{
+	"id": "vesper",
+	"name": "Vesper",
+	"start": "eveninggate",
+	"rooms": [
+		{
+			"id": "eveninggate",
+			"name": "The Evening Gate",
+			"description": "A town gate, open, with both its lamps lit. A hundred steps ago it was the time of day it was. Here it is evening, the last quarter hour of it, with the swifts just gone and the sky the colour of a peach. A street leads west into the town, and the coffin road runs east.",
+			"exits": {
+				"east": "lychway:laststone",
+				"west": "lampstreet"
+			}
+		},
+		{
+			"id": "lampstreet",
+			"name": "Lamp Street",
+			"description": "Every house on the street has a lamp in the window, and the lamps are trimmed, and there is nobody sitting by any of them. A clatter of wooden frames comes from a long shed to the north, a plain white door stands to the south, the gate is east, and the street opens into a market to the west.",
+			"exits": {
+				"north": "weavers",
+				"east": "eveninggate",
+				"south": "almshouse",
+				"west": "market"
+			}
+		},
+		{
+			"id": "weavers",
+			"name": "The Weavers' Shed",
+			"description": "Forty looms in two rows, all strung with the same white thread. Bolts of finished cloth are stacked to the rafters and out along the walls, enough to wrap a city. The street is to the south, and a door on the west side lets in a smell of hot fat.",
+			"exits": {
+				"south": "lampstreet",
+				"west": "chandlery"
+			}
+		},
+		{
+			"id": "almshouse",
+			"name": "The Almshouse",
+			"description": "Six narrow beds with the sheets turned back, a scrubbed floor, and a jug of real daisies that somebody must have walked a long way for. It is the only house in Vesper with its shutters closed. The street is to the north.",
+			"exits": {
+				"north": "lampstreet"
+			},
+			"safe": true
+		},
+		{
+			"id": "market",
+			"name": "The Penny Market",
+			"description": "Stalls with striped awnings, and on them, laid out on black cloth and ticketed: an hour. A name. The sound of rain on a particular roof. The prices are in pennies, two of each, the kind laid on eyes. Vats steam in a yard to the north, water runs in a stone house to the south, and streets lead east to the lamps and west, downhill.",
+			"exits": {
+				"north": "chandlery",
+				"east": "lampstreet",
+				"south": "washhouse",
+				"west": "shroudstreet"
+			}
+		},
+		{
+			"id": "chandlery",
+			"name": "The Chandlery",
+			"description": "Copper vats of white tallow, kept just at the simmer, and racks of dipped candles hung like teeth. So many lamps burn in Vesper, and there is not a sheep or a cow in the town. It is better not to work it out. The weavers' shed is to the east and the market is to the south.",
+			"exits": {
+				"east": "weavers",
+				"south": "market"
+			}
+		},
+		{
+			"id": "washhouse",
+			"name": "The Washing House",
+			"description": "Stone slabs with a runnel round the edge of each, a spring that has never frozen, and linen folded in threes. Over the door someone carved FOR LOVE, and someone else has cut a line through it. The market is to the north, and a low arch leads west.",
+			"exits": {
+				"north": "market",
+				"west": "pledgehouse"
+			}
+		},
+		{
+			"id": "shroudstreet",
+			"name": "Shroud Street",
+			"description": "The street slopes towards a striped pole and the open country past it, and the cobbles are worn in a single line along the middle, as if by people going one behind another. A walled yard lies north, a shop with three brass balls south, the market is east, and the pole is west.",
+			"exits": {
+				"north": "tollyard",
+				"east": "market",
+				"south": "pledgehouse",
+				"west": "tollbar"
+			}
+		},
+		{
+			"id": "pledgehouse",
+			"name": "The Pledge House",
+			"description": "Shelves to the roof, and ladders to reach them. Wedding rings on a rod, by the hundred. Walking sticks. Spectacles. One small shoe. Each thing has a ticket with a sum on it, and no ticket has been redeemed. The street is to the north, and an arch leads east to the sound of water.",
+			"exits": {
+				"north": "shroudstreet",
+				"east": "washhouse"
+			}
+		},
+		{
+			"id": "tollyard",
+			"name": "The Toll Yard",
+			"description": "A yard with a rail round it, where those who could not pay were stood to hear what they owed. Somebody has scratched a question in the wall, over and over, in different hands: WHAT WAS IT FOR? A handsome new house with a brass knob on the door stands north, and the street is south.",
+			"exits": {
+				"north": "tollhouse",
+				"south": "shroudstreet"
+			}
+		},
+		{
+			"id": "tollhouse",
+			"name": "The Toll House",
+			"description": "A desk, a green-shaded lamp, a pair of scales, and a chest as big as a bed with its lid standing open on more pennies than you could count in a year. The scales have been filed on one side. A framed licence hangs over the desk, and the space for a signature is empty. The yard is to the south.",
+			"exits": {
+				"south": "tollyard"
+			}
+		},
+		{
+			"id": "tollbar",
+			"name": "The Toll Bar",
+			"description": "A pole painted in stripes hangs across the road, and a little path, quite fresh, is worn round the end of it. The evening stops at the pole. The town climbs away east, and to the west lies a plain with no colour in it at all.",
+			"exits": {
+				"east": "shroudstreet",
+				"west": "longdusk:plainedge"
+			}
+		}
+	],
+	"mobs": [
+		{
+			"id": "goat",
+			"name": "a belled goat",
+			"keywords": [
+				"goat"
+			],
+			"long": "A belled goat stands chewing, and looks at you sideways.",
+			"description": "White, yellow-eyed and quite alive. It wandered in some evening or other and has not noticed that there has not been a morning.",
+			"level": 14,
+			"hp": 110,
+			"ac": 2,
+			"damage": "2d8+2",
+			"aggressive": false,
+			"xp": 182,
+			"wander": 1,
+			"arrives": "A goat trots in with its bell clanking.",
+			"leaves": "A goat trots off *, clanking.",
+			"loot": [
+				{
+					"item": "goatbell",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "watchman",
+			"name": "a dusk watchman",
+			"keywords": [
+				"watchman"
+			],
+			"long": "A dusk watchman lifts a lantern and asks to see your receipt.",
+			"description": "Grey-faced, in a good new coat with brass buttons. The coat is the first thing the toll paid for.",
+			"level": 14,
+			"hp": 128,
+			"ac": 0,
+			"damage": "2d8+5",
+			"aggressive": true,
+			"xp": 182,
+			"gold": "10d10",
+			"loot": [
+				{
+					"item": "clapper",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "weaver",
+			"name": "a shroud-weaver",
+			"keywords": [
+				"weaver",
+				"shroud-weaver"
+			],
+			"long": "A shroud-weaver looks round from a loom, and measures you with one eye.",
+			"description": "Thin, quick and tired to the bone. She is paid by the yard now, and has stopped asking whom it is for.",
+			"level": 14,
+			"hp": 120,
+			"ac": 0,
+			"damage": "2d8+5",
+			"aggressive": true,
+			"xp": 182,
+			"gold": "10d10",
+			"loot": [
+				{
+					"item": "shuttle",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "washer",
+			"name": "a washer of the dead",
+			"keywords": [
+				"washer"
+			],
+			"long": "A washer of the dead wrings out a cloth and beckons you to the slab.",
+			"description": "Arms like a ploughman's, and hands wrinkled white. She used to sing to them. Now she tells them the price.",
+			"level": 15,
+			"hp": 128,
+			"ac": -1,
+			"damage": "2d9+4",
+			"aggressive": true,
+			"xp": 195,
+			"gold": "10d10",
+			"loot": [
+				{
+					"item": "washboard",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "gatherer",
+			"name": "a toll-gatherer",
+			"keywords": [
+				"gatherer",
+				"toll-gatherer"
+			],
+			"long": "A toll-gatherer clicks beads along a wire and holds out a hand.",
+			"description": "Striped sleeves, a satchel, and a long hooked blade for those who try the path round the end of the pole.",
+			"level": 15,
+			"hp": 132,
+			"ac": 0,
+			"damage": "2d9+5",
+			"aggressive": true,
+			"xp": 195,
+			"gold": "12d10",
+			"loot": [
+				{
+					"item": "abacus",
+					"chance": 50
+				},
+				{
+					"item": "fauchard",
+					"chance": 10
+				}
+			]
+		},
+		{
+			"id": "tallowman",
+			"name": "the tallow-man",
+			"keywords": [
+				"tallow-man",
+				"tallow",
+				"chandler"
+			],
+			"long": "The tallow-man skims a vat with a long ladle and smiles at you.",
+			"description": "Enormous, pink and shining, as if he had been dipped. The smile is for your weight.",
+			"level": 15,
+			"hp": 200,
+			"ac": -1,
+			"damage": "3d7+6",
+			"aggressive": true,
+			"xp": 195,
+			"gold": "12d10",
+			"loot": [
+				{
+					"item": "tallow",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "broker",
+			"name": "the pledge-broker",
+			"keywords": [
+				"broker",
+				"pledge-broker"
+			],
+			"long": "The pledge-broker squints at you through a glass, and writes a ticket.",
+			"description": "A dry little person with ink on the cuffs, who knows what everything is worth, and has never been asked what anything is for.",
+			"level": 15,
+			"hp": 210,
+			"ac": -1,
+			"damage": "3d8+5",
+			"aggressive": true,
+			"xp": 208,
+			"gold": "14d10",
+			"loot": [
+				{
+					"item": "pledge",
+					"chance": 100
+				}
+			]
+		},
+		{
+			"id": "tollmaster",
+			"name": "the Tollmaster",
+			"keywords": [
+				"tollmaster"
+			],
+			"long": "The Tollmaster sits behind the desk with the bar of the gate across his knees.",
+			"description": "Plump, reasonable and beautifully shaved. He did not jam the Door, he will tell you. He only saw that people were standing about, and that standing about ought to be charged for.",
+			"level": 16,
+			"hp": 272,
+			"ac": -2,
+			"damage": "4d9+6",
+			"aggressive": true,
+			"boss": true,
+			"xp": 400,
+			"gold": "30d10+150",
+			"loot": [
+				{
+					"item": "purse",
+					"chance": 100
+				},
+				{
+					"item": "crossbar",
+					"chance": 100
+				},
+				{
+					"item": "snickersnee",
+					"chance": 100
+				}
+			]
+		},
+		{
+			"id": "sister",
+			"name": "the lay sister",
+			"keywords": [
+				"sister"
+			],
+			"long": "A lay sister in a patched apron turns a mattress and tells you to wipe your feet.",
+			"description": "Sixty, small and entirely unafraid. The Tollmaster has sent her nine bills. She uses them to light the stove.",
+			"level": 16,
+			"hp": 192,
+			"ac": 0,
+			"damage": "2d8",
+			"aggressive": false,
+			"xp": 0,
+			"shop": {
+				"sells": [
+					"village:redpotion",
+					"village:bluepotion"
+				]
+			}
+		}
+	],
+	"items": [
+		{
+			"id": "goatbell",
+			"name": "a goat's bell",
+			"keywords": [
+				"goatbell"
+			],
+			"long": "A little tin bell lies here.",
+			"description": "Dented, with a cheerful flat clank. It is the only bell in Vesper.",
+			"type": "other",
+			"value": 100
+		},
+		{
+			"id": "clapper",
+			"name": "a watchman's clapper",
+			"keywords": [
+				"clapper"
+			],
+			"long": "A watchman's wooden clapper lies here.",
+			"description": "Two boards and a hinge. It calls the hour, which is always the same.",
+			"type": "other",
+			"value": 110
+		},
+		{
+			"id": "shuttle",
+			"name": "a weaver's shuttle",
+			"keywords": [
+				"shuttle"
+			],
+			"long": "A weaver's shuttle lies here.",
+			"description": "Boxwood, worn to the shape of a palm, with a tail of white thread.",
+			"type": "other",
+			"value": 110
+		},
+		{
+			"id": "washboard",
+			"name": "a worn washboard",
+			"keywords": [
+				"washboard"
+			],
+			"long": "A ribbed washboard lies here.",
+			"description": "The ribs are worn nearly flat, and that was done with linen.",
+			"type": "other",
+			"value": 110
+		},
+		{
+			"id": "abacus",
+			"name": "a gatherer's abacus",
+			"keywords": [
+				"abacus"
+			],
+			"long": "A small abacus lies here.",
+			"description": "Twelve wires. The beads are knucklebones.",
+			"type": "other",
+			"value": 120
+		},
+		{
+			"id": "fauchard",
+			"name": "a toll-gatherer's fauchard",
+			"keywords": [
+				"fauchard"
+			],
+			"long": "A long hooked blade on a pole lies here.",
+			"description": "Made for pulling people back.",
+			"type": "weapon",
+			"damage": "2d8",
+			"value": 420
+		},
+		{
+			"id": "tallow",
+			"name": "a cake of white tallow",
+			"keywords": [
+				"tallow"
+			],
+			"long": "A cake of white tallow lies here.",
+			"description": "It gives a very clear light. You do not want to be the one to burn it.",
+			"type": "other",
+			"value": 130
+		},
+		{
+			"id": "pledge",
+			"name": "a pledge unredeemed",
+			"keywords": [
+				"pledge"
+			],
+			"long": "A small parcel with a ticket on it lies here.",
+			"description": "A wedding ring, tied in a handkerchief. The ticket says: against passage, two pence. Not redeemed.",
+			"type": "other",
+			"value": 150
+		},
+		{
+			"id": "purse",
+			"name": "the Tollmaster's purse",
+			"keywords": [
+				"purse"
+			],
+			"long": "A fat leather purse lies here.",
+			"description": "It is full of pennies, two of each.",
+			"type": "other",
+			"value": 220
+		},
+		{
+			"id": "crossbar",
+			"name": "the bar of the toll-gate",
+			"keywords": [
+				"crossbar"
+			],
+			"long": "A heavy striped pole lies here.",
+			"description": "Iron-shod oak, painted black and white. It has never been so useful.",
+			"type": "weapon",
+			"damage": "2d10",
+			"classes": [
+				"warrior",
+				"cleric"
+			],
+			"value": 700
+		},
+		{
+			"id": "snickersnee",
+			"name": "the Tollmaster's snickersnee",
+			"keywords": [
+				"snickersnee"
+			],
+			"long": "A long curved knife lies here.",
+			"description": "For opening letters, the Tollmaster said. He had a great many letters.",
+			"type": "weapon",
+			"damage": "1d12+2",
+			"dagger": true,
+			"value": 500
+		}
+	],
+	"resets": [
+		{
+			"mob": "goat",
+			"room": "eveninggate",
+			"max": 2
+		},
+		{
+			"mob": "watchman",
+			"room": "lampstreet",
+			"max": 1
+		},
+		{
+			"mob": "weaver",
+			"room": "weavers",
+			"max": 2
+		},
+		{
+			"mob": "sister",
+			"room": "almshouse",
+			"max": 1
+		},
+		{
+			"mob": "gatherer",
+			"room": "market",
+			"max": 2
+		},
+		{
+			"mob": "tallowman",
+			"room": "chandlery",
+			"max": 1
+		},
+		{
+			"mob": "washer",
+			"room": "washhouse",
+			"max": 2
+		},
+		{
+			"mob": "watchman",
+			"room": "shroudstreet",
+			"max": 2
+		},
+		{
+			"mob": "broker",
+			"room": "pledgehouse",
+			"max": 1
+		},
+		{
+			"mob": "gatherer",
+			"room": "tollyard",
+			"max": 2
+		},
+		{
+			"mob": "tollmaster",
+			"room": "tollhouse",
+			"max": 1
+		},
+		{
+			"mob": "watchman",
+			"room": "tollbar",
+			"max": 1
+		},
+		{
+			"mob": "gatherer",
+			"room": "tollbar",
+			"max": 1
+		}
+	],
+	"quests": [
+		{
+			"id": "weavers",
+			"name": "Too much white cloth",
+			"giver": "sister",
+			"level": 14,
+			"offer": "They weave all night, if it were ever night, and the cloth goes nowhere. He sells it to the dead by the yard, and charges them for the folding. Stop four of those looms, dear, and send the hands to bed.",
+			"done": "You can hear the clock now. I had forgotten that we had one.",
+			"goal": {
+				"kill": "weaver",
+				"count": 4
+			},
+			"reward": {
+				"xp": 350,
+				"gold": 250
+			}
+		},
+		{
+			"id": "pledge",
+			"name": "Left in pledge",
+			"giver": "sister",
+			"after": "weavers",
+			"level": 15,
+			"offer": "There is a woman in the line who gave her wedding ring to get through, and did not get through. The broker has it on a rod with the rest. Fetch me what he is holding, and never mind the ticket.",
+			"done": "Two pence. That is what he thought it was worth. I will walk out and put it on her hand myself.",
+			"goal": {
+				"fetch": "pledge",
+				"count": 1
+			},
+			"reward": {
+				"xp": 375,
+				"gold": 350
+			}
+		},
+		{
+			"id": "tollmaster",
+			"name": "No charge",
+			"giver": "sister",
+			"after": "pledge",
+			"level": 15,
+			"offer": "This was a good town. We washed them and lit them along and never asked a penny. Then he came with a pole and a pot of paint. He has a fine new house past the yard. Go and close it.",
+			"done": "No charge. I shall have it painted over the gate in letters a foot high. Sit, child. You are bleeding on my floor.",
+			"goal": {
+				"kill": "tollmaster",
+				"count": 1
+			},
+			"reward": {
+				"xp": 400,
+				"gold": 500
+			}
+		}
+	]
+}

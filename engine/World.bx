@@ -16,6 +16,8 @@ class {
 		variables.mobTemplates = {}
 		variables.itemTemplates = {}
 		variables.resets = []
+		// Bosses that have missed one respawn and come back at the next.
+		variables.sittingOut = {}
 		variables.itemResets = []
 		variables.doorPlans = []
 		variables.doors = []
@@ -102,7 +104,7 @@ class {
 			}
 		}
 		buildQuests()
-		resetAreas()
+		resetAreas( true )
 		return this
 	}
 
@@ -331,6 +333,9 @@ class {
 			if ( mobData.keyExists( "aggressive" ) && !isType( mobData.aggressive, "Boolean" ) ) {
 				bad( "mob #templateId# has aggressive #isSimpleValue( mobData.aggressive ) ? mobData.aggressive : 'set to something'#, which is not true or false" )
 			}
+			if ( mobData.keyExists( "boss" ) && !isType( mobData.boss, "Boolean" ) ) {
+				bad( "mob #templateId# has a boss that is not true or false" )
+			}
 			for ( var entry in ( mobData.loot ?: [] ) ) {
 				if ( !isNumeric( entry.chance ?: "" ) || entry.chance < 0 || entry.chance > 100 ) {
 					bad( "mob #templateId# carries #entry.item ?: 'something'# with chance #entry.chance ?: 'nothing'#, which is not from 0 to 100" )
@@ -395,6 +400,7 @@ class {
 				ac: mobData.ac,
 				damage: mobData.damage,
 				aggressive: mobData.aggressive ?: false,
+				boss: mobData.boss ?: false,
 				wander: mobData.wander ?: 0,
 				arrives: mobData.arrives ?: "#Combat::cap( mobData.name )# has arrived.",
 				leaves: mobData.leaves ?: "#Combat::cap( mobData.name )# leaves *.",
@@ -424,7 +430,7 @@ class {
 	 * Tops every reset's room back up to its max, mobs and things on
 	 * the ground alike. Returns the new mobs.
 	 */
-	function resetAreas() {
+	function resetAreas( first = false ) {
 		var spawned = []
 		// A monster counts at its home, wherever it has wandered to.
 		// Counted once for them all: a count for each reset outlasts a tick.
@@ -435,7 +441,15 @@ class {
 		}
 		for ( var reset in variables.resets ) {
 			var room = variables.roomsById[ reset.room ]
-			var alive = living[ reset.mob & " " & reset.room ] ?: 0
+			var place = reset.mob & " " & reset.room
+			var alive = living[ place ] ?: 0
+			// The clock is the same for everyone, so a boss killed just before
+			// it strikes would be back at once. It sits out the first stroke.
+			if ( !arguments.first && alive < reset.max && variables.mobTemplates[ reset.mob ].boss && !variables.sittingOut.keyExists( place ) ) {
+				variables.sittingOut[ place ] = true
+				continue
+			}
+			variables.sittingOut.delete( place )
 			for ( var i = alive + 1; i <= reset.max; i++ ) {
 				var mob = new Mob( variables.mobTemplates[ reset.mob ], room.id )
 				room.mobs.append( mob )
@@ -551,12 +565,28 @@ class {
 			if ( !whole( data.level ?: 1, 1, 100 ) ) {
 				bad( "quest #id# has a level that is not a whole number from 1 up" )
 			}
+			var told = data.news ?: {}
+			if ( !isStruct( told ) ) {
+				bad( "quest #id# has news that is not a list of who says what" )
+			}
+			var news = {}
+			for ( var who in told ) {
+				var teller = scoped( plan.area, who )
+				if ( !placed.keyExists( teller ) ) {
+					bad( "quest #id# has news from #teller#, which no reset puts anywhere" )
+				}
+				if ( !text( told[ who ] ?: "" ) ) {
+					bad( "quest #id# has no words for the news from #teller#" )
+				}
+				news[ teller ] = told[ who ]
+			}
 			variables.questsById[ id ] = {
 				id: id, name: data.name, offer: data.offer, done: data.done, giver: giver,
 				kill: kill, fetch: fetch, count: goal.count ?: 1,
 				xp: reward.xp ?: 0, gold: reward.gold ?: 0, item: prize,
 				level: data.level ?: 1,
-				after: text( data.after ?: "" ) ? scoped( plan.area, data.after ) : ""
+				after: text( data.after ?: "" ) ? scoped( plan.area, data.after ) : "",
+				news: news
 			}
 			variables.mobTemplates[ giver ].giver = true
 		}

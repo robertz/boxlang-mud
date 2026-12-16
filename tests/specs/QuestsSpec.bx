@@ -338,6 +338,62 @@ class extends="testbox.system.BaseSpec" {
 
 			} )
 
+			describe( "two people with work in one room", function() {
+
+				beforeEach( function() {
+					town( ( area ) => {
+						area.mobs.append( { id: "baker", name: "the baker", keywords: [ "baker" ], long: "A baker.", level: 10, hp: 100, ac: 0, damage: "1d8" } )
+						area.resets.append( { mob: "baker", room: "plaza", max: 1 } )
+						area.quests.append( { id: "crumbs", name: "Crumbs", giver: "baker", offer: "One rat, please.", done: "Ta.", goal: { kill: "rat" }, reward: { xp: 5 } } )
+					} )
+					play()
+				} )
+
+				it( "take on whoever was heard last", function() {
+					says( "talk elder" )
+					says( "talk baker" )
+					expect( says( "accept" )[ 1 ] ).toInclude( "You take the quest: Crumbs." )
+					expect( says( "accept" )[ 1 ] ).withContext( "the other offer still stands" ).toInclude( "You take the quest: Rats in the hall." )
+				} )
+
+				it( "take the first when neither has been heard", function() {
+					expect( says( "accept" )[ 1 ] ).toInclude( "You take the quest: Rats in the hall." )
+				} )
+
+			} )
+
+			describe( "news of one that is finished", function() {
+
+				beforeEach( function() {
+					town( ( area ) => {
+						area.mobs.append( { id: "baker", name: "the baker", keywords: [ "baker" ], long: "A baker.", level: 10, hp: 100, ac: 0, damage: "1d8" } )
+						area.resets.append( { mob: "baker", room: "plaza", max: 1 } )
+						area.quests[ 1 ].news = { elder: "Hark. No scratching.", "town:baker": "Not a crumb gone." }
+					} )
+					play()
+				} )
+
+				it( "is told by whoever has it, to those who finished it and nobody else", function() {
+					expect( says( "talk baker" ) ).toBe( [ "The baker has no work for you." ] )
+					says( "accept" )
+					expect( says( "talk baker" ) ).withContext( "taking it is not finishing it" ).toBe( [ "The baker has no work for you." ] )
+					variables.c.journal[ "town:rats" ].progress = 2
+					says( "talk" )
+					expect( says( "talk baker" ) ).toBe( [ 'The baker says, "Not a crumb gone."' ] )
+					var ann = variables.h.create( "a", "Ann" )
+					expect( says( "talk baker", ann ) ).toBe( [ "The baker has no work for you." ] )
+				} )
+
+				it( "waits until there is no work to speak of", function() {
+					ratsDone()
+					variables.c.level = 2
+					expect( says( "talk elder" )[ 1 ] ).toInclude( "Bring me two smooth stones." )
+					variables.c.journal[ "town:stones" ] = { progress: 0, done: true }
+					expect( says( "talk elder" ) ).toBe( [ 'The elder says, "Hark. No scratching."' ] )
+				} )
+
+			} )
+
 			describe( "the commands", function() {
 
 				it( "leave the old abbreviations alone", function() {
@@ -381,6 +437,9 @@ class extends="testbox.system.BaseSpec" {
 						"rewards town:crown, which does not exist": ( area ) => { area.quests[ 2 ].reward.item = "crown" },
 						"a level that is not": ( area ) => { area.quests[ 2 ].level = 0 },
 						"comes after town:cats, which does not exist": ( area ) => { area.quests[ 2 ].after = "cats" },
+						"has news that is not": ( area ) => { area.quests[ 1 ].news = "quiet" },
+						"news from town:nobody, which no reset": ( area ) => { area.quests[ 1 ].news = { nobody: "Quiet." } },
+						"no words for the news from town:elder": ( area ) => { area.quests[ 1 ].news = { elder: "" } },
 						"duplicate quest id town:rats": ( area ) => { area.quests[ 2 ].id = "rats" },
 						"which town:elder sells": ( area ) => {
 							area.items[ 3 ].value = 5
@@ -398,7 +457,8 @@ class extends="testbox.system.BaseSpec" {
 					var world = new engine.World().load( expandPath( "/areas" ) )
 					var bosses = {
 						village: "ratking", greywood: "chief", barrows: "king", fen: "abbot", bridge: "wreckmaster", stagroad: "captain",
-						harrowdown: "greyback", stagshorn: "staglord", tithe: "harvestking", smoulder: "collier", strand: "widow", crownlight: "lampwright"
+						harrowdown: "greyback", stagshorn: "staglord", tithe: "harvestking", smoulder: "collier", strand: "widow", crownlight: "lampwright",
+						lychway: "lastbearer", vesper: "tollmaster", longdusk: "king", threshold: "prior"
 					}
 					var areas = {}
 					for ( var room in world.rooms() ) {
@@ -414,6 +474,7 @@ class extends="testbox.system.BaseSpec" {
 					for ( var area in areas ) {
 						expect( areas[ area ].len() ).withContext( "quests in #area#" ).toBeGTE( 3 )
 						var boss = world.mobTemplate( area & ":" & bosses[ area ] )
+						expect( boss.boss ).withContext( "#boss.name# stays away a while once killed" ).toBeTrue()
 						var wanted = boss.loot.filter( ( entry ) => entry.chance == 100 ).map( ( entry ) => entry.item ).append( area & ":" & bosses[ area ] )
 						expect( areas[ area ].some( ( target ) => wanted.find( target ) > 0 ) ).withContext( "a quest for #boss.name#" ).toBeTrue()
 					}

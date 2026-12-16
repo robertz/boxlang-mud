@@ -1,0 +1,375 @@
+/**
+ * The road west of the village: what the Lych Way, Vesper, the Long Dusk
+ * and the Threshold promise about their shape, their danger and their gear.
+ */
+
+class extends="testbox.system.BaseSpec" {
+
+	function plans() {
+		return [
+			{
+				id: "lychway", name: "The Lych Way", from: "village:temple", entry: "lychgate",
+				tiers: [
+					{ rooms: [ "lychgate", "firststone", "yewwalk", "pauperfield" ], levels: [ 12, 13 ], aggressive: "some" },
+					{ rooms: [ "secondstone", "candlemoor", "candlemire" ], levels: [ 13 ], aggressive: "all" },
+					{ rooms: [ "thirdstone", "laststone", "bierhouse" ], levels: [ 13, 14 ], aggressive: "all" }
+				],
+				safe: "bearersrest", keeper: "the bier-wright", sold: 0,
+				boss: { name: "the Last Bearer", level: 14, room: "bierhouse", xp: 350, sure: 2 },
+				best: { weapon: 16, armour: 0 },
+				pinned: {
+					"lychgate a churchyard hare": [ 12, 82, 3, "2d7+2", false ],
+					"firststone a homecomer": [ 12, 92, 1, "2d8+3", true ],
+					"yewwalk a homecomer": [ 12, 92, 1, "2d8+3", true ],
+					"pauperfield a homecomer": [ 12, 92, 1, "2d8+3", true ],
+					"pauperfield a church grim": [ 13, 100, 1, "2d8+4", true ],
+					"secondstone a lych-bearer": [ 13, 112, 0, "2d8+4", true ],
+					"candlemoor a corpse candle": [ 13, 92, 0, "2d8+4", true ],
+					"candlemire a corpse candle": [ 13, 92, 0, "2d8+4", true ],
+					"candlemire the mire-walker": [ 13, 150, 0, "2d9+5", true ],
+					"thirdstone a lych-bearer": [ 13, 112, 0, "2d8+4", true ],
+					"laststone a lych-bearer": [ 13, 112, 0, "2d8+4", true ],
+					"bierhouse the Last Bearer": [ 14, 245, -1, "4d8+5", true ]
+				}
+			},
+			{
+				id: "vesper", name: "Vesper", from: "lychway:laststone", entry: "eveninggate",
+				tiers: [
+					{ rooms: [ "eveninggate", "lampstreet", "weavers" ], levels: [ 14 ], aggressive: "some" },
+					{ rooms: [ "market", "chandlery", "washhouse", "pledgehouse" ], levels: [ 15 ], aggressive: "all" },
+					{ rooms: [ "shroudstreet", "tollyard", "tollbar", "tollhouse" ], levels: [ 14, 15, 16 ], aggressive: "all" }
+				],
+				safe: "almshouse", keeper: "the lay sister", sold: 0,
+				boss: { name: "the Tollmaster", level: 16, room: "tollhouse", xp: 400, sure: 3 },
+				best: { weapon: 20, armour: 0 },
+				pinned: {
+					"eveninggate a belled goat": [ 14, 110, 2, "2d8+2", false ],
+					"lampstreet a dusk watchman": [ 14, 128, 0, "2d8+5", true ],
+					"weavers a shroud-weaver": [ 14, 120, 0, "2d8+5", true ],
+					"market a toll-gatherer": [ 15, 132, 0, "2d9+5", true ],
+					"chandlery the tallow-man": [ 15, 200, -1, "3d7+6", true ],
+					"washhouse a washer of the dead": [ 15, 128, -1, "2d9+4", true ],
+					"shroudstreet a dusk watchman": [ 14, 128, 0, "2d8+5", true ],
+					"pledgehouse the pledge-broker": [ 15, 210, -1, "3d8+5", true ],
+					"tollyard a toll-gatherer": [ 15, 132, 0, "2d9+5", true ],
+					"tollhouse the Tollmaster": [ 16, 272, -2, "4d9+6", true ],
+					"tollbar a dusk watchman": [ 14, 128, 0, "2d8+5", true ],
+					"tollbar a toll-gatherer": [ 15, 132, 0, "2d9+5", true ]
+				}
+			},
+			{
+				id: "longdusk", name: "The Long Dusk", from: "vesper:tollbar", entry: "plainedge",
+				tiers: [
+					{ rooms: [ "plainedge", "queuetail", "cairnfield" ], levels: [ 16 ], aggressive: "some" },
+					{ rooms: [ "queue", "drybed", "hulks", "lines" ], levels: [ 16, 17 ], aggressive: "all" },
+					{ rooms: [ "guardlines", "queuehead", "greyford", "pavilion" ], levels: [ 16, 17, 18, 19 ], aggressive: "all" }
+				],
+				safe: "piperfire", keeper: "the piper", sold: 0,
+				boss: { name: "the Uncrowned King", level: 19, room: "pavilion", xp: 500, sure: 3 },
+				best: { weapon: 21, armour: 4 },
+				pinned: {
+					"plainedge a grey crane": [ 16, 135, 1, "2d9+2", false ],
+					"queuetail an unpaid soul": [ 16, 145, -1, "2d10+5", true ],
+					"cairnfield a dusk hyena": [ 16, 135, -1, "2d9+6", true ],
+					"cairnfield an unpaid soul": [ 16, 145, -1, "2d10+5", true ],
+					"queue an unpaid soul": [ 16, 145, -1, "2d10+5", true ],
+					"drybed a stranded boatman": [ 17, 160, -1, "2d10+5", true ],
+					"hulks a stranded boatman": [ 17, 160, -1, "2d10+5", true ],
+					"lines a dead pikeman": [ 17, 160, -2, "2d10+5", true ],
+					"guardlines a knight of the household": [ 18, 172, -2, "2d10+6", true ],
+					"pavilion the Uncrowned King": [ 19, 340, -3, "4d10+8", true ],
+					"queuehead the King's marshal": [ 18, 295, -2, "3d9+9", true ],
+					"greyford a dead pikeman": [ 17, 160, -2, "2d10+5", true ],
+					"greyford a dusk hyena": [ 16, 135, -1, "2d9+6", true ]
+				}
+			},
+			{
+				id: "threshold", name: "The Threshold", from: "longdusk:greyford", entry: "milestone",
+				tiers: [
+					{ rooms: [ "milestone", "garden", "whiteorchard" ], levels: [ 18 ], aggressive: "some" },
+					{ rooms: [ "hall", "cloakroom", "names", "passage" ], levels: [ 18, 19 ], aggressive: "all" },
+					{ rooms: [ "vestry", "landing", "cell", "antechamber", "door" ], levels: [ 19, 20 ], aggressive: "all" }
+				],
+				safe: "kitchen", keeper: "the Keeper's housekeeper", sold: 0,
+				boss: { name: "the Prior", level: 20, room: "door", xp: 900, sure: 3 },
+				best: { weapon: 26, armour: 5 },
+				pinned: {
+					"milestone a white hind": [ 18, 165, 0, "2d10+3", false ],
+					"garden a lay brother": [ 18, 175, -2, "2d10+7", true ],
+					"whiteorchard a chained penitent": [ 18, 170, -3, "2d10+7", true ],
+					"hall a porter of the house": [ 19, 180, -2, "2d10+7", true ],
+					"cloakroom a lay brother": [ 18, 175, -2, "2d10+7", true ],
+					"passage a porter of the house": [ 19, 180, -2, "2d10+7", true ],
+					"names a keeper of names": [ 19, 178, -3, "2d10+6", true ],
+					"vestry a hoarse cantor": [ 19, 176, -3, "2d10+6", true ],
+					"landing a hoarse cantor": [ 19, 176, -3, "2d10+6", true ],
+					"landing a porter of the house": [ 19, 180, -2, "2d10+7", true ],
+					"cell the Prior's almoner": [ 19, 330, -3, "3d10+10", true ],
+					"antechamber the one he brought back": [ 19, 330, -3, "4d8+9", true ],
+					"door the Prior": [ 20, 1650, -4, "5d10+16", true ]
+				}
+			}
+		]
+	}
+
+	function roomsOf( plan ) {
+		var prefix = arguments.plan.id & ":"
+		return variables.world.rooms().filter( ( room ) => room.id.left( prefix.len() ) == prefix )
+	}
+
+	function fighters( plan, ids ) {
+		var mobs = []
+		for ( var id in arguments.ids ) {
+			mobs.append( variables.world.getRoom( arguments.plan.id & ":" & id ).mobs.filter( ( mob ) => isSimpleValue( mob.shop ) ), true )
+		}
+		return mobs
+	}
+
+	function things( plan ) {
+		var seen = {}
+		var found = []
+		for ( var here in roomsOf( arguments.plan ) ) {
+			for ( var mob in here.mobs ) {
+				var ids = mob.loot.map( ( entry ) => entry.item )
+				if ( !isSimpleValue( mob.shop ) ) {
+					ids.append( mob.shop.sells, true )
+				}
+				for ( var id in ids ) {
+					if ( id.listFirst( ":" ) == arguments.plan.id && !seen.keyExists( id ) ) {
+						seen[ id ] = true
+						found.append( variables.world.makeItem( id ) )
+					}
+				}
+			}
+		}
+		return found
+	}
+
+	function run() {
+		describe( "the road west of the village", function() {
+
+			beforeEach( function() {
+				variables.world = new engine.World().load( expandPath( "/areas" ) )
+			} )
+
+			it( "is four areas, each entered west from the one before, and both sides say so", function() {
+				for ( var plan in plans() ) {
+					var ids = []
+					for ( var tier in plan.tiers ) {
+						ids.append( tier.rooms, true )
+					}
+					if ( len( plan.safe ) ) {
+						ids.append( plan.safe )
+					}
+					var rooms = roomsOf( plan )
+					expect( rooms.map( ( room ) => room.id.listLast( ":" ) ).sort( "text" ) ).withContext( plan.id ).toBe( ids.sort( "text" ) )
+					expect( rooms[ 1 ].area ).toBe( plan.name )
+					var entry = plan.id & ":" & plan.entry
+					expect( variables.world.getRoom( plan.from ).exits.west ).withContext( plan.id ).toBe( entry )
+					expect( variables.world.getRoom( entry ).exits.east ).withContext( plan.id ).toBe( plan.from )
+					expect( variables.world.getRoom( entry ).mobs.filter( ( mob ) => mob.aggressive ) ).withContext( "the way into #plan.id# is a place to turn back" ).toBe( [] )
+				}
+				expect( variables.world.getRoom( "threshold:door" ).exits ).withContext( "the road ends at the Door" ).toBe( { east: "threshold:antechamber" } )
+			} )
+
+			it( "names every way out of a room in its description, and no way that is not there", function() {
+				for ( var plan in plans() ) {
+					for ( var here in roomsOf( plan ) ) {
+						for ( var way in [ "north", "east", "south", "west", "up", "down" ] ) {
+							var named = reFindNoCase( "\b#way#(ward)?\b", here.description ) > 0
+							expect( named ).withContext( "#here.id# and its way #way#" ).toBe( here.exits.keyExists( way ) )
+						}
+					}
+				}
+			} )
+
+			it( "can be walked from the temple to every room and back", function() {
+				var back = { north: "south", south: "north", east: "west", west: "east", up: "down", down: "up" }
+				var mine = [ "lychway", "vesper", "longdusk", "threshold" ]
+				var reached = { "lychway:lychgate": true }
+				var queue = [ "lychway:lychgate" ]
+				while ( queue.len() ) {
+					var here = variables.world.getRoom( queue[ 1 ] )
+					queue.deleteAt( 1 )
+					for ( var way in here.exits ) {
+						var next = here.exits[ way ]
+						if ( !mine.find( next.listFirst( ":" ) ) ) {
+							continue
+						}
+						expect( variables.world.getRoom( next ).exits[ back[ way ] ] ?: "" ).withContext( "#here.id# #way# has no way straight back" ).toBe( here.id )
+						if ( !reached.keyExists( next ) ) {
+							reached[ next ] = true
+							queue.append( next )
+						}
+					}
+				}
+				expect( reached.count() ).toBe( 11 + 12 + 12 + 13 )
+			} )
+
+			it( "gets more dangerous in three tiers", function() {
+				for ( var plan in plans() ) {
+					for ( var tier in plan.tiers ) {
+						var mobs = fighters( plan, tier.rooms )
+						expect( mobs.len() ).withContext( "#plan.id# #tier.rooms[ 1 ]#" ).toBeGTE( 3 )
+						for ( var mob in mobs ) {
+							expect( tier.levels.find( mob.level ) ).withContext( "#plan.id# #mob.name# level #mob.level#" ).toBeGT( 0 )
+						}
+						var hostile = mobs.filter( ( mob ) => mob.aggressive ).len()
+						if ( tier.aggressive == "all" ) {
+							expect( hostile ).withContext( "#plan.id# #tier.rooms[ 1 ]#" ).toBe( mobs.len() )
+						} else {
+							expect( hostile > 0 && hostile < mobs.len() ).withContext( "#plan.id# #tier.rooms[ 1 ]#" ).toBeTrue()
+						}
+					}
+					for ( var here in roomsOf( plan ) ) {
+						expect( here.items ).withContext( "nothing lies free in #here.id#" ).toBe( [] )
+						expect( here.mobs.len() ).withContext( "no more than two at once in #here.id#" ).toBeLTE( 2 )
+					}
+				}
+			} )
+
+			it( "puts each monster where the design does, at the strength the simulation settled", function() {
+				for ( var plan in plans() ) {
+					var found = {}
+					for ( var here in roomsOf( plan ) ) {
+						for ( var mob in here.mobs.filter( ( mob ) => isSimpleValue( mob.shop ) ) ) {
+							found[ here.id.listLast( ":" ) & " " & mob.name ] = [ mob.level, mob.hp, mob.ac, mob.damage, mob.aggressive ]
+						}
+					}
+					expect( found ).withContext( plan.id ).toBe( plan.pinned )
+				}
+			} )
+
+			it( "has one safe room in each, whose keeper sells potions and nothing a monster drops", function() {
+				var help = fileRead( expandPath( "./help/help.json" ) )
+				for ( var needle in [ "bier-wright on the Lych Way", "lay sister in Vesper", "piper on the Long Dusk", "housekeeper at the Threshold", "bearers' rest on the Lych Way", "almshouse in Vesper", "piper's fire on the Long Dusk", "kitchen at the Threshold" ] ) {
+					expect( help ).withContext( "help names the #needle#" ).toInclude( needle )
+				}
+				for ( var plan in plans() ) {
+					var safe = roomsOf( plan ).filter( ( room ) => room.safe )
+					expect( safe.map( ( room ) => room.id ) ).toBe( [ plan.id & ":" & plan.safe ] )
+					var keepers = safe[ 1 ].mobs.filter( ( mob ) => !isSimpleValue( mob.shop ) )
+					expect( keepers.map( ( mob ) => mob.name ) ).toBe( [ plan.keeper ] )
+					var sold = keepers[ 1 ].shop.sells
+					expect( sold.slice( 1, 2 ) ).toBe( [ "village:redpotion", "village:bluepotion" ] )
+					expect( sold.len() - 2 ).withContext( "#plan.keeper# sells this much gear" ).toBe( plan.sold )
+					for ( var mob in variables.world.mobs() ) {
+						for ( var entry in mob.loot ) {
+							expect( sold.find( entry.item ) ).withContext( "#mob.name# drops what #plan.keeper# sells" ).toBe( 0 )
+						}
+					}
+				}
+			} )
+
+			it( "ends each at a boss who is alone, worth more, and sure to drop", function() {
+				for ( var plan in plans() ) {
+					var top = fighters( plan, [ plan.boss.room ] )
+					expect( top.map( ( mob ) => mob.name ) ).toBe( [ plan.boss.name ] )
+					expect( [ top[ 1 ].level, top[ 1 ].xp, top[ 1 ].aggressive ] ).withContext( plan.boss.name ).toBe( [ plan.boss.level, plan.boss.xp, true ] )
+					var all = []
+					for ( var tier in plan.tiers ) {
+						all.append( fighters( plan, tier.rooms ), true )
+					}
+					expect( all.filter( ( mob ) => mob.level >= plan.boss.level ).len() ).withContext( "nothing else in #plan.id# is the boss's level" ).toBe( 1 )
+					var sure = top[ 1 ].loot.filter( ( entry ) => entry.chance == 100 ).map( ( entry ) => variables.world.makeItem( entry.item ) )
+					expect( sure.len() ).withContext( plan.boss.name ).toBe( plan.boss.sure )
+					expect( sure.filter( ( item ) => item.type == "other" && item.value > 0 ).len() ).withContext( "#plan.boss.name# drops one trophy" ).toBe( 1 )
+				}
+			} )
+
+			it( "shuts the road behind the lych door, whose key the sexton of the abbey always has", function() {
+				var way = variables.world.getRoom( "village:temple" ).doors.west
+				expect( [ way.closed, way.locked, way.key ] ).toBe( [ true, true, "village:lychkey" ] )
+				expect( way.inside ).withContext( "the latch is on the road's side, so nobody is shut out of the temple" ).toBe( "lychway:lychgate" )
+				var holders = variables.world.mobs().filter( ( mob ) => mob.loot.some( ( entry ) => entry.item == "village:lychkey" ) )
+				expect( holders.map( ( mob ) => mob.templateId ) ).toBe( [ "fen:sexton" ] )
+				expect( holders[ 1 ].loot.filter( ( entry ) => entry.item == "village:lychkey" )[ 1 ].chance ).toBe( 100 )
+				expect( variables.world.itemTemplate( "village:lychkey" ).value ).withContext( "a key is not for selling" ).toBe( 0 )
+				var errand = variables.world.questsFrom( "village:verger" )
+				expect( errand.map( ( quest ) => quest.kill ) ).withContext( "the verger sends you for it" ).toBe( [ "fen:sexton" ] )
+				expect( errand[ 1 ].level ).toBe( 12 )
+			} )
+
+			it( "locks the Door, and gives the key to the almoner alone in the Prior's cell", function() {
+				var way = variables.world.getRoom( "threshold:antechamber" ).doors.west
+				expect( [ way.closed, way.locked, way.key ] ).toBe( [ true, true, "threshold:priorkey" ] )
+				expect( way.inside ).toBe( "threshold:door" )
+				var cell = variables.world.getRoom( "threshold:cell" )
+				expect( cell.exits.keyArray() ).toBe( [ "west" ] )
+				expect( cell.mobs.map( ( mob ) => mob.name ) ).toBe( [ "the Prior's almoner" ] )
+				expect( cell.mobs[ 1 ].loot.filter( ( entry ) => entry.item == "threshold:priorkey" && entry.chance == 100 ).len() ).toBe( 1 )
+				expect( variables.world.itemTemplate( "threshold:priorkey" ).value ).toBe( 0 )
+			} )
+
+			it( "is spoken of, when the Prior is gone, by six people along the way", function() {
+				var last = variables.world.quests().filter( ( quest ) => quest.kill == "threshold:prior" )
+				expect( last.len() ).toBe( 1 )
+				expect( last[ 1 ].news.keyArray().sort( "text" ) ).toBe( [ "fen:fowler", "harrowdown:drover", "longdusk:piper", "threshold:housekeeper", "village:acolyte", "village:verger" ] )
+			} )
+
+			it( "gives gear a step at a time, and never more than the design allows", function() {
+				for ( var plan in plans() ) {
+					for ( var item in things( plan ) ) {
+						if ( item.type == "weapon" ) {
+							var dice = engine.Dice::parse( item.damage )
+							expect( dice.count * dice.sides + dice.bonus ).withContext( "#plan.id# #item.name#" ).toBeLTE( plan.best.weapon )
+						} else if ( item.type == "armour" ) {
+							expect( item.ac ).withContext( "#plan.id# #item.name#" ).toBeLTE( plan.best.armour )
+						}
+					}
+				}
+				var best = { weapon: 0, body: 0, shield: 0, feet: 0 }
+				for ( var other in variables.world.mobs() ) {
+					for ( var entry in other.loot.filter( ( entry ) => entry.item.listFirst( ":" ) != "threshold" && entry.item.listFirst( ":" ) != "longdusk" ) ) {
+						var thing = variables.world.itemTemplate( entry.item )
+						if ( thing.type == "armour" && best.keyExists( thing.slot ) ) {
+							best[ thing.slot ] = max( best[ thing.slot ], thing.ac )
+						}
+					}
+				}
+				expect( variables.world.itemTemplate( "longdusk:sabatons" ).ac ).withContext( "better boots than anywhere else" ).toBeGT( best.feet )
+				expect( variables.world.itemTemplate( "threshold:wicket" ).ac ).withContext( "a better shield than anywhere else" ).toBeGT( best.shield )
+				expect( variables.world.itemTemplate( "threshold:cope" ).classes ?: [] ).withContext( "the cope is for anyone" ).toBe( [] )
+			} )
+
+			it( "pays what the other roads do for the same level", function() {
+				for ( var plan in plans() ) {
+					for ( var tier in plan.tiers ) {
+						for ( var mob in fighters( plan, tier.rooms ).filter( ( mob ) => mob.name != plan.boss.name && mob.level >= 5 ) ) {
+							expect( mob.xp ).withContext( "#plan.id# #mob.name#" ).toBeLTE( mob.level * 15 )
+						}
+					}
+				}
+			} )
+
+			it( "gives its things words that mean nothing else a player may be carrying", function() {
+				var all = []
+				var mine = [ "lychway", "vesper", "longdusk", "threshold" ]
+				for ( var area in [ "village", "greywood", "barrows", "fen", "bridge", "stagroad", "harrowdown", "stagshorn", "tithe", "smoulder", "strand", "crownlight" ].append( mine, true ) ) {
+					for ( var item in jsonDeserialize( fileRead( expandPath( "/areas/#area#/area.json" ) ) ).items ) {
+						all.append( { id: "#area#:#item.id#", keywords: item.keywords } )
+					}
+				}
+				for ( var thing in all.filter( ( item ) => mine.find( item.id.listFirst( ":" ) ) > 0 ) ) {
+					for ( var other in all.filter( ( item ) => item.id != thing.id ) ) {
+						for ( var word in thing.keywords.filter( ( word ) => word != "pair" ) ) {
+							for ( var theirs in other.keywords ) {
+								var short = min( len( word ), len( theirs ) )
+								expect( left( word, short ) == left( theirs, short ) ).withContext( "#thing.id# '#word#' and #other.id# '#theirs#'" ).toBeFalse()
+							}
+						}
+					}
+				}
+			} )
+
+			it( "is named in the README", function() {
+				var readme = fileRead( expandPath( "./README.md" ) )
+				for ( var name in [ "Lych Way", "Vesper", "Long Dusk", "Threshold" ] ) {
+					expect( readme ).toInclude( name )
+				}
+			} )
+
+		} )
+	}
+
+}

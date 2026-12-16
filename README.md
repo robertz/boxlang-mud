@@ -21,9 +21,15 @@ is the road the reeve closed: the Tithe Fields (levels 3 to 6), farms
 whose people all got up and walked the same way; the Smoulder (levels 6
 to 9), a wood the charcoal burners keep full of smoke; the Grey Strand
 (levels 10 to 13), where the farmers are raking salt; and the Crown
-Light (levels 16 to 19), the lighthouse they were looking at, with the
-hardest fight in the game behind a locked door at the top. Quit, and you
-come back where you left off.
+Light (levels 16 to 19), the lighthouse they were looking at, with a
+hard fight behind a locked door at the top. West, behind a locked door in
+the temple, is the road the dead are carried along: the Lych Way (levels
+12 to 14), where they are walking back; Vesper (levels 14 to 16), a town
+where it is always evening and the dead pay a toll; the Long Dusk (levels
+16 to 18), the plain where they wait; and the Threshold (levels 18 to
+20), the last house there is, with a fight at the end of it that takes a
+group. The sexton in the Drowned Fen has the key. Quit, and you come back
+where you left off.
 
 ## Requirements
 
@@ -216,7 +222,7 @@ Out of a fight, hit points and mana come back a tenth at a time every
 half minute. In a safe room (the village inn and temple, the
 woodcutter's hut in the Greywood, the pedlar's camp in the Barrows, and
 the fowler's hut in the Drowned Fen, and one room in each area on the
-north and east roads but the first)
+north and east roads but the first, and in each on the road west)
 they come back twice as fast, nothing can be attacked, and aggressive
 monsters neither attack nor wander in.
 Some monsters roam a few rooms from where they live. `rest` speeds it
@@ -348,6 +354,10 @@ safe room, nor one where two aggressive monsters already are. `"arrives"`
 and `"leaves"` give it its own words for coming and going, with a `*`
 in the second for the direction.
 
+Monsters that have died come back together, every three minutes. One with
+`"boss": true` misses the first of those, so it stays away for three
+minutes at least and six at most.
+
 An area may list `"quests"`. Each has an `id`, a `name`, the `giver` (a
 monster), what the giver says as the `offer` and when it is `done`, one
 `goal` and a `reward`:
@@ -362,6 +372,9 @@ monster), what the giver says as the `offer` and when it is `done`, one
 The goal is `kill` (a monster) or `fetch` (an item, which is handed
 over), with a `count` of 1 if none is given. `"level": 3` keeps a quest
 from anyone lower, and `"after": "rats"` until that quest is finished.
+`"news": { "village:verger": "All quiet." }` is what each person named says,
+from then on, to a character who has finished the quest, when they `talk`
+and there is no work to offer.
 A giver offers its quests in the order listed, one at a time (one
 already taken comes before any new offer), and each character can do
 each once. Whoever gives a quest cannot be attacked,

@@ -305,6 +305,21 @@ class extends="testbox.system.BaseSpec" {
 					expect( variables.bob.texts() ).toInclude( "You can't think that far ahead." )
 				} )
 
+				it( "does not hold up picking things up, however it is said", function() {
+					variables.h.type( variables.bob, "n" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kick" )
+					for ( var line in [ "loot all", "loot", "get nothing", "take nothing" ] ) {
+						var heard = says( variables.bob, line )
+						expect( heard.len() ).withContext( line ).toBe( 1 )
+						expect( heard ).withContext( line ).notToInclude( "You are still recovering." )
+					}
+					expect( says( variables.bob, "score" ) ).withContext( "the rest still wait" ).toBe( [ "You are still recovering." ] )
+					expect( says( variables.bob, "loot all" ) ).withContext( "and it does not jump ahead of them" ).toBeEmpty()
+				} )
+
 				it( "is told again for the next delay, not for each command of this one", function() {
 					variables.h.type( variables.bob, "n" )
 					variables.h.rolls.push( 2 )

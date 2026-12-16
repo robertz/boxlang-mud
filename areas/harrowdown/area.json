@@ -370,6 +370,7 @@
 			"ac": 0,
 			"damage": "4d7+2",
 			"aggressive": true,
+			"boss": true,
 			"xp": 325,
 			"loot": [
 				{

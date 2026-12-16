@@ -138,6 +138,27 @@ class extends="testbox.system.BaseSpec" {
 				expect( hall.mobs[ 1 ].hp ).withContext( "a survivor is left as it is" ).toBe( 2 )
 			} )
 
+			it( "keeps a boss away for one whole turn of the clock after it dies", function() {
+				var dir = tests.helpers.TempAreas::copy()
+				try {
+					tests.helpers.TempAreas::edit( dir, "woods", ( area ) => { area.mobs[ 1 ].boss = true } )
+					var loaded = tests.helpers.TempAreas::load( dir )
+					var edge = loaded.getRoom( "woods:edge" )
+					expect( edge.mobs.len() ).withContext( "there from the start" ).toBe( 1 )
+					for ( var death = 1; death <= 2; death++ ) {
+						loaded.removeMob( edge.mobs[ 1 ] )
+						loaded.removeMob( loaded.getRoom( "town:hall" ).mobs[ 1 ] )
+						expect( loaded.resetAreas().map( ( mob ) => mob.templateId ) ).withContext( "only the rat is back, death #death#" ).toBe( [ "town:rat" ] )
+						expect( loaded.resetAreas().map( ( mob ) => mob.templateId ) ).withContext( "then the boss, death #death#" ).toBe( [ "woods:wolf" ] )
+						expect( loaded.resetAreas() ).toBe( [] )
+					}
+					tests.helpers.TempAreas::edit( dir, "woods", ( area ) => { area.mobs[ 1 ].boss = "yes" } )
+					expect( () => tests.helpers.TempAreas::load( dir ) ).toThrow( "Mud.BadArea" )
+				} finally {
+					tests.helpers.TempAreas::remove( dir )
+				}
+			} )
+
 			it( "refuses a reset or mob it cannot make sense of", function() {
 				var cases = [ "badresetmob": "ghost", "badresetroom": "attic", "baddice": "lots" ]
 				for ( var name in cases ) {

@@ -1,0 +1,529 @@
+{
+	"id": "lychway",
+	"name": "The Lych Way",
+	"start": "lychgate",
+	"rooms": [
+		{
+			"id": "lychgate",
+			"name": "The Lych Gate",
+			"description": "Behind the temple stands a roofed gate with no wall on either side of it, and under the roof a long stone, waist high, where a coffin could be set while the prayer was said. Moss has grown over the stone everywhere but in the middle. The temple's iron door is to the east, and a sunken road runs west between banks of nettle.",
+			"exits": {
+				"east": "village:temple",
+				"west": "firststone"
+			}
+		},
+		{
+			"id": "firststone",
+			"name": "The First Stone",
+			"description": "A flat stone the length of a tall man lies beside the road, worn into a trough by three hundred years of heavy things put on it and picked off again. Somebody has cut a tally in the edge, in fives, and given it over somewhere past four thousand. The road runs east to the gate and west into the trees.",
+			"exits": {
+				"east": "lychgate",
+				"west": "yewwalk"
+			}
+		},
+		{
+			"id": "yewwalk",
+			"name": "The Yew Walk",
+			"description": "Yews close over the road, planted so that no mourner could see how far there was to go. It is dusk under them at noon. The needles in the road are scuffed into a path, and all the toes point the same way: towards the village. The road goes on east and west, and a gap in the trees opens south on a field.",
+			"exits": {
+				"east": "firststone",
+				"south": "pauperfield",
+				"west": "secondstone"
+			}
+		},
+		{
+			"id": "pauperfield",
+			"name": "The Paupers' Field",
+			"description": "A rough field with numbered pegs in it instead of names. A good many of the numbers stand beside holes, narrow and neat-sided, and the earth from them is thrown outward. The yews are to the north.",
+			"exits": {
+				"north": "yewwalk"
+			}
+		},
+		{
+			"id": "secondstone",
+			"name": "The Second Stone",
+			"description": "This is the halfway stone, where the weight was shifted from one shoulder to the other. There are six hollows in the turf round it, three to a side, each the shape of two boots. The road runs east and west, a track of planks sets off north across a bog, and smoke rises from a low roof just to the south.",
+			"exits": {
+				"north": "candlemoor",
+				"east": "yewwalk",
+				"south": "bearersrest",
+				"west": "thirdstone"
+			}
+		},
+		{
+			"id": "bearersrest",
+			"name": "The Bearers' Rest",
+			"description": "A bothy with a turf fire, six hooks for six coats, and half a coffin across a pair of trestles with the shavings still under it. The word PEACE is burned into the lintel, and the dead, who can read, keep to it. The stone and the road are to the north.",
+			"exits": {
+				"north": "secondstone"
+			},
+			"safe": true
+		},
+		{
+			"id": "candlemoor",
+			"name": "Candle Moor",
+			"description": "Open bog, black and flat, with the planks going soft underfoot. Every so often there is a stub of tallow stuck on a post, long drowned, to show where the path was meant to be. The road is back to the south, and the planks straggle away west, where the posts stop.",
+			"exits": {
+				"south": "secondstone",
+				"west": "candlemire"
+			}
+		},
+		{
+			"id": "candlemire",
+			"name": "The Mire",
+			"description": "The planks end here. What is left is moss, bright green and quite level, with a hat lying on it, and farther out another hat. The moor is to the east, and a lip of firm ground to the south gets you back to the road.",
+			"exits": {
+				"east": "candlemoor",
+				"south": "thirdstone"
+			}
+		},
+		{
+			"id": "thirdstone",
+			"name": "The Third Stone",
+			"description": "There is a coffin on this stone. It is new, of good elm, the lid nailed and the ropes coiled on top, and no grass has grown through the ropes. The road runs east and west, and the edge of the mire laps at it from the north.",
+			"exits": {
+				"north": "candlemire",
+				"east": "secondstone",
+				"west": "laststone"
+			}
+		},
+		{
+			"id": "laststone",
+			"name": "The Last Stone",
+			"description": "The last resting place before the road leaves anywhere you could put a name to. The mud is thick with footprints, bare and shod, thousands of them, and every one is coming east. Lamps show a long way off to the west, though it is not late. A shed stands a few yards to the north.",
+			"exits": {
+				"north": "bierhouse",
+				"east": "thirdstone",
+				"west": "vesper:eveninggate"
+			}
+		},
+		{
+			"id": "bierhouse",
+			"name": "The Bier House",
+			"description": "A long shed built to hold twenty biers. Nineteen have been broken for kindling, and the kindling never lit. The last and largest stands in the middle of the floor, its poles black with the grip of hands and bent like a drawn bow from the weight it has had on it. The only door is to the south.",
+			"exits": {
+				"south": "laststone"
+			}
+		}
+	],
+	"mobs": [
+		{
+			"id": "hare",
+			"name": "a churchyard hare",
+			"keywords": [
+				"hare"
+			],
+			"long": "A hare sits bolt upright, watching you.",
+			"description": "Lean and grizzled, with one torn ear. It has seen what comes along here at night and has decided it is none of its business.",
+			"level": 12,
+			"hp": 82,
+			"ac": 3,
+			"damage": "2d7+2",
+			"aggressive": false,
+			"xp": 156,
+			"wander": 1,
+			"arrives": "A hare lopes in and sits up.",
+			"leaves": "A hare bounds off *.",
+			"loot": [
+				{
+					"item": "scut",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "returner",
+			"name": "a homecomer",
+			"keywords": [
+				"homecomer"
+			],
+			"long": "A homecomer shuffles towards the village with its arms held out.",
+			"description": "It is wearing its good clothes. It only wants to go home, and it has been told, politely, by no one, that it cannot.",
+			"level": 12,
+			"hp": 92,
+			"ac": 1,
+			"damage": "2d8+3",
+			"aggressive": true,
+			"xp": 156,
+			"gold": "7d10",
+			"loot": [
+				{
+					"item": "shroudpin",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "corpselight",
+			"name": "a corpse candle",
+			"keywords": [
+				"candle",
+				"corpse",
+				"light"
+			],
+			"long": "A small blue flame hangs in the air, as high as a hand would hold it.",
+			"description": "A flame the length of your thumb. When you walk towards it, it waits. Look away, and it has come closer.",
+			"level": 13,
+			"hp": 92,
+			"ac": 0,
+			"damage": "2d8+4",
+			"aggressive": true,
+			"xp": 169,
+			"loot": [
+				{
+					"item": "taper",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "grim",
+			"name": "a church grim",
+			"keywords": [
+				"grim",
+				"dog"
+			],
+			"long": "A church grim the size of a calf raises its head and growls.",
+			"description": "The black dog buried first in every churchyard, to guard whoever comes after. It can no longer tell who belongs in and who belongs out.",
+			"level": 13,
+			"hp": 100,
+			"ac": 1,
+			"damage": "2d8+4",
+			"aggressive": true,
+			"xp": 169,
+			"wander": 2,
+			"arrives": "A church grim pads in, nose to the ground.",
+			"leaves": "A church grim pads off *.",
+			"loot": [
+				{
+					"item": "dewclaw",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "mireman",
+			"name": "the mire-walker",
+			"keywords": [
+				"mire-walker",
+				"walker",
+				"mire"
+			],
+			"long": "The mire-walker stands to the waist in the moss, holding out a lantern with no light in it.",
+			"description": "He went out to fetch back a child who had followed the lights. He is still looking, and everything he finds he holds on to.",
+			"level": 13,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d9+5",
+			"aggressive": true,
+			"xp": 169,
+			"gold": "9d10",
+			"loot": [
+				{
+					"item": "lantern",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "bearer",
+			"name": "a lych-bearer",
+			"keywords": [
+				"bearer",
+				"lych-bearer"
+			],
+			"long": "A lych-bearer in a black coat stands with one shoulder lower than the other.",
+			"description": "A heavy man in a heavy coat, and dead a long time. There is a groove in the shoulder where the pole goes.",
+			"level": 13,
+			"hp": 112,
+			"ac": 0,
+			"damage": "2d8+4",
+			"aggressive": true,
+			"xp": 169,
+			"gold": "9d10",
+			"loot": [
+				{
+					"item": "armband",
+					"chance": 50
+				},
+				{
+					"item": "spade",
+					"chance": 10
+				}
+			]
+		},
+		{
+			"id": "lastbearer",
+			"name": "the Last Bearer",
+			"keywords": [
+				"bearer",
+				"last"
+			],
+			"long": "The Last Bearer stands with the great bier on his back, and will not put it aside.",
+			"description": "There were six to a coffin. Five lay where they fell. He took their corners, one after another, and nobody has told him that the thing he is carrying is empty.",
+			"level": 14,
+			"hp": 245,
+			"ac": -1,
+			"damage": "4d8+5",
+			"aggressive": true,
+			"boss": true,
+			"xp": 350,
+			"gold": "16d10+80",
+			"loot": [
+				{
+					"item": "pall",
+					"chance": 100
+				},
+				{
+					"item": "chisel",
+					"chance": 100
+				}
+			]
+		},
+		{
+			"id": "bierwright",
+			"name": "the bier-wright",
+			"keywords": [
+				"bier-wright",
+				"wright"
+			],
+			"long": "The bier-wright planes a board by the fire, and nods you to a stool.",
+			"description": "Broad, deaf in one ear and covered in shavings. The coffins still have to be made, and somebody living has to make them.",
+			"level": 14,
+			"hp": 168,
+			"ac": 0,
+			"damage": "2d8",
+			"aggressive": false,
+			"xp": 0,
+			"shop": {
+				"sells": [
+					"village:redpotion",
+					"village:bluepotion"
+				]
+			}
+		}
+	],
+	"items": [
+		{
+			"id": "scut",
+			"name": "a hare's scut",
+			"keywords": [
+				"scut"
+			],
+			"long": "A hare's white scut lies here.",
+			"description": "Said to be lucky. It was not.",
+			"type": "other",
+			"value": 80
+		},
+		{
+			"id": "shroudpin",
+			"name": "a shroud-pin",
+			"keywords": [
+				"shroudpin"
+			],
+			"long": "A long brass pin lies here.",
+			"description": "It held a shroud closed. The point is bent, from the inside.",
+			"type": "other",
+			"value": 80
+		},
+		{
+			"id": "taper",
+			"name": "a cold taper",
+			"keywords": [
+				"taper"
+			],
+			"long": "A thin blue taper lies here.",
+			"description": "It is cold, and it has never been lit. Apothecaries want them, and do not say what for.",
+			"type": "other",
+			"value": 90
+		},
+		{
+			"id": "dewclaw",
+			"name": "a grim's dewclaw",
+			"keywords": [
+				"dewclaw"
+			],
+			"long": "A black claw lies here.",
+			"description": "As long as your finger. Nailed over a door, it keeps out everything but bad luck.",
+			"type": "other",
+			"value": 90
+		},
+		{
+			"id": "lantern",
+			"name": "a drowned lantern",
+			"keywords": [
+				"lantern"
+			],
+			"long": "A lantern lies here, full of black water.",
+			"description": "Good brass, under the weed.",
+			"type": "other",
+			"value": 110
+		},
+		{
+			"id": "armband",
+			"name": "a black armband",
+			"keywords": [
+				"armband"
+			],
+			"long": "A band of black crape lies here.",
+			"description": "Worn shiny. There is a name sewn inside, and it is the wearer's own.",
+			"type": "other",
+			"value": 100
+		},
+		{
+			"id": "spade",
+			"name": "a sexton's spade",
+			"keywords": [
+				"spade"
+			],
+			"long": "A long-handled spade lies here.",
+			"description": "The edge has been ground. It was for roots, at first.",
+			"type": "weapon",
+			"damage": "2d8",
+			"value": 420
+		},
+		{
+			"id": "pall",
+			"name": "the great pall",
+			"keywords": [
+				"pall"
+			],
+			"long": "A great black pall lies here in folds.",
+			"description": "Velvet, with a silver fringe, big enough to cover a cart. It belonged to the whole village, and everyone went under it in turn.",
+			"type": "other",
+			"value": 160
+		},
+		{
+			"id": "chisel",
+			"name": "a coffin-wright's chisel",
+			"keywords": [
+				"chisel"
+			],
+			"long": "A broad chisel lies here.",
+			"description": "Two inches of bright steel on an ash handle. It fits joints, and it was not made to care whose.",
+			"type": "weapon",
+			"damage": "1d10+2",
+			"dagger": true,
+			"value": 420
+		}
+	],
+	"resets": [
+		{
+			"mob": "hare",
+			"room": "lychgate",
+			"max": 2
+		},
+		{
+			"mob": "returner",
+			"room": "firststone",
+			"max": 1
+		},
+		{
+			"mob": "returner",
+			"room": "yewwalk",
+			"max": 2
+		},
+		{
+			"mob": "returner",
+			"room": "pauperfield",
+			"max": 1
+		},
+		{
+			"mob": "grim",
+			"room": "pauperfield",
+			"max": 1
+		},
+		{
+			"mob": "bearer",
+			"room": "secondstone",
+			"max": 1
+		},
+		{
+			"mob": "bierwright",
+			"room": "bearersrest",
+			"max": 1
+		},
+		{
+			"mob": "corpselight",
+			"room": "candlemoor",
+			"max": 2
+		},
+		{
+			"mob": "corpselight",
+			"room": "candlemire",
+			"max": 1
+		},
+		{
+			"mob": "mireman",
+			"room": "candlemire",
+			"max": 1
+		},
+		{
+			"mob": "bearer",
+			"room": "thirdstone",
+			"max": 2
+		},
+		{
+			"mob": "bearer",
+			"room": "laststone",
+			"max": 2
+		},
+		{
+			"mob": "lastbearer",
+			"room": "bierhouse",
+			"max": 1
+		}
+	],
+	"quests": [
+		{
+			"id": "candles",
+			"name": "Lights out on the moor",
+			"giver": "bierwright",
+			"level": 12,
+			"offer": "Mind the moor, if you are stopping. There are lights on it, and they lead people off the planks, the living as soon as the dead. Pinch out four of them for me.",
+			"done": "Dark out there, tonight. Good. I never thought I should be glad of it.",
+			"goal": {
+				"kill": "corpselight",
+				"count": 4
+			},
+			"reward": {
+				"xp": 300,
+				"gold": 200
+			}
+		},
+		{
+			"id": "bearers",
+			"name": "Set it down",
+			"giver": "bierwright",
+			"after": "candles",
+			"level": 13,
+			"offer": "I made the coffins those lads are carrying. There is nobody in them. They will not be told, and they will not stop, and it is killing them, if you see what I mean. Make five of them put it aside.",
+			"done": "They looked rested, did they? I hope that somebody will do it for me.",
+			"goal": {
+				"kill": "bearer",
+				"count": 5
+			},
+			"reward": {
+				"xp": 325,
+				"gold": 250
+			}
+		},
+		{
+			"id": "lastbearer",
+			"name": "The sixth man",
+			"giver": "bierwright",
+			"after": "bearers",
+			"level": 13,
+			"offer": "There were six on the big bier. Now there is one, and he has all six corners. He is in the shed past the last stone. He was my father. Go and tell him he can let go.",
+			"done": "I will make him one out of the good elm. Thank you. No, leave me be a minute, will you.",
+			"goal": {
+				"kill": "lastbearer",
+				"count": 1
+			},
+			"reward": {
+				"xp": 350,
+				"gold": 350
+			}
+		}
+	]
+}
