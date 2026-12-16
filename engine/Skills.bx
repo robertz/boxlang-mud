@@ -362,6 +362,7 @@ class {
 			return
 		}
 		sess.sneaking = !sess.sneaking
+		sess.missedBy = {}
 		sess.send( sess.sneaking ? "You begin to move silently." : "You stop sneaking." )
 	}
 

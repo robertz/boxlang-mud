@@ -562,11 +562,13 @@ class extends="testbox.system.BaseSpec" {
 					variables.h.type( variables.tom, "sneak" )
 					variables.h.type( variables.tom, "n" )
 					variables.tom.clear()
-					variables.h.rolls.push( 1, 75 )
 					variables.h.combat.round()
 					variables.h.settle()
 					expect( variables.tom.texts() ).toBeEmpty()
 					expect( isSimpleValue( variables.tomSess.fighting ) ).toBeTrue()
+					variables.h.type( variables.tom, "sneak" )
+					variables.h.type( variables.tom, "sneak" )
+					variables.tom.clear()
 					variables.h.rolls.push( 1, 76, 2 )
 					variables.h.combat.round()
 					variables.h.settle()
@@ -705,6 +707,72 @@ class extends="testbox.system.BaseSpec" {
 					expect( variables.h.rolls.asked.slice( asked + 1 ) ).toBe( [ 100, 20, 100 ] )
 					expect( heard.filter( ( text ) => text == "A large rat misses you." ).len() ).toBe( 1 )
 					expect( isSimpleValue( variables.rats[ 2 ].fighting ) ).toBeTrue()
+				} )
+
+				it( "has one look at a sneaking thief, and after missing them leaves them be", function() {
+					variables.h.type( variables.tom, "sneak" )
+					variables.h.rolls.push( 75 )
+					variables.h.type( variables.tom, "n" )
+					variables.h.rolls.push( 1, 100, 2 )
+					for ( var i = 1; i <= 3; i++ ) {
+						variables.h.combat.round()
+					}
+					expect( variables.tomSess.sneaking ).toBeTrue()
+					expect( isSimpleValue( variables.rats[ 1 ].fighting ) ).toBeTrue()
+				} )
+
+				it( "looks again when the thief comes back, or starts sneaking afresh", function() {
+					variables.h.type( variables.tom, "sneak" )
+					variables.h.rolls.push( 75 )
+					variables.h.type( variables.tom, "n" )
+					variables.h.type( variables.tom, "s" )
+					variables.h.rolls.push( 75 )
+					var asked = variables.h.rolls.asked.len()
+					variables.h.type( variables.tom, "n" )
+					expect( variables.h.rolls.asked.slice( asked + 1 ) ).toBe( [ 100 ] )
+					variables.h.type( variables.tom, "sneak" )
+					variables.h.type( variables.tom, "sneak" )
+					variables.h.rolls.push( 1, 76, 2 )
+					variables.h.combat.round()
+					expect( variables.tomSess.sneaking ).toBeFalse()
+					expect( Combat::same( variables.rats[ 1 ].fighting, variables.tomSess ) ).toBeTrue()
+				} )
+
+				it( "looks when it walks in on a sneaking thief, though it missed them before", function() {
+					variables.h.type( variables.tom, "sneak" )
+					variables.h.rolls.push( 75 )
+					variables.h.type( variables.tom, "n" )
+					var world = variables.h.mud.getWorld()
+					world.moveMob( variables.rats[ 1 ], "town:tower" )
+					world.moveMob( variables.rats[ 1 ], "town:hall" )
+					variables.h.rolls.push( 1, 76, 2 )
+					variables.h.combat.round()
+					expect( Combat::same( variables.rats[ 1 ].fighting, variables.tomSess ) ).toBeTrue()
+				} )
+
+				it( "goes for whoever it can see, not the thief it missed", function() {
+					variables.h.type( variables.tom, "sneak" )
+					variables.h.rolls.push( 75 )
+					variables.h.type( variables.tom, "n" )
+					variables.h.mud.relocate( variables.bobSess, "town:hall" )
+					for ( var i = 1; i <= 3 && isSimpleValue( variables.rats[ 1 ].fighting ); i++ ) {
+						variables.h.rolls.push( 1, 2 )
+						variables.h.combat.round()
+					}
+					expect( i ).toBe( 2 )
+					expect( Combat::same( variables.rats[ 1 ].fighting, variables.bobSess ) ).toBeTrue()
+					expect( variables.tomSess.sneaking ).toBeTrue()
+				} )
+
+				it( "still misses the thief after they reconnect", function() {
+					variables.h.type( variables.tom, "sneak" )
+					variables.h.rolls.push( 75 )
+					variables.h.type( variables.tom, "n" )
+					var again = variables.h.sess( variables.h.login( "t2", "Tom" ) )
+					variables.h.rolls.push( 1, 100, 2 )
+					variables.h.combat.round()
+					expect( again.sneaking ).toBeTrue()
+					expect( isSimpleValue( variables.rats[ 1 ].fighting ) ).toBeTrue()
 				} )
 
 				it( "does not strike on arrival while it is on the ground", function() {

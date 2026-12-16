@@ -21,7 +21,6 @@ Carried over from the review of the rest, boss, abilities and groups work:
 - A leader cannot put out a group member who is in another room.
 - `cast cure s` means cure light on someone whose name starts with S; cure serious needs `cast serious`.
 - Group list columns drift with three-digit hit points.
-- A thief can sneak and rest at once.
 - Second attack can land on a second monster when the first swing kills.
 
 ## Set aside

@@ -604,7 +604,12 @@ class {
 	function moveMob( mob, roomId ) {
 		removeMob( arguments.mob )
 		arguments.mob.roomId = arguments.roomId
-		variables.roomsById[ arguments.roomId ].mobs.append( arguments.mob )
+		var room = variables.roomsById[ arguments.roomId ]
+		room.mobs.append( arguments.mob )
+		// Walking in, it looks at a sneaking player afresh.
+		for ( var sess in room.occupants ) {
+			sess.missedBy.delete( arguments.mob.id )
+		}
 	}
 
 	/**
