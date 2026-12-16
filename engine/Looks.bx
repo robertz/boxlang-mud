@@ -59,8 +59,8 @@ class {
 		if ( room.safe ) {
 			lines.append( "You feel safe here." )
 		}
-		for ( var item in room.items ) {
-			lines.append( item.long )
+		for ( var stack in Items::stacks( room.items ) ) {
+			lines.append( Items::label( stack[ 1 ].long, stack.len() ) )
 		}
 		for ( var mob in room.mobs ) {
 			if ( isSimpleValue( mob.fighting ) ) {

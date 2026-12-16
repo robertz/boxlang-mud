@@ -31,7 +31,7 @@ class extends="testbox.system.BaseSpec" {
 				var lines = says( variables.bob, "look" )[ 1 ].listToArray( char( 10 ) )
 				expect( lines.slice( 4 ) ).toBe( [
 					"A rusty dagger lies here.", "A leather cap has been dropped here.",
-					"A smooth stone sits here.", "A smooth stone sits here.", "Ann is here."
+					"A smooth stone sits here. (2)", "Ann is here."
 				] )
 			} )
 
@@ -58,8 +58,8 @@ class extends="testbox.system.BaseSpec" {
 				expect( says( variables.bob, "get all" ) ).toBe( [ "There is nothing here to take." ] )
 			} )
 
-			it( "stops at 20 items", function() {
-				for ( var i = 1; i <= 19; i++ ) {
+			it( "stops at 20 full stacks", function() {
+				for ( var i = 1; i <= 380; i++ ) {
 					variables.bobSess.character.inventory.append( make( "town:stone" ) )
 				}
 				expect( says( variables.bob, "get all" ) ).toBe( [ "You get a rusty dagger.", "You can't carry any more." ] )
@@ -75,7 +75,7 @@ class extends="testbox.system.BaseSpec" {
 				expect( variables.tower.items.map( ( item ) => item.name ) ).toBe( [ "a rusty dagger" ] )
 				expect( says( variables.bob, "drop dagger" ) ).toBe( [ "You don't have that." ] )
 				expect( says( variables.bob, "drop" ) ).toBe( [ "Drop what?" ] )
-				expect( says( variables.bob, "drop all" ) ).toBe( [ "You drop a leather cap.", "You drop a smooth stone.", "You drop a smooth stone." ] )
+				expect( says( variables.bob, "drop all" ) ).toBe( [ "You drop a leather cap.", "You drop a smooth stone (2)." ] )
 				expect( says( variables.bob, "drop all" ) ).toBe( [ "You aren't carrying anything." ] )
 				expect( variables.tower.items.len() ).toBe( 4 )
 			} )
@@ -120,7 +120,7 @@ class extends="testbox.system.BaseSpec" {
 				expect( variables.ann.texts() ).toBe( [ "Bob stops using a leather cap." ] )
 				expect( variables.bobSess.character.equipment.keyExists( "head" ) ).toBeFalse()
 				expect( variables.bobSess.character.inventory.len() ).toBe( 3 )
-				for ( var i = 1; i <= 17; i++ ) {
+				for ( var i = 1; i <= 360; i++ ) {
 					variables.bobSess.character.inventory.append( make( "town:stone" ) )
 				}
 				expect( says( variables.bob, "remove dagger" ) ).toBe( [ "You can't carry any more." ] )

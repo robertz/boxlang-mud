@@ -93,6 +93,21 @@ class {
 		return carried( arguments.sess, arguments.quest ) >= arguments.quest.count
 	}
 
+	/**
+	 * How many of each thing the quests a character has not finished ask
+	 * for, whether or not they have heard of them yet.
+	 */
+	function stillWanted( character ) {
+		var journal = arguments.character.journal
+		var wanted = {}
+		for ( var quest in variables.game.getWorld().quests() ) {
+			if ( len( quest.fetch ) && !( journal.keyExists( quest.id ) && journal[ quest.id ].done ) ) {
+				wanted[ quest.fetch ] = ( wanted[ quest.fetch ] ?: 0 ) + quest.count
+			}
+		}
+		return wanted
+	}
+
 	function target( quest ) {
 		var world = variables.game.getWorld()
 		return len( arguments.quest.kill ) ? world.mobTemplate( arguments.quest.kill ).name : world.itemTemplate( arguments.quest.fetch ).name
@@ -254,19 +269,20 @@ class {
 		var c = sess.character
 		var who = Combat::cap( arguments.mob.name )
 		var handed = len( quest.fetch ) ? quest.count : 0
-		if ( len( quest.item ) && c.inventory.len() - handed >= Items::maxCarry() ) {
+		var kept = []
+		var owed = handed
+		for ( var item in c.inventory ) {
+			if ( owed > 0 && compare( item.templateId, quest.fetch ) == 0 ) {
+				owed--
+			} else {
+				kept.append( item )
+			}
+		}
+		if ( len( quest.item ) && !Items::hasRoom( kept, quest.item ) ) {
 			sess.send( "You can't carry what #arguments.mob.name# would give you. Make room and come back." )
 			return
 		}
 		if ( handed ) {
-			var kept = []
-			for ( var item in c.inventory ) {
-				if ( handed > 0 && compare( item.templateId, quest.fetch ) == 0 ) {
-					handed--
-				} else {
-					kept.append( item )
-				}
-			}
 			c.inventory = kept
 			sess.send( "You hand over #target( quest )#." )
 		}

@@ -132,8 +132,8 @@ client is usually given a whole network to pick addresses from.
 | `consider <target>` (`con`) | Judge a monster against your level before you fight it. |
 | `flee` | Run from a fight. It works three times in four, and avoids rooms with aggressive monsters when it can. |
 | `get <item>`, `get all` | Pick something up. `get <item> corpse` and `get all corpse` loot a corpse; `loot` empties every corpse here. `get all <thing>` takes all of a kind. |
-| `drop <item>`, `drop all`, `drop all <thing>` | Put something down. |
-| `inventory` (`i`) | What you are carrying, up to 20 things, and your gold. |
+| `drop <item>`, `drop 3 <things>`, `drop all`, `drop all <thing>` | Put something down. |
+| `inventory` (`i`) | What you are carrying and your gold. You can carry 20 different things, and up to 20 of one kind count as one. |
 | `equipment` (`eq`) | What you are wearing and wielding. |
 | `wield <item>` | Fight with a weapon you are carrying. |
 | `wear <item>`, `hold <item>`, `wear all` | Put on a piece of armour, take something in your off hand, or put on whatever fits. |
@@ -142,7 +142,7 @@ client is usually given a whole network to pick addresses from.
 | `score` (`sc`) | Your level, hit points, armour class, damage, experience and gold. |
 | `list`, `buy <item>` | In a shop: see what is for sale, with its price and its damage or armour, and buy it. |
 | `compare <item>`, `compare <item> with <item>` | Set something for sale here, or something you carry, beside what you are using, or beside another thing. |
-| `sell <item>`, `sell all <thing>`, `value <item>` | In a shop: sell something you carry for half its worth, sell all of a kind, or ask what it would fetch. |
+| `sell <item>`, `sell 3 <things>`, `sell all <thing>`, `sell loot`, `value <item>` | In a shop: sell something you carry for half its worth, so many or all of a kind, or every trophy at once, or ask what it would fetch. `sell loot` leaves gear and potions, and keeps what an unfinished quest asks for. |
 | `talk [someone]`, `accept` | With someone who has work for you (`look` says who): hear the quest, take it, and come back to be paid. |
 | `quests` | The quests you have taken, wherever you are. |
 | `pet <animal>` | Pet a tame animal. |
