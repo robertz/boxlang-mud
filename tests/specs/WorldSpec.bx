@@ -234,8 +234,8 @@ class extends="testbox.system.BaseSpec" {
 				variables.world = new engine.World().load( expandPath( "/areas" ) )
 			} )
 
-			it( "has 21 rooms including the start room, built from the Fountain class", function() {
-				expect( variables.world.rooms().filter( ( room ) => room.id.left( 8 ) == "village:" ).len() ).toBe( 21 )
+			it( "has 25 rooms including the start room, built from the Fountain class", function() {
+				expect( variables.world.rooms().filter( ( room ) => room.id.left( 8 ) == "village:" ).len() ).toBe( 25 )
 				expect( isInstanceOf( variables.world.getRoom( "village:square" ), "areas.village.Fountain" ) ).toBeTrue()
 				var heard = []
 				variables.world.getRoom( "village:square" ).onEnter( { send: ( text ) => heard.append( text ) } )

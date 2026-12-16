@@ -18,7 +18,7 @@ class extends="testbox.system.BaseSpec" {
 				var id = variables.store.create( newPlayer( "Bob" ) )
 				expect( id ).toBeGT( 0 )
 				var found = variables.store.findByName( "bOB" )
-				expect( found ).toBe( { id: id, name: "Bob", passwordHash: "hash-for-Bob", roomId: "village:square", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10, xp: 0, gold: 0, items: [], aliases: [], affects: [], quests: [], rooms: [], isAdmin: false, job: "warrior", description: "" } )
+				expect( found ).toBe( { id: id, name: "Bob", passwordHash: "hash-for-Bob", roomId: "village:square", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10, xp: 0, gold: 0, items: [], aliases: [], affects: [], quests: [], rooms: [], isAdmin: false, job: "warrior", description: "", training: { abilities: [], paid: 0, undone: 0 } } )
 			} )
 
 			it( "keeps the class a player was made with, through a save", function() {
@@ -116,6 +116,16 @@ class extends="testbox.system.BaseSpec" {
 				expect( compare( variables.store.findByName( "Bob" ).description, text ) ).toBe( 0 )
 				variables.store.save( structCopy( sheet ).append( { description: "" } ) )
 				expect( variables.store.findByName( "Bob" ).description ).toBe( "" )
+			} )
+
+			it( "saves lessons, replaces them whole, and leaves them alone when a save has none", function() {
+				var id = variables.store.create( newPlayer( "Bob" ) )
+				var sheet = { id: id, roomId: "village:inn", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10 }
+				variables.store.save( structCopy( sheet ).append( { training: { abilities: [ "dodge", "circle" ], paid: 2, undone: 0 } } ) )
+				variables.store.save( sheet )
+				expect( variables.store.findByName( "Bob" ).training ).toBe( { abilities: [ "dodge", "circle" ], paid: 2, undone: 0 } )
+				variables.store.save( structCopy( sheet ).append( { training: { abilities: [ "circle" ], paid: 2, undone: 1 } } ) )
+				expect( variables.store.findByName( "Bob" ).training ).toBe( { abilities: [ "circle" ], paid: 2, undone: 1 } )
 			} )
 
 			it( "adds the rooms a player has visited, each once, and leaves them alone when a save has none", function() {

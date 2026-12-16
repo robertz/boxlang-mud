@@ -97,6 +97,7 @@ class {
 		sess.send( "You rise to level #c.level#!" )
 		sess.send( "You gain #hpGain# hit points and #mpGain# mana." )
 		variables.game.tellRoom( variables.game.getWorld().getRoom( c.roomId ), "#c.name# has reached level #c.level#!", sess )
+		Training::remind( variables.game, sess, c.level )
 	}
 
 	/**

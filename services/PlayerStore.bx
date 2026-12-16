@@ -11,7 +11,7 @@ class {
 
 	struct function findByName( required string name ) {
 		var q = variables.db.query(
-			"SELECT id, name, password_hash, room_id, level, xp, gold, hp, max_hp, mp, max_mp, is_admin, class_name, description FROM players WHERE name = ?",
+			"SELECT id, name, password_hash, room_id, level, xp, gold, hp, max_hp, mp, max_mp, is_admin, class_name, description, lessons_paid, lessons_undone FROM players WHERE name = ?",
 			[ arguments.name ]
 		)
 		if ( !q.recordCount ) {
@@ -37,10 +37,15 @@ class {
 		for ( var row in variables.db.query( "SELECT room_id FROM player_rooms WHERE player_id = ?", [ q.id ] ) ) {
 			rooms.append( row.room_id )
 		}
+		var trained = []
+		for ( var row in variables.db.query( "SELECT ability FROM player_training WHERE player_id = ? ORDER BY id", [ q.id ] ) ) {
+			trained.append( row.ability )
+		}
 		return {
 			id: q.id, name: q.name, passwordHash: q.password_hash, roomId: q.room_id,
 			level: q.level, xp: q.xp, gold: q.gold, hp: q.hp, maxHp: q.max_hp, mp: q.mp, maxMp: q.max_mp, items: items, aliases: aliases, affects: affects, quests: quests, rooms: rooms,
-			isAdmin: q.is_admin ? true : false, job: q.class_name, description: q.description
+			isAdmin: q.is_admin ? true : false, job: q.class_name, description: q.description,
+			training: { abilities: trained, paid: q.lessons_paid, undone: q.lessons_undone }
 		}
 	}
 
@@ -62,8 +67,8 @@ class {
 
 	/**
 	 * The player and everything they carry are saved together or not at
-	 * all. A snapshot without `items`, `aliases`, `affects`, `quests`, `xp`, `gold` or
-	 * `description` leaves the saved ones alone. `rooms` only ever adds: a room once visited stays visited.
+	 * all. A snapshot without `items`, `aliases`, `affects`, `quests`, `xp`, `gold`,
+	 * `description` or `training` leaves the saved ones alone. `rooms` only ever adds: a room once visited stays visited.
 	 */
 	function save( required struct player ) {
 		var p = arguments.player
@@ -99,6 +104,13 @@ class {
 						"INSERT INTO player_quests ( player_id, quest, progress, done ) VALUES ( ?, ?, ?, ? )",
 						[ p.id, row.quest, row.progress, row.done ? 1 : 0 ]
 					)
+				}
+			}
+			if ( p.keyExists( "training" ) ) {
+				variables.db.execute( "UPDATE players SET lessons_paid = ?, lessons_undone = ? WHERE id = ?", [ p.training.paid, p.training.undone, p.id ] )
+				variables.db.execute( "DELETE FROM player_training WHERE player_id = ?", [ p.id ] )
+				for ( var ability in p.training.abilities ) {
+					variables.db.execute( "INSERT INTO player_training ( player_id, ability ) VALUES ( ?, ? )", [ p.id, ability ] )
 				}
 			}
 			if ( ( p.rooms ?: [] ).len() ) {

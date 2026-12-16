@@ -44,10 +44,11 @@
 		{
 			"id": "temple",
 			"name": "The Temple",
-			"description": "Cool, still air and the scent of old incense. Candles gutter before a plain stone altar, and the flagstones in front of it are worn into two shallow hollows by generations of knees. Above the altar a door is carved into the wall, a door with no handle and no keyhole: the sign of the Keeper. The doors east lead out to the street, and behind the altar a low door bound in iron leads west, to the road the dead are carried along.",
+			"description": "Cool, still air and the scent of old incense. Candles gutter before a plain stone altar, and the flagstones in front of it are worn into two shallow hollows by generations of knees. Above the altar a door is carved into the wall, a door with no handle and no keyhole: the sign of the Keeper. The doors east lead out to the street, an arch opens north on a smaller room, and behind the altar a low door bound in iron leads west, to the road the dead are carried along.",
 			"exits": {
 				"east": "wstreet",
-				"west": "lychway:lychgate"
+				"west": "lychway:lychgate",
+				"north": "chapter"
 			},
 			"safe": true,
 			"doors": {
@@ -115,10 +116,12 @@
 		{
 			"id": "ngate",
 			"name": "The North Gate",
-			"description": "The palisade closes the top of the street with a gate of weathered timber. The chain that held it lies in the mud, struck through, and one leaf has been dragged open. Beyond it the road runs north a stone's throw to the river, which took the bridge in the spring: the old stag bridge the village was named for. A board on the gatepost reads: NO BRIDGE. FERRY AT YOUR OWN RISK. The street leads back south.",
+			"description": "The palisade closes the top of the street with a gate of weathered timber. The chain that held it lies in the mud, struck through, and one leaf has been dragged open. Beyond it the road runs north a stone's throw to the river, which took the bridge in the spring: the old stag bridge the village was named for. A board on the gatepost reads: NO BRIDGE. FERRY AT YOUR OWN RISK. A yard of beaten earth opens east inside the palisade, loud with wood on wood, and a narrow house with lamps in all its windows stands to the west. The street leads back south.",
 			"exits": {
 				"south": "nstreet",
-				"north": "bridge:northroad"
+				"north": "bridge:northroad",
+				"east": "drillyard",
+				"west": "readingroom"
 			}
 		},
 		{
@@ -202,10 +205,11 @@
 		{
 			"id": "cistern",
 			"name": "The Old Cistern",
-			"description": "The tunnel empties into a round chamber under a brick dome, half full of still water with a ledge running round it. Every sound comes back twice, and some of the bricks are stamped with a small worn crown. The culvert leads east, and on the south side a rusted grate hangs across a hole gnawed through the brickwork, big enough to crawl through.",
+			"description": "The tunnel empties into a round chamber under a brick dome, half full of still water with a ledge running round it. Every sound comes back twice, and some of the bricks are stamped with a small worn crown. The culvert leads east, a slot in the brickwork opens west where the damp has a hand's shape worn into it, and on the south side a rusted grate hangs across a hole gnawed through the brickwork, big enough to crawl through.",
 			"exits": {
 				"east": "culvert",
-				"south": "nest"
+				"south": "nest",
+				"west": "dry"
 			},
 			"doors": {
 				"south": {
@@ -224,6 +228,42 @@
 			"description": "A chamber packed with rags, straw, bones and the shredded remains of everything the village ever lost down a drain. The stench is solid. The only way out is the grate over the gnawed hole to the north.",
 			"exits": {
 				"north": "cistern"
+			}
+		},
+		{
+			"id": "dry",
+			"name": "The Dry Cistern",
+			"safe": true,
+			"description": "A twin to the chamber beside it, but somebody let the water out of this one long ago and has kept the floor swept since. Barrels stand about that have never held anything wet. A cord of small bells is strung across the middle of the room, with one gap in it just wide enough for a careful pair of shoulders, and a straw man leans on the wall with chalk marks where his purse, his keys and his kidneys would be. The slot in the brickwork leads back east.",
+			"exits": {
+				"east": "cistern"
+			}
+		},
+		{
+			"id": "drillyard",
+			"name": "The Drill Yard",
+			"safe": true,
+			"description": "Beaten earth inside the palisade, swept every morning and scuffed to powder by noon. Posts as thick as a man stand in a row, hacked to waists, and a rack of wooden swords leans under an eave with the names of the dead burned into the hilts. A line of boot prints has been worn into the ground where everyone is made to stand. The gate is back to the west.",
+			"exits": {
+				"west": "ngate"
+			}
+		},
+		{
+			"id": "readingroom",
+			"name": "The Reading Room",
+			"safe": true,
+			"description": "Shelves go up past the lamplight on every side, and the ladders that serve them have been burned through in places and mended. The long table is scorched in rings. A notice asks visitors to put out their books before leaving. It is quiet enough to hear the lamps, and the door east gives on the gate.",
+			"exits": {
+				"east": "ngate"
+			}
+		},
+		{
+			"id": "chapter",
+			"name": "The Chapter Room",
+			"safe": true,
+			"description": "A plain room with a bench along each wall and a window of clear glass. Rolls of clean linen are stacked by the hearth, and a kettle is never quite off the boil. Hundreds of small marks have been cut into the plaster in rows, one for everybody who was carried in and walked out. The arch leads south to the altar.",
+			"exits": {
+				"south": "temple"
 			}
 		}
 	],
@@ -833,6 +873,63 @@
 			"damage": "1d8",
 			"aggressive": false,
 			"xp": 0
+		},
+		{
+			"id": "cooper",
+			"name": "the Cooper",
+			"keywords": [
+				"cooper"
+			],
+			"long": "Somebody known only as the Cooper sits on a barrel, peeling an apple without looking at it.",
+			"description": "Grey coat, grey eyes, a face you have forgotten by the time you look away from it. The peel comes off in one piece, every time. Nobody has ever seen the Cooper make a barrel.",
+			"level": 20,
+			"hp": 250,
+			"ac": -2,
+			"damage": "2d8",
+			"trains": "thief"
+		},
+		{
+			"id": "sergeant",
+			"name": "the drill-sergeant",
+			"keywords": [
+				"sergeant",
+				"drill"
+			],
+			"long": "The drill-sergeant walks up and down with a stick, looking at everybody's feet.",
+			"description": "One eye, one opinion, and a voice that has been heard across the river. The stick has never hit anyone who was standing properly.",
+			"level": 20,
+			"hp": 250,
+			"ac": -2,
+			"damage": "2d8",
+			"trains": "warrior"
+		},
+		{
+			"id": "reader",
+			"name": "the reader",
+			"keywords": [
+				"reader"
+			],
+			"long": "The reader turns a page, and does not look up.",
+			"description": "Ink to the elbows and no eyebrows. The book is upside down, which does not seem to be slowing anything.",
+			"level": 20,
+			"hp": 250,
+			"ac": -2,
+			"damage": "2d8",
+			"trains": "mage"
+		},
+		{
+			"id": "almswoman",
+			"name": "the almswoman",
+			"keywords": [
+				"almswoman"
+			],
+			"long": "The almswoman is tearing linen into strips, each the same width as the last.",
+			"description": "Broad hands, rolled sleeves, and the look of someone who has been woken every night for thirty years and got up every time.",
+			"level": 20,
+			"hp": 250,
+			"ac": -2,
+			"damage": "2d8",
+			"trains": "cleric"
 		}
 	],
 	"resets": [
@@ -924,6 +1021,26 @@
 		{
 			"mob": "verger",
 			"room": "temple",
+			"max": 1
+		},
+		{
+			"mob": "cooper",
+			"room": "dry",
+			"max": 1
+		},
+		{
+			"mob": "sergeant",
+			"room": "drillyard",
+			"max": 1
+		},
+		{
+			"mob": "reader",
+			"room": "readingroom",
+			"max": 1
+		},
+		{
+			"mob": "almswoman",
+			"room": "chapter",
 			"max": 1
 		}
 	],

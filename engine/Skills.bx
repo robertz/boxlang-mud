@@ -10,24 +10,31 @@ class {
 		UNKNOWN = "You don't know how to do that."
 		NO_FIGHT = "You aren't fighting anyone."
 		KICK_TICKS = 60
+		TRAINED_KICK_TICKS = 40
 		BASH_TICKS = 20
 		BASH_FAIL_TICKS = 60
+		TRAINED_BASH_FAIL_TICKS = 30
 		BASH_ROUNDS = 2
 		BACKSTAB_TICKS = 40
 		BACKSTAB_EDGE = 4
 		CIRCLE_TICKS = 80
 		CIRCLE_TIMES = 2
+		TRAINED_CIRCLE_TIMES = 3
 		GOUGE_TICKS = 40
 		BLIND_BLOWS = 4
+		TRAINED_BLIND_BLOWS = 5
 		WARY_ROUNDS = 4
 		RESCUE_TICKS = 40
 		CLEAVE_TICKS = 40
+		TRAINED_CLEAVE_EDGE = 3
 		ENVENOM_TICKS = 40
 		VENOM_SECONDS = 300
 		CRY_TICKS = 20
 		CRY_SECONDS = 30
+		TRAINED_CRY_SECONDS = 45
 		HOARSE_SECONDS = 60
 		WINDED_SECONDS = 120
+		TRAINED_WINDED_SECONDS = 60
 	}
 
 	static function backstabTimes( level ) {
@@ -70,7 +77,7 @@ class {
 		}
 		var lines = [ "#Combat::cap( job.name )# skills:" ]
 		for ( var entry in job.skills ) {
-			lines.append( "  " & entry.name & repeatString( " ", 15 - len( entry.name ) ) & " level " & entry.level & variables.game.getQuests().wanting( c, entry ) )
+			lines.append( "  " & entry.name & repeatString( " ", 15 - len( entry.name ) ) & " level " & entry.level & variables.game.getQuests().wanting( c, entry ) & Training::mark( c, entry ) )
 		}
 		arguments.sess.send( lines.toList( static.NL ) )
 	}
@@ -82,7 +89,7 @@ class {
 		}
 		var c = sess.character
 		var mob = sess.fighting
-		variables.game.busy( sess, static.KICK_TICKS )
+		variables.game.busy( sess, Classes::trained( c, "kick" ) ? static.TRAINED_KICK_TICKS : static.KICK_TICKS )
 		if ( !Combat::hits( c.level, mob.ac + Affects::total( c, "hit" ), variables.dice.d( 20 ) ) ) {
 			tell( sess, "Your kick misses #mob.name#.", "#c.name#'s kick misses #mob.name#." )
 			return
@@ -113,7 +120,7 @@ class {
 			variables.game.busy( sess, static.BASH_TICKS )
 			tell( sess, "You send #mob.name# sprawling.", "#c.name# sends #mob.name# sprawling." )
 		} else {
-			variables.game.busy( sess, static.BASH_FAIL_TICKS )
+			variables.game.busy( sess, Classes::trained( c, "bash" ) ? static.TRAINED_BASH_FAIL_TICKS : static.BASH_FAIL_TICKS )
 			tell( sess, "You fall flat on your face.", "#c.name# tries to bash #mob.name# and falls flat." )
 		}
 	}
@@ -180,7 +187,7 @@ class {
 			tell( sess, "You circle round #mob.name# but find no opening.", "#c.name# circles round #mob.name# but finds no opening." )
 			return
 		}
-		var damage = max( 1, variables.dice.roll( weapon.damage ) ) * static.CIRCLE_TIMES
+		var damage = max( 1, variables.dice.roll( weapon.damage ) ) * ( Classes::trained( c, "circle" ) ? static.TRAINED_CIRCLE_TIMES : static.CIRCLE_TIMES )
 		tell( sess, "You circle round #mob.name# and drive #weapon.name# home.", "#c.name# circles round #mob.name# and drives #weapon.name# home." )
 		variables.game.getCombat().hurt( mob, damage )
 		variables.game.getCombat().poison( sess, mob )
@@ -206,7 +213,7 @@ class {
 			tell( sess, "You go for #mob.name#'s eyes and miss.", "#c.name# goes for #mob.name#'s eyes and misses." )
 			return
 		}
-		mob.blind = static.BLIND_BLOWS
+		mob.blind = Classes::trained( c, "gouge" ) ? static.TRAINED_BLIND_BLOWS : static.BLIND_BLOWS
 		tell( sess, "You rake at #mob.name#'s eyes.", "#c.name# rakes at #mob.name#'s eyes." )
 	}
 
@@ -227,7 +234,7 @@ class {
 		variables.game.busy( sess, static.CLEAVE_TICKS )
 		tell( sess, "You swing in a great arc.", "#sess.character.name# swings in a great arc." )
 		for ( var mob in foes ) {
-			combat.attack( sess, mob )
+			combat.attack( sess, mob, "", Classes::trained( sess.character, "cleave" ) ? static.TRAINED_CLEAVE_EDGE : 0 )
 		}
 	}
 
@@ -250,7 +257,7 @@ class {
 		tell( sess, "You roar a battle cry!", "#c.name# roars a battle cry!" )
 		for ( var member in variables.game.getGroups().members( sess ) ) {
 			if ( compare( member.character.roomId, c.roomId ) == 0 ) {
-				Affects::add( member.character, "battle cry", static.CRY_SECONDS )
+				Affects::add( member.character, "battle cry", Classes::trained( c, "battle cry" ) ? static.TRAINED_CRY_SECONDS : static.CRY_SECONDS )
 				member.send( "Your blood is up." )
 				variables.game.getSpells().sendAffects( member )
 			}
@@ -298,7 +305,7 @@ class {
 			return
 		}
 		var direction = variables.dice.pick( ways )
-		Affects::add( c, "winded", static.WINDED_SECONDS )
+		Affects::add( c, "winded", Classes::trained( c, "vanish" ) ? static.TRAINED_WINDED_SECONDS : static.WINDED_SECONDS )
 		combat.forget( sess )
 		tell( sess, "You slip out of the fight and are gone.", "#c.name# is suddenly not there." )
 		sess.sneaking = true

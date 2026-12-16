@@ -2,14 +2,15 @@
  * Timed changes to a character: a list of { name, seconds, amount }
  * on the character, read wherever armour class and to-hit are worked out, so
  * nothing stored is ever changed and has to be put back. One that is a
- * `wait` does nothing but keep a skill or spell from being used again.
+ * `wait` does nothing but keep a skill or spell from being used again. One that
+ * `grows` adds its amount to what it is good for: a trained caster's.
  */
 class {
 
 	static {
 		KINDS = {
-			"armor": { ac: 2, hit: 0, ends: "You feel less protected." },
-			"bless": { ac: 0, hit: 1, ends: "You feel less righteous." },
+			"armor": { ac: 2, hit: 0, grows: "ac", ends: "You feel less protected." },
+			"bless": { ac: 0, hit: 1, grows: "hit", ends: "You feel less righteous." },
 			"stone skin": { ac: 0, hit: 0, ends: "Your skin softens.", counts: "damage" },
 			"mirror image": { ac: 0, hit: 0, ends: "Your images fade.", counts: "blows" },
 			"sanctuary": { ac: 0, hit: 0, ends: "The white light about you fades." },
@@ -27,7 +28,8 @@ class {
 	static function total( character, what ) {
 		var sum = 0
 		for ( var affect in arguments.character.affects ?: [] ) {
-			sum += static.KINDS[ affect.name ][ arguments.what ] ?: 0
+			var kind = static.KINDS[ affect.name ]
+			sum += ( kind[ arguments.what ] ?: 0 ) + ( ( kind.grows ?: "" ) == arguments.what ? affect.amount ?: 0 : 0 )
 		}
 		return sum
 	}
@@ -97,6 +99,12 @@ class {
 	static function drop( character, name ) {
 		var unwanted = arguments.name
 		arguments.character.affects = arguments.character.affects.filter( ( affect ) => affect.name != unwanted )
+	}
+
+	static function amount( character, name ) {
+		var wanted = arguments.name
+		var held = arguments.character.affects.filter( ( affect ) => affect.name == wanted )
+		return held.len() ? held[ 1 ].amount ?: 0 : 0
 	}
 
 	static function has( character, name ) {

@@ -83,6 +83,8 @@ class {
 				return game.saveAsked( sess )
 			case "pet":
 				return Commands::pet( game, sess, arguments.args )
+			case "train":
+				return Training::run( game, sess, arguments.args )
 			case "describe":
 				return Commands::describe( game, sess, arguments.args )
 			case "password":

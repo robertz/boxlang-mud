@@ -164,6 +164,34 @@ class extends="testbox.system.BaseSpec" {
 					expect( says( variables.tia, "gr" ) ).toBe( expected )
 				} )
 
+				it( "keeps its columns whatever the size of the numbers and names", function() {
+					party()
+					variables.bobSess.character.append( { name: "Bartholomews", hp: 7, maxHp: 120, mp: 10 } )
+					variables.tiaSess.character.append( { hp: 101, maxHp: 101, mp: 5, maxMp: 5 } )
+					expect( says( variables.bob, "group" ) ).toBe( [ [
+						"Bartholomews's group:",
+						"  [ 1 Wa] Bartholomews     7/120 hp   10/10 mana  (leader)",
+						"  [ 1 Th] Tia            101/101 hp    5/5  mana"
+					].toList( char( 10 ) ) ] )
+				} )
+
+				it( "lets the leader put out a member who is in another room, but take nobody in from there", function() {
+					party()
+					variables.h.type( variables.tia, "n" )
+					variables.tia.clear()
+					expect( says( variables.bob, "group ti" ) ).toBe( [ "Tia is no longer in your group." ] )
+					expect( variables.tia.texts() ).toBe( [ "You are no longer in Bob's group." ] )
+					expect( says( variables.bob, "group tia" ) ).toBe( [ "They aren't here." ] )
+				} )
+
+				it( "takes someone here before a member elsewhere, unless the member is named in full", function() {
+					party()
+					variables.h.type( variables.tia, "n" )
+					var tiana = variables.h.create( "t2", "Tiana" )
+					expect( says( variables.bob, "group ti" ) ).toBe( [ "Tiana isn't following you." ] )
+					expect( says( variables.bob, "group tia" ) ).toBe( [ "Tia is no longer in your group." ] )
+				} )
+
 				it( "is left by a follower who stops following", function() {
 					party()
 					variables.h.type( variables.tia, "follow tia" )

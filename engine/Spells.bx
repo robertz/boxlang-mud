@@ -14,9 +14,14 @@ class {
 		LASTS = 300
 		STONE_BASE = 5
 		IMAGES = 3
+		TRAINED_IMAGES = 4
 		SANCTUARY_SECONDS = 20
+		TRAINED_SANCTUARY_SECONDS = 30
 		HALLOWED_SECONDS = 60
 		CHILLED_BLOWS = 2
+		TRAINED_CHILLED_BLOWS = 4
+		TRAINED_STONE = 1.5
+		TRAINED_MANA = { "magic missile": 3, "fireball": 9, "cure light": 6, "cure serious": 13 }
 		THAW_ROUNDS = 4
 		SNEAK_LASTS = "until seen"
 		ALL = {
@@ -50,6 +55,11 @@ class {
 		return static.ALL[ arguments.spell ].mana
 	}
 
+	static function costTo( character, spell ) {
+		var spell = arguments.spell
+		return static.TRAINED_MANA.keyExists( spell ) && Classes::trained( arguments.character, spell ) ? static.TRAINED_MANA[ spell ] : Spells::cost( spell )
+	}
+
 	function init( game, dice ) {
 		variables.game = arguments.game
 		variables.dice = arguments.dice
@@ -67,7 +77,7 @@ class {
 		for ( var entry in job.spells ) {
 			lines.append(
 				"  " & entry.name & repeatString( " ", 15 - len( entry.name ) ) & " level " & left( entry.level & " ", 2 )
-				& " " & right( " " & Spells::cost( entry.name ), 2 ) & " mana" & variables.game.getQuests().wanting( c, entry )
+				& " " & right( " " & Spells::costTo( c, entry.name ), 2 ) & " mana" & variables.game.getQuests().wanting( c, entry ) & Training::mark( c, entry )
 			)
 		}
 		arguments.sess.send( lines.toList( static.NL ) )
@@ -157,7 +167,7 @@ class {
 	function sendAffects( sess ) {
 		var gone = ( variables.game.ticks() % Game::AFFECT_TICKS ) * static.WEAR_SECONDS / Game::AFFECT_TICKS
 		var rows = arguments.sess.character.affects.map( ( affect ) => {
-			return [ "name": affect.name, "seconds": javacast( "int", ceiling( affect.seconds - gone ) ), "amount": javacast( "int", affect.amount ?: 0 ), "counts": Affects::counts( affect.name ) ]
+			return [ "name": affect.name, "seconds": javacast( "int", ceiling( affect.seconds - gone ) ), "amount": javacast( "int", len( Affects::counts( affect.name ) ) ? affect.amount ?: 0 : 0 ), "counts": Affects::counts( affect.name ) ]
 		} )
 		var others = standing( arguments.sess )
 		for ( var other in others ) {
@@ -192,8 +202,11 @@ class {
 	/**
 	 * The spell a typed name means to this caster, or "": the start of
 	 * its name, or failing that the start of any one word of it.
+	 * Several typed words must end on a word of the name, or the start
+	 * of a target's name would be taken for part of the spell; not so
+	 * if `cut`, which lets the last one stop short.
 	 */
-	function named( character, typed ) {
+	function named( character, typed, cut = false ) {
 		var typed = lCase( trim( arguments.typed ) )
 		if ( !len( typed ) ) {
 			return ""
@@ -201,9 +214,8 @@ class {
 		var character = arguments.character
 		var known = Classes::of( character ).spells.filter( ( entry ) => Classes::has( character, entry ) ).map( ( entry ) => entry.name )
 		var starts = ( text ) => text.len() >= typed.len() && compare( text.left( typed.len() ), typed ) == 0
-		// Several typed words must end on a word of the name, or the
-		// start of a target's name would be taken for part of the spell.
-		var whole = known.filter( ( name ) => starts( name ) && ( !typed.find( " " ) || name.len() == typed.len() || mid( name, typed.len() + 1, 1 ) == " " ) )
+		var cut = arguments.cut
+		var whole = known.filter( ( name ) => starts( name ) && ( cut || !typed.find( " " ) || name.len() == typed.len() || mid( name, typed.len() + 1, 1 ) == " " ) )
 		if ( whole.len() ) {
 			return whole[ 1 ]
 		}
@@ -217,20 +229,29 @@ class {
 	/**
 	 * Splits "magic missile wolf" into the spell and the rest. The
 	 * name may be in quotes; without them the longest run of words
-	 * that names a spell is taken.
+	 * that names a spell is taken. A last word cut short counts when it
+	 * picks out another spell than the words before it do: "cure s" is
+	 * cure serious, but "magic m" is magic missile at something with M.
 	 */
 	function parse( character, text ) {
 		var text = trim( arguments.text )
 		if ( text.left( 1 ) == "'" ) {
 			var closeAt = find( "'", text, 2 )
 			return {
-				spell: named( arguments.character, closeAt ? mid( text, 2, closeAt - 2 ) : mid( text, 2, len( text ) ) ),
+				spell: named( arguments.character, closeAt ? mid( text, 2, closeAt - 2 ) : mid( text, 2, len( text ) ), true ),
 				rest: closeAt ? trim( mid( text, closeAt + 1, len( text ) ) ) : ""
 			}
 		}
 		var words = text.listToArray( " " )
 		for ( var count = min( words.len(), 3 ); count >= 1; count-- ) {
-			var spell = named( arguments.character, words.slice( 1, count ).toList( " " ) )
+			var typed = words.slice( 1, count ).toList( " " )
+			var spell = named( arguments.character, typed )
+			if ( !len( spell ) && count > 1 ) {
+				spell = named( arguments.character, typed, true )
+				if ( spell == named( arguments.character, words.slice( 1, count - 1 ).toList( " " ) ) ) {
+					spell = ""
+				}
+			}
 			if ( len( spell ) ) {
 				return { spell: spell, rest: count < words.len() ? words.slice( count + 1 ).toList( " " ) : "" }
 			}
@@ -306,14 +327,16 @@ class {
 			sess.send( target.id == sess.id ? "You are already in perfect health." : "#target.character.name# is already in perfect health." )
 			return
 		}
-		if ( c.mp < Spells::cost( spell ) ) {
+		if ( c.mp < Spells::costTo( c, spell ) ) {
 			sess.send( "You don't have enough mana." )
 			return
 		}
-		c.mp -= Spells::cost( spell )
+		c.mp -= Spells::costTo( c, spell )
 		sess.sendData( "Char.Vitals", variables.game.vitals( sess ) )
 		variables.game.busy( sess, static.CAST_TICKS )
 		variables.game.tellRoom( combat.roomOf( sess ), "#c.name# utters the words, '#spell#'.", sess )
+		var trained = Classes::trained( c, spell )
+		var more = trained ? 1 : 0
 		switch ( spell ) {
 			case "magic missile":
 				return strike( sess, target, spell, variables.dice.roll( "1d4" ) + int( c.level / 2 ) )
@@ -323,14 +346,14 @@ class {
 				return strike( sess, target, spell, variables.dice.roll( "2d6" ) + int( c.level / 2 ) )
 			case "frostbite":
 				strike( sess, target, spell, variables.dice.roll( "2d8" ) + c.level )
-				return chill( target )
+				return chill( target, trained ? static.TRAINED_CHILLED_BLOWS : static.CHILLED_BLOWS )
 			case "cure light":
 				return cure( sess, target, variables.dice.roll( "1d8" ) + int( c.level / 2 ), "You feel better." )
 			case "cure serious":
 				return cure( sess, target, variables.dice.roll( "2d8" ) + c.level, "You feel much better." )
 			case "cure all":
 				for ( var member in hurtFriends( sess ) ) {
-					cure( sess, member, variables.dice.roll( "1d8" ) + int( c.level / 2 ), "You feel better." )
+					cure( sess, member, variables.dice.roll( trained ? "2d8" : "1d8" ) + int( c.level / 2 ), "You feel better." )
 				}
 				return
 			case "mirror image":
@@ -338,30 +361,30 @@ class {
 					Affects::drop( c, "stone skin" )
 					sess.send( "The stone falls from your skin." )
 				}
-				Affects::add( c, "mirror image", static.LASTS, static.IMAGES )
+				Affects::add( c, "mirror image", static.LASTS, trained ? static.TRAINED_IMAGES : static.IMAGES )
 				sendAffects( sess )
 				return sess.send( "Three images of you step out of the air." )
 			case "disintegrate":
 				return strike( sess, target, spell, variables.dice.roll( "6d8" ) + c.level )
 			case "deathward":
-				return bestow( sess, target, "deathward", "Something stands between you and death.", "You set a ward on #target.character.name#." )
+				return bestow( sess, target, "deathward", "Something stands between you and death.", "You set a ward on #target.character.name#.", static.LASTS, more )
 			case "sanctuary":
 				Affects::add( target.character, "hallowed", static.HALLOWED_SECONDS )
-				return bestow( sess, target, "sanctuary", "A white light wraps you round.", "You wrap #target.character.name# in white light.", static.SANCTUARY_SECONDS )
+				return bestow( sess, target, "sanctuary", "A white light wraps you round.", "You wrap #target.character.name# in white light.", trained ? static.TRAINED_SANCTUARY_SECONDS : static.SANCTUARY_SECONDS )
 			case "stone skin":
 				if ( Affects::has( c, "mirror image" ) ) {
 					Affects::drop( c, "mirror image" )
 					sess.send( "Your images fade." )
 				}
-				Affects::add( c, "stone skin", static.LASTS, Spells::stoneSkin( c.level ) )
+				Affects::add( c, "stone skin", static.LASTS, int( Spells::stoneSkin( c.level ) * ( trained ? static.TRAINED_STONE : 1 ) ) )
 				sendAffects( sess )
 				return sess.send( "Your skin turns to stone." )
 			case "fireball":
 				return burn( sess )
 			case "armor":
-				return bestow( sess, target, "armor", "You feel protected.", "You shield #target.character.name#." )
+				return bestow( sess, target, "armor", "You feel protected.", "You shield #target.character.name#.", static.LASTS, more )
 			case "bless":
-				return bestow( sess, target, "bless", "You feel righteous.", "You bless #target.character.name#." )
+				return bestow( sess, target, "bless", "You feel righteous.", "You bless #target.character.name#.", static.LASTS, more )
 			case "word of recall":
 				return variables.game.relocate( sess, variables.game.getRespawnRoomId(), "#c.name# disappears.", "#c.name# appears in the room." )
 		}
@@ -434,11 +457,11 @@ class {
 	 * A chilled monster's next blows do half their damage. One that has
 	 * shaken off the cold cannot be chilled again at once.
 	 */
-	function chill( mob ) {
+	function chill( mob, blows ) {
 		if ( arguments.mob.hp <= 0 || arguments.mob.chilled > 0 || arguments.mob.thawing > 0 ) {
 			return
 		}
-		arguments.mob.chilled = static.CHILLED_BLOWS
+		arguments.mob.chilled = arguments.blows
 		variables.game.tellRoom( variables.game.getCombat().roomOf( arguments.mob ), "#Combat::cap( arguments.mob.name )# slows, rimed with frost." )
 	}
 
@@ -469,8 +492,8 @@ class {
 		arguments.target.sendData( "Char.Vitals", variables.game.vitals( arguments.target ) )
 	}
 
-	function bestow( sess, target, affect, toTarget, toCaster, seconds = static.LASTS ) {
-		Affects::add( arguments.target.character, arguments.affect, arguments.seconds )
+	function bestow( sess, target, affect, toTarget, toCaster, seconds = static.LASTS, amount = 0 ) {
+		Affects::add( arguments.target.character, arguments.affect, arguments.seconds, arguments.amount )
 		sendAffects( arguments.target )
 		told( arguments.sess, arguments.target, arguments.toTarget, arguments.toCaster )
 	}
