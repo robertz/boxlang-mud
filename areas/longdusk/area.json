@@ -207,6 +207,10 @@
 				{
 					"item": "oarlock",
 					"chance": 40
+				},
+				{
+					"item": "kris",
+					"chance": 7
 				}
 			]
 		},
@@ -255,6 +259,10 @@
 				{
 					"item": "surcoat",
 					"chance": 40
+				},
+				{
+					"item": "escutcheon",
+					"chance": 10
 				}
 			]
 		},
@@ -277,6 +285,10 @@
 				{
 					"item": "sabatons",
 					"chance": 50
+				},
+				{
+					"item": "espadon",
+					"chance": 25
 				}
 			]
 		},
@@ -466,6 +478,56 @@
 			"damage": "1d12+3",
 			"dagger": true,
 			"value": 600
+		},
+		{
+			"id": "escutcheon",
+			"name": "a household escutcheon",
+			"keywords": [
+				"escutcheon"
+			],
+			"long": "A painted shield lies here, its arms gone to grey.",
+			"description": "The King's arms, less the crown, which was painted out and then painted out again. It turns in the hand as if it knew the work.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 3,
+			"hit": 2,
+			"classes": [
+				"warrior"
+			],
+			"value": 520
+		},
+		{
+			"id": "espadon",
+			"name": "a marshal's espadon",
+			"keywords": [
+				"espadon"
+			],
+			"long": "A two-handed sword as tall as a child lies here.",
+			"description": "Carried before a king for show and then, one day, not for show. The balance is so good that it seems to know where you are looking.",
+			"type": "weapon",
+			"damage": "2d10",
+			"hit": 2,
+			"classes": [
+				"warrior"
+			],
+			"value": 600
+		},
+		{
+			"id": "kris",
+			"name": "a boatman's kris",
+			"keywords": [
+				"kris"
+			],
+			"long": "A knife with a blade like moving water lies here.",
+			"description": "The blade goes in three curves, and the eye follows the wrong one.",
+			"type": "weapon",
+			"damage": "1d12+2",
+			"dagger": true,
+			"hit": 2,
+			"classes": [
+				"thief"
+			],
+			"value": 520
 		}
 	],
 	"resets": [

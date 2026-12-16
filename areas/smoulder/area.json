@@ -228,6 +228,10 @@
 				{
 					"item": "mattock",
 					"chance": 12
+				},
+				{
+					"item": "smock",
+					"chance": 12
 				}
 			]
 		},
@@ -309,6 +313,10 @@
 				{
 					"item": "skullcap",
 					"chance": 15
+				},
+				{
+					"item": "rod",
+					"chance": 12
 				}
 			]
 		},
@@ -605,6 +613,39 @@
 			"slot": "hands",
 			"ac": 2,
 			"value": 280
+		},
+		{
+			"id": "rod",
+			"name": "a charcoal-black rod",
+			"keywords": [
+				"rod"
+			],
+			"long": "A black rod lies here, warm to the hand.",
+			"description": "Burned all the way through in a clamp and come out hard as iron. It draws on stone, and the lines stay warm.",
+			"type": "weapon",
+			"damage": "2d4",
+			"spell": 2,
+			"classes": [
+				"mage"
+			],
+			"value": 150
+		},
+		{
+			"id": "smock",
+			"name": "a spark-holed smock",
+			"keywords": [
+				"smock"
+			],
+			"long": "A smock full of small holes lies here.",
+			"description": "Every hole has a burnt edge, and no two are the same distance from where the heart would be. Whoever wore it learned something.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 3,
+			"spell": 1,
+			"classes": [
+				"mage"
+			],
+			"value": 180
 		}
 	],
 	"resets": [

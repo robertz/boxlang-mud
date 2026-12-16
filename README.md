@@ -123,7 +123,7 @@ client is usually given a whole network to pick addresses from.
 | `say <text>` or `'<text>` | Talk to the room. |
 | `tell <player> <text>` (`t`) | Talk to one player, wherever they are. |
 | `reply <text>` (`rep`) | Answer whoever last told you something. |
-| `gossip <text>` (`gos`) | Talk to everyone in the game. |
+| `gossip <text>` (`gos`, `shout`) | Talk to everyone in the game. Say, tells, gossip and group talk each have a colour. |
 | `who` | See who is online. |
 | `help`, `help <word>` | List the commands, or read about one. |
 | `alias <name> <text>`, `alias`, `unalias <name>` | Your own short words for things you type often, saved with your character. |
@@ -136,7 +136,7 @@ client is usually given a whole network to pick addresses from.
 | `inventory` (`i`) | What you are carrying, up to 20 things, and your gold. |
 | `equipment` (`eq`) | What you are wearing and wielding. |
 | `wield <item>` | Fight with a weapon you are carrying. |
-| `wear <item>`, `wear all` | Put on a piece of armour, or whatever fits. |
+| `wear <item>`, `hold <item>`, `wear all` | Put on a piece of armour, take something in your off hand, or put on whatever fits. |
 | `remove <item>`, `remove all` | Take off something you are using. |
 | `look in corpse` | See what a corpse holds. |
 | `score` (`sc`) | Your level, hit points, armour class, damage, experience and gold. |
@@ -171,7 +171,7 @@ A dead monster leaves a corpse with its loot, which crumbles after three
 minutes.
 
 A new character chooses a class, for good. A warrior gains 1d6+6 hit
-points and 1d2 mana a level and may use anything; a thief gains 1d6+4
+points and 1d2 mana a level and may use anything that is not another class's own; a thief gains 1d6+4
 and 1d4, and may not use shields or heavy gear (a pot lid is nobody's
 idea of a shield, and anyone may hold one). Each skill has a level:
 kick 1, bash 3, second attack 6 and rescue 9 for a warrior; backstab 1,
@@ -181,7 +181,7 @@ fifteen blows in a hundred that would have landed, or forty when two or more
 monsters are fighting them. After a skill other than sneak your next command waits (eight
 seconds for circle, six for kick or a failed bash, four for backstab,
 two for a bash that works), and runs when the wait is over; up to five commands
-are kept. Rescue turns every monster attacking a group member on the
+are kept. `look` and `get` never wait. Rescue turns every monster attacking a group member on the
 warrior and costs two seconds. Gouge, when it lands, makes each of a
 monster's next four blows go wide three times in four; it costs two
 seconds, and the monster then guards its eyes for four rounds. At level 11 the old
@@ -209,6 +209,16 @@ again. The guilds are the Drill Yard (warriors) and the Reading Room
 (mages), either side of the North Gate, the Chapter Room (clerics), north
 of the Temple, and the Dry Cistern (thieves), west of the Old Cistern under
 the village. Each class has six abilities to choose from and four lessons.
+
+Each class has gear only it can use, in four steps from a beginner's to the
+last areas': a weapon, something for the body and something for the off hand.
+The guild's master sells the first and third steps, and monsters drop the
+second and fourth. Warriors have swords, plate and spiked shields, and
+thieves daggers, leathers and charms, both easier to hit with. Mages have
+staves, robes and books, for spell damage, and clerics maces, vestments and
+holy symbols, for healing. Some of the books, robes and symbols also make
+every spell cost 1 mana less.
+`score` adds up what your gear gives.
 
 A warrior may improve kick (every four seconds), bash (a miss costs three
 seconds), second attack (30 rounds in a hundred), cleave (3 easier to hit),
@@ -340,7 +350,11 @@ value for anything a player brings, so price what monsters drop with
 that in mind.
 
 An item with `"classes": [ "warrior", "cleric" ]` can be worn or wielded
-only by those classes, and a weapon with `"dagger": true` can be used to
+only by those classes, and `"hit"`, `"spell"`, `"heal"` and `"mana"` on a weapon
+or a piece of armour (1 to 20) make its user's blows land more easily, their
+spells do more damage, their cures mend more and their spells cost less.
+Armour with one of these may leave out `"ac"`. The slot `shield` is the off
+hand. A weapon with `"dagger": true` can be used to
 backstab or circle.
 
 A monster or an item may have a `description`, which `look at` shows;
@@ -404,7 +418,8 @@ monster), what the giver says as the `offer` and when it is `done`, one
 ```
 
 The goal is `kill` (a monster) or `fetch` (an item, which is handed
-over), with a `count` of 1 if none is given. `"level": 3` keeps a quest
+over), with a `count` of 1 if none is given. `"also": [ "lookout" ]` beside
+`kill` lists other monsters whose deaths count too. `"level": 3` keeps a quest
 from anyone lower, and `"after": "rats"` until that quest is finished.
 `"news": { "village:verger": "All quiet." }` is what each person named says,
 from then on, to a character who has finished the quest, when they `talk`

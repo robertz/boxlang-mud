@@ -325,6 +325,10 @@
 				{
 					"item": "candlestick",
 					"chance": 40
+				},
+				{
+					"item": "sceptre",
+					"chance": 8
 				}
 			]
 		},
@@ -676,6 +680,22 @@
 			"slot": "legs",
 			"ac": 4,
 			"value": 420
+		},
+		{
+			"id": "sceptre",
+			"name": "a plundered sceptre",
+			"keywords": [
+				"sceptre"
+			],
+			"long": "A sceptre lies here among less interesting things.",
+			"description": "Taken from some hall that had a king in it. The stone at the head is cloudy, and clears when it is angry.",
+			"type": "weapon",
+			"damage": "2d8",
+			"spell": 2,
+			"classes": [
+				"mage"
+			],
+			"value": 520
 		}
 	],
 	"resets": [

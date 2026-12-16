@@ -204,6 +204,10 @@
 				{
 					"item": "topboots",
 					"chance": 20
+				},
+				{
+					"item": "vest",
+					"chance": 15
 				}
 			]
 		},
@@ -229,6 +233,10 @@
 				},
 				{
 					"item": "cutlass",
+					"chance": 12
+				},
+				{
+					"item": "backsword",
 					"chance": 12
 				}
 			]
@@ -257,6 +265,10 @@
 				{
 					"item": "vambraces",
 					"chance": 15
+				},
+				{
+					"item": "sleeveknife",
+					"chance": 12
 				}
 			]
 		},
@@ -283,6 +295,10 @@
 				},
 				{
 					"item": "dirk",
+					"chance": 15
+				},
+				{
+					"item": "club",
 					"chance": 15
 				}
 			]
@@ -311,6 +327,10 @@
 				{
 					"item": "kettlehat",
 					"chance": 15
+				},
+				{
+					"item": "pavise",
+					"chance": 12
 				}
 			]
 		},
@@ -613,6 +633,89 @@
 			"slot": "legs",
 			"ac": 2,
 			"value": 300
+		},
+		{
+			"id": "pavise",
+			"name": "a road-guard's pavise",
+			"keywords": [
+				"pavise"
+			],
+			"long": "A tall shield lies face down in the mud.",
+			"description": "Tall enough to kneel behind, with a ridge down the front to shoulder things aside. The toll-house arms have been scraped off it.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 2,
+			"hit": 1,
+			"classes": [
+				"warrior"
+			],
+			"value": 150
+		},
+		{
+			"id": "club",
+			"name": "a gallows-wood club",
+			"keywords": [
+				"club"
+			],
+			"long": "A club of pale wood lies here.",
+			"description": "A short end of good oak beam with a groove worn round it by rope. It has done its share of harm, and would like to make up for it.",
+			"type": "weapon",
+			"damage": "2d5",
+			"heal": 2,
+			"classes": [
+				"cleric"
+			],
+			"value": 150
+		},
+		{
+			"id": "backsword",
+			"name": "a deserter's backsword",
+			"keywords": [
+				"backsword"
+			],
+			"long": "A one-edged sword lies here.",
+			"description": "Army issue, with the number filed off. The edge is better kept than anything else its owner had.",
+			"type": "weapon",
+			"damage": "2d5+1",
+			"hit": 1,
+			"classes": [
+				"warrior"
+			],
+			"value": 150
+		},
+		{
+			"id": "sleeveknife",
+			"name": "an outlaw's sleeve-knife",
+			"keywords": [
+				"sleeve-knife"
+			],
+			"long": "A flat knife lies here in a flat sheath.",
+			"description": "No guard and hardly any grip, made to lie along the arm and be forgotten by everyone but you.",
+			"type": "weapon",
+			"damage": "1d8+2",
+			"dagger": true,
+			"hit": 1,
+			"classes": [
+				"thief"
+			],
+			"value": 150
+		},
+		{
+			"id": "vest",
+			"name": "a poacher's vest",
+			"keywords": [
+				"vest"
+			],
+			"long": "A vest with too many pockets lies here.",
+			"description": "Mole-skin, double at the front, cut short in the arm so as not to catch on anything or anyone.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 3,
+			"hit": 1,
+			"classes": [
+				"thief"
+			],
+			"value": 180
 		}
 	],
 	"resets": [

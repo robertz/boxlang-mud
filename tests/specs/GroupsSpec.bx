@@ -206,8 +206,8 @@ class extends="testbox.system.BaseSpec" {
 					variables.h.settle()
 					variables.tia.clear()
 					variables.cal.clear()
-					expect( says( variables.bob, "gt on my way" ) ).toBe( [ "You tell the group, 'on my way'" ] )
-					expect( variables.tia.texts() ).toBe( [ "Bob tells the group, 'on my way'" ] )
+					expect( says( variables.bob, "gt on my way" ) ).toBe( [ engine.Looks::chat( "group", "You tell the group, 'on my way'" ) ] )
+					expect( variables.tia.texts() ).toBe( [ engine.Looks::chat( "group", "Bob tells the group, 'on my way'" ) ] )
 					expect( variables.cal.texts() ).toBe( [] )
 				} )
 

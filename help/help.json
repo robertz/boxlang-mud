@@ -33,9 +33,10 @@
 	},
 	{
 		"keywords": [
-			"gossip"
+			"gossip",
+			"shout"
 		],
-		"text": "gossip <text>\n\nSpeak to everyone in the game.\n\nSay, tell, reply and gossip share one limit: six lines in ten seconds."
+		"text": "gossip <text>\n\nSpeak to everyone in the game. shout does the same.\n\nTells are pink, gossip is blue, group talk is green and say is yellow.\n\nSay, tell, reply and gossip share one limit: six lines in ten seconds."
 	},
 	{
 		"keywords": [
@@ -99,7 +100,7 @@
 		"keywords": [
 			"wear"
 		],
-		"text": "wear <item>\nwear all\n\nPut on a piece of armour you carry. Each piece lowers your armour class, and lower is better. wear all fills every place you have left bare. If you already wear something there, remove it first."
+		"text": "wear <item>\nhold <item>\nwear all\n\nPut on a piece of armour you carry, or hold a shield, book, symbol or charm in your off hand. Each piece lowers your armour class, and lower is better. wear all fills every place you have left bare. If you already wear something there, remove it first."
 	},
 	{
 		"keywords": [
@@ -159,7 +160,7 @@
 		"keywords": [
 			"compare"
 		],
-		"text": "compare <item>\ncompare <item> with <item>\n\nSets a weapon or a piece of armour beside what you are using in the same place, and says which is better and by how much. It looks at what is for sale where you stand, then at what you carry. Name a second thing to set the two beside each other instead: compare steel dagger with rusty dagger.\n\nDamage is given as dice and as the average of a blow. More armour means a lower armour class in score, and fewer blows that land."
+		"text": "compare <item>\ncompare <item> with <item>\n\nSets a weapon or a piece of armour beside what you are using in the same place, and says which is better and by how much. It looks at what is for sale where you stand, then at what you carry. Name a second thing to set the two beside each other instead: compare steel dagger with rusty dagger.\n\nDamage is given as dice and as the average of a blow. More armour means a lower armour class in score, and fewer blows that land. Some gear also makes your own blows land more easily, your spells do more damage or cost less, or your healing mend more; score shows the total as From your gear."
 	},
 	{
 		"keywords": [
@@ -215,7 +216,7 @@
 			"mage",
 			"cleric"
 		],
-		"text": "You choose a class when you make a character, and it cannot be changed.\n\nA warrior gains the most hit points, may use any weapon or armour, and learns kick, bash and, later, second attack, rescue, cleave, a battle cry and a last stand.\n\nA thief gains fewer hit points and may not use shields or heavy gear, but learns backstab, circle and sneak, and later to dodge, gouge, riposte, vanish and envenom.\n\nA mage is frail and wears no shield or heavy gear, but starts with the most mana and casts magic missile, armor, lightning bolt, fireball, stone skin, frostbite, mirror image and disintegrate.\n\nA cleric is sturdier, may bear a shield and heavy armour though not a warrior's weapons, and casts cure light, bless, word of recall, cure serious, cure all, smite, sanctuary and deathward.\n\nA pot lid is nobody's idea of a shield, and anyone may hold one.\n\nSee skills and spells for what your class learns and when, and train for how your guild improves it."
+		"text": "You choose a class when you make a character, and it cannot be changed.\n\nA warrior gains the most hit points, may use any weapon or armour that is not another class's own, and learns kick, bash and, later, second attack, rescue, cleave, a battle cry and a last stand.\n\nA thief gains fewer hit points and may not use shields or heavy gear, but learns backstab, circle and sneak, and later to dodge, gouge, riposte, vanish and envenom.\n\nA mage is frail and wears no shield or heavy gear, but starts with the most mana and casts magic missile, armor, lightning bolt, fireball, stone skin, frostbite, mirror image and disintegrate.\n\nA cleric is sturdier, may bear a shield and heavy armour though not a warrior's weapons, and casts cure light, bless, word of recall, cure serious, cure all, smite, sanctuary and deathward.\n\nA pot lid is nobody's idea of a shield, and anyone may hold one. Each class also has a weapon, armour and an off-hand thing of its own: swords, plate and spiked shields for warriors; daggers, leathers and charms for thieves; staves, robes and books for mages; maces, vestments and holy symbols for clerics. The master of your guild sells some, and monsters carry better ones.\n\nSee skills and spells for what your class learns and when, and train for how your guild improves it."
 	},
 	{
 		"keywords": [
@@ -583,6 +584,6 @@
 			"guild",
 			"lessons"
 		],
-		"text": "train\ntrain <ability>\ntrain forget <ability>\n\nAt levels 5, 10, 15 and 20 you earn a lesson. Each improves one ability you already know, for good, and is taught by the master of your class's guild, in their room and for gold: 100, 350, 900 and then 1800 coins. You earn fewer lessons than there are abilities to improve, so choose.\n\nWith the master, train lists what can be improved and by how much. train and a name spends a lesson on it. train forget and a name gives the lesson back, already paid for, to spend on something else: free the first time, and 500 coins after that.\n\nThe way from the village square:\n  warriors  the Drill Yard: north, north, east\n  mages     the Reading Room: north, north, west\n  clerics   the Chapter Room: west, west, north\n  thieves   the Dry Cistern: west, south, down the well, then west, west, west\n\nskills and spells show what you have improved. The old campaigner in the Leaning Stag teaches new abilities; a guild improves the ones you have."
+		"text": "train\ntrain <ability>\ntrain forget <ability>\n\nAt levels 5, 10, 15 and 20 you earn a lesson. Each improves one ability you already know, for good, and is taught by the master of your class's guild, in their room and for gold: 100, 350, 900 and then 1800 coins. You earn fewer lessons than there are abilities to improve, so choose.\n\nWith the master, train lists what can be improved and by how much. train and a name spends a lesson on it. train forget and a name gives the lesson back, already paid for, to spend on something else: free the first time, and 500 coins after that.\n\nThe way from the village square:\n  warriors  the Drill Yard: north, north, east\n  mages     the Reading Room: north, north, west\n  clerics   the Chapter Room: west, west, north\n  thieves   the Dry Cistern: west, south, down the well, then west, west, west\n\nskills and spells show what you have improved. The old campaigner in the Leaning Stag teaches new abilities; a guild improves the ones you have. The master also sells gear made for your class: type list."
 	}
 ]

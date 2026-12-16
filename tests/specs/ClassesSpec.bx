@@ -320,6 +320,19 @@ class extends="testbox.system.BaseSpec" {
 					expect( says( variables.bob, "loot all" ) ).withContext( "and it does not jump ahead of them" ).toBeEmpty()
 				} )
 
+				it( "does not hold up looking, however it is said", function() {
+					variables.h.type( variables.bob, "n" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kill rat" )
+					variables.h.rolls.push( 2 )
+					variables.h.type( variables.bob, "kick" )
+					for ( var line in [ "look", "l", "look rat", "look at rat", "examine rat" ] ) {
+						var heard = says( variables.bob, line )
+						expect( heard.len() ).withContext( line ).toBeGTE( 1 )
+						expect( heard ).withContext( line ).notToInclude( "You are still recovering." )
+					}
+				} )
+
 				it( "is told again for the next delay, not for each command of this one", function() {
 					variables.h.type( variables.bob, "n" )
 					variables.h.rolls.push( 2 )

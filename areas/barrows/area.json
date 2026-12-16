@@ -369,7 +369,8 @@
 			"classes": [
 				"thief"
 			],
-			"value": 150
+			"value": 150,
+			"hit": 1
 		},
 		{
 			"id": "tombkey",
@@ -381,6 +382,40 @@
 			"long": "A long key of green bronze lies here.",
 			"description": "As long as your hand, with teeth like a row of small houses.",
 			"type": "other"
+		},
+		{
+			"id": "tablet",
+			"name": "a barrow-scribe's tablet",
+			"keywords": [
+				"tablet"
+			],
+			"long": "A slate tablet lies here, its scratches shining.",
+			"description": "Slate, cut with rows of marks that are easier to read from the corner of the eye. Some of them are warnings, and the rest are how.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 1,
+			"spell": 2,
+			"classes": [
+				"mage"
+			],
+			"value": 150
+		},
+		{
+			"id": "medal",
+			"name": "a grave-robbed medal",
+			"keywords": [
+				"medal"
+			],
+			"long": "A medal on a rotten ribbon lies here.",
+			"description": "The Keeper's door on one side and a name on the other, rubbed out by a thumb that missed it. Somebody was buried with this and should have been left so.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 2,
+			"heal": 4,
+			"classes": [
+				"cleric"
+			],
+			"value": 150
 		}
 	],
 	"mobs": [
@@ -504,6 +539,10 @@
 				{
 					"item": "ring",
 					"chance": 40
+				},
+				{
+					"item": "tablet",
+					"chance": 15
 				}
 			],
 			"gold": "2d10",
@@ -554,6 +593,10 @@
 				{
 					"item": "boots",
 					"chance": 30
+				},
+				{
+					"item": "medal",
+					"chance": 15
 				}
 			],
 			"gold": "4d10",

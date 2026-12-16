@@ -593,6 +593,10 @@
 			"done": "Good. They never even split it first. Savages.",
 			"goal": {
 				"kill": "bandit",
+				"also": [
+					"lookout",
+					"chief"
+				],
 				"count": 4
 			},
 			"reward": {

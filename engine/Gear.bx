@@ -16,8 +16,37 @@ class {
 			legs: "Nothing on your legs",
 			feet: "Nothing on your feet",
 			hands: "Nothing on your hands",
-			shield: "No shield"
+			shield: "Nothing in your off hand"
 		}
+		// What gear may give besides armour and damage: the words for a
+		// list, and for a difference between two things.
+		GIFT_WORDS = [
+			"hit": { gives: "+## to hit", more: "## more to hit" },
+			"spell": { gives: "+## spell damage", more: "## more spell damage" },
+			"heal": { gives: "+## healing", more: "## more healing" },
+			"mana": { gives: "spells cost ## less", more: "spells costing ## less" }
+		]
+	}
+
+	static function gifts() {
+		return static.GIFT_WORDS.keyArray()
+	}
+
+	/**
+	 * Each thing besides armour and damage that an item gives, in words.
+	 */
+	static function given( thing ) {
+		var parts = []
+		for ( var gift in static.GIFT_WORDS ) {
+			if ( ( arguments.thing[ gift ] ?: 0 ) > 0 ) {
+				parts.append( static.GIFT_WORDS[ gift ].gives.replace( "##", arguments.thing[ gift ] ) )
+			}
+		}
+		return parts
+	}
+
+	static function place( slot ) {
+		return arguments.slot == "shield" ? "off hand" : arguments.slot
 	}
 
 	/**
@@ -28,13 +57,13 @@ class {
 		var about = ""
 		switch ( arguments.thing.type ) {
 			case "weapon":
-				about = arguments.thing.damage & " damage"
+				about = [ arguments.thing.damage & " damage" ].append( Gear::given( arguments.thing ), true ).toList( ", " )
 				if ( arguments.character.job == "thief" && ( arguments.thing.dagger ?: false ) ) {
 					about &= ", dagger"
 				}
 				break
 			case "armour":
-				about = "#arguments.thing.ac# armour, #arguments.thing.slot#"
+				about = Gear::covers( arguments.thing ).append( Gear::place( arguments.thing.slot ) ).toList( ", " )
 				break
 			case "potion":
 				var gives = []
@@ -74,10 +103,33 @@ class {
 		return arguments.thing.type == "weapon" ? Gear::average( arguments.thing.damage ) : arguments.thing.ac
 	}
 
+	/**
+	 * What a piece of armour does, its armour left out if it has none.
+	 */
+	static function covers( thing ) {
+		var given = Gear::given( arguments.thing )
+		return ( arguments.thing.ac || !given.len() ? [ "#arguments.thing.ac# armour" ] : [] ).append( given, true )
+	}
+
 	static function numbers( thing ) {
 		return arguments.thing.type == "weapon"
-			? "#arguments.thing.damage# damage, #Gear::average( arguments.thing.damage )# a blow on average"
-			: "#arguments.thing.ac# armour"
+			? [ "#arguments.thing.damage# damage, #Gear::average( arguments.thing.damage )# a blow on average" ].append( Gear::given( arguments.thing ), true ).toList( ", " )
+			: Gear::covers( arguments.thing ).toList( ", " )
+	}
+
+	/**
+	 * What the first thing has more of than the second, in words.
+	 */
+	static function ahead( first, second, wielded ) {
+		var lead = Gear::worth( arguments.first ) - Gear::worth( arguments.second )
+		var parts = lead > 0 ? [ Gear::plain( lead ) & ( arguments.wielded ? " more damage a blow" : " more armour" ) ] : []
+		for ( var gift in static.GIFT_WORDS ) {
+			lead = ( arguments.first[ gift ] ?: 0 ) - ( arguments.second[ gift ] ?: 0 )
+			if ( lead > 0 ) {
+				parts.append( static.GIFT_WORDS[ gift ].more.replace( "##", lead ) )
+			}
+		}
+		return parts
 	}
 
 	/**
@@ -160,7 +212,21 @@ class {
 			lines.append( "#static.BARE[ arguments.slot ]#: 0 armour." )
 		}
 		var unit = arguments.slot == "wield" ? " a blow" : ""
-		if ( first == second ) {
+		var nothing = { type: arguments.one.thing.type, damage: Items::BARE_HANDS, ac: 0 }
+		var rival = bare ? nothing : arguments.two.thing
+		var gains = Gear::ahead( arguments.one.thing, rival, arguments.slot == "wield" )
+		var losses = Gear::ahead( rival, arguments.one.thing, arguments.slot == "wield" )
+		if ( Gear::given( arguments.one.thing ).len() || Gear::given( rival ).len() ) {
+			if ( gains.len() ) {
+				lines.append( "#Combat::cap( arguments.one.thing.name )# has #gains.toList( ', ' )#." )
+			}
+			if ( losses.len() ) {
+				lines.append( "#Combat::cap( bare ? 'what you have' : rival.name )# has #losses.toList( ', ' )#." )
+			}
+			if ( !gains.len() && !losses.len() ) {
+				lines.append( "There is nothing to choose between them." )
+			}
+		} else if ( first == second ) {
 			lines.append( "There is nothing to choose between them." )
 		} else {
 			var better = first > second ? arguments.one.thing.name : bare ? "what you have" : arguments.two.thing.name

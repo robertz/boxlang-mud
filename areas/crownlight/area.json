@@ -332,6 +332,10 @@
 				{
 					"item": "spur",
 					"chance": 40
+				},
+				{
+					"item": "morningstar",
+					"chance": 8
 				}
 			]
 		},
@@ -399,6 +403,10 @@
 				{
 					"item": "wingdust",
 					"chance": 50
+				},
+				{
+					"item": "talisman",
+					"chance": 10
 				}
 			]
 		},
@@ -682,6 +690,39 @@
 			"slot": "hands",
 			"ac": 4,
 			"value": 480
+		},
+		{
+			"id": "talisman",
+			"name": "a moth-grey talisman",
+			"keywords": [
+				"talisman"
+			],
+			"long": "Something grey and folded lies here.",
+			"description": "Two folded wings on a cord, dry as paper. Eyes slide off whoever is holding it, and so, more often than not, do blades.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 3,
+			"hit": 3,
+			"classes": [
+				"thief"
+			],
+			"value": 520
+		},
+		{
+			"id": "morningstar",
+			"name": "a lamplit morning-star",
+			"keywords": [
+				"morning-star"
+			],
+			"long": "A spiked head of pale metal glows faintly here.",
+			"description": "The light in it is not the Lampwright's. It is older and steadier, the sort somebody leaves in a window.",
+			"type": "weapon",
+			"damage": "2d9+1",
+			"heal": 2,
+			"classes": [
+				"cleric"
+			],
+			"value": 520
 		}
 	],
 	"resets": [

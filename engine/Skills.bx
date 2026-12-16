@@ -90,7 +90,7 @@ class {
 		var c = sess.character
 		var mob = sess.fighting
 		variables.game.busy( sess, Classes::trained( c, "kick" ) ? static.TRAINED_KICK_TICKS : static.KICK_TICKS )
-		if ( !Combat::hits( c.level, mob.ac + Affects::total( c, "hit" ), variables.dice.d( 20 ) ) ) {
+		if ( !Combat::hits( c.level, mob.ac + Items::edge( c ), variables.dice.d( 20 ) ) ) {
 			tell( sess, "Your kick misses #mob.name#.", "#c.name#'s kick misses #mob.name#." )
 			return
 		}
@@ -160,7 +160,7 @@ class {
 		combat.unsneak( sess )
 		combat.engage( sess, mob )
 		variables.game.busy( sess, static.BACKSTAB_TICKS )
-		if ( !Combat::hits( c.level, mob.ac + static.BACKSTAB_EDGE + Affects::total( c, "hit" ), variables.dice.d( 20 ) ) ) {
+		if ( !Combat::hits( c.level, mob.ac + static.BACKSTAB_EDGE + Items::edge( c ), variables.dice.d( 20 ) ) ) {
 			tell( sess, "You lunge at #mob.name#'s back and miss.", "#c.name# lunges at #mob.name#'s back and misses." )
 			return
 		}
@@ -183,7 +183,7 @@ class {
 		var mob = sess.fighting
 		var weapon = c.equipment.wield
 		variables.game.busy( sess, static.CIRCLE_TICKS )
-		if ( !Combat::hits( c.level, mob.ac + Affects::total( c, "hit" ), variables.dice.d( 20 ) ) ) {
+		if ( !Combat::hits( c.level, mob.ac + Items::edge( c ), variables.dice.d( 20 ) ) ) {
 			tell( sess, "You circle round #mob.name# but find no opening.", "#c.name# circles round #mob.name# but finds no opening." )
 			return
 		}
@@ -209,7 +209,7 @@ class {
 			return
 		}
 		variables.game.busy( sess, static.GOUGE_TICKS )
-		if ( !Combat::hits( c.level, mob.ac + Affects::total( c, "hit" ), variables.dice.d( 20 ) ) ) {
+		if ( !Combat::hits( c.level, mob.ac + Items::edge( c ), variables.dice.d( 20 ) ) ) {
 			tell( sess, "You go for #mob.name#'s eyes and miss.", "#c.name# goes for #mob.name#'s eyes and misses." )
 			return
 		}

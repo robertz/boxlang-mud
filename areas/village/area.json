@@ -588,6 +588,359 @@
 			"long": "A black iron key as long as your hand lies here.",
 			"description": "It is the fellow of one the verger lost. The bow is made in the shape of a door.",
 			"type": "other"
+		},
+		{
+			"id": "primer",
+			"name": "a battered primer",
+			"keywords": [
+				"primer"
+			],
+			"long": "A battered primer lies open on its face.",
+			"description": "Forty pages of small mistakes, with the corrections written in by whoever made them. The last page is only a thumbprint, burned through.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 1,
+			"spell": 1,
+			"classes": [
+				"mage"
+			],
+			"value": 60
+		},
+		{
+			"id": "codex",
+			"name": "a codex of small storms",
+			"keywords": [
+				"codex"
+			],
+			"long": "A codex lies here, ticking faintly.",
+			"description": "Copper boards, and pages that lift a little at the corners when the weather turns. It falls open at the place it was last used in anger.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 1,
+			"spell": 3,
+			"mana": 1,
+			"classes": [
+				"mage"
+			],
+			"value": 1500
+		},
+		{
+			"id": "symbol",
+			"name": "an ash-wood symbol",
+			"keywords": [
+				"symbol"
+			],
+			"long": "A plain wooden symbol on a thong lies here.",
+			"description": "A door the length of a thumb, cut from ash, with no handle and no keyhole. The edges have been worn round by somebody's worrying.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 2,
+			"heal": 2,
+			"classes": [
+				"cleric"
+			],
+			"value": 60
+		},
+		{
+			"id": "censer",
+			"name": "a silver censer",
+			"keywords": [
+				"censer"
+			],
+			"long": "A silver censer lies on its side, still warm.",
+			"description": "The chain is new and the bowl is very old. It smells of clean linen and of rain, whatever is burned in it.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 3,
+			"heal": 6,
+			"mana": 1,
+			"classes": [
+				"cleric"
+			],
+			"value": 1500
+		},
+		{
+			"id": "targe",
+			"name": "a spiked targe",
+			"keywords": [
+				"targe"
+			],
+			"long": "A spiked targe lies spike up, which is asking for trouble.",
+			"description": "Two layers of oak and one of bull-hide, with a hand of steel at the middle. The drill-sergeant's mark is on the strap: a single eye.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 3,
+			"hit": 1,
+			"classes": [
+				"warrior"
+			],
+			"value": 1500
+		},
+		{
+			"id": "luckpiece",
+			"name": "a copper luckpiece",
+			"keywords": [
+				"luckpiece"
+			],
+			"long": "A copper luckpiece winks from the floor.",
+			"description": "A coin with two heads, both of them looking the other way. It sits in the palm as though it had been told to stay there.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 1,
+			"hit": 1,
+			"classes": [
+				"thief"
+			],
+			"value": 60
+		},
+		{
+			"id": "maingauche",
+			"name": "a main-gauche",
+			"keywords": [
+				"main-gauche"
+			],
+			"long": "A left-handed blade with a basket guard lies here.",
+			"description": "All guard and very little edge. It is not for cutting with. It is for being where the other blade wanted to be.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 3,
+			"hit": 2,
+			"classes": [
+				"thief"
+			],
+			"value": 1500
+		},
+		{
+			"id": "staff",
+			"name": "a rowan staff",
+			"keywords": [
+				"staff",
+				"rowan"
+			],
+			"long": "A rowan staff leans where somebody left it.",
+			"description": "Cut green and dried slowly, with the bark still on at the grip. The top is black, and not from any fire it was put into.",
+			"type": "weapon",
+			"damage": "1d6",
+			"spell": 1,
+			"classes": [
+				"mage"
+			],
+			"value": 60
+		},
+		{
+			"id": "stave",
+			"name": "a stormwood stave",
+			"keywords": [
+				"stave"
+			],
+			"long": "A stave lies here, split down its length and whole.",
+			"description": "From a tree that was struck and went on growing. The split runs end to end, and if you look along it there is light at the bottom.",
+			"type": "weapon",
+			"damage": "2d6",
+			"spell": 2,
+			"classes": [
+				"mage"
+			],
+			"value": 1500
+		},
+		{
+			"id": "cudgel",
+			"name": "an iron-shod cudgel",
+			"keywords": [
+				"cudgel"
+			],
+			"long": "A short cudgel lies here, shod with iron.",
+			"description": "A pilgrim's stick, cut down. The iron was put on by somebody who had walked that road once already.",
+			"type": "weapon",
+			"damage": "1d8",
+			"heal": 1,
+			"classes": [
+				"cleric"
+			],
+			"value": 60
+		},
+		{
+			"id": "mace",
+			"name": "a flanged mace",
+			"keywords": [
+				"mace"
+			],
+			"long": "A flanged mace lies heavily on its side.",
+			"description": "Seven flanges, each with a word cut along it. Read in order they are a grace, the sort that is said before meals.",
+			"type": "weapon",
+			"damage": "2d6+1",
+			"heal": 2,
+			"classes": [
+				"cleric"
+			],
+			"value": 1500
+		},
+		{
+			"id": "claymore",
+			"name": "a claymore",
+			"keywords": [
+				"claymore"
+			],
+			"long": "A claymore lies here, longer than some doors are wide.",
+			"description": "No ornament but a single eye stamped below the guard. It has been sharpened so often that the edge is the newest part.",
+			"type": "weapon",
+			"damage": "2d7+1",
+			"hit": 1,
+			"classes": [
+				"warrior"
+			],
+			"value": 1500
+		},
+		{
+			"id": "shiv",
+			"name": "a lead-weighted shiv",
+			"keywords": [
+				"shiv"
+			],
+			"long": "A little shiv lies point down, quivering.",
+			"description": "Ground from a file, with lead run into the handle so it always arrives the right way round.",
+			"type": "weapon",
+			"damage": "1d6+1",
+			"dagger": true,
+			"hit": 1,
+			"classes": [
+				"thief"
+			],
+			"value": 60
+		},
+		{
+			"id": "baselard",
+			"name": "a blued baselard",
+			"keywords": [
+				"baselard"
+			],
+			"long": "A dark blade lies here, easy to miss.",
+			"description": "Blued until it gives back no light at all. The Cooper says it was made for a left-handed man who is no longer left-handed.",
+			"type": "weapon",
+			"damage": "1d10+2",
+			"dagger": true,
+			"hit": 1,
+			"classes": [
+				"thief"
+			],
+			"value": 1500
+		},
+		{
+			"id": "gown",
+			"name": "an apprentice's gown",
+			"keywords": [
+				"gown"
+			],
+			"long": "A patched gown lies in a heap.",
+			"description": "Heavy wool, let out twice and taken in once, and mended with whatever thread was nearest. The cuffs have been on fire.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 2,
+			"classes": [
+				"mage"
+			],
+			"value": 120
+		},
+		{
+			"id": "robe",
+			"name": "a reader's robe",
+			"keywords": [
+				"robe"
+			],
+			"long": "A long robe lies here, folded along old creases.",
+			"description": "Grey from a distance. Closer to, it is covered in very small writing, and the writing has been covered in smaller.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 4,
+			"mana": 1,
+			"classes": [
+				"mage"
+			],
+			"value": 1800
+		},
+		{
+			"id": "surplice",
+			"name": "a linen surplice",
+			"keywords": [
+				"surplice"
+			],
+			"long": "A linen surplice lies here, clean as snow.",
+			"description": "Good plain linen over a quilted lining, because the almswoman does not hold with martyrs.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 3,
+			"heal": 1,
+			"classes": [
+				"cleric"
+			],
+			"value": 200
+		},
+		{
+			"id": "habit",
+			"name": "a steel-sewn habit",
+			"keywords": [
+				"habit"
+			],
+			"long": "A brown habit lies here with a clink in it.",
+			"description": "Brown wool, and between the wool and the lining some hundreds of small steel plates, each sewn on by hand with a prayer. The prayers were mostly about the sewing.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 5,
+			"heal": 2,
+			"classes": [
+				"cleric"
+			],
+			"value": 1800
+		},
+		{
+			"id": "halfplate",
+			"name": "a suit of half-plate",
+			"keywords": [
+				"half-plate"
+			],
+			"long": "A suit of half-plate sits here like somebody resting.",
+			"description": "Breast, back and shoulders, hammered to fit someone about your size who was hit a great deal and did not mind.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 5,
+			"hit": 1,
+			"classes": [
+				"warrior"
+			],
+			"value": 1800
+		},
+		{
+			"id": "doublet",
+			"name": "a dark doublet",
+			"keywords": [
+				"doublet"
+			],
+			"long": "A dark doublet lies here, or its shadow does.",
+			"description": "Not black, which shows at night, but the brown of wet earth. It has eleven pockets and you can find nine.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 3,
+			"classes": [
+				"thief"
+			],
+			"value": 120
+		},
+		{
+			"id": "harness",
+			"name": "a soft-buckled harness",
+			"keywords": [
+				"harness"
+			],
+			"long": "A tangle of soft black straps lies here.",
+			"description": "Layered hide, cut to bend, with every buckle wrapped in felt. It makes no sound at all when it is dropped.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 4,
+			"hit": 1,
+			"classes": [
+				"thief"
+			],
+			"value": 1800
 		}
 	],
 	"mobs": [
@@ -886,7 +1239,17 @@
 			"hp": 250,
 			"ac": -2,
 			"damage": "2d8",
-			"trains": "thief"
+			"trains": "thief",
+			"shop": {
+				"sells": [
+					"luckpiece",
+					"maingauche",
+					"shiv",
+					"baselard",
+					"doublet",
+					"harness"
+				]
+			}
 		},
 		{
 			"id": "sergeant",
@@ -901,7 +1264,17 @@
 			"hp": 250,
 			"ac": -2,
 			"damage": "2d8",
-			"trains": "warrior"
+			"trains": "warrior",
+			"shop": {
+				"sells": [
+					"shield",
+					"targe",
+					"broadsword",
+					"claymore",
+					"brigandine",
+					"halfplate"
+				]
+			}
 		},
 		{
 			"id": "reader",
@@ -915,7 +1288,17 @@
 			"hp": 250,
 			"ac": -2,
 			"damage": "2d8",
-			"trains": "mage"
+			"trains": "mage",
+			"shop": {
+				"sells": [
+					"primer",
+					"codex",
+					"staff",
+					"stave",
+					"gown",
+					"robe"
+				]
+			}
 		},
 		{
 			"id": "almswoman",
@@ -929,7 +1312,17 @@
 			"hp": 250,
 			"ac": -2,
 			"damage": "2d8",
-			"trains": "cleric"
+			"trains": "cleric",
+			"shop": {
+				"sells": [
+					"symbol",
+					"censer",
+					"cudgel",
+					"mace",
+					"surplice",
+					"habit"
+				]
+			}
 		}
 	],
 	"resets": [

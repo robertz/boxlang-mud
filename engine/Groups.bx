@@ -247,10 +247,10 @@ class {
 			sess.send( "Tell the group what?" )
 			return
 		}
-		sess.send( "You tell the group, '#arguments.text#'" )
+		sess.send( Looks::chat( "group", "You tell the group, '#arguments.text#'" ) )
 		for ( var member in all ) {
 			if ( member.id != sess.id ) {
-				member.send( "#sess.character.name# tells the group, '#arguments.text#'" )
+				member.send( Looks::chat( "group", "#sess.character.name# tells the group, '#arguments.text#'" ) )
 			}
 		}
 	}

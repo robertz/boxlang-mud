@@ -254,7 +254,7 @@ class extends="testbox.system.BaseSpec" {
 
 			it( "lets a player's own alias come first", function() {
 				says( "alias loot say mine" )
-				expect( says( "loot" ) ).toBe( [ "You say, 'mine'" ] )
+				expect( says( "loot" ) ).toBe( [ engine.Looks::chat( "say", "You say, 'mine'" ) ] )
 			} )
 		} )
 

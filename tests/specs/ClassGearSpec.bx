@@ -1,0 +1,231 @@
+import engine.Classes;
+import engine.Gear;
+import engine.Items;
+import engine.Looks;
+import tests.helpers.TempAreas;
+
+/**
+ * Gear made for one class, what may be held in the off hand, and what
+ * gear gives besides armour and damage.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function says( line ) {
+		variables.conn.clear()
+		variables.s.busyUntil = 0
+		variables.h.type( variables.conn, arguments.line )
+		return variables.conn.texts()
+	}
+
+	function play( job ) {
+		variables.conn = variables.h.create( arguments.job, { warrior: "Wim", mage: "Mia", cleric: "Cal", thief: "Tia" }[ arguments.job ], "secret12", arguments.job )
+		variables.s = variables.h.sess( variables.conn )
+		variables.c = variables.s.character
+		variables.c.append( { level: 10, hp: 50, maxHp: 100, mp: 100, maxMp: 100, inventory: [], equipment: {} } )
+	}
+
+	function give( id, gifts = {} ) {
+		var item = new engine.Item( { templateId: "town:cap", name: "a " & arguments.id, keywords: [ arguments.id ], long: "It is here.", type: "armour", slot: "shield" }.append( arguments.gifts ) )
+		variables.c.inventory.append( item )
+		return item
+	}
+
+	function refusal( change ) {
+		var edit = arguments.change
+		var dir = TempAreas::copy()
+		try {
+			TempAreas::edit( dir, "town", ( area ) => edit( area ) )
+			TempAreas::load( dir )
+			return ""
+		} catch ( any e ) {
+			return e.message
+		} finally {
+			TempAreas::remove( dir )
+		}
+	}
+
+	function run() {
+		describe( "the off hand", function() {
+
+			beforeEach( function() {
+				variables.h = new tests.helpers.MudHarness()
+			} )
+
+			it( "is held, not worn, and says in score what it gives", function() {
+				play( "mage" )
+				give( "book", { spell: 3, mana: 1 } )
+				expect( says( "hold book" ) ).toBe( [ "You hold a book." ] )
+				expect( says( "equipment" )[ 1 ] ).toInclude( "<held in off hand>" ).toInclude( "a book" )
+				expect( says( "score" )[ 1 ] ).toInclude( "From your gear: +3 spell damage, spells cost 1 less" )
+				says( "remove book" )
+				expect( says( "score" )[ 1 ] ).notToInclude( "From your gear" )
+			} )
+
+			it( "makes a spell hit harder and cost less, and is listed so, while it is held", function() {
+				play( "mage" )
+				give( "book", { spell: 3, mana: 1 } )
+				variables.h.type( variables.conn, "n" )
+				var rat = variables.h.mobsIn( "town:hall" )[ 1 ]
+				rat.hp = 500
+				rat.maxHp = 500
+				variables.h.rolls.push( 2 )
+				says( "cast magic missile at rat" )
+				expect( [ 500 - rat.hp, variables.c.mp ] ).toBe( [ 7, 96 ] )
+				rat.hp = 500
+				says( "hold book" )
+				variables.h.rolls.push( 2 )
+				says( "cast magic missile at rat" )
+				expect( [ 500 - rat.hp, variables.c.mp ] ).toBe( [ 10, 93 ] )
+				expect( says( "spells" )[ 1 ] ).toInclude( "level 1   3 mana" )
+				rat.hp = 500
+				variables.h.rolls.push( 1, 1 )
+				says( "cast fireball" )
+				expect( 500 - rat.hp ).toBe( 10 )
+			} )
+
+			it( "never makes a spell free", function() {
+				play( "mage" )
+				give( "book", { mana: 20 } )
+				says( "hold book" )
+				expect( engine.Spells::costTo( variables.c, "magic missile" ) ).toBe( 1 )
+			} )
+
+			it( "makes a cure mend more", function() {
+				play( "cleric" )
+				give( "symbol", { heal: 4 } )
+				says( "hold symbol" )
+				variables.h.rolls.push( 3 )
+				says( "cast cure light" )
+				expect( variables.c.hp ).toBe( 62 )
+			} )
+
+			it( "makes blows land more easily", function() {
+				play( "warrior" )
+				give( "targe", { ac: 2, hit: 2 } )
+				expect( Items::edge( variables.c ) ).toBe( 0 )
+				says( "hold targe" )
+				expect( [ Items::edge( variables.c ), Items::armourClass( variables.c ) ] ).toBe( [ 2, 8 ] )
+				variables.h.type( variables.conn, "n" )
+				var rat = variables.h.mobsIn( "town:hall" )[ 1 ]
+				rat.hp = 500
+				rat.ac = 0
+				variables.h.rolls.push( 8, 3 )
+				says( "kill rat" )
+				expect( rat.hp ).withContext( "a roll of 8 is short by 2 without it" ).toBeLT( 500 )
+			} )
+
+			it( "is compared by everything it gives", function() {
+				play( "thief" )
+				give( "guard", { ac: 1, hit: 2 } )
+				give( "lid", { ac: 2 } )
+				expect( says( "compare guard" )[ 1 ].listToArray( char( 10 ) ) ).toBe( [
+					"A guard (carried): 1 armour, +2 to hit.", "Nothing in your off hand: 0 armour.", "A guard has 1 more armour, 2 more to hit."
+				] )
+				says( "hold lid" )
+				expect( says( "compare guard" )[ 1 ].listToArray( char( 10 ) ) ).toBe( [
+					"A guard (carried): 1 armour, +2 to hit.", "A lid (in use): 2 armour.", "A guard has 2 more to hit.", "A lid has 1 more armour."
+				] )
+			} )
+
+			it( "is refused gifts that make no sense", function() {
+				expect( refusal( ( area ) => { area.items[ 2 ].hit = 1 } ) ).toBe( "" )
+				expect( refusal( ( area ) => { area.items[ 2 ].hit = 0 } ) ).toInclude( "gives hit that is not a whole number from 1 to 20" )
+				expect( refusal( ( area ) => { area.items[ 2 ].spell = "lots" } ) ).toInclude( "gives spell that is not a whole number" )
+				expect( refusal( ( area ) => { area.items[ 3 ].heal = 1 } ) ).toInclude( "gives heal but is neither worn nor wielded" )
+				expect( refusal( ( area ) => { area.items[ 2 ].delete( "ac" ) } ) ).toInclude( "is armour with no ac" )
+				expect( refusal( ( area ) => { area.items[ 2 ].delete( "ac" ); area.items[ 2 ].mana = 1 } ) ).toBe( "" )
+			} )
+
+		} )
+
+		describe( "the shipped gear for each class", function() {
+
+			beforeEach( function() {
+				variables.world = new engine.World().load( expandPath( "/areas" ) )
+				variables.lines = {
+					shield: {
+						warrior: [ "village:shield", "stagroad:pavise", "village:targe", "longdusk:escutcheon" ],
+						mage: [ "village:primer", "barrows:tablet", "village:codex", "threshold:folio" ],
+						cleric: [ "village:symbol", "barrows:medal", "village:censer", "threshold:monstrance" ],
+						thief: [ "village:luckpiece", "barrows:charm", "village:maingauche", "crownlight:talisman" ]
+					},
+					wield: {
+						warrior: [ "village:broadsword", "stagroad:backsword", "village:claymore", "longdusk:espadon" ],
+						mage: [ "village:staff", "smoulder:rod", "village:stave", "stagshorn:sceptre" ],
+						cleric: [ "village:cudgel", "stagroad:club", "village:mace", "crownlight:morningstar" ],
+						thief: [ "village:shiv", "stagroad:sleeveknife", "village:baselard", "longdusk:kris" ]
+					},
+					body: {
+						warrior: [ "village:brigandine", "strand:breastplate", "village:halfplate", "threshold:cuirass" ],
+						mage: [ "village:gown", "smoulder:smock", "village:robe", "threshold:gaberdine" ],
+						cleric: [ "village:surplice", "harrowdown:tabard", "village:habit", "threshold:chasuble" ],
+						thief: [ "village:doublet", "stagroad:vest", "village:harness", "threshold:tunic" ]
+					}
+				}
+			} )
+
+			it( "comes in four steps of a weapon, a body and an off hand, none of them less armour or damage than the last", function() {
+				for ( var slot in variables.lines ) {
+					for ( var job in variables.lines[ slot ] ) {
+						var steps = variables.lines[ slot ][ job ].map( ( id ) => variables.world.itemTemplate( id ) )
+						for ( var i = 1; i <= 4; i++ ) {
+							expect( Gear::slotOf( steps[ i ] ) ).withContext( steps[ i ].name ).toBe( slot )
+							expect( steps[ i ].classes.find( job ) ).withContext( steps[ i ].name ).toBeGT( 0 )
+							if ( i > 1 ) {
+								expect( steps[ i ].classes ).withContext( steps[ i ].name ).toBe( [ job ] )
+								expect( Gear::ahead( steps[ i ], steps[ i - 1 ], slot == "wield" ).len() ).withContext( steps[ i ].name ).toBeGT( 0 )
+								if ( slot != "shield" ) {
+									expect( Gear::worth( steps[ i ] ) ).withContext( steps[ i ].name ).toBeGTE( Gear::worth( steps[ i - 1 ] ) )
+								}
+							}
+							if ( slot == "wield" && job == "thief" ) {
+								expect( steps[ i ].dagger ).withContext( steps[ i ].name ).toBeTrue()
+							}
+						}
+					}
+				}
+			} )
+
+			it( "has the first and third steps sold by the guild's master, and the others dropped", function() {
+				for ( var job in Classes::ids() ) {
+					var stock = []
+					for ( var slot in [ "shield", "wield", "body" ] ) {
+						var steps = variables.lines[ slot ][ job ]
+						stock.append( [ steps[ 1 ], steps[ 3 ] ], true )
+						for ( var id in [ steps[ 2 ], steps[ 4 ] ] ) {
+							expect( variables.world.mobs().some( ( mob ) => mob.loot.some( ( entry ) => entry.item == id ) ) ).withContext( id ).toBeTrue()
+						}
+					}
+					var master = variables.world.mobs().filter( ( mob ) => mob.trains == job )[ 1 ]
+					expect( master.shop.sells ).withContext( job ).toBe( stock )
+				}
+			} )
+
+			it( "answers to a word no other item does, nor the start of one", function() {
+				var words = []
+				for ( var dir in directoryList( expandPath( "/areas" ), false, "name" ) ) {
+					var file = expandPath( "/areas/#dir#/area.json" )
+					if ( fileExists( file ) ) {
+						for ( var item in jsonDeserialize( fileRead( file ) ).items ) {
+							words.append( item.keywords.map( ( word ) => { return { word: word, id: dir & ":" & item.id } } ), true )
+						}
+					}
+				}
+				for ( var slot in variables.lines ) {
+					for ( var job in variables.lines[ slot ] ) {
+						for ( var id in variables.lines[ slot ][ job ] ) {
+							if ( [ "barrows:charm", "village:shield", "village:broadsword", "village:brigandine" ].find( id ) ) {
+								continue
+							}
+							var mine = variables.world.itemTemplate( id ).keywords[ 1 ]
+							var clashes = words.filter( ( other ) => other.id != id && ( other.word.left( mine.len() ) == mine || mine.left( other.word.len() ) == other.word ) )
+							expect( clashes ).withContext( id ).toBe( [] )
+						}
+					}
+				}
+			} )
+
+		} )
+	}
+
+}

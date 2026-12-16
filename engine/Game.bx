@@ -594,8 +594,8 @@ class {
 	}
 
 	/**
-	 * Picking things up is no part of a fight, so recovering from a skill
-	 * does not hold it up.
+	 * Looking and picking things up are no part of a fight, so recovering
+	 * from a skill does not hold them up.
 	 */
 	function neverWaits( sess, line ) {
 		if ( !arguments.sess.isPlaying() || arguments.sess.scratch.keyExists( "changing" ) ) {
@@ -603,7 +603,7 @@ class {
 		}
 		var meant = variables.phrases.rewrite( Aliases::expand( arguments.sess.character, Protocol::visible( arguments.line ) ) )
 		var parsed = variables.parser.parse( meant.line )
-		return parsed.kind == "command" && parsed.verb == "get"
+		return parsed.kind == "command" && [ "get", "look" ].find( parsed.verb ) > 0
 	}
 
 	function handleLine( sess, line ) {
