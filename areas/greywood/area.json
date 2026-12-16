@@ -483,6 +483,7 @@
 			"ac": 5,
 			"damage": "1d10",
 			"aggressive": true,
+			"boss": true,
 			"xp": 200,
 			"loot": [
 				{

@@ -1,0 +1,595 @@
+{
+	"id": "longdusk",
+	"name": "The Long Dusk",
+	"start": "plainedge",
+	"rooms": [
+		{
+			"id": "plainedge",
+			"name": "The Edge of the Plain",
+			"description": "Grass the colour of ash, knee high, with no wind in it. The sun sits on the rim of the world with its lower edge just touching, and it does not move, and after a time you stop waiting for it to. The striped pole is to the east, and a worn line through the grass goes west.",
+			"exits": {
+				"east": "vesper:tollbar",
+				"west": "queuetail"
+			}
+		},
+		{
+			"id": "queuetail",
+			"name": "The Tail of the Queue",
+			"description": "The worn line starts here, one pair of feet wide and trodden to bare dirt. Things have been put by on either side of it, tidily, by people who thought it would only be a minute. Heaps of stones rise to the north, a speck of firelight shows to the south, and the line runs west. The plain's edge is east.",
+			"exits": {
+				"north": "cairnfield",
+				"east": "plainedge",
+				"south": "piperfire",
+				"west": "queue"
+			}
+		},
+		{
+			"id": "cairnfield",
+			"name": "The Waiting Cairns",
+			"description": "A field of cairns. Each was begun by someone who had waited a year, and put one stone on another to mark it. Most are knee high. Some are taller than you. The line is to the south, and rows of rotted tents start to the west.",
+			"exits": {
+				"south": "queuetail",
+				"west": "lines"
+			}
+		},
+		{
+			"id": "piperfire",
+			"name": "The Piper's Fire",
+			"description": "A fire of dry thorn in a ring of stones, with a log on each side of it. It is the only thing on the plain that moves, and it throws the only shadows. Anyone may sit. The line is a little way to the north.",
+			"exits": {
+				"north": "queuetail"
+			},
+			"safe": true
+		},
+		{
+			"id": "queue",
+			"name": "The Long Queue",
+			"description": "The line goes on, straight as a string. The dirt is worn so deep here that the grass is level with your elbows, and the sides are polished smooth by sleeves. Tents stand to the north, the ground falls away south into a dry bed, and the line leads on east and west.",
+			"exits": {
+				"north": "lines",
+				"east": "queuetail",
+				"south": "drybed",
+				"west": "queuehead"
+			}
+		},
+		{
+			"id": "drybed",
+			"name": "The Dry River",
+			"description": "There was a river here, the one in all the stories. Its bed is cracked into plates that tip and grate when you step on them, and there are pennies in the cracks. The bank and the line are to the north, and the hulls of boats show to the west.",
+			"exits": {
+				"north": "queue",
+				"west": "hulks"
+			}
+		},
+		{
+			"id": "hulks",
+			"name": "The Stranded Boats",
+			"description": "Flat black boats lie as the water left them, hundreds, gunwale to gunwale, with their poles shipped and their lanterns out. Every one has a bench worn by a single passenger at a time. A bank climbs north to the line, and the river bed goes on east.",
+			"exits": {
+				"north": "queuehead",
+				"east": "drybed"
+			}
+		},
+		{
+			"id": "lines",
+			"name": "The Soldiers' Lines",
+			"description": "Tents in rows, with the canvas gone to lace, and between them the trampled squares where companies paraded. The drums are stacked. The standing orders, nailed to a post, say only to wait for the King. The cairns are to the east, the line is to the south, and the tents are finer to the west.",
+			"exits": {
+				"east": "cairnfield",
+				"south": "queue",
+				"west": "guardlines"
+			}
+		},
+		{
+			"id": "guardlines",
+			"name": "The Household Guard",
+			"description": "The tents here were silk, in the colours of the Old Crown, and a gold thread still holds here and there where the silk has not. Swords were planted in the turf in a ring, hilt upwards, and have rusted where they stood. A great pavilion fills the north side, and the soldiers' lines are to the east.",
+			"exits": {
+				"north": "pavilion",
+				"east": "lines"
+			}
+		},
+		{
+			"id": "pavilion",
+			"name": "The King's Pavilion",
+			"description": "Inside, the pavilion is as big as a church, and the light comes through a thousand holes. There is a throne, a camp one that folds, and beside it on a cushion the shape of a crown pressed into the velvet, and no crown. The way out is to the south.",
+			"exits": {
+				"south": "guardlines"
+			}
+		},
+		{
+			"id": "queuehead",
+			"name": "The Head of the Queue",
+			"description": "Here the line ends, for no reason you can see. There is no gate and no wall. The worn dirt simply stops, at two deep prints of two good boots set side by side, and beyond them the grass has never been trodden. The line runs back east, boats lie to the south, and the untrodden grass goes on west.",
+			"exits": {
+				"east": "queue",
+				"south": "hulks",
+				"west": "greyford"
+			}
+		},
+		{
+			"id": "greyford",
+			"name": "The Grey Ford",
+			"description": "The river bed again, curling round, with stepping stones across it and no water for them to be stepping over. On the far side, to the west, stands an ordinary house with one window lit. The plain is to the east.",
+			"exits": {
+				"east": "queuehead",
+				"west": "threshold:milestone"
+			}
+		}
+	],
+	"mobs": [
+		{
+			"id": "crane",
+			"name": "a grey crane",
+			"keywords": [
+				"crane"
+			],
+			"long": "A grey crane stands on one leg, looking at the sun.",
+			"description": "Taller than a child. It is the only thing here that was always here.",
+			"level": 16,
+			"hp": 135,
+			"ac": 1,
+			"damage": "2d9+2",
+			"aggressive": false,
+			"xp": 208,
+			"wander": 1,
+			"arrives": "A grey crane glides in and folds its wings.",
+			"leaves": "A grey crane spreads its wings and glides *.",
+			"loot": [
+				{
+					"item": "crane",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "unpaid",
+			"name": "an unpaid soul",
+			"keywords": [
+				"soul",
+				"unpaid"
+			],
+			"long": "An unpaid soul turns, sees that you are alive, and reaches for you.",
+			"description": "Not wicked, only desperate. There is warmth in you, and change in your pocket, and it has been in this line since before your grandmother was born.",
+			"level": 16,
+			"hp": 145,
+			"ac": -1,
+			"damage": "2d10+5",
+			"aggressive": true,
+			"xp": 208,
+			"loot": [
+				{
+					"item": "farthing",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "hyena",
+			"name": "a dusk hyena",
+			"keywords": [
+				"hyena"
+			],
+			"long": "A dusk hyena grins at you over something it has dug for.",
+			"description": "High-shouldered, spotted and grey to the muzzle. It follows the line as its kind follows an army.",
+			"level": 16,
+			"hp": 135,
+			"ac": -1,
+			"damage": "2d9+6",
+			"aggressive": true,
+			"xp": 208,
+			"wander": 2,
+			"arrives": "A dusk hyena slinks in, laughing under its breath.",
+			"leaves": "A dusk hyena lopes off *, looking back.",
+			"loot": [
+				{
+					"item": "hyena",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "ferrier",
+			"name": "a stranded boatman",
+			"keywords": [
+				"boatman"
+			],
+			"long": "A stranded boatman leans on a long pole and spits where the water was.",
+			"description": "Hooded and barefoot, with a hand held out for a penny out of nothing but habit. What else he can do with the pole he has had time to learn.",
+			"level": 17,
+			"hp": 160,
+			"ac": -1,
+			"damage": "2d10+5",
+			"aggressive": true,
+			"xp": 221,
+			"gold": "14d10",
+			"loot": [
+				{
+					"item": "oarlock",
+					"chance": 40
+				}
+			]
+		},
+		{
+			"id": "pikeman",
+			"name": "a dead pikeman",
+			"keywords": [
+				"pikeman"
+			],
+			"long": "A dead pikeman stands at attention, and lowers the point.",
+			"description": "The jaw is tied with a strip of flag. He was told to let nobody by until the King had gone through.",
+			"level": 17,
+			"hp": 160,
+			"ac": -2,
+			"damage": "2d10+5",
+			"aggressive": true,
+			"xp": 221,
+			"gold": "14d10",
+			"loot": [
+				{
+					"item": "bandolier",
+					"chance": 40
+				},
+				{
+					"item": "voulge",
+					"chance": 10
+				}
+			]
+		},
+		{
+			"id": "knight",
+			"name": "a knight of the household",
+			"keywords": [
+				"knight"
+			],
+			"long": "A knight of the household salutes you, and draws.",
+			"description": "Faded silk over bright steel. They swore to follow him anywhere. Nobody thought to ask what they should do if he stood still.",
+			"level": 18,
+			"hp": 172,
+			"ac": -2,
+			"damage": "2d10+6",
+			"aggressive": true,
+			"xp": 234,
+			"gold": "16d10",
+			"loot": [
+				{
+					"item": "surcoat",
+					"chance": 40
+				}
+			]
+		},
+		{
+			"id": "marshal",
+			"name": "the King's marshal",
+			"keywords": [
+				"marshal"
+			],
+			"long": "The King's marshal stands in two deep footprints, with his back to the west.",
+			"description": "He has not moved his feet in three hundred years. If the King does not go through, then nobody goes before the King. It is a question of order.",
+			"level": 18,
+			"hp": 295,
+			"ac": -2,
+			"damage": "3d9+9",
+			"aggressive": true,
+			"xp": 234,
+			"gold": "20d10",
+			"loot": [
+				{
+					"item": "sabatons",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "king",
+			"name": "the Uncrowned King",
+			"keywords": [
+				"king",
+				"uncrowned"
+			],
+			"long": "The Uncrowned King sits on a folding throne, with a white mark round his brow.",
+			"description": "The last of the Old Crown. He lost it in a ditch, running, and he will not go to meet the Keeper bareheaded. He asks everyone whether they have it. He does not believe the answer.",
+			"level": 19,
+			"hp": 340,
+			"ac": -3,
+			"damage": "4d10+8",
+			"aggressive": true,
+			"boss": true,
+			"xp": 500,
+			"gold": "32d10+180",
+			"loot": [
+				{
+					"item": "circlet",
+					"chance": 100
+				},
+				{
+					"item": "longsword",
+					"chance": 100
+				},
+				{
+					"item": "rondel",
+					"chance": 100
+				}
+			]
+		},
+		{
+			"id": "piper",
+			"name": "the piper",
+			"keywords": [
+				"piper"
+			],
+			"long": "A piper sits by the fire with a whistle, playing something you almost know.",
+			"description": "No age you could put a number to, with bare feet and a good coat. The piper was passing through, and heard how quiet it was, and stayed.",
+			"level": 19,
+			"hp": 228,
+			"ac": 0,
+			"damage": "2d8",
+			"aggressive": false,
+			"xp": 0,
+			"shop": {
+				"sells": [
+					"village:redpotion",
+					"village:bluepotion"
+				]
+			}
+		}
+	],
+	"items": [
+		{
+			"id": "crane",
+			"name": "a grey crane's feather",
+			"keywords": [
+				"crane"
+			],
+			"long": "A long grey feather lies here.",
+			"description": "It weighs nothing at all, and is always a little warm on the side that faces west.",
+			"type": "other",
+			"value": 120
+		},
+		{
+			"id": "farthing",
+			"name": "a worn farthing",
+			"keywords": [
+				"farthing"
+			],
+			"long": "A farthing lies here, worn blank.",
+			"description": "It was not enough. It has been held so tightly that there is a thumb in it.",
+			"type": "other",
+			"value": 120
+		},
+		{
+			"id": "hyena",
+			"name": "a hyena's mane",
+			"keywords": [
+				"hyena"
+			],
+			"long": "A strip of coarse spotted mane lies here.",
+			"description": "It bristles when you are not looking.",
+			"type": "other",
+			"value": 120
+		},
+		{
+			"id": "oarlock",
+			"name": "a black oarlock",
+			"keywords": [
+				"oarlock"
+			],
+			"long": "A black iron oarlock lies here.",
+			"description": "Worn bright on the inside by more crossings than there are people.",
+			"type": "other",
+			"value": 150
+		},
+		{
+			"id": "bandolier",
+			"name": "a rotted bandolier",
+			"keywords": [
+				"bandolier"
+			],
+			"long": "A rotted bandolier lies here.",
+			"description": "Twelve pouches. In the last there is a letter, and the ink has run.",
+			"type": "other",
+			"value": 150
+		},
+		{
+			"id": "voulge",
+			"name": "a dead man's voulge",
+			"keywords": [
+				"voulge"
+			],
+			"long": "A heavy cleaver on a pole lies here.",
+			"description": "A farmer's tool that was sent to a war. The edge has outlasted both.",
+			"type": "weapon",
+			"damage": "2d8+1",
+			"value": 480
+		},
+		{
+			"id": "surcoat",
+			"name": "a faded surcoat",
+			"keywords": [
+				"surcoat"
+			],
+			"long": "A surcoat of faded silk lies here.",
+			"description": "Stag and crown in gold thread. A collector would weep.",
+			"type": "other",
+			"value": 170
+		},
+		{
+			"id": "sabatons",
+			"name": "a pair of marshal's sabatons",
+			"keywords": [
+				"sabatons",
+				"pair"
+			],
+			"long": "A pair of steel sabatons lies here.",
+			"description": "Jointed like a lobster and deep with mud. They stood still for three hundred years, and have plenty of walking left in them.",
+			"type": "armour",
+			"slot": "feet",
+			"ac": 4,
+			"value": 480
+		},
+		{
+			"id": "circlet",
+			"name": "the mark of a crown",
+			"keywords": [
+				"circlet"
+			],
+			"long": "A thin white ring lies here.",
+			"description": "Not gold, nor anything else. It is the mark that a crown leaves, and it has come off in your hand.",
+			"type": "other",
+			"value": 260
+		},
+		{
+			"id": "longsword",
+			"name": "the King's longsword",
+			"keywords": [
+				"longsword"
+			],
+			"long": "A king's longsword lies here.",
+			"description": "Plain, straight and better than any you have held. He never drew it in his life.",
+			"type": "weapon",
+			"damage": "2d10+1",
+			"classes": [
+				"warrior",
+				"cleric"
+			],
+			"value": 800
+		},
+		{
+			"id": "rondel",
+			"name": "the King's rondel",
+			"keywords": [
+				"rondel"
+			],
+			"long": "A slim dagger with a round guard lies here.",
+			"description": "A gift, by the inscription, from a loving brother. The kings of the Old Crown seldom died in bed.",
+			"type": "weapon",
+			"damage": "1d12+3",
+			"dagger": true,
+			"value": 600
+		}
+	],
+	"resets": [
+		{
+			"mob": "crane",
+			"room": "plainedge",
+			"max": 2
+		},
+		{
+			"mob": "unpaid",
+			"room": "queuetail",
+			"max": 2
+		},
+		{
+			"mob": "hyena",
+			"room": "cairnfield",
+			"max": 1
+		},
+		{
+			"mob": "unpaid",
+			"room": "cairnfield",
+			"max": 1
+		},
+		{
+			"mob": "piper",
+			"room": "piperfire",
+			"max": 1
+		},
+		{
+			"mob": "unpaid",
+			"room": "queue",
+			"max": 2
+		},
+		{
+			"mob": "ferrier",
+			"room": "drybed",
+			"max": 1
+		},
+		{
+			"mob": "ferrier",
+			"room": "hulks",
+			"max": 2
+		},
+		{
+			"mob": "pikeman",
+			"room": "lines",
+			"max": 2
+		},
+		{
+			"mob": "knight",
+			"room": "guardlines",
+			"max": 2
+		},
+		{
+			"mob": "king",
+			"room": "pavilion",
+			"max": 1
+		},
+		{
+			"mob": "marshal",
+			"room": "queuehead",
+			"max": 1
+		},
+		{
+			"mob": "pikeman",
+			"room": "greyford",
+			"max": 1
+		},
+		{
+			"mob": "hyena",
+			"room": "greyford",
+			"max": 1
+		}
+	],
+	"quests": [
+		{
+			"id": "boatmen",
+			"name": "No water, no fare",
+			"giver": "piper",
+			"level": 16,
+			"offer": "There is no river, so they have no work, so they rob the line of the pennies it was saving for them. I can play over most things, but not over that. Four of the boatmen, if you would.",
+			"done": "Listen. Somebody in the line is humming. It is the first time that anybody has joined in.",
+			"goal": {
+				"kill": "ferrier",
+				"count": 4
+			},
+			"reward": {
+				"xp": 425,
+				"gold": 300
+			}
+		},
+		{
+			"id": "knights",
+			"name": "Stand down",
+			"giver": "piper",
+			"after": "boatmen",
+			"level": 17,
+			"offer": "They are brave, the household, and they would let the whole world stand here for ever sooner than tell him he is wrong. Stand down four of the knights. They will be grateful, in a way.",
+			"done": "I played them the retreat. Do you know, they went quite quickly, in the end.",
+			"goal": {
+				"kill": "knight",
+				"count": 4
+			},
+			"reward": {
+				"xp": 450,
+				"gold": 450
+			}
+		},
+		{
+			"id": "king",
+			"name": "A king without",
+			"giver": "piper",
+			"after": "knights",
+			"level": 17,
+			"offer": "He will not go in without his crown. It is a lamp now, over by the sea, and it would not fit him if he had it. All these people, waiting on a hat! Go into the pavilion and end his reign.",
+			"done": "They have started to walk. Only a few steps: there is something else in the way, farther on. But they have started to walk.",
+			"goal": {
+				"kill": "king",
+				"count": 1
+			},
+			"reward": {
+				"xp": 450,
+				"gold": 600
+			}
+		}
+	]
+}

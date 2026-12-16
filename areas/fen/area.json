@@ -603,6 +603,10 @@
 					"chance": 100
 				},
 				{
+					"item": "village:lychkey",
+					"chance": 100
+				},
+				{
 					"item": "bodkin",
 					"chance": 50
 				},
@@ -626,6 +630,7 @@
 			"ac": 0,
 			"damage": "4d8+3",
 			"aggressive": true,
+			"boss": true,
 			"xp": 350,
 			"gold": "20d10+100",
 			"loot": [

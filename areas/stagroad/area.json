@@ -350,6 +350,7 @@
 			"ac": 2,
 			"damage": "3d6",
 			"aggressive": true,
+			"boss": true,
 			"xp": 240,
 			"gold": "8d10+30",
 			"loot": [

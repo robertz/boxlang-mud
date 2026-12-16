@@ -628,6 +628,7 @@
 			"ac": 2,
 			"damage": "3d8+1",
 			"aggressive": true,
+			"boss": true,
 			"loot": [
 				{
 					"item": "greatsword",

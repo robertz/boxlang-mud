@@ -1,0 +1,722 @@
+{
+	"id": "threshold",
+	"name": "The Threshold",
+	"start": "milestone",
+	"rooms": [
+		{
+			"id": "milestone",
+			"name": "The Last Milestone",
+			"description": "A milestone with no number on it stands by a garden gate, and a lamp hangs on the gate, and there are moths round the lamp, ordinary ones. You had not noticed how long it was since you heard anything small and alive. The gate leads west, and the ford is back to the east.",
+			"exits": {
+				"east": "longdusk:greyford",
+				"west": "garden"
+			}
+		},
+		{
+			"id": "garden",
+			"name": "The Keeper's Garden",
+			"description": "Beds edged with white pebbles, dug deep and well, and not touched since the spring: the weeds are coming. Every plant in it flowers white, even the ones that should not. A path goes south among fruit trees, the house is west, and the gate is east.",
+			"exits": {
+				"east": "milestone",
+				"south": "whiteorchard",
+				"west": "hall"
+			}
+		},
+		{
+			"id": "whiteorchard",
+			"name": "The White Orchard",
+			"description": "Trees in blossom and in fruit at once. An iron staple has been driven into every trunk at the height of a man's wrist, and the bark has tried to heal round it. The garden is to the north, and the back door of the house is to the west.",
+			"exits": {
+				"north": "garden",
+				"west": "cloakroom"
+			}
+		},
+		{
+			"id": "hall",
+			"name": "The Hall",
+			"description": "A flagged hall with a row of pegs along it, and on the pegs wet coats, hundreds deep, each one hung by someone who did not come back this way for it. The stand by the door is full of umbrellas. A kitchen lies north, a cloakroom south, the garden is east, and a passage leads west.",
+			"exits": {
+				"north": "kitchen",
+				"east": "garden",
+				"south": "cloakroom",
+				"west": "passage"
+			}
+		},
+		{
+			"id": "kitchen",
+			"name": "The Kitchen",
+			"description": "A black range with a kettle on it, a scrubbed table, and two cups set out. There is bread. Nobody raises a voice in here, or a hand, and it does not seem to be because of any rule. The hall is to the south.",
+			"exits": {
+				"south": "hall"
+			},
+			"safe": true
+		},
+		{
+			"id": "cloakroom",
+			"name": "The Cloakroom",
+			"description": "Boots in pairs, sticks, crutches, trusses, spectacles and a wooden leg, all left tidy by people who found that they did not need them. There is a smell of polish. The hall is north, the orchard door is east, and a library door stands ajar to the west.",
+			"exits": {
+				"north": "hall",
+				"east": "whiteorchard",
+				"west": "names"
+			}
+		},
+		{
+			"id": "passage",
+			"name": "The Long Passage",
+			"description": "The passage is longer than the house. There are doors all along it, and behind the doors no sound, and a runner of red carpet with a path worn in the middle. A chapel door stands north and a library door south, the hall is east, and a small bare room opens to the west. A stair goes up.",
+			"exits": {
+				"north": "vestry",
+				"east": "hall",
+				"south": "names",
+				"west": "antechamber",
+				"up": "landing"
+			}
+		},
+		{
+			"id": "names",
+			"name": "The Room of Names",
+			"description": "Shelves of great ledgers, one for every year, back to a shelf of clay ones and another of notched bone. This year's lies open on a stand. It has the date at the head of the page in a round, kind hand, and under that nothing. The passage is to the north, and the cloakroom is to the east.",
+			"exits": {
+				"north": "passage",
+				"east": "cloakroom"
+			}
+		},
+		{
+			"id": "vestry",
+			"name": "The Vestry",
+			"description": "White robes on hooks, and white candles burned to the socket and lit again from each other, over and over, till the wax runs across the floor. The order of service is chalked on a slate. It has been rubbed out at the last line and begun again at the first. The passage is to the south.",
+			"exits": {
+				"south": "passage"
+			}
+		},
+		{
+			"id": "landing",
+			"name": "The Landing",
+			"description": "A square landing with a window in it. The window looks out at what is behind the house, and the curtain has been nailed shut, and you find that you are glad. A narrow door leads east. The stair goes back down.",
+			"exits": {
+				"east": "cell",
+				"down": "passage"
+			}
+		},
+		{
+			"id": "cell",
+			"name": "The Prior's Cell",
+			"description": "A cot, a lamp, a jug. The walls are covered with drawings, all in the same hand and all of the same young man, hundreds of them; and from the door to the window, as they go, they get less and less like anyone. The landing is to the west.",
+			"exits": {
+				"west": "landing"
+			}
+		},
+		{
+			"id": "antechamber",
+			"name": "The Antechamber",
+			"description": "A small square room with a bench along one wall, for waiting on, and a vase with nothing in it. The wait was never long. The passage is to the east. To the west, where there used to be only an arch, someone has hung a grille of white iron.",
+			"exits": {
+				"east": "passage",
+				"west": "door"
+			},
+			"doors": {
+				"west": {
+					"name": "the white grille",
+					"keywords": [
+						"grille",
+						"white",
+						"door"
+					],
+					"closed": true,
+					"locked": true,
+					"key": "priorkey"
+				}
+			}
+		},
+		{
+			"id": "door",
+			"name": "The Door",
+			"description": "It is the door from the temple wall: the same plain boards, with no handle and no keyhole. It stands open by the width of a hand, held by a wedge hammered in so hard that the stone has split, and the gap is full of a quiet so deep that you lean towards it. The grille is to the east.",
+			"exits": {
+				"east": "antechamber"
+			}
+		}
+	],
+	"mobs": [
+		{
+			"id": "hind",
+			"name": "a white hind",
+			"keywords": [
+				"hind"
+			],
+			"long": "A white hind looks out from among the leaves, and does not run.",
+			"description": "White all over, with dark kind eyes. Nothing has ever hunted her here.",
+			"level": 18,
+			"hp": 165,
+			"ac": 0,
+			"damage": "2d10+3",
+			"aggressive": false,
+			"xp": 234,
+			"loot": [
+				{
+					"item": "hind",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "laybrother",
+			"name": "a lay brother",
+			"keywords": [
+				"brother",
+				"lay"
+			],
+			"long": "A lay brother looks round from his sweeping, and takes the scourge from his belt.",
+			"description": "One of the temple's own, in the same grey robe as the acolyte. He followed the Prior here out of love. He has not slept since.",
+			"level": 18,
+			"hp": 175,
+			"ac": -2,
+			"damage": "2d10+7",
+			"aggressive": true,
+			"xp": 234,
+			"gold": "16d10",
+			"loot": [
+				{
+					"item": "scourge",
+					"chance": 40
+				}
+			]
+		},
+		{
+			"id": "penitent",
+			"name": "a chained penitent",
+			"keywords": [
+				"penitent"
+			],
+			"long": "A chained penitent lunges to the end of the links.",
+			"description": "They tried to go through, and he would not have it. What is left of them after a year on the chain goes for anyone who comes near.",
+			"level": 18,
+			"hp": 170,
+			"ac": -3,
+			"damage": "2d10+7",
+			"aggressive": true,
+			"xp": 234,
+			"loot": [
+				{
+					"item": "manacle",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "porter",
+			"name": "a porter of the house",
+			"keywords": [
+				"porter"
+			],
+			"long": "A porter of the house bars the way, with a long fork-bladed spear held level.",
+			"description": "A big slow face, not made for frowning. The porters used to hold the doors open.",
+			"level": 19,
+			"hp": 180,
+			"ac": -2,
+			"damage": "2d10+7",
+			"aggressive": true,
+			"xp": 247,
+			"gold": "18d10",
+			"loot": [
+				{
+					"item": "knocker",
+					"chance": 40
+				},
+				{
+					"item": "ranseur",
+					"chance": 10
+				}
+			]
+		},
+		{
+			"id": "namekeeper",
+			"name": "a keeper of names",
+			"keywords": [
+				"name-keeper",
+				"keeper",
+				"names"
+			],
+			"long": "A keeper of names asks you for yours, and holds the pen like a knife.",
+			"description": "Blind from close work. There has been nothing to write since the spring, and the hunger for it has sent them all a little mad.",
+			"level": 19,
+			"hp": 178,
+			"ac": -3,
+			"damage": "2d10+6",
+			"aggressive": true,
+			"xp": 247,
+			"gold": "18d10",
+			"loot": [
+				{
+					"item": "inkhorn",
+					"chance": 40
+				}
+			]
+		},
+		{
+			"id": "cantor",
+			"name": "a hoarse cantor",
+			"keywords": [
+				"cantor"
+			],
+			"long": "A hoarse cantor sings the same line again, and turns towards you still singing.",
+			"description": "The voice went months ago. The service may not stop until it is finished, and the Prior will not let it be finished.",
+			"level": 19,
+			"hp": 176,
+			"ac": -3,
+			"damage": "2d10+6",
+			"aggressive": true,
+			"xp": 247,
+			"gold": "18d10",
+			"loot": [
+				{
+					"item": "psalter",
+					"chance": 40
+				},
+				{
+					"item": "hatpin",
+					"chance": 10
+				}
+			]
+		},
+		{
+			"id": "almoner",
+			"name": "the Prior's almoner",
+			"keywords": [
+				"almoner"
+			],
+			"long": "The Prior's almoner stands before the drawings with a lamp, and turns.",
+			"description": "The oldest friend he has, in a cope worked with white thread. He knows that it is wrong. He has had the key on his belt the whole time, and has not used it.",
+			"level": 19,
+			"hp": 330,
+			"ac": -3,
+			"damage": "3d10+10",
+			"aggressive": true,
+			"xp": 260,
+			"gold": "22d10",
+			"loot": [
+				{
+					"item": "priorkey",
+					"chance": 100
+				},
+				{
+					"item": "cope",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "brother",
+			"name": "the one he brought back",
+			"keywords": [
+				"brother",
+				"one",
+				"shadow"
+			],
+			"long": "A young man sits on the bench with his hands on his knees. He casts no shadow.",
+			"description": "It is the face in the drawings, if the drawings were right, which they are not. There is nothing behind it. It gets to its feet because you have come in, and it does what the Prior would want.",
+			"level": 19,
+			"hp": 330,
+			"ac": -3,
+			"damage": "4d8+9",
+			"aggressive": true,
+			"xp": 260,
+			"loot": [
+				{
+					"item": "locket",
+					"chance": 100
+				}
+			]
+		},
+		{
+			"id": "prior",
+			"name": "the Prior",
+			"keywords": [
+				"prior"
+			],
+			"long": "The Prior stands braced in the gap, with his back against the Door and his arms spread.",
+			"description": "He christened half the village. He is thin as a rake and very strong, and he has not let go for a moment since the spring. He is not guarding the Door. He is holding on to it.",
+			"level": 20,
+			"hp": 1650,
+			"ac": -4,
+			"damage": "5d10+16",
+			"aggressive": true,
+			"boss": true,
+			"xp": 900,
+			"gold": "60d10+500",
+			"loot": [
+				{
+					"item": "hourglass",
+					"chance": 100
+				},
+				{
+					"item": "doorbeam",
+					"chance": 100
+				},
+				{
+					"item": "wedge",
+					"chance": 100
+				},
+				{
+					"item": "wicket",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "housekeeper",
+			"name": "the Keeper's housekeeper",
+			"keywords": [
+				"housekeeper"
+			],
+			"long": "The Keeper's housekeeper lifts the kettle off and looks to see how many you are.",
+			"description": "Stout, brisk and red about the eyes. She has not been told where the Keeper is. She lays the second cup every evening.",
+			"level": 20,
+			"hp": 240,
+			"ac": 0,
+			"damage": "2d8",
+			"aggressive": false,
+			"xp": 0,
+			"shop": {
+				"sells": [
+					"village:redpotion",
+					"village:bluepotion"
+				]
+			}
+		}
+	],
+	"items": [
+		{
+			"id": "hind",
+			"name": "a tuft of white hind's down",
+			"keywords": [
+				"hind"
+			],
+			"long": "A tuft of white down lies here.",
+			"description": "Softer than anything. It feels like being forgiven.",
+			"type": "other",
+			"value": 150
+		},
+		{
+			"id": "scourge",
+			"name": "a knotted scourge",
+			"keywords": [
+				"scourge"
+			],
+			"long": "A knotted scourge lies here.",
+			"description": "Nine cords, and the knots are dark. It was used at home more than abroad.",
+			"type": "other",
+			"value": 170
+		},
+		{
+			"id": "manacle",
+			"name": "a broken manacle",
+			"keywords": [
+				"manacle"
+			],
+			"long": "A broken manacle lies here.",
+			"description": "White iron. It opened from the inside, in the end, by the wrist getting thinner.",
+			"type": "other",
+			"value": 170
+		},
+		{
+			"id": "knocker",
+			"name": "a brass door-knocker",
+			"keywords": [
+				"knocker"
+			],
+			"long": "A brass door-knocker lies here.",
+			"description": "A hand holding a ball. It was taken off so that nobody could knock.",
+			"type": "other",
+			"value": 180
+		},
+		{
+			"id": "ranseur",
+			"name": "a porter's ranseur",
+			"keywords": [
+				"ranseur"
+			],
+			"long": "A long three-bladed spear lies here.",
+			"description": "It hung on the wall of the hall, for show, until the spring.",
+			"type": "weapon",
+			"damage": "2d8+2",
+			"value": 520
+		},
+		{
+			"id": "inkhorn",
+			"name": "a dry inkhorn",
+			"keywords": [
+				"inkhorn"
+			],
+			"long": "A dry inkhorn lies here.",
+			"description": "Silver-mounted. The last of the ink went on somebody's name.",
+			"type": "other",
+			"value": 180
+		},
+		{
+			"id": "psalter",
+			"name": "a cantor's psalter",
+			"keywords": [
+				"psalter"
+			],
+			"long": "A small fat psalter lies here.",
+			"description": "It falls open at the evening service, and the last page has been cut out.",
+			"type": "other",
+			"value": 180
+		},
+		{
+			"id": "hatpin",
+			"name": "a chorister's pin",
+			"keywords": [
+				"hatpin"
+			],
+			"long": "A long steel hatpin lies here.",
+			"description": "Eleven inches, with a jet knob. The choir was never as gentle as it sounded.",
+			"type": "weapon",
+			"damage": "1d12+3",
+			"dagger": true,
+			"value": 520
+		},
+		{
+			"id": "priorkey",
+			"name": "a key of white iron",
+			"keywords": [
+				"priorkey"
+			],
+			"long": "A key of white iron lies here.",
+			"description": "Cold enough to stick to your fingers. It was made this spring, and by someone who was no smith.",
+			"type": "other"
+		},
+		{
+			"id": "cope",
+			"name": "the almoner's cope",
+			"keywords": [
+				"cope"
+			],
+			"long": "A stiff white cope lies here.",
+			"description": "So thick with thread that it stands by itself. Whoever worked it sewed a small prayer into every stitch, and they hold.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 5,
+			"value": 600
+		},
+		{
+			"id": "locket",
+			"name": "a locket with no face in it",
+			"keywords": [
+				"locket"
+			],
+			"long": "A silver locket lies here, open.",
+			"description": "There is a lock of hair on one side. On the other is a portrait, carefully painted, of no face at all.",
+			"type": "other",
+			"value": 200
+		},
+		{
+			"id": "hourglass",
+			"name": "the Prior's hourglass",
+			"keywords": [
+				"hourglass"
+			],
+			"long": "A tall hourglass lies here.",
+			"description": "The sand has stopped halfway. Turn it, shake it: it has stopped.",
+			"type": "other",
+			"value": 350
+		},
+		{
+			"id": "doorbeam",
+			"name": "the beam of the Door",
+			"keywords": [
+				"doorbeam"
+			],
+			"long": "A great squared beam lies here.",
+			"description": "It was the bar of the Door, from before there was anyone to keep it shut against. Nothing that it has been laid across has ever moved.",
+			"type": "weapon",
+			"damage": "2d12+2",
+			"classes": [
+				"warrior",
+				"cleric"
+			],
+			"value": 1100
+		},
+		{
+			"id": "wedge",
+			"name": "a sliver of the wedge",
+			"keywords": [
+				"wedge"
+			],
+			"long": "A long splinter of black oak lies here.",
+			"description": "It held the Door for most of a year. It will go into anything, and it does not come out.",
+			"type": "weapon",
+			"damage": "1d12+6",
+			"dagger": true,
+			"value": 800
+		},
+		{
+			"id": "wicket",
+			"name": "the Keeper's wicket",
+			"keywords": [
+				"wicket"
+			],
+			"long": "A small round-topped door lies here, with a strap on the back.",
+			"description": "The Keeper's own, from the garden side, for the cat. It is made of the same boards as the other one.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 4,
+			"classes": [
+				"warrior",
+				"cleric"
+			],
+			"value": 700
+		}
+	],
+	"resets": [
+		{
+			"mob": "hind",
+			"room": "milestone",
+			"max": 2
+		},
+		{
+			"mob": "laybrother",
+			"room": "garden",
+			"max": 1
+		},
+		{
+			"mob": "penitent",
+			"room": "whiteorchard",
+			"max": 2
+		},
+		{
+			"mob": "porter",
+			"room": "hall",
+			"max": 2
+		},
+		{
+			"mob": "housekeeper",
+			"room": "kitchen",
+			"max": 1
+		},
+		{
+			"mob": "laybrother",
+			"room": "cloakroom",
+			"max": 2
+		},
+		{
+			"mob": "porter",
+			"room": "passage",
+			"max": 2
+		},
+		{
+			"mob": "namekeeper",
+			"room": "names",
+			"max": 2
+		},
+		{
+			"mob": "cantor",
+			"room": "vestry",
+			"max": 2
+		},
+		{
+			"mob": "cantor",
+			"room": "landing",
+			"max": 1
+		},
+		{
+			"mob": "porter",
+			"room": "landing",
+			"max": 1
+		},
+		{
+			"mob": "almoner",
+			"room": "cell",
+			"max": 1
+		},
+		{
+			"mob": "brother",
+			"room": "antechamber",
+			"max": 1
+		},
+		{
+			"mob": "prior",
+			"room": "door",
+			"max": 1
+		}
+	],
+	"quests": [
+		{
+			"id": "penitents",
+			"name": "Unlock them",
+			"giver": "housekeeper",
+			"level": 18,
+			"offer": "You will have a cup of tea? It is the orchard. I can hear them from the sink. He chained them there for wanting to go through, and I have not the strength for the staples. Let four of them off.",
+			"done": "Thank you. I took some bread out there, after the first one. I did not know what else to do.",
+			"goal": {
+				"kill": "penitent",
+				"count": 4
+			},
+			"reward": {
+				"xp": 450,
+				"gold": 400
+			}
+		},
+		{
+			"id": "cantors",
+			"name": "End of evensong",
+			"giver": "housekeeper",
+			"after": "penitents",
+			"level": 18,
+			"offer": "It is the evening service. It ought to take an hour. He has had them at it since the spring, because when it is finished somebody has to open the Door. Let four of the poor souls stop.",
+			"done": "Hush. No, it is only the quiet. I shall get used to it.",
+			"goal": {
+				"kill": "cantor",
+				"count": 4
+			},
+			"reward": {
+				"xp": 475,
+				"gold": 500
+			}
+		},
+		{
+			"id": "locket",
+			"name": "The face",
+			"giver": "housekeeper",
+			"after": "cantors",
+			"level": 19,
+			"offer": "He did get his brother back. You will have seen the pictures. That is not what is on the bench in there. The boy had a locket with his likeness in it. Bring it to me, and I will show the Prior what he has got.",
+			"done": "There is no face in it. Oh, the poor man. He must have looked at this every night, and not said.",
+			"goal": {
+				"fetch": "locket",
+				"count": 1
+			},
+			"reward": {
+				"xp": 475,
+				"gold": 600
+			}
+		},
+		{
+			"id": "prior",
+			"name": "Let it close",
+			"giver": "housekeeper",
+			"after": "locket",
+			"level": 19,
+			"offer": "He was kind, you know, before. He sat with everyone. But he could not sit with that. The Keeper is on the other side of the Door, and cannot come home while it is wedged. Take friends. Go and let it close.",
+			"done": "There. Did you feel that? Like a held breath let go. And listen: someone is wiping their boots on the mat. I had better put the kettle on.",
+			"goal": {
+				"kill": "prior",
+				"count": 1
+			},
+			"reward": {
+				"xp": 500,
+				"gold": 1500
+			},
+			"news": {
+				"village:verger": "I walked to the first stone this morning. One set of footprints, and it was going the right way.",
+				"village:acolyte": "I had a dream that the carved door was shut. I woke up, and it was only a door. I cannot tell you how well I have slept.",
+				"fen:fowler": "Something has changed in the water. They lie quiet down there, some of them, and the birds have come back to the west pool.",
+				"harrowdown:drover": "I went down to the green this morning. The blue coat is lying in the grass, all easy, like someone asleep after haymaking. I put a stone there. I think that I can stop counting now.",
+				"longdusk:piper": "I had to learn a quicker tune. They go by so fast now that I hardly get to the chorus. I have never been so happy to be ignored.",
+				"threshold:housekeeper": "The Keeper is in the garden, seeing to the weeds. You are not to go in yet, they said, not for years and years. But you are to have cake."
+			}
+		}
+	]
+}

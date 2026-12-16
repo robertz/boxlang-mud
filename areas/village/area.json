@@ -44,11 +44,25 @@
 		{
 			"id": "temple",
 			"name": "The Temple",
-			"description": "Cool, still air and the scent of old incense. Candles gutter before a plain stone altar, and the flagstones in front of it are worn into two shallow hollows by generations of knees. Above the altar a door is carved into the wall, a door with no handle and no keyhole: the sign of the Keeper. The doors east lead out to the street.",
+			"description": "Cool, still air and the scent of old incense. Candles gutter before a plain stone altar, and the flagstones in front of it are worn into two shallow hollows by generations of knees. Above the altar a door is carved into the wall, a door with no handle and no keyhole: the sign of the Keeper. The doors east lead out to the street, and behind the altar a low door bound in iron leads west, to the road the dead are carried along.",
 			"exits": {
-				"east": "wstreet"
+				"east": "wstreet",
+				"west": "lychway:lychgate"
 			},
-			"safe": true
+			"safe": true,
+			"doors": {
+				"west": {
+					"name": "the lych door",
+					"keywords": [
+						"door",
+						"lych",
+						"iron"
+					],
+					"closed": true,
+					"locked": true,
+					"key": "lychkey"
+				}
+			}
 		},
 		{
 			"id": "lane",
@@ -523,6 +537,17 @@
 			"type": "potion",
 			"mp": "2d6+4",
 			"value": 30
+		},
+		{
+			"id": "lychkey",
+			"name": "a lych-door key",
+			"keywords": [
+				"lychkey",
+				"lych-door"
+			],
+			"long": "A black iron key as long as your hand lies here.",
+			"description": "It is the fellow of one the verger lost. The bow is made in the shape of a door.",
+			"type": "other"
 		}
 	],
 	"mobs": [
@@ -746,6 +771,7 @@
 			"ac": 5,
 			"damage": "1d8+1",
 			"aggressive": true,
+			"boss": true,
 			"xp": 150,
 			"gold": "3d6",
 			"loot": [
@@ -792,6 +818,21 @@
 			"hp": 250,
 			"ac": -2,
 			"damage": "2d8"
+		},
+		{
+			"id": "verger",
+			"name": "the verger",
+			"keywords": [
+				"verger"
+			],
+			"long": "The verger sits by a low iron door with a ring of keys, and one hook on the ring is empty.",
+			"description": "Stooped and silver-haired, with mud on the hem of the robe. The verger has walked to the first stone and back every morning since the spring, to see how many more there are.",
+			"level": 12,
+			"hp": 140,
+			"ac": 0,
+			"damage": "1d8",
+			"aggressive": false,
+			"xp": 0
 		}
 	],
 	"resets": [
@@ -878,6 +919,11 @@
 		{
 			"mob": "campaigner",
 			"room": "inn",
+			"max": 1
+		},
+		{
+			"mob": "verger",
+			"room": "temple",
 			"max": 1
 		}
 	],
@@ -1076,6 +1122,22 @@
 			},
 			"reward": {
 				"xp": 425
+			}
+		},
+		{
+			"id": "bell",
+			"name": "The abbey bell",
+			"giver": "verger",
+			"level": 12,
+			"offer": "The sexton of the drowned abbey rang the dead along this road for forty years. He is ringing still, in the fen, and it calls them the wrong way. Stop the bell. And take the key he carries: it is the fellow of the one I lost, and it opens this door.",
+			"done": "It is quieter already. The key you keep. If you go through, go gently. They were all somebody. Ask for the bier-wright, at the second stone.",
+			"goal": {
+				"kill": "fen:sexton",
+				"count": 1
+			},
+			"reward": {
+				"xp": 300,
+				"gold": 250
 			}
 		}
 	]

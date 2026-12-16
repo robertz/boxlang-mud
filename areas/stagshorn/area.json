@@ -415,6 +415,7 @@
 			"ac": -2,
 			"damage": "4d10+4",
 			"aggressive": true,
+			"boss": true,
 			"xp": 470,
 			"gold": "30d10+150",
 			"loot": [
