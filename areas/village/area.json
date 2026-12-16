@@ -122,7 +122,13 @@
 				"north": "bridge:northroad",
 				"east": "drillyard",
 				"west": "readingroom"
-			}
+			},
+			"after": [
+				{
+					"quest": "village:wreckmaster",
+					"description": "The palisade closes the top of the street with a gate of weathered timber. Both leaves stand open, and somebody has oiled the hinges. Beyond it the road runs north a stone's throw to the river, and carts of cut stone have been along it lately. The board on the gatepost has been painted over. It reads: BRIDGE WANTED. MASONS ASK AT THE SMITHY. A yard of beaten earth opens east inside the palisade, loud with wood on wood, and a narrow house with lamps in all its windows stands to the west. The street leads back south."
+				}
+			]
 		},
 		{
 			"id": "wstreet",
@@ -1585,6 +1591,9 @@
 			"reward": {
 				"xp": 150,
 				"gold": 100
+			},
+			"news": {
+				"bridge:ferryman": "There is a mason comes every morning and shouts numbers at the river. I have put a second rope across, so that he stops falling in."
 			}
 		},
 		{

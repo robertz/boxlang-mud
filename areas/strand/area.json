@@ -10,7 +10,13 @@
 			"exits": {
 				"west": "smoulder:smokeway",
 				"east": "strandline"
-			}
+			},
+			"after": [
+				{
+					"quest": "crownlight:putitout",
+					"description": "The smoke stops as if at a wall, and there is the sea: flat, grey and enormous. Marram grass bends over the sand, and wild ponies have made paths in it. You catch yourself looking for something at the edge of the sky. There is only the edge of the sky. The smoke is west, and the way goes on east to the beach, and some of the footprints are coming back."
+				}
+			]
 		},
 		{
 			"id": "strandline",
@@ -85,7 +91,13 @@
 				"north": "jetty",
 				"south": "wrecks",
 				"east": "crownlight:causeway"
-			}
+			},
+			"after": [
+				{
+					"quest": "crownlight:putitout",
+					"description": "A wall of fitted stone, older than the pans, with a small crown cut in every tenth block. The wind never stops. It is only a wall now, with ordinary daylight on it, and somebody has sat here to eat an apple. The pans are west, a jetty runs out to the north, a path goes south among wrecks, and to the east a causeway sets off across the sea towards a dark tower."
+				}
+			]
 		},
 		{
 			"id": "jetty",

@@ -53,7 +53,7 @@ class {
 		var exits = room.exits.keyArray().map( ( way ) => room.shut( way ) ? "(#way#)" : way )
 		var lines = [
 			static.ESC & "[1;36m" & room.name & static.ESC & "[0m",
-			room.description,
+			room.seenBy( sess.character ),
 			static.ESC & "[32m[Exits: " & ( exits.len() ? exits.toList( " " ) : "none" ) & "]" & static.ESC & "[0m"
 		]
 		if ( room.safe ) {

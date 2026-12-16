@@ -95,7 +95,13 @@
 			"description": "Inside, the pavilion is as big as a church, and the light comes through a thousand holes. There is a throne, a camp one that folds, and beside it on a cushion the shape of a crown pressed into the velvet, and no crown. The way out is to the south.",
 			"exits": {
 				"south": "guardlines"
-			}
+			},
+			"after": [
+				{
+					"quest": "crown",
+					"description": "Inside, the pavilion is as big as a church, and the light comes through a thousand holes. There is a throne, a camp one that folds, and beside it on a cushion of velvet a thin gold crown, sitting exactly in the mark it left. It does not burn. It looks like something that a person might take off, at the end of the day. The way out is to the south."
+				}
+			]
 		},
 		{
 			"id": "queuehead",
@@ -651,6 +657,27 @@
 			"reward": {
 				"xp": 450,
 				"gold": 600
+			}
+		},
+		{
+			"id": "crown",
+			"name": "The hat",
+			"giver": "piper",
+			"after": "king",
+			"level": 19,
+			"offer": "They are walking, and still they look back at that pavilion. The cushion is empty, you see. The crown is at the top of the tower by the sea, where the Lampwright burns it for a lamp. Fetch it here. It ought to be put away properly.",
+			"done": "Still warm! Give it here. There, it fits the velvet to a hair. Do you know, I had thought it would be bigger.",
+			"goal": {
+				"fetch": "crownlight:oldcrown",
+				"count": 1
+			},
+			"reward": {
+				"xp": 475,
+				"gold": 700
+			},
+			"news": {
+				"longdusk:piper": "Nobody looks back now. One or two of them bow to the tent as they go by, but I think that is only manners.",
+				"crownlight:ringer": "You took it back to him? All that way? Then that is the end of the Old Crown, and it ended with somebody being kind. I did not expect that."
 			}
 		}
 	]

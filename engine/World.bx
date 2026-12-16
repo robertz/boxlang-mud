@@ -104,6 +104,7 @@ class {
 			}
 		}
 		buildQuests()
+		checkChanges()
 		resetAreas( true )
 		return this
 	}
@@ -143,7 +144,7 @@ class {
 			for ( var direction in ( roomData.doors ?: {} ) ) {
 				variables.doorPlans.append( { roomId: roomId, areaId: area.id, direction: lCase( direction ), data: roomData.doors[ direction ] ?: "" } )
 			}
-			var data = { id: roomId, name: roomData.name, area: area.name, description: roomData.description, exits: exits, safe: roomData.safe ?: false }
+			var data = { id: roomId, name: roomData.name, area: area.name, description: roomData.description, exits: exits, safe: roomData.safe ?: false, after: changes( area, roomId, roomData ) }
 			var className = roomData.class ?: ""
 			if ( len( className ) ) {
 				try {
@@ -160,6 +161,25 @@ class {
 		for ( var questData in ( area.quests ?: [] ) ) {
 			variables.questPlans.append( { area: area, data: questData } )
 		}
+	}
+
+	/**
+	 * What a room looks like to those who have finished a quest. The
+	 * quests are not loaded yet, so whether they exist is checked later.
+	 */
+	function changes( area, roomId, roomData ) {
+		var area = arguments.area
+		var roomId = arguments.roomId
+		var plans = arguments.roomData.after ?: []
+		if ( !isArray( plans ) ) {
+			bad( "room #roomId# has an after that is not a list" )
+		}
+		return plans.map( ( plan ) => {
+			if ( !isStruct( plan ) || !text( plan.quest ?: "" ) || !text( plan.description ?: "" ) ) {
+				bad( "room #roomId# changes after something without both a quest and a description" )
+			}
+			return { quest: scoped( area, plan.quest ), description: plan.description }
+		} )
 	}
 
 	function loadItems( area ) {
@@ -297,12 +317,12 @@ class {
 			if ( data.keywords.some( ( word ) => reFind( "\s", trim( word ) ) > 0 ) ) {
 				bad( "#what# with a keyword that is not one word" )
 			}
-			for ( var flag in [ "closed", "locked" ] ) {
+			for ( var flag in [ "closed", "locked", "keeps" ] ) {
 				if ( named( data, flag ) && !isType( data[ flag ] ?: "", "Boolean" ) ) {
 					bad( "#what# whose #flag# is not true or false" )
 				}
 			}
-			var door = { name: data.name, keywords: data.keywords, closed: data.closed ?: false, locked: data.locked ?: false, key: "", inside: far.id }
+			var door = { name: data.name, keywords: data.keywords, closed: data.closed ?: false, locked: data.locked ?: false, key: "", keeps: data.keeps ?: false, inside: far.id }
 			if ( named( data, "key" ) ) {
 				door.key = text( data.key ?: "" ) ? ( data.key.find( ":" ) ? data.key : plan.areaId & ":" & data.key ) : "nothing"
 				if ( !variables.itemTemplates.keyExists( door.key ) ) {
@@ -497,8 +517,12 @@ class {
 				spawned.append( mob )
 			}
 		}
+		variables.swungRooms = []
 		for ( var hung in variables.doors ) {
 			if ( !hung.rooms.some( ( room ) => room.occupants.len() > 0 ) ) {
+				if ( hung.door.closed != hung.closed ) {
+					variables.swungRooms.append( hung.rooms, true )
+				}
 				hung.door.closed = hung.closed
 				hung.door.locked = hung.locked
 			}
@@ -511,6 +535,13 @@ class {
 			}
 		}
 		return spawned
+	}
+
+	/**
+	 * The rooms either side of each door the last reset opened or shut.
+	 */
+	function swung() {
+		return variables.swungRooms
 	}
 
 	/**
@@ -649,6 +680,16 @@ class {
 				var mob = variables.mobTemplates[ victim ]
 				if ( mob.giver || len( mob.trains ) || !isSimpleValue( mob.shop ) ) {
 					bad( "quest #id# asks for the death of #victim#, which cannot be fought" )
+				}
+			}
+		}
+	}
+
+	function checkChanges() {
+		for ( var room in rooms() ) {
+			for ( var change in room.after ) {
+				if ( !variables.questsById.keyExists( change.quest ) ) {
+					bad( "room #room.id# changes after quest #change.quest#, which does not exist" )
 				}
 			}
 		}

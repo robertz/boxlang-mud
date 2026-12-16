@@ -80,12 +80,35 @@ class {
 				break
 		}
 		sess.send( "You #verb# #door.name#." )
+		if ( verb == "unlock" && door.keeps && room.id != door.inside ) {
+			var key = door.key
+			var spent = sess.character.inventory.filter( ( item ) => compare( item.templateId, key ) == 0 )[ 1 ]
+			sess.character.inventory = variables.game.getItems().without( sess.character.inventory, spent )
+			sess.send( "#Combat::cap( spent.name )# turns once, and breaks off in the lock." )
+		}
 		variables.game.tellRoom( room, "#sess.character.name# #verb#s #door.name#.", sess )
 		if ( verb == "open" || verb == "close" ) {
 			var beyond = world.getRoom( room.exits[ way ] )
 			variables.game.tellRoom( beyond, "#Combat::cap( door.name )# #verb#s." )
-			for ( var side in [ room, beyond ] ) {
-				for ( var watcher in side.occupants ) {
+			redraw( [ room, beyond ] )
+		}
+	}
+
+	/**
+	 * A fresh map for everyone in the areas of these rooms, whose doors
+	 * have moved: a map shows doors a long way off.
+	 */
+	function redraw( moved ) {
+		var areas = {}
+		for ( var room in arguments.moved ) {
+			areas[ room.id.listFirst( ":" ) ] = true
+		}
+		if ( areas.isEmpty() ) {
+			return
+		}
+		for ( var room in variables.game.getWorld().rooms() ) {
+			if ( areas.keyExists( room.id.listFirst( ":" ) ) ) {
+				for ( var watcher in room.occupants ) {
 					variables.game.sendMap( watcher )
 				}
 			}

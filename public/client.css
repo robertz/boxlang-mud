@@ -136,7 +136,7 @@ button:focus-visible, #input:focus-visible { outline: 2px solid var(--accent); o
 .compass button { padding: 0; font-size: 13px; background: #1f2a26; border-color: #35483f; color: var(--accent); }
 .compass button:disabled { background: transparent; border-color: var(--line); color: #3d4649; cursor: default; }
 
-.map svg { display: block; width: 100%; height: auto; max-height: 260px; }
+.map svg { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; display: block; width: 100%; height: auto; max-height: 260px; }
 .map .link { stroke: #3a444a; stroke-width: 2; }
 .map .link.fog { stroke: #2b3338; stroke-dasharray: 3 4; }
 .map .room { fill: #2b3a34; stroke: #4d6a5d; stroke-width: 1.5; }

@@ -140,7 +140,8 @@
 					],
 					"closed": true,
 					"locked": true,
-					"key": "latchkey"
+					"key": "latchkey",
+					"keeps": true
 				}
 			}
 		},
@@ -306,7 +307,8 @@
 			"description": "A pole with a barbed hook, for landing large fish and discouraging thieves.",
 			"type": "weapon",
 			"damage": "2d6+1",
-			"value": 900
+			"value": 900,
+			"hit": 1
 		},
 		{
 			"id": "bodkin",

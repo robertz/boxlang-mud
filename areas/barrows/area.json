@@ -123,7 +123,8 @@
 					],
 					"closed": true,
 					"locked": true,
-					"key": "tombkey"
+					"key": "tombkey",
+					"keeps": true
 				}
 			}
 		},

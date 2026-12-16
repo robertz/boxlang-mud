@@ -1,0 +1,204 @@
+import tests.helpers.TempAreas;
+
+/**
+ * What the world does after a player has done something: rooms that read
+ * differently once a quest is finished, keys that break in the lock,
+ * things left lying, and maps that show a door has moved.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function town( change = "" ) {
+		var extra = arguments.change
+		variables.dir = TempAreas::copy()
+		TempAreas::edit( variables.dir, "town", ( area ) => {
+			area.items.append( { id: "hallkey", name: "a hall key", keywords: [ "key", "hall" ], long: "A key lies here.", type: "other" } )
+			area.mobs.append( { id: "elder", name: "the elder", keywords: [ "elder" ], long: "The elder sits here.", level: 10, hp: 100, ac: 0, damage: "1d8" } )
+			area.resets.append( { mob: "elder", room: "tower", max: 1 } )
+			area.quests = [
+				{ id: "one", name: "One", giver: "elder", offer: "Go.", done: "Good.", goal: { kill: "rat", count: 1 } },
+				{ id: "two", name: "Two", giver: "elder", after: "one", offer: "Go.", done: "Good.", goal: { kill: "rat", count: 1 } }
+			]
+			var plaza = area.rooms.filter( ( room ) => room.id == "plaza" )[ 1 ]
+			plaza.doors = { north: { name: "the hall door", keywords: [ "door", "hall" ], closed: true, locked: true, key: "hallkey", keeps: true } }
+			plaza.after = [ { quest: "one", description: "The plaza is swept." }, { quest: "town:two", description: "The plaza is full of flowers." } ]
+			if ( !isSimpleValue( extra ) ) {
+				extra( area, plaza )
+			}
+		} )
+		return variables.dir
+	}
+
+	function refusal( change ) {
+		var dir = town( arguments.change )
+		try {
+			TempAreas::load( dir )
+		} catch ( "Mud.BadArea" e ) {
+			return e.message
+		} finally {
+			TempAreas::remove( dir )
+		}
+		return ""
+	}
+
+	function says( line ) {
+		variables.bob.clear()
+		variables.h.type( variables.bob, arguments.line )
+		return variables.bob.texts()
+	}
+
+	function lying() {
+		return variables.h.room( "town:plaza" ).items.map( ( item ) => item.templateId )
+	}
+
+	function run() {
+		describe( "a world that notices", function() {
+
+			beforeEach( function() {
+				town()
+				variables.h = new tests.helpers.MudHarness( options = { areasDir: variables.dir } )
+				variables.bob = variables.h.create( "b", "Bob" )
+				variables.ann = variables.h.create( "a", "Ann" )
+				variables.c = variables.h.sess( variables.bob ).character
+			} )
+
+			afterEach( function() {
+				TempAreas::remove( variables.dir )
+			} )
+
+			it( "shows a room as a character's finished quests left it, and to nobody else", function() {
+				expect( says( "look" )[ 1 ] ).toInclude( "A wide plaza." )
+				variables.c.journal[ "town:one" ] = { progress: 0, done: false }
+				expect( says( "look" )[ 1 ] ).withContext( "only under way" ).toInclude( "A wide plaza." )
+				variables.c.journal[ "town:one" ].done = true
+				expect( says( "look" )[ 1 ] ).toInclude( "The plaza is swept." ).notToInclude( "A wide plaza." )
+				variables.c.journal[ "town:two" ] = { progress: 1, done: true }
+				expect( says( "look" )[ 1 ] ).withContext( "the later change wins" ).toInclude( "full of flowers" )
+				variables.ann.clear()
+				variables.h.type( variables.ann, "look" )
+				expect( variables.ann.texts()[ 1 ] ).toInclude( "A wide plaza." )
+			} )
+
+			it( "refuses changes that make no sense", function() {
+				expect( refusal( "" ) ).toBe( "" )
+				expect( refusal( ( area, plaza ) => { plaza.after = "one" } ) ).toInclude( "town:plaza has an after that is not a list" )
+				expect( refusal( ( area, plaza ) => { plaza.after[ 1 ].quest = "none" } ) ).toInclude( "town:plaza changes after quest town:none, which does not exist" )
+				expect( refusal( ( area, plaza ) => { plaza.after[ 1 ].delete( "description" ) } ) ).toInclude( "without both a quest and a description" )
+				expect( refusal( ( area, plaza ) => { plaza.doors.north.keeps = "maybe" } ) ).toInclude( "whose keeps is not true or false" )
+			} )
+
+			it( "breaks one key in a lock that keeps it, from the outside only", function() {
+				for ( var i = 1; i <= 2; i++ ) {
+					variables.c.inventory.append( variables.h.mud.getWorld().makeItem( "town:hallkey" ) )
+				}
+				expect( says( "unlock door" ) ).toBe( [ "You unlock the hall door.", "A hall key turns once, and breaks off in the lock." ] )
+				expect( variables.c.inventory.len() ).toBe( 1 )
+				expect( says( "lock door" ) ).toBe( [ "You lock the hall door." ] )
+				expect( variables.c.inventory.len() ).withContext( "locking costs nothing" ).toBe( 1 )
+				variables.h.mud.relocate( variables.h.sess( variables.bob ), "town:hall" )
+				variables.h.settle()
+				expect( says( "unlock south" ) ).toBe( [ "You unlock the hall door." ] )
+				expect( variables.c.inventory.len() ).withContext( "the latch inside needs no key" ).toBe( 1 )
+			} )
+
+			it( "clears away what was dropped half an hour ago, and leaves what belongs there", function() {
+				var world = variables.h.mud.getWorld()
+				var room = variables.h.room( "town:plaza" )
+				room.items = [ world.makeItem( "town:dagger" ) ]
+				for ( var i = 1; i <= 2; i++ ) {
+					variables.c.inventory.append( world.makeItem( "town:cap" ) )
+				}
+				variables.c.inventory.append( world.makeItem( "town:stone" ) )
+				says( "drop all" )
+				for ( var item in room.items.filter( ( item ) => item.templateId != "town:dagger" ) ) {
+					expect( item.decayAt - variables.h.mud.ticks() ).toBeCloseTo( 18000, 10 )
+				}
+				says( "get stone" )
+				expect( variables.c.inventory[ 1 ].decayAt ).withContext( "picked up in time" ).toBe( 0 )
+				for ( var item in room.items.filter( ( item ) => item.templateId == "town:cap" ) ) {
+					item.decayAt = 1
+				}
+				variables.bob.clear()
+				variables.h.mud.getItems().decay()
+				variables.h.settle()
+				expect( variables.bob.texts() ).toBe( [ "Nobody came back for a leather cap (2), and it is gone." ] )
+				expect( lying() ).toBe( [ "town:dagger" ] )
+			} )
+
+			it( "redraws the map of everyone in the area when a door shuts itself", function() {
+				var door = variables.h.room( "town:plaza" ).doors.north
+				for ( var conn in [ variables.bob, variables.ann ] ) {
+					variables.h.mud.relocate( variables.h.sess( conn ), "town:hall" )
+					variables.h.mud.relocate( variables.h.sess( conn ), "town:tower" )
+				}
+				door.locked = false
+				door.closed = false
+				variables.h.settle()
+				variables.ann.clear()
+				variables.h.combat.respawn()
+				variables.h.settle()
+				expect( door.closed ).toBeTrue()
+				expect( variables.ann.messages().filter( ( m ) => m.t == "Room.Map" ).len() ).toBe( 1 )
+				variables.ann.clear()
+				variables.h.combat.respawn()
+				variables.h.settle()
+				expect( variables.ann.messages().filter( ( m ) => m.t == "Room.Map" ).len() ).withContext( "nothing moved" ).toBe( 0 )
+			} )
+
+		} )
+
+		describe( "what players change in the shipped world", function() {
+
+			beforeEach( function() {
+				variables.world = new engine.World().load( expandPath( "/areas" ) )
+			} )
+
+			it( "names every way out of a changed room, and no other, and no monster", function() {
+				var changed = variables.world.rooms().filter( ( room ) => room.after.len() > 0 )
+				expect( changed.len() ).toBeGT( 10 )
+				for ( var room in changed ) {
+					for ( var change in room.after ) {
+						for ( var way in [ "north", "east", "south", "west", "up", "down" ] ) {
+							var named = reFindNoCase( "\b#way#(ward)?\b", change.description ) > 0
+							expect( named ).withContext( "#room.id# after #change.quest# and its way #way#" ).toBe( room.exits.keyExists( way ) )
+						}
+						for ( var mob in room.mobs ) {
+							expect( reFindNoCase( "\b#mob.keywords[ 1 ]#s?\b", change.description ) ).withContext( "#room.id# after #change.quest#: #mob.keywords[ 1 ]#" ).toBe( 0 )
+						}
+					}
+				}
+			} )
+
+			it( "breaks the key of every boss's door, and never the key to the west road", function() {
+				var kept = []
+				for ( var room in variables.world.rooms() ) {
+					for ( var way in room.doors ) {
+						var door = room.doors[ way ]
+						if ( len( door.key ) && door.inside != room.id ) {
+							expect( door.keeps ).withContext( door.key ).toBe( door.key != "village:lychkey" )
+							kept.append( door.key )
+						}
+					}
+				}
+				expect( kept.len() ).toBe( 6 )
+			} )
+
+			it( "puts out the Light, shuts the sluice and gives the King his crown", function() {
+				var quest = {}
+				for ( var each in variables.world.quests() ) {
+					quest[ each.id ] = each
+				}
+				expect( quest[ "longdusk:crown" ].fetch ).toBe( "crownlight:oldcrown" )
+				var lamp = variables.world.getRoom( "crownlight:lamp" ).mobs[ 1 ]
+				expect( lamp.loot.filter( ( entry ) => entry.item == "crownlight:oldcrown" )[ 1 ].chance ).toBe( 100 )
+				expect( variables.world.itemTemplate( "crownlight:oldcrown" ).value ).withContext( "not for selling" ).toBe( 0 )
+				var done = ( id ) => { return { journal: { "#id#": { progress: 1, done: true } } } }
+				expect( variables.world.getRoom( "longdusk:pavilion" ).seenBy( done( "longdusk:crown" ) ) ).toInclude( "thin gold crown" )
+				expect( variables.world.getRoom( "crownlight:court" ).seenBy( done( "crownlight:putitout" ) ) ).toInclude( "shadows back" )
+				expect( variables.world.getRoom( "stagshorn:weir" ).seenBy( done( "stagshorn:wheelpin" ) ) ).toInclude( "back in its grooves" )
+				expect( variables.world.getRoom( "bridge:bank" ).seenBy( done( "stagshorn:wheelpin" ) ) ).toInclude( "back to its bed" )
+			} )
+
+		} )
+	}
+
+}

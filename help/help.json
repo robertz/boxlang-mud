@@ -82,7 +82,7 @@
 		"keywords": [
 			"drop"
 		],
-		"text": "drop <item>\ndrop <number> <item>\ndrop all\ndrop all <item>\n\nPut something you carry on the ground. drop 3 tails drops three."
+		"text": "drop <item>\ndrop <number> <item>\ndrop all\ndrop all <item>\n\nPut something you carry on the ground. drop 3 tails drops three. What nobody picks up is gone in half an hour."
 	},
 	{
 		"keywords": [
@@ -535,7 +535,7 @@
 			"key",
 			"keys"
 		],
-		"text": "open <door>, close <door>, unlock <door>, lock <door>\n\nSome ways out have a door. Name it by its direction (open north) or by what it is (open door). A closed way shows in brackets in a room's exits, and nothing walks, flees or wanders through it. A locked door needs its key, which you keep; keys are found, usually on something that did not want to give them up. From the inside a lock works by a latch and needs no key. Doors left open close again in time, once nobody is beside them."
+		"text": "open <door>, close <door>, unlock <door>, lock <door>\n\nSome ways out have a door. Name it by its direction (open north) or by what it is (open door). A closed way shows in brackets in a room's exits, and nothing walks, flees or wanders through it. A locked door needs its key. The key to a door with something terrible behind it breaks off in the lock, so each visit needs another; any other key you keep. Keys are found, usually on something that did not want to give them up. From the inside a lock works by a latch and needs no key. Doors left open close again in time, once nobody is beside them."
 	},
 	{
 		"keywords": [

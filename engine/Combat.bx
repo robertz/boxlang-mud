@@ -730,6 +730,7 @@ class {
 		for ( var mob in variables.game.getWorld().resetAreas() ) {
 			variables.game.tellRoom( roomOf( mob ), mob.arrives )
 		}
+		variables.game.getDoors().redraw( variables.game.getWorld().swung() )
 	}
 
 }

@@ -20,7 +20,17 @@
 				"south": "northroad",
 				"east": "landing",
 				"west": "shallows"
-			}
+			},
+			"after": [
+				{
+					"quest": "village:wreckmaster",
+					"description": "The road still ends in the air, but there is a hut of new planks beside it, and a heap of dressed stone with numbers chalked on every block. Somebody has been counting what is left of the stag bridge, to put it back. The water goes by, wide and brown and fast. A path follows the bank east to a landing stage, the clay shelves away to gravel shallows to the west, and the road climbs back south."
+				},
+				{
+					"quest": "stagshorn:wheelpin",
+					"description": "The river has gone back to its bed. Where it ran brown and wide there is a strip of drying mud, and beyond it clear water no broader than a barn. Timber scaffolding stands about the stump of the stag bridge, and the first new course of stone is on it, still white. A path follows the bank east to a landing stage, the clay shelves away to gravel shallows to the west, and the road climbs back south."
+				}
+			]
 		},
 		{
 			"id": "landing",
@@ -38,7 +48,13 @@
 			"exits": {
 				"east": "bank",
 				"north": "pier"
-			}
+			},
+			"after": [
+				{
+					"quest": "stagshorn:wheelpin",
+					"description": "Gravel, dry on top and warm to the hand. The river has shrunk to a bright stream that talks to itself between the stones. Half the dressed blocks from the bridge have been dragged off on rollers, and the marks go away across the clay. A line of those left makes a rough stair to the north, towards the nearest of the fallen piers. The clay bank rises to the east."
+				}
+			]
 		},
 		{
 			"id": "pier",
@@ -55,7 +71,17 @@
 			"exits": {
 				"south": "landing",
 				"north": "farbank"
-			}
+			},
+			"after": [
+				{
+					"quest": "village:wreckmaster",
+					"description": "The punt swings out on the ferry rope into the full weight of the river. There are two ropes now, one to pull by and one at your back, spliced by someone who knew how. The water still piles brown against the upstream side. The landing lies to the south and the far bank to the north, each as far as the other."
+				},
+				{
+					"quest": "stagshorn:wheelpin",
+					"description": "The punt slides out over clear water, and you can see the bottom: cobbles, weed, a cartwheel, and the carved head of a stag, looking at the sky. The ropes hang slack. A child could pull this boat across now. The landing lies to the south and the far bank to the north, each as far as the other."
+				}
+			]
 		},
 		{
 			"id": "farbank",
