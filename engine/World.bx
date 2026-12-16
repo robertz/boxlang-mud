@@ -336,6 +336,14 @@ class {
 			if ( mobData.keyExists( "boss" ) && !isType( mobData.boss, "Boolean" ) ) {
 				bad( "mob #templateId# has a boss that is not true or false" )
 			}
+			if ( named( mobData, "trains" ) ) {
+				if ( !Classes::known( mobData.trains ?: "" ) ) {
+					bad( "mob #templateId# trains something that is not a class" )
+				}
+				if ( ( mobData.aggressive ?: false ) || ( mobData.wander ?: 0 ) != 0 ) {
+					bad( "mob #templateId# trains a class, and can neither be aggressive nor wander" )
+				}
+			}
 			if ( named( mobData, "sweep" ) ) {
 				var sweep = mobData.sweep ?: ""
 				if ( !isStruct( sweep ) ) {
@@ -426,6 +434,7 @@ class {
 				gold: mobData.gold ?: "",
 				shop: shop,
 				giver: false,
+				trains: mobData.trains ?: "",
 				pet: mobData.pet ?: "",
 				loot: ( mobData.loot ?: [] ).map( ( entry ) => {
 					return { item: scoped( area, entry.item ), chance: entry.chance }
@@ -613,7 +622,7 @@ class {
 			if ( len( quest.after ) && !variables.questsById.keyExists( quest.after ) ) {
 				bad( "quest #id# comes after #quest.after#, which does not exist" )
 			}
-			if ( len( quest.kill ) && ( variables.mobTemplates[ quest.kill ].giver || !isSimpleValue( variables.mobTemplates[ quest.kill ].shop ) ) ) {
+			if ( len( quest.kill ) && ( variables.mobTemplates[ quest.kill ].giver || len( variables.mobTemplates[ quest.kill ].trains ) || !isSimpleValue( variables.mobTemplates[ quest.kill ].shop ) ) ) {
 				bad( "quest #id# asks for the death of #quest.kill#, which cannot be fought" )
 			}
 		}

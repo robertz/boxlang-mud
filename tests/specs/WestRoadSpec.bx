@@ -106,7 +106,7 @@ class extends="testbox.system.BaseSpec" {
 					"landing a porter of the house": [ 19, 180, -2, "2d10+7", true ],
 					"cell the Prior's almoner": [ 19, 330, -3, "3d10+10", true ],
 					"antechamber the one he brought back": [ 19, 330, -3, "4d8+9", true ],
-					"door the Prior": [ 20, 1700, -4, "3d10+8", true ]
+					"door the Prior": [ 20, 2000, -4, "3d10+10", true ]
 				}
 			}
 		]
@@ -304,7 +304,7 @@ class extends="testbox.system.BaseSpec" {
 			it( "gives the Prior a blow for everyone in the room, every other round, and nobody else one", function() {
 				var sweepers = variables.world.mobs().filter( ( mob ) => isStruct( mob.sweep ) )
 				expect( sweepers.map( ( mob ) => mob.templateId ) ).toBe( [ "threshold:prior" ] )
-				expect( [ sweepers[ 1 ].sweep.every, sweepers[ 1 ].sweep.damage ] ).withContext( "settled by simulation" ).toBe( [ 2, "6d10+14" ] )
+				expect( [ sweepers[ 1 ].sweep.every, sweepers[ 1 ].sweep.damage ] ).withContext( "settled by simulation" ).toBe( [ 2, "7d10+15" ] )
 			} )
 
 			it( "is spoken of, when the Prior is gone, by six people along the way", function() {

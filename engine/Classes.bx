@@ -7,19 +7,19 @@ class {
 		ALL = [
 			"warrior": {
 				name: "warrior", short: "Wa", startHp: 20, startMp: 10, hp: "1d6+6", mp: "1d2",
-				skills: [ { name: "kick", level: 1 }, { name: "bash", level: 3 }, { name: "second attack", level: 6 }, { name: "rescue", level: 9 }, { name: "cleave", level: 11, quest: "village:firstlesson" }, { name: "battle cry", level: 14, quest: "village:secondlesson" }, { name: "last stand", level: 17, quest: "village:lastlesson" } ], spells: []
+				skills: [ { name: "kick", level: 1, lesson: "every four seconds, not six" }, { name: "bash", level: 3, lesson: "a miss costs three seconds, not six" }, { name: "second attack", level: 6, lesson: "three rounds in ten, not two" }, { name: "rescue", level: 9 }, { name: "cleave", level: 11, quest: "village:firstlesson", lesson: "hits much more easily" }, { name: "battle cry", level: 14, quest: "village:secondlesson", lesson: "lasts forty-five seconds, not thirty" }, { name: "last stand", level: 17, quest: "village:lastlesson", lesson: "ten seconds, not six, and again after five minutes, not ten" } ], spells: []
 			},
 			"thief": {
 				name: "thief", short: "Th", startHp: 20, startMp: 10, hp: "1d6+4", mp: "1d4",
-				skills: [ { name: "backstab", level: 1 }, { name: "sneak", level: 1 }, { name: "circle", level: 3 }, { name: "dodge", level: 7 }, { name: "gouge", level: 9 }, { name: "riposte", level: 11, quest: "village:firstlesson" }, { name: "vanish", level: 14, quest: "village:secondlesson" }, { name: "envenom", level: 17, quest: "village:lastlesson" } ], spells: []
+				skills: [ { name: "backstab", level: 1 }, { name: "sneak", level: 1, lesson: "unseen nine times in ten, not three in four" }, { name: "circle", level: 3, lesson: "three times your dagger's damage, not twice" }, { name: "dodge", level: 7, lesson: "one blow in four, not one in seven, and half of a crowd's" }, { name: "gouge", level: 9, lesson: "blinds for five blows, not four" }, { name: "riposte", level: 11, quest: "village:firstlesson", lesson: "three misses in five, not one in three" }, { name: "vanish", level: 14, quest: "village:secondlesson", lesson: "once a minute, not once in two" }, { name: "envenom", level: 17, quest: "village:lastlesson" } ], spells: []
 			},
 			"mage": {
 				name: "mage", short: "Ma", startHp: 16, startMp: 24, hp: "1d4+2", mp: "1d6+3",
-				skills: [], spells: [ { name: "magic missile", level: 1 }, { name: "armor", level: 2 }, { name: "lightning bolt", level: 5 }, { name: "fireball", level: 7 }, { name: "stone skin", level: 9 }, { name: "frostbite", level: 11, quest: "village:firstlesson" }, { name: "mirror image", level: 14, quest: "village:secondlesson" }, { name: "disintegrate", level: 17, quest: "village:lastlesson" } ]
+				skills: [], spells: [ { name: "magic missile", level: 1, lesson: "three mana, not four" }, { name: "armor", level: 2, lesson: "three better, not two" }, { name: "lightning bolt", level: 5 }, { name: "fireball", level: 7, lesson: "nine mana, not twelve" }, { name: "stone skin", level: 9, lesson: "takes half as much again" }, { name: "frostbite", level: 11, quest: "village:firstlesson", lesson: "slows four blows, not two" }, { name: "mirror image", level: 14, quest: "village:secondlesson", lesson: "four images, not three" }, { name: "disintegrate", level: 17, quest: "village:lastlesson" } ]
 			},
 			"cleric": {
 				name: "cleric", short: "Cl", startHp: 18, startMp: 20, hp: "1d6+3", mp: "1d4+3",
-				skills: [], spells: [ { name: "cure light", level: 1 }, { name: "bless", level: 2 }, { name: "word of recall", level: 4 }, { name: "cure serious", level: 6 }, { name: "cure all", level: 9 }, { name: "smite", level: 11, quest: "village:firstlesson" }, { name: "sanctuary", level: 14, quest: "village:secondlesson" }, { name: "deathward", level: 17, quest: "village:lastlesson" } ]
+				skills: [], spells: [ { name: "cure light", level: 1, lesson: "six mana, not eight" }, { name: "bless", level: 2, lesson: "two better, not one" }, { name: "word of recall", level: 4 }, { name: "cure serious", level: 6, lesson: "thirteen mana, not sixteen" }, { name: "cure all", level: 9, lesson: "heals each of you by 1d8 more" }, { name: "smite", level: 11, quest: "village:firstlesson" }, { name: "sanctuary", level: 14, quest: "village:secondlesson", lesson: "thirty seconds, not twenty" }, { name: "deathward", level: 17, quest: "village:lastlesson", lesson: "leaves half your hit points, not a quarter" } ]
 			}
 		]
 		QUESTION = "Choose a class: warrior, thief, mage or cleric."
@@ -47,6 +47,18 @@ class {
 		}
 		var matches = static.ALL.keyArray().filter( ( id ) => id.len() >= word.len() && compare( id.left( word.len() ), word ) == 0 )
 		return matches.len() == 1 ? matches[ 1 ] : ""
+	}
+
+	static function plural( id ) {
+		return arguments.id == "thief" ? "thieves" : arguments.id & "s"
+	}
+
+	/**
+	 * Whether the character's guild has improved an ability.
+	 */
+	static function trained( character, ability ) {
+		var wanted = arguments.ability
+		return ( arguments.character.training.abilities ?: [] ).some( ( name ) => name == wanted )
 	}
 
 	static function of( character ) {

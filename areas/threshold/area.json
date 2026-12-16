@@ -338,14 +338,14 @@
 			"long": "The Prior stands braced in the gap, with his back against the Door and his arms spread.",
 			"description": "He christened half the village. He is thin as a rake and very strong, and he has not let go for a moment since the spring. He is not guarding the Door. He is holding on to it.",
 			"level": 20,
-			"hp": 1700,
+			"hp": 2000,
 			"ac": -4,
-			"damage": "3d10+8",
+			"damage": "3d10+10",
 			"aggressive": true,
 			"boss": true,
 			"sweep": {
 				"every": 2,
-				"damage": "6d10+14",
+				"damage": "7d10+15",
 				"says": "The Prior flings his arms wide, and the Door groans, and the quiet behind it comes out like a wave."
 			},
 			"xp": 900,

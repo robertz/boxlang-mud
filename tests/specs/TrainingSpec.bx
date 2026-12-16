@@ -1,0 +1,411 @@
+import engine.Classes;
+import engine.Combat;
+import tests.helpers.TempAreas;
+
+/**
+ * Lessons at a class's guild, and what they improve.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function says( conn, line ) {
+		arguments.conn.clear()
+		variables.h.type( arguments.conn, arguments.line )
+		return arguments.conn.texts()
+	}
+
+	function lines( rows ) {
+		return [ arguments.rows.toList( char( 10 ) ) ]
+	}
+
+	function train( abilities ) {
+		variables.c.training.abilities = arguments.abilities
+	}
+
+	function seconds( character, name ) {
+		var wanted = arguments.name
+		return arguments.character.affects.filter( ( affect ) => affect.name == wanted )[ 1 ].seconds
+	}
+
+	function ready( job, abilities ) {
+		var one = variables.who[ arguments.job ]
+		one.c.training.abilities = arguments.abilities
+		one.c.affects = []
+		one.c.mp = 100
+		one.sess.busyUntil = 0
+		one.sess.fighting = variables.rat
+		return one
+	}
+
+	function fightRound() {
+		variables.tia.clear()
+		variables.h.combat.round()
+		variables.h.settle()
+		return variables.tia.texts()
+	}
+
+	function run() {
+		describe( "training", function() {
+
+			afterEach( function() {
+				TempAreas::remove( variables.dir )
+			} )
+
+			beforeEach( function() {
+				variables.dir = TempAreas::copy()
+				TempAreas::edit( variables.dir, "town", ( area ) => {
+					area.mobs.append( [ "id": "cooper", "name": "the cooper", "keywords": [ "cooper" ], "long": "The cooper is here.", "level": 10, "hp": 50, "ac": 5, "damage": "1d4", "trains": "thief" ] )
+					area.resets.append( [ "mob": "cooper", "room": "tower", "max": 1 ] )
+				} )
+				variables.h = new tests.helpers.MudHarness( options = { areasDir: variables.dir } )
+				variables.bob = variables.h.create( "b", "Bob" )
+				variables.tia = variables.h.create( "t", "Tia", "secret12", "thief" )
+				variables.tiaSess = variables.h.sess( variables.tia )
+				variables.c = variables.tiaSess.character
+				variables.c.level = 10
+				variables.c.gold = 1000
+				variables.h.mud.relocate( variables.tiaSess, "town:tower" )
+				variables.h.mud.relocate( variables.h.sess( variables.bob ), "town:tower" )
+				variables.h.settle()
+			} )
+
+			describe( "at the guild", function() {
+
+				it( "shows what can be improved, the price, and the lessons left", function() {
+					expect( says( variables.tia, "train" ) ).toBe( lines( [
+						"The cooper can improve each of these once:",
+						"  sneak      unseen nine times in ten, not three in four",
+						"  circle     three times your dagger's damage, not twice",
+						"  dodge      one blow in four, not one in seven, and half of a crowd's",
+						"  gouge      blinds for five blows, not four",
+						"  riposte    three misses in five, not one in three  (not learned)",
+						"  vanish     once a minute, not once in two  (not learned)",
+						"You have 2 lessons to spend. The next costs 100 gold coins. Type train and a name."
+					] ) )
+				} )
+
+				it( "improves one ability for a lesson and gold, each dearer than the last", function() {
+					expect( says( variables.tia, "train dod" ) ).toBe( [ "You pay 100 gold coins, and the cooper drills you until it is second nature. Your dodge is better: one blow in four, not one in seven, and half of a crowd's." ] )
+					expect( variables.c.gold ).toBe( 900 )
+					expect( Classes::trained( variables.c, "dodge" ) ).toBeTrue()
+					expect( Classes::trained( variables.c, "circle" ) ).toBeFalse()
+					expect( says( variables.tia, "train dodge" ) ).toBe( [ "Your dodge is as good as the cooper can make it." ] )
+					says( variables.tia, "train circle" )
+					expect( variables.c.gold ).toBe( 550 )
+					expect( says( variables.tia, "train sneak" ) ).toBe( [ "You have no lesson to spend. You earn the next at level 15." ] )
+					expect( says( variables.tia, "skills" )[ 1 ] ).toInclude( "circle          level 3  (improved)" ).toInclude( "gouge           level 9#char( 10 )#" )
+				} )
+
+				it( "refuses what it cannot teach, and charges nothing for it", function() {
+					expect( says( variables.tia, "train backstab" ) ).toBe( [ "The cooper cannot improve that. Type train to see what can be." ] )
+					expect( says( variables.tia, "train vanish" ) ).toBe( [ "You have not learned vanish yet." ] )
+					variables.c.gold = 99
+					expect( says( variables.tia, "train dodge" ) ).toBe( [ "The cooper wants 100 gold coins for that. You have 99 gold coins." ] )
+					variables.c.level = 4
+					expect( says( variables.tia, "train sneak" ) ).toBe( [ "You have no lesson to spend. You earn the next at level 5." ] )
+					expect( variables.c.gold ).toBe( 99 )
+					expect( variables.c.training.abilities ).toBe( [] )
+				} )
+
+				it( "gives a lesson back, free the first time, and does not charge for it twice", function() {
+					says( variables.tia, "train dodge" )
+					expect( says( variables.tia, "train" )[ 1 ] ).toInclude( "train forget and a name gives a lesson back, free this once." )
+					expect( says( variables.tia, "train forget sneak" ) ).toBe( [ "You have had no lesson in that." ] )
+					expect( says( variables.tia, "train forget dod" ) ).toBe( [ "You put what you were taught about dodge out of your mind. You have the lesson back, and it is paid for." ] )
+					expect( variables.c.training.abilities ).toBe( [] )
+					expect( says( variables.tia, "train" )[ 1 ] ).toInclude( "You have 2 lessons to spend. The next is paid for." )
+					expect( says( variables.tia, "train sneak" )[ 1 ].left( 11 ) ).toBe( "The cooper " )
+					expect( variables.c.gold ).toBe( 900 )
+					expect( says( variables.tia, "train" )[ 1 ] ).toInclude( "gives a lesson back, for 500 gold coins." )
+					says( variables.tia, "train forget sneak" )
+					expect( variables.c.gold ).toBe( 400 )
+					says( variables.tia, "train sneak" )
+					expect( says( variables.tia, "train forget sneak" ) ).toBe( [ "The cooper wants 500 gold coins for that. You have 400 gold coins." ] )
+				} )
+
+				it( "turns away other classes, says where a thief's guild is, and nothing of one that does not exist", function() {
+					expect( says( variables.bob, "train" ) ).toBe( [ "The cooper trains thieves, and has nothing for a warrior." ] )
+					expect( says( variables.bob, "look" )[ 1 ] ).toInclude( "The cooper trains thieves." )
+					expect( says( variables.tia, "look" )[ 1 ] ).toInclude( "The cooper trains thieves. Type train to see what you could improve." )
+					for ( var conn in [ variables.tia, variables.bob ] ) {
+						variables.h.mud.relocate( variables.h.sess( conn ), "town:plaza" )
+					}
+					variables.h.settle()
+					expect( says( variables.tia, "train" ) ).toBe( [ "There is nobody here to train you. Your guild is the cooper, in The Tower. Type help guild for the way there." ] )
+					expect( says( variables.bob, "train" ) ).toBe( [ "There is nobody here to train you." ] )
+				} )
+
+				it( "has a master nobody may fight", function() {
+					variables.h.mud.relocate( variables.tiaSess, "town:hall" )
+					var master = variables.h.mud.getWorld().mobs().filter( ( mob ) => len( mob.trains ) )[ 1 ]
+					expect( Combat::civil( master ) ).toBeTrue()
+				} )
+
+				it( "tells a player when a lesson is earned, and at login that one is waiting", function() {
+					variables.c.append( { level: 4, xp: 600 } )
+					variables.tia.clear()
+					variables.h.mud.getLevels().gain( variables.tiaSess, 400 )
+					variables.h.settle()
+					expect( variables.tia.texts() ).toInclude( "You have a lesson to spend. Your guild is the cooper, in The Tower. Type help guild for the way there." )
+					variables.tia.clear()
+					variables.h.mud.getLevels().gain( variables.tiaSess, 500 )
+					variables.h.settle()
+					expect( variables.c.level ).toBe( 6 )
+					expect( variables.tia.texts().filter( ( line ) => line.find( "lesson" ) ) ).toBe( [] )
+					variables.h.type( variables.tia, "quit" )
+					variables.h.settle()
+					expect( variables.h.login( "t2", "Tia" ).texts() ).toInclude( "You have a lesson to spend. Your guild is the cooper, in The Tower. Type help guild for the way there." )
+				} )
+
+				it( "is saved with the character, less what no longer exists", function() {
+					says( variables.tia, "train dodge" )
+					variables.h.settle()
+					expect( variables.h.store.rows.tia.training ).toBe( { abilities: [ "dodge" ], paid: 1, undone: 0 } )
+					variables.h.type( variables.tia, "quit" )
+					variables.h.settle()
+					variables.h.store.rows.tia.training.abilities.append( "juggling" )
+					var again = variables.h.sess( variables.h.login( "t2", "Tia" ) ).character
+					expect( again.training.abilities ).toBe( [ "dodge" ] )
+					expect( again.training.paid ).toBe( 1 )
+				} )
+
+			} )
+
+			describe( "an improved", function() {
+
+				beforeEach( function() {
+					variables.c.append( { level: 15, hp: 200, maxHp: 200 } )
+					variables.c.journal = { "village:firstlesson": { progress: 5, done: true }, "village:secondlesson": { progress: 4, done: true } }
+					variables.h.mud.relocate( variables.tiaSess, "town:hall" )
+					variables.rat = variables.h.mobsIn( "town:hall" )[ 1 ]
+					variables.rat.hp = 500
+					variables.rat.maxHp = 500
+					variables.rat.fighting = variables.tiaSess
+					variables.tiaSess.fighting = variables.rat
+					variables.h.settle()
+				} )
+
+				it( "sneak is seen one time in ten", function() {
+					variables.tiaSess.sneaking = true
+					variables.h.rolls.push( 90, 91 )
+					train( [ "sneak" ] )
+					expect( variables.h.combat.notices( variables.rat, variables.tiaSess ) ).toBeFalse()
+					variables.tiaSess.missedBy = {}
+					expect( variables.h.combat.notices( variables.rat, variables.tiaSess ) ).toBeTrue()
+				} )
+
+				it( "dodge avoids one blow in four, and half of a crowd's", function() {
+					expect( variables.h.combat.dodgeChance( variables.tiaSess ) ).toBe( 15 )
+					train( [ "dodge" ] )
+					expect( variables.h.combat.dodgeChance( variables.tiaSess ) ).toBe( 25 )
+					variables.h.mobsIn( "town:hall" )[ 2 ].fighting = variables.tiaSess
+					expect( variables.h.combat.dodgeChance( variables.tiaSess ) ).toBe( 50 )
+				} )
+
+				it( "riposte answers three misses in five", function() {
+					variables.h.rolls.push( 1, 2, 34 )
+					expect( fightRound() ).notToInclude( "You strike back!" )
+					train( [ "riposte" ] )
+					variables.h.rolls.push( 1, 2, 60 )
+					expect( fightRound() ).toInclude( "You strike back!" )
+				} )
+
+				it( "circle does three times the dagger's damage", function() {
+					variables.c.equipment.wield = variables.h.mud.getWorld().makeItem( "town:dagger" )
+					variables.c.equipment.wield.dagger = true
+					train( [ "circle" ] )
+					variables.h.rolls.push( 15, 2 )
+					says( variables.tia, "circle" )
+					expect( 500 - variables.rat.hp ).toBe( 6 )
+				} )
+
+				it( "gouge blinds for five blows", function() {
+					train( [ "gouge" ] )
+					variables.h.rolls.push( 15 )
+					says( variables.tia, "gouge" )
+					expect( variables.rat.blind ).toBe( 5 )
+				} )
+
+				it( "vanish comes back in a minute", function() {
+					train( [ "vanish" ] )
+					says( variables.tia, "vanish" )
+					expect( variables.c.affects.filter( ( affect ) => affect.name == "winded" )[ 1 ].seconds ).toBeBetween( 59, 60 )
+				} )
+
+			} )
+
+			describe( "for the other classes, an improved", function() {
+
+				beforeEach( function() {
+					variables.who = {}
+					for ( var job in [ "warrior", "mage", "cleric" ] ) {
+						var conn = variables.h.create( job, { warrior: "Wim", mage: "Mia", cleric: "Cal" }[ job ], "secret12", job )
+						var sess = variables.h.sess( conn )
+						sess.character.append( { level: 20, hp: 200, maxHp: 200, mp: 100, maxMp: 100 } )
+						for ( var quest in [ "firstlesson", "secondlesson", "lastlesson" ] ) {
+							sess.character.journal[ "village:" & quest ] = { progress: 5, done: true }
+						}
+						variables.h.mud.relocate( sess, "town:hall" )
+						variables.who[ job ] = { conn: conn, sess: sess, c: sess.character }
+					}
+					variables.rats = variables.h.mobsIn( "town:hall" )
+					for ( var rat in variables.rats ) {
+						rat.hp = 500
+						rat.maxHp = 500
+					}
+					variables.rat = variables.rats[ 1 ]
+					variables.h.settle()
+				} )
+
+				it( "ability is listed in a column, however long its name", function() {
+					for ( var job in variables.who ) {
+						var sess = variables.who[ job ].sess
+						variables.who[ job ].conn.clear()
+						engine.Training::listing( variables.h.mud, sess, { name: "the master" } )
+						variables.h.settle()
+						var page = variables.who[ job ].conn.texts().toList( char( 10 ) ).listToArray( char( 10 ) )
+						var starts = engine.Training::offered( sess.character ).map( ( entry ) => {
+							var name = entry.name
+							var row = page.filter( ( line ) => line.left( name.len() + 4 ) == "  " & name & "  " )
+							return row.len() ? find( entry.lesson, row[ 1 ] ) : 0
+						} )
+						expect( starts.min() ).withContext( job ).toBeGT( 0 )
+						expect( starts.max() ).withContext( job ).toBe( starts.min() )
+					}
+				} )
+
+				it( "kick comes back in four seconds, and a failed bash in three", function() {
+					var wim = ready( "warrior", [ "kick", "bash" ] )
+					var before = variables.h.mud.ticks()
+					says( wim.conn, "kick" )
+					expect( wim.sess.busyUntil - before ).toBeBetween( 40, 43 )
+					ready( "warrior", [ "kick", "bash" ] )
+					variables.h.rolls.push( 100 )
+					before = variables.h.mud.ticks()
+					expect( says( wim.conn, "bash" ) ).toBe( [ "You fall flat on your face." ] )
+					expect( wim.sess.busyUntil - before ).toBeBetween( 30, 33 )
+				} )
+
+				it( "second attack comes three rounds in ten", function() {
+					var wim = ready( "warrior", [ "second attack" ] )
+					for ( var roll in [ 30, 31 ] ) {
+						variables.rat.hp = 500
+						variables.h.rolls.push( 15, 3, roll, 15, 4 )
+						variables.h.combat.round()
+						expect( 500 - variables.rat.hp ).withContext( roll ).toBe( roll == 30 ? 7 : 3 )
+					}
+				} )
+
+				it( "cleave hits more easily", function() {
+					var wim = ready( "warrior", [] )
+					for ( var rat in variables.rats ) {
+						rat.ac = -10
+						rat.fighting = wim.sess
+					}
+					variables.h.rolls.push( 10, 10 )
+					says( wim.conn, "cleave" )
+					expect( variables.rat.hp ).toBe( 500 )
+					ready( "warrior", [ "cleave" ] )
+					variables.h.rolls.push( 8, 3, 8, 3 )
+					says( wim.conn, "cleave" )
+					expect( variables.rat.hp ).toBe( 497 )
+				} )
+
+				it( "battle cry and last stand go on longer", function() {
+					var wim = ready( "warrior", [ "battle cry", "last stand" ] )
+					says( wim.conn, "battle cry" )
+					expect( seconds( wim.c, "battle cry" ) ).toBeBetween( 44, 45 )
+					variables.h.combat.hurt( wim.sess, 1000 )
+					expect( seconds( wim.c, "last stand" ) ).toBeBetween( 9, 10 )
+					expect( seconds( wim.c, "spared" ) ).toBeBetween( 299, 300 )
+				} )
+
+				it( "spell costs less, and is listed so", function() {
+					var mia = ready( "mage", [ "magic missile", "fireball" ] )
+					says( mia.conn, "cast magic missile" )
+					expect( mia.c.mp ).toBe( 97 )
+					mia.sess.busyUntil = 0
+					says( mia.conn, "cast fireball" )
+					expect( mia.c.mp ).toBe( 88 )
+					mia.sess.busyUntil = 0
+					expect( says( mia.conn, "spells" )[ 1 ] ).toInclude( "level 1   3 mana  (improved)" ).toInclude( "level 7   9 mana  (improved)" )
+					var cal = ready( "cleric", [ "cure light", "cure serious" ] )
+					cal.c.hp = 50
+					says( cal.conn, "cast cure light" )
+					expect( cal.c.mp ).toBe( 94 )
+					cal.sess.busyUntil = 0
+					says( cal.conn, "cast cure serious" )
+					expect( cal.c.mp ).toBe( 81 )
+				} )
+
+				it( "armor and bless do more for whoever they fall on, and a client is not told it is a count", function() {
+					var mia = ready( "mage", [ "armor" ] )
+					var bob = variables.h.sess( variables.bob )
+					variables.h.mud.relocate( bob, "town:hall" )
+					var plain = engine.Items::armourClass( bob.character )
+					says( mia.conn, "cast armor bob" )
+					expect( engine.Items::armourClass( bob.character ) ).toBe( plain - 3 )
+					var cal = ready( "cleric", [ "bless" ] )
+					bob.supports.append( "Char.Affects" )
+					variables.bob.clear()
+					says( cal.conn, "cast bless bob" )
+					expect( engine.Affects::total( bob.character, "hit" ) ).toBe( 2 )
+					expect( variables.bob.messages().filter( ( frame ) => frame.t == "Char.Affects" ).last().d.map( ( row ) => row.amount ) ).toBe( [ 0, 0 ] )
+				} )
+
+				it( "stone skin, frostbite and mirror image go further", function() {
+					var mia = ready( "mage", [ "stone skin", "frostbite", "mirror image" ] )
+					says( mia.conn, "cast stone skin" )
+					expect( mia.c.affects[ 1 ].amount ).toBe( 37 )
+					mia.sess.busyUntil = 0
+					says( mia.conn, "cast frostbite" )
+					expect( variables.rat.chilled ).toBe( 4 )
+					mia.sess.fighting = ""
+					variables.rat.fighting = ""
+					mia.sess.busyUntil = 0
+					says( mia.conn, "cast mirror image" )
+					expect( mia.c.affects[ 1 ].amount ).toBe( 4 )
+				} )
+
+				it( "cure all, sanctuary and deathward do more", function() {
+					var cal = ready( "cleric", [ "cure all", "sanctuary", "deathward" ] )
+					cal.c.hp = 50
+					variables.h.rolls.push( 3, 4 )
+					says( cal.conn, "cast cure all" )
+					expect( cal.c.hp ).toBe( 67 )
+					cal.sess.busyUntil = 0
+					says( cal.conn, "cast sanctuary" )
+					expect( seconds( cal.c, "sanctuary" ) ).toBeBetween( 29, 30 )
+					cal.sess.busyUntil = 0
+					says( cal.conn, "cast deathward" )
+					cal.c.affects = cal.c.affects.filter( ( affect ) => affect.name == "deathward" )
+					variables.h.combat.hurt( cal.sess, 1000 )
+					expect( cal.c.hp ).toBe( 100 )
+				} )
+
+			} )
+
+			it( "gives every class six things to improve, two of them by level 5", function() {
+				for ( var job in Classes::ids() ) {
+					var offered = engine.Training::offered( { job: job } )
+					expect( offered.len() ).withContext( job ).toBe( 6 )
+					expect( offered.filter( ( entry ) => entry.level <= 5 ).len() ).withContext( job ).toBeGTE( 2 )
+				}
+			} )
+
+			it( "refuses a master of no class, or one who would attack or wander off", function() {
+				for ( var fault in [ [ "trains": "thieves" ], [ "trains": "thief", "aggressive": true ], [ "trains": "thief", "wander": 2 ] ] ) {
+					TempAreas::edit( variables.dir, "town", ( area ) => { area.mobs.last().append( fault ) } )
+					expect( () => TempAreas::load( variables.dir ) ).toThrow( "Mud.BadArea" )
+					TempAreas::edit( variables.dir, "town", ( area ) => { area.mobs.last().append( [ "trains": "thief", "aggressive": false, "wander": 0 ] ) } )
+				}
+			} )
+
+			it( "has a help entry", function() {
+				expect( says( variables.tia, "help train" )[ 1 ] ).toInclude( "guild" )
+				expect( says( variables.tia, "help guild" )[ 1 ] ).withContext( "the way there" ).toInclude( "down the well" )
+			} )
+
+		} )
+	}
+
+}

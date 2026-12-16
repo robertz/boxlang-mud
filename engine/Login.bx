@@ -230,6 +230,7 @@ class {
 			affects: row.affects ?: [],
 			quests: row.quests ?: [],
 			description: row.description ?: "",
+			training: row.training ?: {},
 			isAdmin: row.isAdmin ?: false
 		} )
 	}

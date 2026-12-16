@@ -1,0 +1,210 @@
+/**
+ * Lessons at a class's guild: a few over a career, each improving one
+ * ability for good. What is improved is kept on the character by name,
+ * in `training`, beside how many lessons were ever paid for and how many
+ * given back. Everything here runs on the game thread.
+ */
+class {
+
+	static {
+		NL = char( 10 )
+		LESSONS = [ { level: 5, cost: 100 }, { level: 10, cost: 350 }, { level: 15, cost: 900 }, { level: 20, cost: 1800 } ]
+		UNDO_COST = 500
+	}
+
+	/**
+	 * Saved rows may name an ability that no longer exists. A lesson
+	 * spent on one is open again, and still paid for.
+	 */
+	static function load( character ) {
+		var c = arguments.character
+		var held = c.training ?: {}
+		c.training = {
+			abilities: ( held.abilities ?: [] ).filter( ( name ) => Training::offered( c ).some( ( entry ) => entry.name == name ) ),
+			paid: javacast( "int", held.paid ?: 0 ),
+			undone: javacast( "int", held.undone ?: 0 )
+		}
+	}
+
+	static function saved( character ) {
+		var held = arguments.character.training
+		return { abilities: held.abilities.slice( 1 ), paid: held.paid, undone: held.undone }
+	}
+
+	static function offered( character ) {
+		var job = Classes::of( arguments.character )
+		return job.skills.merge( job.spells ).filter( ( entry ) => entry.keyExists( "lesson" ) )
+	}
+
+	/**
+	 * How many lessons a character has earned and not used.
+	 */
+	static function waiting( character ) {
+		var c = arguments.character
+		return max( 0, static.LESSONS.filter( ( lesson ) => c.level >= lesson.level ).len() - c.training.abilities.len() )
+	}
+
+	static function price( character ) {
+		var held = arguments.character.training
+		return held.abilities.len() < held.paid ? 0 : static.LESSONS[ held.paid + 1 ].cost
+	}
+
+	static function mark( character, entry ) {
+		return Classes::trained( arguments.character, arguments.entry.name ) ? "  (improved)" : ""
+	}
+
+	/**
+	 * Where a character's guild is, or "" if their class has none.
+	 */
+	static function guild( game, character ) {
+		var job = arguments.character.job
+		var world = arguments.game.getWorld()
+		var masters = world.mobs().filter( ( mob ) => compare( mob.trains, job ) == 0 )
+		return masters.len() ? "Your guild is #masters[ 1 ].name#, in #world.getRoom( masters[ 1 ].roomId ).name#. Type help guild for the way there." : ""
+	}
+
+	/**
+	 * Says so if a lesson is waiting. `risen` is the level just reached,
+	 * which speaks only if it brought one.
+	 */
+	static function remind( game, sess, risen = 0 ) {
+		var risen = arguments.risen
+		if ( risen && !static.LESSONS.some( ( lesson ) => lesson.level == risen ) ) {
+			return
+		}
+		var count = Training::waiting( arguments.sess.character )
+		var place = count ? Training::guild( arguments.game, arguments.sess.character ) : ""
+		if ( len( place ) ) {
+			arguments.sess.send( "You have #count == 1 ? 'a lesson' : count & ' lessons'# to spend. #place#" )
+		}
+	}
+
+	static function run( game, sess, args ) {
+		var sess = arguments.sess
+		var c = sess.character
+		if ( !isSimpleValue( sess.fighting ) ) {
+			sess.send( "No way!  You are fighting for your life!" )
+			return
+		}
+		var here = arguments.game.getWorld().getRoom( c.roomId ).mobs.filter( ( mob ) => len( mob.trains ) )
+		if ( !here.len() ) {
+			sess.send( trim( "There is nobody here to train you. #Training::guild( arguments.game, c )#" ) )
+			return
+		}
+		var mine = here.filter( ( mob ) => compare( mob.trains, c.job ) == 0 )
+		if ( !mine.len() ) {
+			sess.send( "#Combat::cap( here[ 1 ].name )# trains #Classes::plural( here[ 1 ].trains )#, and has nothing for a #c.job#." )
+			return
+		}
+		var master = mine[ 1 ]
+		var typed = lCase( trim( arguments.args ) )
+		if ( !len( typed ) ) {
+			return Training::listing( arguments.game, sess, master )
+		}
+		var undoing = typed.listFirst( " " ) == "forget"
+		if ( undoing ) {
+			typed = trim( typed.listRest( " " ) )
+			if ( !len( typed ) ) {
+				sess.send( "Forget which lesson?" )
+				return
+			}
+		}
+		var matches = Training::offered( c ).filter( ( entry ) => compare( entry.name.left( typed.len() ), typed ) == 0 )
+		if ( !matches.len() ) {
+			sess.send( "#Combat::cap( master.name )# cannot improve that. Type train to see what can be." )
+			return
+		}
+		if ( undoing ) {
+			Training::forget( arguments.game, sess, master, matches[ 1 ] )
+		} else {
+			Training::learn( arguments.game, sess, master, matches[ 1 ] )
+		}
+	}
+
+	static function listing( game, sess, master ) {
+		var c = arguments.sess.character
+		var lines = [ "#Combat::cap( arguments.master.name )# can improve each of these once:" ]
+		var offered = Training::offered( c )
+		var wide = max( 11, offered.map( ( entry ) => len( entry.name ) ).max() + 2 )
+		for ( var entry in offered ) {
+			var state = Classes::has( c, entry ) ? Training::mark( c, entry ) : "  (not learned)"
+			lines.append( "  " & entry.name & repeatString( " ", wide - len( entry.name ) ) & entry.lesson & state )
+		}
+		var count = Training::waiting( c )
+		if ( count ) {
+			var cost = Training::price( c )
+			lines.append( "You have #count# lesson#count == 1 ? '' : 's'# to spend. The next #cost ? 'costs ' & Shops::coins( cost ) : 'is paid for'#. Type train and a name." )
+		} else {
+			lines.append( Training::none( c ) )
+		}
+		if ( c.training.abilities.len() ) {
+			lines.append( "train forget and a name gives a lesson back, #c.training.undone ? 'for ' & Shops::coins( static.UNDO_COST ) : 'free this once'#." )
+		}
+		arguments.sess.send( lines.toList( static.NL ) )
+	}
+
+	static function none( character ) {
+		var c = arguments.character
+		var next = static.LESSONS.filter( ( lesson ) => lesson.level > c.level )
+		return "You have no lesson to spend." & ( next.len() ? " You earn the next at level #next[ 1 ].level#." : " You have had them all." )
+	}
+
+	static function learn( game, sess, master, entry ) {
+		var sess = arguments.sess
+		var c = sess.character
+		var name = arguments.entry.name
+		if ( !Classes::has( c, arguments.entry ) ) {
+			sess.send( "You have not learned #name# yet." )
+			return
+		}
+		if ( Classes::trained( c, name ) ) {
+			sess.send( "Your #name# is as good as #arguments.master.name# can make it." )
+			return
+		}
+		if ( !Training::waiting( c ) ) {
+			sess.send( Training::none( c ) )
+			return
+		}
+		var cost = Training::price( c )
+		if ( !Training::charged( sess, arguments.master, cost ) ) {
+			return
+		}
+		if ( cost ) {
+			c.training.paid++
+		}
+		c.training.abilities.append( name )
+		arguments.game.save( sess )
+		sess.send(
+			( cost ? "You pay #Shops::coins( cost )#, and #arguments.master.name#" : Combat::cap( arguments.master.name ) )
+			& " drills you until it is second nature. Your #name# is better: #arguments.entry.lesson#."
+		)
+	}
+
+	static function forget( game, sess, master, entry ) {
+		var sess = arguments.sess
+		var c = sess.character
+		var name = arguments.entry.name
+		if ( !Classes::trained( c, name ) ) {
+			sess.send( "You have had no lesson in that." )
+			return
+		}
+		if ( !Training::charged( sess, arguments.master, c.training.undone ? static.UNDO_COST : 0 ) ) {
+			return
+		}
+		c.training.undone++
+		c.training.abilities = c.training.abilities.filter( ( held ) => held != name )
+		arguments.game.save( sess )
+		sess.send( "You put what you were taught about #name# out of your mind. You have the lesson back, and it is paid for." )
+	}
+
+	static function charged( sess, master, cost ) {
+		var c = arguments.sess.character
+		if ( c.gold < arguments.cost ) {
+			arguments.sess.send( "#Combat::cap( arguments.master.name )# wants #Shops::coins( arguments.cost )# for that. #Shops::purse( c )#" )
+			return false
+		}
+		c.gold = javacast( "int", c.gold - arguments.cost )
+		return true
+	}
+
+}

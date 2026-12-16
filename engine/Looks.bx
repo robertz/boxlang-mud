@@ -82,6 +82,10 @@ class {
 		if ( !isSimpleValue( arguments.mob.shop ) ) {
 			lines.append( Combat::cap( arguments.mob.name ) & " keeps a shop here. Type list to see what is for sale." )
 		}
+		if ( len( arguments.mob.trains ) ) {
+			var mine = compare( arguments.mob.trains, arguments.sess.character.job ) == 0
+			lines.append( "#Combat::cap( arguments.mob.name )# trains #Classes::plural( arguments.mob.trains )#.#mine ? ' Type train to see what you could improve.' : ''#" )
+		}
 		var work = arguments.game.getQuests().hint( arguments.sess, arguments.mob )
 		if ( len( work ) ) {
 			lines.append( work )

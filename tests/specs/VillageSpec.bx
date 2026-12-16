@@ -23,11 +23,12 @@ class extends="testbox.system.BaseSpec" {
 				variables.world = new engine.World().load( expandPath( "/areas" ) )
 				variables.above = [ "square", "nstreet", "wstreet", "estreet", "inn", "loft", "outfitter", "temple", "smithy", "yard", "lane", "stable", "gate", "ngate", "egate" ]
 				variables.below = [ "well", "culvert", "cistern", "nest", "rootcellar", "flooded" ]
+				variables.guilds = [ "dry", "drillyard", "readingroom", "chapter" ]
 			} )
 
-			it( "is twenty-one rooms: fifteen above ground and six below", function() {
+			it( "is twenty-five rooms: fifteen above ground, six below, and four guilds", function() {
 				var ids = variables.world.rooms().filter( ( room ) => room.id.left( 8 ) == "village:" ).map( ( room ) => room.id.listLast( ":" ) )
-				expect( ids.sort( "text" ) ).toBe( duplicate( variables.above ).append( variables.below, true ).sort( "text" ) )
+				expect( ids.sort( "text" ) ).toBe( duplicate( variables.above ).append( variables.below, true ).append( variables.guilds, true ).sort( "text" ) )
 			} )
 
 			it( "has streets between the square and its buildings", function() {
@@ -55,7 +56,7 @@ class extends="testbox.system.BaseSpec" {
 			} )
 
 			it( "names every way out of a room in its description, and no way that is not there", function() {
-				for ( var id in duplicate( variables.above ).append( variables.below, true ) ) {
+				for ( var id in duplicate( variables.above ).append( variables.below, true ).append( variables.guilds, true ) ) {
 					var here = room( id )
 					for ( var way in [ "north", "east", "south", "west" ] ) {
 						var named = reFindNoCase( "\b#way#(ward)?\b", here.description ) > 0
@@ -66,7 +67,7 @@ class extends="testbox.system.BaseSpec" {
 			} )
 
 			it( "has a north gate that stands open on the river road, and an east gate that stands open in spite of the reeve", function() {
-				expect( room( "ngate" ).exits ).toBe( { north: "bridge:northroad", south: "village:nstreet" } )
+				expect( room( "ngate" ).exits ).toBe( { north: "bridge:northroad", east: "village:drillyard", south: "village:nstreet", west: "village:readingroom" } )
 				expect( room( "ngate" ).description ).withContext( "a chained gate invites nobody north" ).notToInclude( "chained" )
 				expect( room( "ngate" ).description ).withContext( "the gate warns" ).toInclude( "NO BRIDGE" )
 				expect( room( "egate" ).description ).withContext( "the gate warns" ).toInclude( "ROAD CLOSED BY ORDER" )
@@ -82,6 +83,17 @@ class extends="testbox.system.BaseSpec" {
 					}
 					expect( mob.aggressive && mob.roomId != "village:loft" ).withContext( mob.name ).toBeFalse()
 				}
+			} )
+
+			it( "has a guild for every class, each a place of peace with its one master", function() {
+				var guilds = { warrior: [ "ngate", "east", "drillyard" ], mage: [ "ngate", "west", "readingroom" ], cleric: [ "temple", "north", "chapter" ], thief: [ "cistern", "west", "dry" ] }
+				for ( var job in engine.Classes::ids() ) {
+					var place = guilds[ job ]
+					expect( room( place[ 1 ] ).exits[ place[ 2 ] ] ).toBe( "village:" & place[ 3 ] )
+					expect( room( place[ 3 ] ).safe ).toBeTrue()
+					expect( room( place[ 3 ] ).mobs.map( ( mob ) => mob.trains ) ).toBe( [ job ] )
+				}
+				expect( variables.world.mobs().filter( ( mob ) => len( mob.trains ) ).len() ).toBe( 4 )
 			} )
 
 			it( "has an outfitter who sells four cheap pieces of armour, none of them also a drop", function() {
@@ -150,7 +162,7 @@ class extends="testbox.system.BaseSpec" {
 				expect( room( "culvert" ).description ).withContext( "the way to the cistern is marked" ).toInclude( "bones" )
 				expect( room( "well" ).exits ).toBe( { up: "village:yard", west: "village:culvert", south: "village:flooded" } )
 				expect( room( "culvert" ).exits ).toBe( { east: "village:well", south: "village:rootcellar", west: "village:cistern" } )
-				expect( room( "cistern" ).exits ).toBe( { east: "village:culvert", south: "village:nest" } )
+				expect( room( "cistern" ).exits ).toBe( { east: "village:culvert", south: "village:nest", west: "village:dry" } )
 				expect( room( "rootcellar" ).exits ).toBe( { north: "village:culvert", east: "village:flooded" } )
 				expect( room( "flooded" ).exits ).toBe( { north: "village:well", west: "village:rootcellar" } )
 			} )

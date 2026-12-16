@@ -8,14 +8,20 @@ class {
 		FLEE_PERCENT = 75
 		WANDER_PERCENT = 25
 		SNEAK_PERCENT = 75
+		TRAINED_SNEAK_PERCENT = 90
 		SECOND_PERCENT = 20
+		TRAINED_SECOND_PERCENT = 30
 		DODGE_PERCENT = 15
 		CROWDED_DODGE_PERCENT = 40
+		TRAINED_DODGE = 10
 		RIPOSTE_PERCENT = 33
+		TRAINED_RIPOSTE_PERCENT = 60
 		BLIND_PERCENT = 75
 		BRACED_ROUNDS = 2
 		STAND_SECONDS = 6
+		TRAINED_STAND_SECONDS = 10
 		SPARED_SECONDS = 600
+		TRAINED_SPARED_SECONDS = 300
 		VENOM_DOSES = 5
 		PEACE = "Not here. This is a place of peace."
 		WORDS = [
@@ -105,10 +111,11 @@ class {
 	}
 
 	/**
-	 * A shopkeeper, or someone who gives quests: not to be fought.
+	 * A shopkeeper, a guild's master, or someone who gives quests: not
+	 * to be fought.
 	 */
 	static function civil( mob ) {
-		return !isSimpleValue( arguments.mob.shop ) || arguments.mob.giver
+		return !isSimpleValue( arguments.mob.shop ) || arguments.mob.giver || len( arguments.mob.trains )
 	}
 
 	/**
@@ -216,7 +223,7 @@ class {
 		if ( overlooks( arguments.mob, arguments.sess ) ) {
 			return false
 		}
-		if ( variables.dice.chance( static.SNEAK_PERCENT ) ) {
+		if ( variables.dice.chance( Classes::trained( arguments.sess.character, "sneak" ) ? static.TRAINED_SNEAK_PERCENT : static.SNEAK_PERCENT ) ) {
 			arguments.sess.missedBy[ arguments.mob.id ] = true
 			return false
 		}
@@ -262,14 +269,15 @@ class {
 	}
 
 	/**
-	 * dice is what the blow does when that is not the attacker's usual.
+	 * dice is what the blow does when that is not the attacker's usual,
+	 * and edge is how much more easily it lands.
 	 */
-	function attack( attacker, target, dice = "" ) {
+	function attack( attacker, target, dice = "", edge = 0 ) {
 		var attacker = arguments.attacker
 		var target = arguments.target
 		engage( attacker, target )
 		var damage = 0
-		var targetAc = ( target.isMob ? target.ac : Items::armourClass( target.character ) ) + ( attacker.isMob ? 0 : Affects::total( attacker.character, "hit" ) )
+		var targetAc = ( target.isMob ? target.ac : Items::armourClass( target.character ) ) + ( attacker.isMob ? 0 : Affects::total( attacker.character, "hit" ) ) + arguments.edge
 		// Someone sitting down cannot get out of the way.
 		var caughtResting = !target.isMob && target.resting
 		if ( attacker.isMob && attacker.blind > 0 && !caughtResting ) {
@@ -283,7 +291,7 @@ class {
 				variables.game.tellRoom( roomOf( attacker ), "#Combat::cap( attacker.name )# blinks its eyes clear." )
 			}
 			if ( wide ) {
-				riposte( target, attacker, static.RIPOSTE_PERCENT )
+				riposte( target, attacker )
 				return
 			}
 		}
@@ -291,7 +299,7 @@ class {
 			if ( !caughtResting && !target.isMob && Classes::knows( target.character, "dodge" ) && variables.dice.chance( dodgeChance( target ) ) ) {
 				target.send( "You dodge #sheet( attacker ).name#'s attack." )
 				variables.game.tellRoom( roomOf( target ), "#target.character.name# dodges #sheet( attacker ).name#'s attack.", target )
-				riposte( target, attacker, 100 )
+				riposte( target, attacker, true )
 				return
 			}
 			var usual = attacker.isMob ? attacker.damage : Items::weaponDice( attacker.character )
@@ -316,7 +324,7 @@ class {
 			hurt( target, damage )
 			poison( attacker, target )
 		} else {
-			riposte( target, attacker, static.RIPOSTE_PERCENT )
+			riposte( target, attacker )
 		}
 		if ( caughtResting && target.resting ) {
 			stand( target, "You scramble to your feet." )
@@ -349,17 +357,18 @@ class {
 	function dodgeChance( thief ) {
 		var thief = arguments.thief
 		var foes = roomOf( thief ).mobs.filter( ( mob ) => Combat::same( mob.fighting, thief ) )
-		return foes.len() > 1 ? static.CROWDED_DODGE_PERCENT : static.DODGE_PERCENT
+		return ( foes.len() > 1 ? static.CROWDED_DODGE_PERCENT : static.DODGE_PERCENT ) + ( Classes::trained( thief.character, "dodge" ) ? static.TRAINED_DODGE : 0 )
 	}
 
 	/**
 	 * A thief who has been taught it answers a blow that did not land.
 	 */
-	function riposte( thief, mob, percent ) {
+	function riposte( thief, mob, sure = false ) {
 		if ( arguments.thief.isMob || !arguments.mob.isMob || !Classes::knows( arguments.thief.character, "riposte" ) ) {
 			return
 		}
-		if ( arguments.percent >= 100 || variables.dice.chance( arguments.percent ) ) {
+		var percent = Classes::trained( arguments.thief.character, "riposte" ) ? static.TRAINED_RIPOSTE_PERCENT : static.RIPOSTE_PERCENT
+		if ( arguments.sure || variables.dice.chance( percent ) ) {
 			arguments.thief.send( "You strike back!" )
 			attack( arguments.thief, arguments.mob )
 		}
@@ -412,6 +421,7 @@ class {
 	function cheatDeath( sess ) {
 		var sess = arguments.sess
 		var c = sess.character
+		var spared = static.SPARED_SECONDS
 		if ( Affects::has( c, "last stand" ) ) {
 			c.hp = 1
 			return
@@ -420,19 +430,21 @@ class {
 			return
 		}
 		if ( Affects::has( c, "deathward" ) ) {
+			var share = Affects::amount( c, "deathward" ) ? 2 : 4
 			Affects::drop( c, "deathward" )
-			c.hp = javacast( "int", max( 1, int( c.maxHp / 4 ) ) )
+			c.hp = javacast( "int", max( 1, int( c.maxHp / share ) ) )
 			sess.send( Looks::yellow( "The ward breaks, and death passes you by." ) )
 			variables.game.tellRoom( roomOf( sess ), "A pale light breaks around #c.name#, who should be dead.", sess )
 		} else if ( Classes::knows( c, "last stand" ) ) {
-			Affects::add( c, "last stand", static.STAND_SECONDS )
+			spared = Classes::trained( c, "last stand" ) ? static.TRAINED_SPARED_SECONDS : spared
+			Affects::add( c, "last stand", Classes::trained( c, "last stand" ) ? static.TRAINED_STAND_SECONDS : static.STAND_SECONDS )
 			c.hp = 1
 			sess.send( Looks::yellow( "You should be dead. You will not fall yet!" ) )
 			variables.game.tellRoom( roomOf( sess ), "#c.name# should be dead, and will not fall!", sess )
 		} else {
 			return
 		}
-		Affects::add( c, "spared", static.SPARED_SECONDS )
+		Affects::add( c, "spared", spared )
 		variables.game.getSpells().sendAffects( sess )
 	}
 
@@ -611,7 +623,7 @@ class {
 				var foe = sess.fighting
 				attack( sess, foe )
 				// If that killed it the warrior may already face another.
-				if ( Classes::knows( sess.character, "second attack" ) && engaged( sess ) && Combat::same( sess.fighting, foe ) && variables.dice.chance( static.SECOND_PERCENT ) ) {
+				if ( Classes::knows( sess.character, "second attack" ) && engaged( sess ) && Combat::same( sess.fighting, foe ) && variables.dice.chance( Classes::trained( sess.character, "second attack" ) ? static.TRAINED_SECOND_PERCENT : static.SECOND_PERCENT ) ) {
 					attack( sess, sess.fighting )
 				}
 			}

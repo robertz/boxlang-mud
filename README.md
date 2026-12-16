@@ -155,6 +155,7 @@ client is usually given a whole network to pick addresses from.
 | `cast <spell> [target]` | Mage or cleric: cast a spell. The name may be shortened and needs no quotes. |
 | `spells`, `affects` | The spells of your class with their level and cost; what is at work on you, and on the monster you are fighting. The web page shows the same under Effects. |
 | `backstab <target>`, `circle`, `gouge`, `sneak` | Thief: open a fight with a dagger in the back, stab again mid-fight, blind your opponent, or move unseen. |
+| `train`, `train <ability>`, `train forget <ability>` | With the master of your class's guild: see what a lesson would improve, spend one, or take one back. Anywhere else, hear where your guild is. |
 | `quaff <potion>` | Drink a potion you carry: red for hit points, blue for mana. Takes as long as a spell. |
 | `open`, `close`, `unlock`, `lock <door>` | Work a door, named by its direction or by what it is. Locked doors need their key. |
 | `rest`, `stand` | Sit down to mend twice as fast, and get up again. |
@@ -199,6 +200,28 @@ one chance in four of seeing them; if it misses, they stay hidden from it until
 one of them leaves the room or the thief attacks or sits down to rest.
 Characters made before
 there were classes are warriors.
+
+At levels 5, 10, 15 and 20 a character earns a lesson, to spend with the
+master of their class's guild. Lessons cost 100, 350, 900 and 1800 gold,
+and each improves one ability they already know. Taking a lesson back is
+free once and 500 gold after that, and one taken back need not be paid for
+again. The guilds are the Drill Yard (warriors) and the Reading Room
+(mages), either side of the North Gate, the Chapter Room (clerics), north
+of the Temple, and the Dry Cistern (thieves), west of the Old Cistern under
+the village. Each class has six abilities to choose from and four lessons.
+
+A warrior may improve kick (every four seconds), bash (a miss costs three
+seconds), second attack (30 rounds in a hundred), cleave (3 easier to hit),
+battle cry (forty-five seconds) and last stand (ten seconds, and again
+after five minutes). A mage may improve magic missile (3 mana), armor (3
+better), fireball (9 mana), stone skin (half as much again), frostbite
+(four blows) and mirror image (four images). A cleric may improve cure
+light (6 mana), bless (2 better), cure serious (13 mana), cure all (1d8
+more each), sanctuary (thirty seconds) and deathward (half the hit points).
+A thief may improve sneak (unseen nine times in ten),
+circle (three times the dagger's damage), dodge (25 blows in a hundred, or
+50 in a crowd), gouge (five blows), riposte (three misses in five) and
+vanish (once a minute).
 
 A mage starts with 16 hit points and 24 mana and gains 1d4+2 and 1d6+3
 a level; a cleric starts with 18 and 20 and gains 1d6+3 and 1d4+3
@@ -359,6 +382,10 @@ in the second for the direction.
 Monsters that have died come back together, every three minutes. One with
 `"boss": true` misses the first of those, so it stays away for three
 minutes at least and six at most.
+
+A monster with `"trains": "thief"` is the master of that class's guild:
+`train` works with them, and they cannot be fought. It cannot be
+aggressive or wander.
 
 A monster may have a `"sweep": { "every": 2, "damage": "6d10+14", "says":
 "It spins." }`: every second round of a fight, in place of its usual
