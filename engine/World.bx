@@ -336,6 +336,23 @@ class {
 			if ( mobData.keyExists( "boss" ) && !isType( mobData.boss, "Boolean" ) ) {
 				bad( "mob #templateId# has a boss that is not true or false" )
 			}
+			if ( named( mobData, "sweep" ) ) {
+				var sweep = mobData.sweep ?: ""
+				if ( !isStruct( sweep ) ) {
+					bad( "mob #templateId# has a sweep that is not every, damage and says" )
+				}
+				if ( !whole( sweep.every ?: "", 1, 100 ) ) {
+					bad( "mob #templateId# has a sweep whose every is not a whole number of rounds from 1 to 100" )
+				}
+				try {
+					Dice::parse( sweep.damage ?: "" )
+				} catch ( any e ) {
+					bad( "mob #templateId# has a sweep whose damage is not a dice string" )
+				}
+				if ( !text( sweep.says ?: "" ) ) {
+					bad( "mob #templateId# has a sweep that says nothing" )
+				}
+			}
 			for ( var entry in ( mobData.loot ?: [] ) ) {
 				if ( !isNumeric( entry.chance ?: "" ) || entry.chance < 0 || entry.chance > 100 ) {
 					bad( "mob #templateId# carries #entry.item ?: 'something'# with chance #entry.chance ?: 'nothing'#, which is not from 0 to 100" )
@@ -401,6 +418,7 @@ class {
 				damage: mobData.damage,
 				aggressive: mobData.aggressive ?: false,
 				boss: mobData.boss ?: false,
+				sweep: mobData.sweep ?: "",
 				wander: mobData.wander ?: 0,
 				arrives: mobData.arrives ?: "#Combat::cap( mobData.name )# has arrived.",
 				leaves: mobData.leaves ?: "#Combat::cap( mobData.name )# leaves *.",

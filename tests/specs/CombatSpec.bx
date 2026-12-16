@@ -4,6 +4,13 @@ class extends="testbox.system.BaseSpec" {
 		return conn.messages().filter( ( m ) => m.t == type ).map( ( m ) => m.d )
 	}
 
+	function fightRound() {
+		variables.bob.clear()
+		variables.ann.clear()
+		variables.h.combat.round()
+		variables.h.settle()
+	}
+
 	function run() {
 		describe( "the rules", function() {
 
@@ -261,6 +268,53 @@ class extends="testbox.system.BaseSpec" {
 				expect( variables.h.mobsIn( "town:hall" ).len() ).toBe( 1 )
 				expect( variables.bobSess.fighting.id ).toBe( variables.rats[ 2 ].id )
 				expect( isSimpleValue( variables.h.sess( variables.ann ).fighting ) ).toBeTrue()
+			} )
+
+			describe( "a monster that sweeps", function() {
+
+				beforeEach( function() {
+					variables.h.mud.getWorld().removeMob( variables.rats[ 2 ] )
+					variables.rat.hp = 500
+					variables.rat.sweep = { every: 2, damage: "1d6+4", says: "The rat spins, tail out." }
+					variables.rat.fighting = variables.bobSess
+					variables.bobSess.fighting = variables.rat
+					variables.bobSess.character.hp = 20
+					variables.h.sess( variables.ann ).character.hp = 20
+				} )
+
+				it( "strikes one person, then everyone in the room, fighting or not", function() {
+					variables.h.rolls.push( 2, 20, 3 )
+					fightRound()
+					expect( variables.ann.texts() ).toBe( [ "Bob misses a large rat.", "A large rat grazes Bob." ] )
+					variables.h.rolls.push( 2, 20, 2, 20, 4 )
+					fightRound()
+					expect( variables.ann.texts() ).toBe( [ "Bob misses a large rat.", "The rat spins, tail out.", "A large rat hits Bob.", "A large rat injures you." ] )
+					expect( variables.h.sess( variables.ann ).character.hp ).toBe( 12 )
+					expect( variables.h.sess( variables.ann ).fighting.id ).withContext( "she is in it now" ).toBe( variables.rat.id )
+				} )
+
+				it( "starts its count again in the next fight", function() {
+					variables.h.rolls.push( 2, 20, 3 )
+					fightRound()
+					variables.h.combat.forget( variables.bobSess )
+					variables.rat.fighting = ""
+					fightRound()
+					variables.rat.fighting = variables.bobSess
+					variables.bobSess.fighting = variables.rat
+					variables.h.rolls.push( 2, 20, 3 )
+					fightRound()
+					expect( variables.ann.texts() ).notToInclude( "The rat spins, tail out." )
+				} )
+
+				it( "carries on past someone it kills", function() {
+					variables.rat.swings = 1
+					variables.bobSess.character.hp = 1
+					variables.h.rolls.push( 2, 20, 2, 20, 4 )
+					fightRound()
+					expect( variables.ann.texts() ).toInclude( "Bob is dead!  R.I.P." )
+					expect( variables.h.sess( variables.ann ).character.hp ).toBe( 12 )
+				} )
+
 			} )
 
 			it( "cannot flee a room with no exits", function() {

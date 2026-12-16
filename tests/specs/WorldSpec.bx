@@ -159,6 +159,27 @@ class extends="testbox.system.BaseSpec" {
 				}
 			} )
 
+			it( "refuses a sweep that makes no sense", function() {
+				var good = { every: 2, damage: "2d6", says: "It spins." }
+				var cases = { "sweep that is not": "often", "every": { every: 1.5 }, "damage": { damage: "lots" }, "says": { says: "" }, "": {} }
+				for ( var expected in cases ) {
+					var dir = tests.helpers.TempAreas::copy()
+					var sweep = isStruct( cases[ expected ] ) ? duplicate( good ).append( cases[ expected ] ) : cases[ expected ]
+					var thrown = ""
+					try {
+						tests.helpers.TempAreas::edit( dir, "woods", ( area ) => { area.mobs[ 1 ].sweep = sweep } )
+						var loaded = tests.helpers.TempAreas::load( dir )
+						expect( loaded.getRoom( "woods:edge" ).mobs[ 1 ].sweep.damage ).toBe( "2d6" )
+					} catch ( "Mud.BadArea" e ) {
+						thrown = e.message
+					} finally {
+						tests.helpers.TempAreas::remove( dir )
+					}
+					expect( len( thrown ) > 0 ).withContext( expected ).toBe( len( expected ) > 0 )
+					expect( thrown ).toInclude( expected )
+				}
+			} )
+
 			it( "refuses a reset or mob it cannot make sense of", function() {
 				var cases = [ "badresetmob": "ghost", "badresetroom": "attic", "baddice": "lots" ]
 				for ( var name in cases ) {
