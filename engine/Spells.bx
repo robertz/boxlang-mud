@@ -15,6 +15,7 @@ class {
 		STONE_BASE = 5
 		CHILLED_BLOWS = 2
 		THAW_ROUNDS = 4
+		SNEAK_LASTS = "until seen"
 		ALL = {
 			"magic missile": { mana: 4, aim: "foe" },
 			"lightning bolt": { mana: 8, aim: "foe" },
@@ -66,29 +67,94 @@ class {
 	}
 
 	function affects( sess ) {
-		var held = arguments.sess.character.affects
-		if ( !held.len() ) {
-			arguments.sess.send( "You are affected by nothing." )
-			return
-		}
-		var lines = [ "You are affected by:" ]
-		for ( var affect in held ) {
+		var sess = arguments.sess
+		var row = ( name, left ) => "  " & name & repeatString( " ", max( 2, 8 - len( name ) ) ) & left
+		var lines = []
+		for ( var affect in sess.character.affects ) {
 			var minutes = ceiling( affect.seconds / 60 )
-			lines.append( "  " & affect.name & repeatString( " ", max( 2, 8 - len( affect.name ) ) ) & ( affect.seconds < 60 ? "less than a minute" : minutes & " minute" & ( minutes == 1 ? "" : "s" ) ) )
+			lines.append( row( affect.name, affect.seconds < 60 ? "less than a minute" : minutes & " minute" & ( minutes == 1 ? "" : "s" ) ) )
 		}
-		arguments.sess.send( lines.toList( static.NL ) )
+		if ( sess.sneaking ) {
+			lines.append( row( "sneaking", static.SNEAK_LASTS ) )
+		}
+		lines.prepend( lines.len() ? "You are affected by:" : "You are affected by nothing." )
+		var onFoe = foeStates( sess )
+		if ( onFoe.len() ) {
+			lines.append( "#Combat::cap( sess.fighting.name )# is:" )
+			for ( var state in onFoe ) {
+				lines.append( row( state.name, state.left ) )
+			}
+		}
+		sess.send( lines.toList( static.NL ) )
+	}
+
+	/**
+	 * What skills and spells have done to the monster a player is
+	 * fighting. These run out by rounds or blows, not by the clock.
+	 */
+	function foeStates( sess ) {
+		if ( !variables.game.getCombat().engaged( arguments.sess ) ) {
+			return []
+		}
+		var mob = arguments.sess.fighting
+		var counted = ( count, what ) => count & " " & what & ( count == 1 ? "" : "s" )
+		var states = []
+		if ( mob.down > 0 ) {
+			states.append( { name: "down", left: counted( mob.down, "round" ) } )
+		}
+		if ( mob.blind > 0 ) {
+			states.append( { name: "blinded", left: counted( mob.blind, "blow" ) } )
+		}
+		if ( mob.chilled > 0 ) {
+			states.append( { name: "chilled", left: counted( mob.chilled, "blow" ) } )
+		}
+		return states
+	}
+
+	/**
+	 * Everything at work that has no seconds to count down.
+	 */
+	function standing( sess ) {
+		var rows = arguments.sess.sneaking ? [ { name: "sneaking", left: static.SNEAK_LASTS } ] : []
+		for ( var state in foeStates( arguments.sess ) ) {
+			rows.append( { name: "foe #state.name#", left: state.left } )
+		}
+		return rows
+	}
+
+	function fingerprint( rows ) {
+		return arguments.rows.map( ( row ) => row.name & "=" & row.left ).toList( ";" )
+	}
+
+	/**
+	 * Sneaking and a foe's state change in many places, so they are
+	 * compared once a tick with what the client was last told.
+	 */
+	function tellStanding() {
+		for ( var sess in variables.game.playing() ) {
+			if ( sess.supports.find( "Char.Affects" ) && compare( fingerprint( standing( sess ) ), sess.toldStanding ) != 0 ) {
+				sendAffects( sess )
+			}
+		}
 	}
 
 	/**
 	 * What is at work and the seconds each has left, for a client to
 	 * count down by itself. The stored seconds drop in steps, so the part
-	 * of a step already gone is taken off.
+	 * of a step already gone is taken off. A row with `left` is shown as
+	 * it is and not counted down.
 	 */
 	function sendAffects( sess ) {
 		var gone = ( variables.game.ticks() % Game::AFFECT_TICKS ) * static.WEAR_SECONDS / Game::AFFECT_TICKS
-		arguments.sess.sendData( "Char.Affects", arguments.sess.character.affects.map( ( affect ) => {
+		var rows = arguments.sess.character.affects.map( ( affect ) => {
 			return [ "name": affect.name, "seconds": javacast( "int", ceiling( affect.seconds - gone ) ), "amount": javacast( "int", affect.amount ?: 0 ) ]
-		} ) )
+		} )
+		var others = standing( arguments.sess )
+		for ( var other in others ) {
+			rows.append( [ "name": other.name, "seconds": javacast( "int", 0 ), "amount": javacast( "int", 0 ), "left": other.left ] )
+		}
+		arguments.sess.toldStanding = fingerprint( others )
+		arguments.sess.sendData( "Char.Affects", rows )
 	}
 
 	/**
