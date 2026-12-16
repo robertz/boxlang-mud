@@ -21,6 +21,7 @@ class {
 		AFFECT_TICKS = 10
 		LINK_DEAD_TICKS = 600
 		LINK_CHECK_TICKS = 10
+		PANEL_TICKS = 3
 		THROTTLE_PRUNE_TICKS = 600
 		TOO_MANY_CONNECTIONS = "Too many connections from your address."
 		TOO_MANY_FAILED_LOGINS = "Too many failed logins from your address. Try again in a few minutes."
@@ -95,6 +96,8 @@ class {
 		onPulse( static.AFFECT_TICKS, () => game.getSpells().wearOff() )
 		// After everything else, so a tick's changes go out together.
 		onPulse( 1, () => game.getSpells().tellStanding() )
+		onPulse( 1, () => game.tellWaits() )
+		onPulse( static.PANEL_TICKS, () => game.tellPanels() )
 		return this
 	}
 
@@ -665,6 +668,26 @@ class {
 			case "unknown":
 				arguments.sess.send( variables.phrases.unknown( typed ) )
 				break
+		}
+	}
+
+	function tellWaits() {
+		for ( var sess in playing() ) {
+			if ( !sess.linkDead ) {
+				Panels::wait( this, sess )
+			}
+		}
+	}
+
+	function tellPanels() {
+		for ( var sess in playing() ) {
+			if ( !sess.linkDead ) {
+				try {
+					Panels::tell( this, sess )
+				} catch ( any e ) {
+					logError( "panels for #sess.character.name#", e )
+				}
+			}
 		}
 	}
 

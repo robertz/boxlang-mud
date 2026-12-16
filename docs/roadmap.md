@@ -17,6 +17,8 @@ Started 2026-12-12. Before this the roadmap lived in conversation; everything on
 
 - **Abilities above level 7, for all four classes.** Built on branch `abilities-9` (2026-12-12): stone skin (mage), gouge (thief), rescue (warrior), cure all (cleric), all at level 9. Abbot at level 12: mage 54%, thief 57%. Open: rescue and cure all are untested in real group play.
 
+- **The play screen.** Built 2026-12-16 (branch `play-screen`), chosen by Rob from three: the page has the story in a book face, a larger map that zooms and drags and has taken over the compass, buttons for who and what is here, a foe bar, tabs for pack, gear, quests and chat, and a row of what you can do now. Still no map on phones. Added the same day: a Shop tab to buy from, buttons on a phone for who is here and what is for sale, and how long a skill is still recovering. Open: not yet tried on a real phone with its keyboard up.
+
 - **A description of your own character.** Added 2026-12-16 at Rob's request: a player can write a short description of their character, about 500 characters at most. Built the same day as `describe`. An admin can clear one with `undescribe`.
 
 ## Open, not yet chosen

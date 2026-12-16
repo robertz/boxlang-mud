@@ -55,6 +55,18 @@ class {
 		return static.ALL[ arguments.spell ].mana
 	}
 
+	/**
+	 * Whether a spell can be cast without naming a target, in a fight or
+	 * out of one.
+	 */
+	static function ready( spell, fighting ) {
+		var about = static.ALL[ arguments.spell ]
+		if ( [ "foe", "room" ].find( about.aim ) ) {
+			return arguments.fighting
+		}
+		return !arguments.fighting || !( about.aim == "self" || ( about.calm ?: false ) )
+	}
+
 	static function costTo( character, spell ) {
 		var spell = arguments.spell
 		var mana = static.TRAINED_MANA.keyExists( spell ) && Classes::trained( arguments.character, spell ) ? static.TRAINED_MANA[ spell ] : Spells::cost( spell )

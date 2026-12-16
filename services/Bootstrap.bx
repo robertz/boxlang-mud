@@ -90,7 +90,7 @@ class {
 				keyGenerator: ( req ) => engine.Address::key( req.ip ?: "" )
 			} ) )
 		}
-		// The client is one page, one script and one stylesheet from here,
+		// The client is one page, its scripts and one stylesheet from here,
 		// and a websocket back to here: nothing else may load or frame it.
 		app.use( boxExpressHelmet( {
 			frameOptions: "DENY",
