@@ -156,7 +156,7 @@ class extends="testbox.system.BaseSpec" {
 				}
 				for ( var thing in all.filter( ( item ) => [ "stagwater", "kingsmouth" ].find( item.id.listFirst( ":" ) ) > 0 ) ) {
 					for ( var other in all.filter( ( item ) => item.id != thing.id ) ) {
-						for ( var word in thing.keywords ) {
+						for ( var word in thing.keywords.filter( ( word ) => ![ "ring", "necklace" ].find( word ) ) ) {
 							for ( var theirs in other.keywords ) {
 								var short = min( len( word ), len( theirs ) )
 								expect( left( word, short ) == left( theirs, short ) ).withContext( "#thing.id# '#word#' and #other.id# '#theirs#'" ).toBeFalse()

@@ -12,6 +12,8 @@ class {
 		BARE = {
 			wield: "Your bare hands",
 			head: "Nothing on your head",
+			neck: "Nothing at your neck",
+			finger: "A bare finger",
 			body: "Nothing on your body",
 			legs: "Nothing on your legs",
 			feet: "Nothing on your feet",
@@ -24,7 +26,10 @@ class {
 			"hit": { gives: "+## to hit", more: "## more to hit" },
 			"spell": { gives: "+## spell damage", more: "## more spell damage" },
 			"heal": { gives: "+## healing", more: "## more healing" },
-			"mana": { gives: "spells cost ## less", more: "spells costing ## less" }
+			"mana": { gives: "spells cost ## less", more: "spells costing ## less" },
+			"life": { gives: "+## hit points", more: "## more hit points" },
+			"mind": { gives: "+## mana", more: "## more mana" },
+			"rest": { gives: "recover ##0% faster", more: "##0% faster recovery" }
 		]
 	}
 
@@ -46,7 +51,7 @@ class {
 	}
 
 	static function place( slot ) {
-		return arguments.slot == "shield" ? "off hand" : arguments.slot
+		return arguments.slot == "shield" ? "off hand" : arguments.slot == "finger" ? "ring" : arguments.slot
 	}
 
 	/**
@@ -190,8 +195,15 @@ class {
 		} else if ( one.where == "in use" ) {
 			sess.send( "#Combat::cap( one.thing.name )#: #Gear::numbers( one.thing )#." & static.NL & "You are using it now." )
 			return
-		} else if ( c.equipment.keyExists( slot ) ) {
-			two = { thing: c.equipment[ slot ], where: "in use" }
+		} else if ( !Items::placesFor( slot ).some( ( place ) => !c.equipment.keyExists( place ) ) ) {
+			// Both rings, when there is one on each hand.
+			var lines = []
+			for ( var place in Items::placesFor( slot ) ) {
+				var said = Gear::verdict( c, one, { thing: c.equipment[ place ], where: "in use" }, slot ).listToArray( static.NL )
+				lines.append( said.filter( ( line ) => !lines.find( line ) ), true )
+			}
+			sess.send( lines.toList( static.NL ) )
+			return
 		}
 		sess.send( Gear::verdict( c, one, two, slot ) )
 	}
@@ -209,7 +221,7 @@ class {
 			second = Gear::average( Items::BARE_HANDS )
 			lines.append( "#static.BARE.wield#: #Items::BARE_HANDS# damage, #second# a blow on average." )
 		} else {
-			lines.append( "#static.BARE[ arguments.slot ]#: 0 armour." )
+			lines.append( static.BARE[ arguments.slot ] & ( arguments.one.thing.ac ? ": 0 armour." : "." ) )
 		}
 		var unit = arguments.slot == "wield" ? " a blow" : ""
 		var nothing = { type: arguments.one.thing.type, damage: Items::BARE_HANDS, ac: 0 }

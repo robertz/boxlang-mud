@@ -448,6 +448,10 @@
 				{
 					"item": "tines",
 					"chance": 100
+				},
+				{
+					"item": "staghorn",
+					"chance": 50
 				}
 			]
 		},
@@ -710,6 +714,21 @@
 				"mage"
 			],
 			"value": 520
+		},
+		{
+			"id": "staghorn",
+			"name": "the Stag Lord's ring",
+			"keywords": [
+				"staghorn",
+				"ring"
+			],
+			"long": "A ring cut from horn lies here.",
+			"description": "Cut from the base of an antler, and big enough for a thumb. It has been turned round and round by somebody who was waiting.",
+			"type": "armour",
+			"slot": "finger",
+			"hit": 1,
+			"life": 4,
+			"value": 700
 		}
 	],
 	"resets": [

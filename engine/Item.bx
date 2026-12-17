@@ -23,6 +23,9 @@ class {
 		this.spell = t.spell ?: 0
 		this.heal = t.heal ?: 0
 		this.mana = t.mana ?: 0
+		this.life = t.life ?: 0
+		this.mind = t.mind ?: 0
+		this.rest = t.rest ?: 0
 		this.hp = t.hp ?: ""
 		this.mp = t.mp ?: ""
 		this.isCorpse = false

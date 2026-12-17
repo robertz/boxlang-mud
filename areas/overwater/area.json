@@ -326,7 +326,13 @@
 			"talks": [
 				"The great lens in the Crown Light was made here. We were proud of that, once. I would sooner talk about bottles.",
 				"Sand, ash and breath. That is all that glass is. The rest is knowing when to stop."
-			]
+			],
+			"shop": {
+				"sells": [
+					"seaglint",
+					"lakesilver"
+				]
+			}
 		},
 		{
 			"id": "outfitter",
@@ -553,6 +559,35 @@
 			"slot": "body",
 			"ac": 5,
 			"value": 5000
+		},
+		{
+			"id": "seaglint",
+			"name": "a ring of drawn glass",
+			"keywords": [
+				"drawn-glass",
+				"ring"
+			],
+			"long": "A ring of drawn glass lies here.",
+			"description": "A single thread of blue glass, wound four times. It ought to break. She has thrown it at the wall to show you.",
+			"type": "armour",
+			"slot": "finger",
+			"spell": 2,
+			"value": 4000
+		},
+		{
+			"id": "lakesilver",
+			"name": "a lake-silver ring",
+			"keywords": [
+				"lake-silver",
+				"ring"
+			],
+			"long": "A ring of pale silver lies here.",
+			"description": "Silver from the bottom of the lake, which had nothing to do down there for a thousand years but rest.",
+			"type": "armour",
+			"slot": "finger",
+			"rest": 3,
+			"life": 5,
+			"value": 4000
 		}
 	],
 	"resets": [

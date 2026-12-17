@@ -417,6 +417,34 @@
 				"cleric"
 			],
 			"value": 150
+		},
+		{
+			"id": "bogbeads",
+			"name": "a necklace of bog-oak",
+			"keywords": [
+				"bog-oak",
+				"necklace"
+			],
+			"long": "A necklace of black wood lies here.",
+			"description": "Forty black beads, turned from a tree that went under before anybody was counting.",
+			"type": "armour",
+			"slot": "neck",
+			"life": 4,
+			"value": 150
+		},
+		{
+			"id": "hairring",
+			"name": "a braided hair ring",
+			"keywords": [
+				"braided",
+				"ring"
+			],
+			"long": "A ring of braided horsehair lies here.",
+			"description": "White hair and black, braided so tight that it might be wire. The pedlar says you sleep better for it, and the pedlar sleeps very well.",
+			"type": "armour",
+			"slot": "finger",
+			"rest": 2,
+			"value": 150
 		}
 	],
 	"mobs": [
@@ -518,7 +546,9 @@
 					"stiletto",
 					"greaves",
 					"coat",
-					"hauberk"
+					"hauberk",
+					"bogbeads",
+					"hairring"
 				]
 			}
 		},

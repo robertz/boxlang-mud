@@ -403,6 +403,20 @@
 				"cleric"
 			],
 			"value": 1800
+		},
+		{
+			"id": "pectoral",
+			"name": "the abbot's pectoral",
+			"keywords": [
+				"pectoral",
+				"necklace"
+			],
+			"long": "A heavy pectoral on a chain lies here.",
+			"description": "A bronze door no bigger than a playing card, hung on a chain. It is warm, which nothing else of his was.",
+			"type": "armour",
+			"slot": "neck",
+			"life": 8,
+			"value": 500
 		}
 	],
 	"mobs": [
@@ -648,6 +662,10 @@
 				{
 					"item": "signet",
 					"chance": 100
+				},
+				{
+					"item": "pectoral",
+					"chance": 50
 				}
 			]
 		}

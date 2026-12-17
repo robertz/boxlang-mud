@@ -594,6 +594,21 @@
 				"cleric"
 			],
 			"value": 200
+		},
+		{
+			"id": "wolfteeth",
+			"name": "a necklace of wolf teeth",
+			"keywords": [
+				"teeth",
+				"necklace"
+			],
+			"long": "A necklace of long yellow teeth lies here.",
+			"description": "One tooth for each wolf, and the drover has drilled every one of them himself, of an evening.",
+			"type": "armour",
+			"slot": "neck",
+			"life": 6,
+			"rest": 2,
+			"value": 500
 		}
 	],
 	"resets": [
@@ -729,7 +744,8 @@
 			},
 			"reward": {
 				"xp": 310,
-				"gold": 250
+				"gold": 250,
+				"item": "wolfteeth"
 			}
 		}
 	]

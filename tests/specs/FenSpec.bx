@@ -182,7 +182,7 @@ class extends="testbox.system.BaseSpec" {
 						expect( item.classes ).withContext( item.name ).toBe( [] )
 					}
 				}
-				var armour = things.filter( ( item ) => item.type == "armour" )
+				var armour = things.filter( ( item ) => item.type == "armour" && item.slot != "neck" )
 				for ( var item in armour ) {
 					expect( item.ac ).withContext( item.name ).toBeBetween( 3, item.slot == "body" ? 5 : 3 )
 					if ( item.ac == 5 ) {

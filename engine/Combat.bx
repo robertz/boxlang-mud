@@ -693,6 +693,7 @@ class {
 			if ( Renown::gives( c, "rest" ) ) {
 				share *= 0.8
 			}
+			share /= 1 + Items::gift( c, "rest" ) / 10
 			c.hp = healed( c.hp, c.maxHp, share )
 			c.mp = healed( c.mp, c.maxMp, share )
 			if ( before != c.hp & "/" & c.mp ) {
