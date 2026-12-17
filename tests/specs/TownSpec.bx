@@ -150,10 +150,54 @@ class extends="testbox.system.BaseSpec" {
 				it( "offers the several monsters near a character's level that attack on sight", function() {
 					town()
 					var jobs = variables.h.mud.getJobs()
-					var ids = ( level ) => jobs.choices( level ).map( ( entry ) => entry.mob )
+					var ids = ( level ) => jobs.choices( { level: level, roomId: "town:hall", inventory: [] } ).map( ( entry ) => entry.mob )
 					expect( ids( 2 ) ).toBe( [ "town:wolf", "town:bear" ] )
 					expect( ids( 1 ) ).toBe( [ "town:bear" ] )
 					expect( ids( 20 ) ).withContext( "the nearest, when none is near" ).toBe( [ "town:wolf" ] )
+				} )
+
+				it( "sends nobody past a locked door without the key, or past one whose key breaks", function() {
+					var locked = ( keeps ) => {
+						var keeps = arguments.keeps
+						town()
+						tests.helpers.TempAreas::edit( variables.dir, "town", ( area ) => {
+							area.items.append( { id: "hatchkey", name: "a hatch key", keywords: [ "hatchkey" ], long: "A hatch key lies here.", description: "A key.", type: "other", value: 0 } )
+							area.rooms[ 2 ].doors = { up: { name: "the hatch", keywords: [ "hatch" ], closed: true, locked: true, key: "hatchkey", keeps: keeps } }
+							area.resets.append( { mob: "bear", room: "plaza", max: 2 } )
+						} )
+						variables.h = new tests.helpers.MudHarness( "good", "town:hall", { areasDir: variables.dir, respawnRoomId: "town:plaza" } )
+						variables.conn = variables.h.create( "c1", "Bob" )
+						variables.c = variables.h.sess( variables.conn ).character
+						variables.c.level = 2
+					}
+					var ids = () => variables.h.mud.getJobs().choices( variables.c ).map( ( entry ) => entry.mob )
+					locked( false )
+					expect( ids() ).withContext( "no key" ).toBe( [ "town:bear" ] )
+					variables.c.work.mob = "town:wolf"
+					expect( typed( "jobs" ) ).withContext( "a job already taken is kept" ).toInclude( "a grey wolf (0 of 5)" )
+					give( "town:hatchkey" )
+					expect( ids() ).withContext( "with the key" ).toBe( [ "town:wolf", "town:bear" ] )
+					variables.c.inventory = []
+					variables.c.roomId = "town:tower"
+					expect( ids() ).withContext( "from the inside, where it works by a latch" ).toBe( [ "town:wolf", "town:bear" ] )
+					tests.helpers.TempAreas::remove( variables.dir )
+					locked( true )
+					give( "town:hatchkey" )
+					expect( ids() ).withContext( "a key that breaks" ).toBe( [ "town:bear" ] )
+				} )
+
+				it( "offers the west road only to someone with the key to the lych door, and work to everyone", function() {
+					town()
+					var world = new engine.World().load( expandPath( "/areas" ) )
+					var jobs = new engine.Jobs( { getWorld: () => world }, "" )
+					var west = [ "lychway", "vesper", "longdusk", "threshold" ]
+					var offered = ( level, inventory ) => jobs.choices( { level: arguments.level, roomId: "kingsmouth:guildhall", inventory: arguments.inventory } ).map( ( entry ) => entry.mob.listFirst( ":" ) )
+					for ( var level = 1; level <= 20; level++ ) {
+						var without = offered( level, [] )
+						expect( without.len() ).withContext( "level #level#" ).toBeGT( 0 )
+						expect( without.filter( ( area ) => west.find( area ) > 0 ) ).withContext( "level #level#" ).toBe( [] )
+					}
+					expect( offered( 14, [ { templateId: "village:lychkey" } ] ) ).toInclude( "vesper" )
 				} )
 
 				it( "gives a job, counts the kills, pays once, and has another the next day", function() {

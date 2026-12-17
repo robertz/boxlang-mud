@@ -31,11 +31,20 @@ class {
 
 	/**
 	 * What the board could ask of a character: the monsters within reach
-	 * of their level, or failing that the nearest to it.
+	 * of their level, or failing that the nearest to it. Only those they
+	 * can walk to count, with the keys they are carrying.
 	 */
-	function choices( level ) {
-		var level = arguments.level
-		var all = variables.game.getWorld().hunted()
+	function choices( character ) {
+		var level = arguments.character.level
+		var world = variables.game.getWorld()
+		var near = world.within( arguments.character.roomId, arguments.character.inventory )
+		var all = world.hunted().filter( ( entry ) => {
+			var count = 0
+			for ( var id in entry.rooms ) {
+				count += near.keyExists( id ) ? entry.rooms[ id ] : 0
+			}
+			return count > 1
+		} )
 		var found = all.filter( ( entry ) => entry.level <= level && entry.level >= level - static.BELOW )
 		if ( !found.len() && all.len() ) {
 			var nearest = all.reduce( ( best, entry ) => min( best, abs( entry.level - level ) ), 1000 )
@@ -115,7 +124,7 @@ class {
 			return
 		}
 		var last = work.mob
-		var found = choices( sess.character.level )
+		var found = choices( sess.character )
 		var others = found.filter( ( other ) => compare( other.mob, last ) != 0 )
 		found = others.len() ? others : found
 		if ( !found.len() ) {

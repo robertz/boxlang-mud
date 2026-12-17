@@ -159,7 +159,7 @@ client is usually given a whole network to pick addresses from.
 | `talk [someone]`, `accept` | With someone who has work for you (`look` says who): hear the quest, take it, and come back to be paid. Some people only talk. |
 | `quests` | The quests and the job you have taken, wherever you are. |
 | `vault`, `deposit <item>`, `deposit 100 gold`, `withdraw <item>` | With the vault-keeper in Kingsmouth, or the knot-wife in Overwater, who share one vault: see what you have left there, leave things or gold, and take them back. Forty places, up to 20 of a kind in each. |
-| `jobs`, `jobs new` | With the clerk in Kingsmouth's Guildhall or the crier in Overwater's moot house: take a job near your level, be paid for it, or change it. One is paid a day, counted from midnight UTC. Anywhere else, see how far along it is. |
+| `jobs`, `jobs new` | With the clerk in Kingsmouth's Guildhall or the crier in Overwater's moot house: take a job near your level, be paid for it, or change it. The board sends nobody past a locked door unless they carry a key that will not break in it. One is paid a day, counted from midnight UTC. Anywhere else, see how far along it is. |
 | `pet <animal>` | Pet a tame animal. |
 | `skills` | The skills of your class, and the level each is learned at. |
 | `cleave` | Warrior, in a fight, once taught: a blow at everything fighting you. |
