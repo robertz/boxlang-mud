@@ -551,7 +551,7 @@
 			"log",
 			"work"
 		],
-		"text": "quests\n\nLists the work you have taken on, wherever you are, and how far along it is. quest does the same.\n\nSome people have work for you: look tells you when someone in the room does. In the room with them, talk hears what they want and what they will pay, and accept takes it on. A quest asks you to kill something a number of times, or to bring something back; a kill counts for everyone who shares it. When it is done, go back and talk to them again to be paid. What you bring is handed over. A quest can be done once. Some teach you a skill or spell of your class."
+		"text": "quests\n\nLists the work you have taken on, wherever you are, and how far along it is. Quests are grouped by the area of the person who gave them, and then by that person's name. quest does the same.\n\nSome people have work for you: look tells you when someone in the room does. In the room with them, talk hears what they want and what they will pay, and accept takes it on. A quest asks you to kill something a number of times, or to bring something back; a kill counts for everyone who shares it. When it is done, go back and talk to them again to be paid. What you bring is handed over. A quest can be done once. Some teach you a skill or spell of your class."
 	},
 	{
 		"keywords": [

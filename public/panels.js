@@ -171,16 +171,19 @@ function showItems( items ) {
 
 function showQuests( quests ) {
 	const panel = document.getElementById( "panel-quests" );
-	panel.replaceChildren( ...quests.map( ( quest ) => {
+	let area = "";
+	panel.replaceChildren( ...quests.flatMap( ( quest ) => {
+		const heading = quest.area === area ? [] : [ make( "h3", "quest-area", quest.area ) ];
+		area = quest.area;
 		const row = make( "div", "quest" );
 		const done = quest.so >= quest.count;
 		const bar = make( "div", "bar" );
 		const fill = make( "div", "fill quest" );
 		fill.style.width = Math.min( 100, quest.so / quest.count * 100 ) + "%";
 		bar.append( fill );
-		row.append( make( "p", "name", quest.name ), make( "p", "", quest.goal ), bar );
-		row.append( make( "p", done ? "ready" : "dim", done ? "Done: go back to " + quest.back : quest.so + " of " + quest.count + ", for " + quest.back ) );
-		return row;
+		row.append( make( "p", "name", quest.name ), make( "p", "giver", "For " + quest.back ), make( "p", "", quest.goal ), bar );
+		row.append( make( "p", done ? "ready" : "dim", done ? "Done: go back to " + quest.back : quest.so + " of " + quest.count ) );
+		return [ ...heading, row ];
 	} ) );
 	if ( !quests.length ) { panel.append( make( "p", "dim", "You have no quests. Look for someone marked ! under Here." ) ); }
 }

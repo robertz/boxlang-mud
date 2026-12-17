@@ -229,8 +229,11 @@ button:focus-visible, summary:focus-visible, .map [role="button"]:focus-visible 
 .thing > p { margin: 4px 0; }
 .slot { display: flex; align-items: baseline; gap: 10px; padding: 2px 0; }
 .slot .place { width: 5em; flex-shrink: 0; color: var(--dim); }
+.quest-area { margin: 10px 0 2px; color: var(--dim); font-size: 12px; font-weight: 600; }
+.quest-area:first-child { margin-top: 0; }
 .quest { padding: 4px 0 10px; }
 .quest .name { color: #fff; font-weight: 600; }
+.quest .giver { color: var(--gold); }
 .quest .bar { margin: 6px 0; }
 .ready { color: var(--accent); }
 .said.tell { color: #cfaade; }

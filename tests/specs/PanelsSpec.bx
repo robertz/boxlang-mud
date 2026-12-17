@@ -238,6 +238,31 @@ class extends="testbox.system.BaseSpec" {
 				expect( wrong ).toBeEmpty()
 			} )
 
+			it( "quests are listed by the area and name of who gave them, whatever order they were taken in", function() {
+				var h = new tests.helpers.MudHarness()
+				variables.h = h
+				var conn = h.create( "r", "Rob" )
+				var sess = h.sess( conn )
+				sess.character.roomId = "village:square"
+				h.mud.swapWorld( new engine.World().load( expandPath( "/areas" ) ), h.mud.getHelp() )
+				sess.supports.append( static.PANELS, true )
+				// "Blue" is in the Glass Heights' file, but its giver is in Overwater.
+				for ( var id in [ "village:silk", "heights:scutes", "village:chief", "fen:leeches", "barrows:plumes", "village:rats" ] ) {
+					expect( h.mud.getWorld().quests().filter( ( quest ) => quest.id == id ).len() ).withContext( id ).toBe( 1 )
+					sess.character.journal[ id ] = { progress: 0, done: false }
+				}
+				sess.character.journal[ "village:firstlesson" ] = { progress: 5, done: true }
+				h.settle()
+				expect( told( conn, "Char.Quests" ).last().map( ( quest ) => "#quest.area#, #quest.back#" ) ).toBe( [
+					"The Barrows, the pedlar", "The Drowned Fen, the fowler", "Overwater, the glass-master",
+					"Stagbridge, the acolyte", "Stagbridge, the outfitter", "Stagbridge, the smith"
+				] )
+				h.type( conn, "quests" )
+				var lines = conn.texts().last().listToArray( char( 10 ) )
+				expect( lines.filter( ( line ) => reFind( "^  \S", line ) ) ).toBe( [ "  The Barrows", "  The Drowned Fen", "  Overwater", "  Stagbridge" ] )
+				expect( lines.last() ).toBe( "Finished: 1." )
+			} )
+
 			it( "a quest is taken and handed in, and a potion drunk, by their buttons", function() {
 				var h = new tests.helpers.MudHarness()
 				variables.h = h
@@ -255,6 +280,7 @@ class extends="testbox.system.BaseSpec" {
 				h.type( conn, lineOf( acolyte().buttons, "accept" ) )
 				var taken = told( conn, "Char.Quests" ).last()
 				expect( taken.len() ).toBe( 1 )
+				expect( taken[ 1 ].area ).toBe( "Stagbridge" )
 				expect( taken[ 1 ].so ).toBe( 0 )
 				expect( taken[ 1 ].count ).toBe( 5 )
 				var id = sess.character.journal.keyArray()[ 1 ]

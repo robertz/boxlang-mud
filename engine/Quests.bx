@@ -356,17 +356,35 @@ class {
 		}
 	}
 
+	/**
+	 * The quests a character has in hand, by the area and then the name of
+	 * whoever is waiting. "The Barrows" and "the acolyte" go under B and A.
+	 */
+	function inHand( character ) {
+		var journal = arguments.character.journal
+		var world = variables.game.getWorld()
+		var place = ( quest ) => [ quest.area, world.mobTemplate( quest.giver ).name ].map( ( name ) => lCase( reReplaceNoCase( name, "^the ", "" ) ) ).append( numberFormat( quest.level, "000" ) ).append( quest.id ).toList( "|" )
+		return world.quests()
+			.filter( ( quest ) => journal.keyExists( quest.id ) && !journal[ quest.id ].done )
+			.sort( ( one, two ) => compare( place( one ), place( two ) ) )
+	}
+
 	function listing( sess ) {
 		var sess = arguments.sess
 		var journal = sess.character.journal
 		var world = variables.game.getWorld()
 		var known = world.quests().filter( ( quest ) => journal.keyExists( quest.id ) )
-		var open = known.filter( ( quest ) => !journal[ quest.id ].done )
+		var open = inHand( sess.character )
 		var lines = []
 		if ( open.len() ) {
 			lines.append( "Your quests:" )
+			var area = ""
 			for ( var quest in open ) {
-				lines.append( "  #quest.name#: #progress( sess, quest )#, for #world.mobTemplate( quest.giver ).name#" )
+				if ( compare( quest.area, area ) != 0 ) {
+					area = quest.area
+					lines.append( "  #area#" )
+				}
+				lines.append( "    #quest.name#: #progress( sess, quest )#, for #world.mobTemplate( quest.giver ).name#" )
 			}
 		} else {
 			lines.append( "You have no quests. Look for someone with work for you." )

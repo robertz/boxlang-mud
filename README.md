@@ -177,7 +177,7 @@ client is usually given a whole network to pick addresses from.
 | `compare <item>`, `compare <item> with <item>` | Set something for sale here, or something you carry, beside what you are using, or beside another thing. |
 | `sell <item>`, `sell 3 <things>`, `sell all <thing>`, `sell loot`, `value <item>` | In a shop: sell something you carry for half its worth, so many or all of a kind, or every trophy at once, or ask what it would fetch. `sell loot` leaves gear and potions, and keeps what an unfinished quest asks for. |
 | `talk [someone]`, `accept` | With someone who has work for you (`look` says who): hear the quest, take it, and come back to be paid. Some people only talk. |
-| `quests` | The quests and the job you have taken, wherever you are. |
+| `quests` | The quests and the job you have taken, wherever you are, by the area and name of whoever gave each one. |
 | `vault`, `deposit <item>`, `deposit 100 gold`, `withdraw <item>` | With the vault-keeper in Kingsmouth, or the knot-wife in Overwater, who share one vault: see what you have left there, leave things or gold, and take them back. Forty places, up to 20 of a kind in each. |
 | `jobs`, `jobs new` | With the clerk in Kingsmouth's Guildhall or the crier in Overwater's moot house: take a job near your level, be paid for it, or change it. The board sends nobody past a locked door unless they carry a key that will not break in it. One is paid a day, counted from midnight UTC. Anywhere else, see how far along it is. |
 | `pet <animal>` | Pet a tame animal. |
@@ -606,7 +606,7 @@ Server to client:
 | `Room.Here` | `[ { "kind", "name", "state", "news", "buttons" } ]`: who and what is in the room. `kind` is `person`, `monster`, `player` or `thing`; `news` is `offer` or `ready` for someone with a quest, or `""`. |
 | `Char.Foe` | `{ "name", "percent" }`: the monster being fought and the health it has left, or `{}` |
 | `Char.Items` | `{ "gold", "pack": [ { "name", "count", "about", "description", "buttons" } ], "gear": [ { "place", "name", "about", "description", "buttons" } ] }` |
-| `Char.Quests` | `[ { "name", "goal", "so", "count", "back" } ]`: quests and the job in hand; `back` is who to return to |
+| `Char.Quests` | `[ { "area", "name", "goal", "so", "count", "back" } ]`: quests in order of `area` (where to go back to) and giver, then the job in hand; `back` is who to return to |
 | `Char.Actions` | `[ { "label", "line", "mana", "after" } ]`: what the character can do now without naming a target. `after` names the affect that has to wear off first, or is `""`. |
 | `Room.Shop` | `{ "keeper", "goods": [ { "name", "price", "about", "description", "buttons" } ] }`: what is for sale here, or `{}` |
 | `Char.Wait` | `{ "ms" }`: how long the next command has to wait, sent when a skill, spell or potion sets it |

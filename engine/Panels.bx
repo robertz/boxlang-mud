@@ -264,11 +264,10 @@ class {
 		var sess = arguments.sess
 		var world = game.getWorld()
 		var journal = sess.character.journal
-		var taken = world.quests().filter( ( quest ) => journal.keyExists( quest.id ) && !journal[ quest.id ].done )
-		var rows = taken.map( ( quest ) => {
+		var rows = game.getQuests().inHand( sess.character ).map( ( quest ) => {
 			var so = len( quest.kill ) ? journal[ quest.id ].progress : game.getQuests().carried( sess, quest )
 			return [
-				"name": quest.name, "goal": game.getQuests().goal( quest ),
+				"area": quest.area, "name": quest.name, "goal": game.getQuests().goal( quest ),
 				"so": javacast( "int", min( so, quest.count ) ), "count": javacast( "int", quest.count ),
 				"back": world.mobTemplate( quest.giver ).name
 			]
@@ -276,7 +275,7 @@ class {
 		var work = game.getJobs().current( sess )
 		if ( !isNull( work ) ) {
 			rows.append( [
-				"name": "Job", "goal": Jobs::describe( work ),
+				"area": "Jobs", "name": "Job", "goal": Jobs::describe( work ),
 				"so": javacast( "int", min( sess.character.work.progress, Jobs::COUNT ) ), "count": javacast( "int", Jobs::COUNT ),
 				"back": "a job board"
 			] )
