@@ -234,6 +234,7 @@ class {
 			renown: row.renown ?: {},
 			home: row.home ?: "",
 			vault: row.vault ?: {},
+			deaths: row.deaths ?: [],
 			work: row.work ?: {},
 			isAdmin: row.isAdmin ?: false
 		} )

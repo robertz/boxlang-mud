@@ -1,0 +1,106 @@
+import tests.helpers.MudHarness;
+
+class extends="testbox.system.BaseSpec" {
+
+	function typed( line ) {
+		variables.bob.clear()
+		variables.h.type( variables.bob, arguments.line )
+		return variables.bob.texts().toList( char( 10 ) )
+	}
+
+	function rat() {
+		return variables.h.mud.getWorld().getRoom( "town:hall" ).mobs[ 1 ]
+	}
+
+	function run() {
+		describe( "Deaths", function() {
+
+			beforeEach( function() {
+				variables.h = new MudHarness( options = { toll: { "town:rat": 4, "town:gone": 2 } } )
+				variables.bob = h.create( "c1", "Bob" )
+				variables.sess = h.sess( bob )
+				variables.c = sess.character
+				h.mud.relocate( sess, "town:hall" )
+			} )
+
+			it( "are none to begin with", function() {
+				expect( typed( "deaths" ) ).toInclude( "You have not died yet." )
+				expect( typed( "score" ) ).notToInclude( "died" )
+			} )
+
+			it( "are counted against whatever dealt the last blow", function() {
+				var rat = rat()
+				sess.fighting = { name: "somebody else", templateId: "town:other" }
+				h.combat.hurt( sess, 1000, rat )
+				h.settle()
+				expect( c.deaths ).toBe( { "town:rat": 1 } )
+				expect( typed( "score" ) ).toInclude( "You have died once, to a large rat." )
+				expect( typed( "deaths" ) ).toInclude( "You have died once." ).toInclude( "  a large rat  1" )
+				expect( h.mud.getToll()[ "town:rat" ] ).toBe( 5 )
+			} )
+
+			it( "are counted in a real fight", function() {
+				c.hp = 1
+				rat().damage = "1d3+50"
+				h.combat.attack( rat(), sess )
+				expect( c.deaths ).toBe( { "town:rat": 1 } )
+			} )
+
+			it( "are kept through a login", function() {
+				h.combat.die( sess, rat() )
+				h.leave( bob )
+				expect( h.store.rows.bob.deaths ).toBe( [ { mob: "town:rat", count: 1 } ] )
+				expect( h.sess( h.login( "b2", "Bob" ) ).character.deaths ).toBe( { "town:rat": 1 } )
+			} )
+
+			it( "are summed up without fuss", function() {
+				var said = ( deaths ) => {
+					c.deaths = deaths
+					return engine.Deaths::summary( h.mud, c )
+				}
+				expect( said( { "town:rat": 2 } ) ).toBe( "You have died twice, both to a large rat." )
+				expect( said( { "town:rat": 3 } ) ).toBe( "You have died 3 times, all to a large rat." )
+				expect( said( { "town:rat": 2, "town:gone": 1 } ) ).toBe( "You have died 3 times, 2 of them to a large rat." )
+				expect( said( { "town:rat": 1, "town:gone": 1 } ) ).toBe( "You have died twice." )
+			} )
+
+			it( "list the ten worst, worst first, and count the rest", function() {
+				var rows = []
+				for ( var i = 1; i <= 12; i++ ) {
+					rows.append( { name: "mob #i#", count: 20 - i } )
+				}
+				var lines = engine.Deaths::table( rows )
+				expect( lines.len() ).toBe( 11 )
+				expect( lines.last() ).toBe( "  and 2 others" )
+			} )
+
+			it( "are on a plaque for everybody, with no names of players", function() {
+				expect( typed( "look at plaque" ) ).toInclude( "You don't see that here." )
+				h.mud.getWorld().getRoom( "town:hall" ).plaque = true
+				expect( typed( "look" ) ).toInclude( "Type look at plaque to read it." )
+				h.combat.die( sess, rat() )
+				h.mud.relocate( sess, "town:hall" )
+				for ( var line in [ "look at plaque", "read plaque", "read the plaque", "look brass plaque" ] ) {
+					var plaque = typed( line )
+					expect( plaque ).toInclude( "THEY SENT US HERE" ).notToInclude( "Bob" )
+					expect( plaque.find( "a large rat         5" ) ).toBeGT( 0, plaque )
+					expect( plaque.find( "something nameless  2" ) ).toBeGT( 0, plaque )
+				}
+				var row = engine.Panels::here( h.mud, sess ).filter( ( one ) => one.name == "a brass plaque" )
+				expect( row[ 1 ].buttons[ 1 ].line ).toBe( "look at plaque" )
+			} )
+
+			it( "leave the plaque clean until somebody dies", function() {
+				var quiet = new MudHarness()
+				expect( engine.Deaths::plaque( quiet.mud ) ).toInclude( "nothing under it yet" )
+			} )
+
+			it( "have their plaque in the temple in Stagbridge", function() {
+				var world = new engine.World().load( expandPath( "/areas" ) )
+				expect( world.rooms().filter( ( room ) => room.plaque ).map( ( room ) => room.id ) ).toBe( [ "village:temple" ] )
+			} )
+
+		} )
+	}
+
+}

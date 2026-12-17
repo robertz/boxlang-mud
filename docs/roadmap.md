@@ -31,6 +31,8 @@ Started 2026-12-12. Before this the roadmap lived in conversation; everything on
 
 - **Jewellery.** Planned and built 2026-12-17 (branch `jewellery`) from a question of Rob's: a neck slot and a ring on each hand, with fifteen pieces. None gives armour, which characters have plenty of; they lend hit points and mana, or help to hit, cast, heal and rest. A jeweller sells the best in Kingsmouth's market. Shoulders were left out, as one more place for plain armour. Simulated alone, with no lessons and bought or dropped pieces in all three places, against the five late bosses (wins in 100, averaged): warrior 86 to 92, cleric 89 to 96, mage 85 to 91, thief 41 to 66. The harder boss forms are meant to drop better pieces than these.
 
+- **Deaths, counted.** Asked for by Rob "for giggles" and built 2026-12-17 (branch `deaths`): `deaths` lists what has killed you, `score` gives the total, and a plaque in Stagbridge's temple lists the monsters that have killed the most players. No player is named to another. Everybody started at none. Worth reading after a few weeks, to see which monsters kill people in practice rather than in simulation.
+
 - **Telnet with GMCP.** Set aside 2026-12-11, asked for again and built 2026-12-17 (branch `telnet`): `MUD_TELNET_PORT` opens a port for telnet and MUD clients, off unless set. Open: not reachable in production, where the Cloudflare tunnel carries only web traffic, so it needs a published port; not encrypted; not yet tried in Mudlet or another real MUD client.
 
 ## Open, not yet chosen

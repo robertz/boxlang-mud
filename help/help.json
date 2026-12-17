@@ -155,9 +155,11 @@
 		"keywords": [
 			"death",
 			"dying",
-			"dead"
+			"dead",
+			"deaths",
+			"plaque"
 		],
-		"text": "When you die you wake in the temple, or at the waystone you have made your home (see home), with one hit point, a tenth of the experience you had earned towards your next level gone. You keep what you carry."
+		"text": "When you die you wake in the temple, or at the waystone you have made your home (see home), with one hit point, a tenth of the experience you had earned towards your next level gone. You keep what you carry.\n\ndeaths lists what has killed you, the worst first, and score gives the total. Nobody else can see either. The plaque in the temple in Stagbridge shows which monsters have killed the most players, and names no names."
 	},
 	{
 		"keywords": [

@@ -147,13 +147,16 @@ class {
 			if ( named( roomData, "waystone" ) && !isType( roomData.waystone ?: "", "Boolean" ) ) {
 				bad( "room #roomId# has a waystone that is not true or false" )
 			}
+			if ( named( roomData, "plaque" ) && !isType( roomData.plaque ?: "", "Boolean" ) ) {
+				bad( "room #roomId# has a plaque that is not true or false" )
+			}
 			if ( ( roomData.waystone ?: false ) && !( roomData.safe ?: false ) ) {
 				bad( "room #roomId# has a waystone and is not a safe room" )
 			}
 			for ( var direction in ( roomData.doors ?: {} ) ) {
 				variables.doorPlans.append( { roomId: roomId, areaId: area.id, direction: lCase( direction ), data: roomData.doors[ direction ] ?: "" } )
 			}
-			var data = { id: roomId, name: roomData.name, area: area.name, description: roomData.description, exits: exits, safe: roomData.safe ?: false, waystone: roomData.waystone ?: false, after: changes( area, roomId, roomData ) }
+			var data = { id: roomId, name: roomData.name, area: area.name, description: roomData.description, exits: exits, safe: roomData.safe ?: false, waystone: roomData.waystone ?: false, plaque: roomData.plaque ?: false, after: changes( area, roomId, roomData ) }
 			var className = roomData.class ?: ""
 			if ( len( className ) ) {
 				try {
@@ -898,6 +901,13 @@ class {
 	function mobNames() {
 		var templates = variables.mobTemplates
 		return templates.keyArray().map( ( id ) => templates[ id ].name )
+	}
+
+	/**
+	 * What a kind of monster is called, or nothing if there is none.
+	 */
+	function mobName( templateId ) {
+		return variables.mobTemplates.keyExists( arguments.templateId ) ? variables.mobTemplates[ arguments.templateId ].name : ""
 	}
 
 	function itemTemplate( templateId ) {

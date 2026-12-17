@@ -321,7 +321,7 @@ class {
 		}
 		announce( attacker, target, damage )
 		if ( damage ) {
-			hurt( target, damage )
+			hurt( target, damage, attacker.isMob ? attacker : "" )
 			poison( attacker, target )
 		} else {
 			riposte( target, attacker )
@@ -406,7 +406,7 @@ class {
 			if ( target.isMob ) {
 				slay( target, arguments.striker )
 			} else {
-				die( target )
+				die( target, arguments.striker )
 			}
 		} else if ( !target.isMob ) {
 			target.sendData( "Char.Vitals", variables.game.vitals( target ) )
@@ -510,9 +510,10 @@ class {
 		variables.game.getJobs().killed( mob, killers )
 	}
 
-	function die( sess ) {
+	function die( sess, killer = "" ) {
 		var sess = arguments.sess
 		sess.send( "You are dead!  R.I.P." )
+		Deaths::count( variables.game, sess.character, isSimpleValue( arguments.killer ) ? sess.fighting : arguments.killer )
 		variables.game.getLevels().penalty( sess )
 		variables.game.tellRoom( roomOf( sess ), "#sess.character.name# is dead!  R.I.P.", sess )
 		forget( sess )

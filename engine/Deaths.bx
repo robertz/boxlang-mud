@@ -1,0 +1,102 @@
+/**
+ * What has killed whom, for the curious: each character's own count, and
+ * one for everybody on the plaque in the temple, which names no player.
+ * Everything here runs on the game thread.
+ */
+class {
+
+	static {
+		NL = char( 10 )
+		LISTED = 10
+		NAMELESS = "something nameless"
+	}
+
+	static function load( character ) {
+		arguments.character.deaths = ( arguments.character.deaths ?: [] ).reduce( ( all, row ) => all.append( { "#row.mob#": row.count } ), {} )
+	}
+
+	static function saved( character ) {
+		var deaths = arguments.character.deaths
+		return deaths.keyArray().sort( "text" ).map( ( id ) => {
+			return { mob: id, count: deaths[ id ] }
+		} )
+	}
+
+	static function count( game, character, killer ) {
+		if ( isSimpleValue( arguments.killer ) ) {
+			return
+		}
+		var id = arguments.killer.templateId
+		for ( var tally in [ arguments.character.deaths, arguments.game.getToll() ] ) {
+			tally[ id ] = ( tally[ id ] ?: 0 ) + 1
+		}
+	}
+
+	static function total( tally ) {
+		return arguments.tally.reduce( ( sum, id, count ) => sum + count, 0 )
+	}
+
+	/**
+	 * A tally by name, the worst first. Monsters that have left the
+	 * world share one line.
+	 */
+	static function worst( game, tally ) {
+		var world = arguments.game.getWorld()
+		var tally = arguments.tally
+		var byName = {}
+		for ( var id in tally ) {
+			var name = world.mobName( id )
+			name = len( name ) ? name : static.NAMELESS
+			byName[ name ] = ( byName[ name ] ?: 0 ) + tally[ id ]
+		}
+		var rows = byName.keyArray().map( ( name ) => {
+			return { name: name, count: byName[ name ] }
+		} )
+		return rows.sort( ( a, b ) => a.count == b.count ? compareNoCase( a.name, b.name ) : b.count - a.count )
+	}
+
+	static function times( count ) {
+		return arguments.count == 1 ? "once" : arguments.count == 2 ? "twice" : "#arguments.count# times"
+	}
+
+	static function table( rows ) {
+		var rows = arguments.rows
+		var shown = rows.len() > static.LISTED ? rows.slice( 1, static.LISTED ) : rows
+		var width = shown.reduce( ( most, row ) => max( most, len( row.name ) ), 0 ) + 2
+		var lines = shown.map( ( row ) => "  " & row.name & repeatString( " ", width - len( row.name ) ) & row.count )
+		var more = rows.len() - shown.len()
+		return more ? lines.append( "  and #more# other#more == 1 ? '' : 's'#" ) : lines
+	}
+
+	/**
+	 * The line in score; nothing for someone who has not died.
+	 */
+	static function summary( game, character ) {
+		var rows = Deaths::worst( arguments.game, arguments.character.deaths )
+		if ( !rows.len() ) {
+			return ""
+		}
+		var all = Deaths::total( arguments.character.deaths )
+		var most = rows[ 1 ]
+		var blame = all == 1 ? ", to #most.name#" : most.count == all ? ", #all == 2 ? 'both' : 'all'# to #most.name#" : most.count > 1 ? ", #most.count# of them to #most.name#" : ""
+		return "You have died #Deaths::times( all )##blame#."
+	}
+
+	static function run( game, sess ) {
+		var deaths = arguments.sess.character.deaths
+		if ( deaths.isEmpty() ) {
+			arguments.sess.send( "You have not died yet. Nobody is counting. (We are counting.)" )
+			return
+		}
+		arguments.sess.send( [ "You have died #Deaths::times( Deaths::total( deaths ) )#." ].append( Deaths::table( Deaths::worst( arguments.game, deaths ) ), true ).toList( static.NL ) )
+	}
+
+	static function plaque( game ) {
+		var rows = Deaths::worst( arguments.game, arguments.game.getToll() )
+		if ( !rows.len() ) {
+			return "A brass plaque, new and very clean. It says THEY SENT US HERE, and there is nothing under it yet."
+		}
+		return [ "A brass plaque, rubbed bright by people leaning on it to get their breath back. It says THEY SENT US HERE, and the sexton keeps the figures up to date:" ].append( Deaths::table( rows ), true ).toList( static.NL )
+	}
+
+}

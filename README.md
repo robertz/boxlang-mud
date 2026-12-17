@@ -195,6 +195,7 @@ client is usually given a whole network to pick addresses from.
 | `open`, `close`, `unlock`, `lock <door>` | Work a door, named by its direction or by what it is. Locked doors need their key. |
 | `rest`, `stand` | Sit down to mend twice as fast, and get up again. |
 | `travel`, `travel <place>` | At a waystone: see the others you have walked to and the fares, or go to one. Anywhere else, hear which you have found. |
+| `deaths` | How often you have died, and to what, worst first. Only you see it. `score` gives the total. |
 | `home`, `home set` | Hear where you wake after dying, or, at a waystone, make it there. It is the temple until you choose. |
 | `map` (`m`) | Draw the visited rooms around you, up to three rooms away. |
 | `follow <player>`, `group [player]`, `gtell <text>` (`gt`) | Walk after another player; as leader, take a follower into your group or list it; talk to the group. |
@@ -478,6 +479,9 @@ A safe room may have `"waystone": true`: `travel` goes between it and any
 other waystone the player has visited, for 3 gold a room of the walk, or
 free to the temple and to the one the player has made their home. Players type the area's
 name, so no area should have two.
+
+A room with `"plaque": true` has a plaque to look at, which lists the ten
+monsters that have killed the most players, and names no player.
 
 A room with `"safe": true` is a safe room; a reset cannot put an
 aggressive monster in one. A monster with `"wander": 2` may stray up to
