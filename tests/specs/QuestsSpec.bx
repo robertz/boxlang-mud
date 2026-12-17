@@ -472,13 +472,16 @@ class extends="testbox.system.BaseSpec" {
 					var world = new engine.World().load( expandPath( "/areas" ) )
 					var bosses = {
 						village: "ratking", greywood: "chief", barrows: "king", fen: "abbot", bridge: "wreckmaster", stagroad: "captain",
-						hollin: "hob", undercrown: "fool", stagwater: "bargemaster", kingsmouth: "chainwarden",
+						hollin: "hob", undercrown: "fool", heights: "glasswright", stagwater: "bargemaster", kingsmouth: "chainwarden",
 						harrowdown: "greyback", stagshorn: "staglord", tithe: "harvestking", smoulder: "collier", strand: "widow", crownlight: "lampwright",
 						lychway: "lastbearer", vesper: "tollmaster", longdusk: "king", threshold: "prior"
 					}
 					var areas = {}
 					for ( var room in world.rooms() ) {
-						areas[ room.id.listFirst( ":" ) ] = []
+						// A town with nobody to fight in it has no boss.
+						if ( room.mobs.some( ( mob ) => !engine.Combat::civil( mob ) ) ) {
+							areas[ room.id.listFirst( ":" ) ] = []
+						}
 					}
 					expect( areas.keyArray().sort( "text" ) ).withContext( "every area has its boss listed here" ).toBe( bosses.keyArray().sort( "text" ) )
 					var levels = {}

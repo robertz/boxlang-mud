@@ -126,14 +126,15 @@
 		{
 			"id": "weir",
 			"name": "The Weir House",
-			"description": "The keep is built against a mountain lake, and this room is the reason it was built at all: a stone sluice, a great wheel to raise the gate, and a ledger of levels kept for three hundred years and stopped last spring. The gate has been hauled out of its grooves and left open, and the lake goes roaring through it. So that is what took the bridge. The passage leads back west.",
+			"description": "The keep is built against a mountain lake, and this room is the reason it was built at all: a stone sluice, a great wheel to raise the gate, and a ledger of levels kept for three hundred years and stopped last spring. The gate has been hauled out of its grooves and left open, and the lake goes roaring through it. So that is what took the bridge. A small door in the north wall gives on the lake stairs, and the passage leads back west.",
 			"exits": {
-				"west": "keep"
+				"west": "keep",
+				"north": "overwater:stairs"
 			},
 			"after": [
 				{
 					"quest": "stagshorn:wheelpin",
-					"description": "The keep is built against a mountain lake, and this room is the reason it was built at all: a stone sluice, a great wheel to raise the gate, and a ledger of levels kept for three hundred years. The gate is back in its grooves, and no more comes under it than a stream's worth. In the ledger, below the gap, one line has been added in a careful old hand: Shut. The passage leads back west."
+					"description": "The keep is built against a mountain lake, and this room is the reason it was built at all: a stone sluice, a great wheel to raise the gate, and a ledger of levels kept for three hundred years. The gate is back in its grooves, and no more comes under it than a stream's worth. In the ledger, below the gap, one line has been added in a careful old hand: Shut. A small door in the north wall gives on the lake stairs, and the passage leads back west."
 				}
 			]
 		},
@@ -816,7 +817,11 @@
 				"kingsmouth:pilot": "She is running clean! Did you see? She is digging! Give her a month and I will have somewhere to put a ship.",
 				"bridge:ferryman": "She dropped a yard in one night, and she has been sweet as milk ever since. I had to learn to row slower.",
 				"village:smith": "The river is back in its bed, and I have orders for two hundred iron cramps. Two hundred! They are putting up the bridge.",
-				"stagshorn:hermit": "I do not hear the water any more when I lie awake. I find that I do not lie awake."
+				"stagshorn:hermit": "I do not hear the water any more when I lie awake. I find that I do not lie awake.",
+				"overwater:reeve": "It was you? It came up a foot a night. We sat on the boards with our feet hanging over, the whole city, and waited for it to touch. I held the fish and I could not think of one thing to say.",
+				"overwater:netwife": "Full, dear. Full to the third step, and perch as long as your arm. I broke a net. I have never been so pleased to break a net.",
+				"overwater:gateboy": "I had a fort on the bottom and now it's got a pike in it. It's all right. I like the pike.",
+				"overwater:landlord": "You drink here for nothing. Within reason. I have seen the size of you people."
 			}
 		},
 		{

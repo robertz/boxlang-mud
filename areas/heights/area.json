@@ -1,0 +1,901 @@
+{
+	"id": "heights",
+	"name": "The Glass Heights",
+	"rooms": [
+		{
+			"id": "moraine",
+			"name": "The Moraine",
+			"description": "The mountain has been sweeping its floor for ten thousand years, and this is where it keeps the dust: boulders the size of houses, dropped anyhow, with a path threaded between them. Somebody has tied a blue rag to a stick every fifty paces. The gate of the city is south, and the ice begins to the north.",
+			"exits": {
+				"south": "overwater:skygate",
+				"north": "tongue"
+			}
+		},
+		{
+			"id": "tongue",
+			"name": "The Blue Tongue",
+			"description": "The glacier comes out of the mountains here and stops, with its chin on the stones. It is blue all the way through, and it talks: creaks, pistol-shots, and a long low grumble under your feet. A crack opens into the ice on the west side, a hut is roped to a ledge on the east, the moraine is south, and the ice goes on north in steps.",
+			"exits": {
+				"south": "moraine",
+				"west": "crevasse",
+				"east": "hut",
+				"north": "icefall"
+			}
+		},
+		{
+			"id": "crevasse",
+			"name": "The Crevasse",
+			"description": "Walls of ice lean together overhead and let through a green light with no warmth in it at all. There are ropes hanging here, good ones, cut short. Eleven ice-axes have been stuck in a neat row beside the way in, as you would leave umbrellas. The only way out is east.",
+			"exits": {
+				"east": "tongue"
+			}
+		},
+		{
+			"id": "hut",
+			"name": "The Climbers' Hut",
+			"description": "Eight bunks, a stove, and a window that has been painted black from the inside. The walls are written over with names and dates and heights, and beside some of the names someone has gone back later and added a cross. It is warm. The door, with a bar on it, opens to the west.",
+			"exits": {
+				"west": "tongue"
+			},
+			"safe": true
+		},
+		{
+			"id": "icefall",
+			"name": "The Icefall",
+			"description": "The glacier comes over a cliff here, as slowly as a year, in blocks as big as churches. They are all going to fall. The only question is which of them and when. A line of iron pegs goes up the side of it, polished by gloves, and the Blue Tongue lies south.",
+			"exits": {
+				"south": "tongue",
+				"up": "shelf"
+			}
+		},
+		{
+			"id": "shelf",
+			"name": "The High Shelf",
+			"description": "You come out over the clouds, as high as a bird. The sun is so bright on the snow that you have to look at it through your fingers, and the air is thin and tastes of pennies. Pegs go down the icefall from the edge. A hollow moaning comes from a row of holes in the cliff to the west, and to the north something stands out of the snow in thousands and glitters.",
+			"exits": {
+				"down": "icefall",
+				"west": "caves",
+				"north": "needles"
+			}
+		},
+		{
+			"id": "caves",
+			"name": "The Singing Caves",
+			"description": "The wind blows across the mouths of these caves as you might blow across a bottle, and each has its own note. Somebody has noticed. The holes have been filed, plugged and scraped until they are in tune, and they are playing, very slowly, a dance. The shelf is back to the east.",
+			"exits": {
+				"east": "shelf"
+			}
+		},
+		{
+			"id": "needles",
+			"name": "The Field of Needles",
+			"description": "Black glass, thrown out when the mountain was young and hot, and stuck in the snow like a dropped box of pins. The least of them is as tall as a man. A path has been broken through with great patience, and the splinters have been swept to the sides. The shelf is south, a hill of something bright lies to the east, and a pair of doors stands in the mountain to the north.",
+			"exits": {
+				"south": "shelf",
+				"east": "breakage",
+				"north": "gallery"
+			}
+		},
+		{
+			"id": "breakage",
+			"name": "The Breakage",
+			"description": "This is where the mistakes are thrown. It is a hill of broken mirrors, higher than a house, and it must have been three hundred years in the making. In every piece of it there is a piece of you, and they do not all move at the same time. The only path leads back west.",
+			"exits": {
+				"west": "needles"
+			}
+		},
+		{
+			"id": "gallery",
+			"name": "The Gallery",
+			"description": "A passage cut as straight as a rule into the mountain and lined on both sides with looking-glass, so that a crowd of you goes away to left and right for ever. A long way along in the glass, some of the crowd have stopped and are standing with their backs to you. Daylight is south. There is a grating, grinding noise behind a curtain to the west, and the passage goes on north.",
+			"exits": {
+				"south": "needles",
+				"west": "grinding",
+				"north": "silvering"
+			}
+		},
+		{
+			"id": "grinding",
+			"name": "The Grinding Room",
+			"description": "A wheel as wide as a cartwheel goes round in a trough of wet sand, and a disc of glass lies on it under a weight. It has to be turned by one hair every minute, day and night, for four years. There is a mattress next to the wheel. There are sums all over the walls, and they come out. The curtain is to the east.",
+			"exits": {
+				"east": "gallery"
+			}
+		},
+		{
+			"id": "silvering",
+			"name": "The Silvering Room",
+			"description": "Long shallow baths of quicksilver lie in rows, perfectly still, and the ceiling lies in them perfectly clear. Sheets of glass hang drying on either side with nothing in them yet. The passage is south. In the middle of the floor an iron stair winds up to a round hatch, and round the rim of the hatch there is a line of white light.",
+			"exits": {
+				"south": "gallery",
+				"up": "eye"
+			},
+			"doors": {
+				"up": {
+					"name": "the round hatch",
+					"keywords": [
+						"hatch",
+						"round"
+					],
+					"closed": true,
+					"locked": true,
+					"key": "mirrorkey",
+					"keeps": true
+				}
+			}
+		},
+		{
+			"id": "eye",
+			"name": "The Eye of the Mountain",
+			"description": "The whole of the peak has been hollowed out and roofed with sky. In the midst of it, on a cradle of brass, hangs the mirror: forty feet across, without a flaw, tilted to look out over the lake, the river, the city and the sea. Everything there is can be seen in it, very small and quite clear, and all of it is looking at you. The hatch goes down.",
+			"exits": {
+				"down": "silvering"
+			},
+			"after": [
+				{
+					"quest": "heights:glasswright",
+					"description": "The whole of the peak has been hollowed out and roofed with sky. On its cradle of brass the mirror still hangs, forty feet across, with one crack in it from edge to edge, as fine as a hair. It shows the lake, the river, the city and the sea, a little crooked, going about their business. Nobody in it is looking at you. The hatch goes down."
+				}
+			]
+		}
+	],
+	"mobs": [
+		{
+			"id": "guide",
+			"name": "the mountain guide",
+			"keywords": [
+				"guide"
+			],
+			"long": "The mountain guide sits with her back to the black window, coiling a rope.",
+			"description": "Brown as a boot, with ice in her plait that has given up melting. She counts you when you come in, and again when you go out.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"shop": {
+				"sells": [
+					"village:redpotion",
+					"village:bluepotion"
+				]
+			},
+			"talks": [
+				"Bar the door behind you. They knock, some nights. They know my name, but then, they would.",
+				"I painted the window. You can stop people looking out, but you cannot stop a window looking in.",
+				"Up the pegs at the icefall. Go when it has just dropped something. That is as polite as it gets.",
+				"The hatch at the end is locked. Her journeyman has the key, behind the curtain with the wheel."
+			]
+		},
+		{
+			"id": "ram",
+			"name": "a white ram",
+			"keywords": [
+				"ram"
+			],
+			"long": "A white ram stands on a boulder with the whole sky behind it.",
+			"description": "Horns like ammonites and not a mark on the snow to show how it got there.",
+			"level": 17,
+			"hp": 170,
+			"ac": 0,
+			"damage": "2d10+6",
+			"aggressive": false,
+			"xp": 221,
+			"loot": [
+				{
+					"item": "fleece",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "crawler",
+			"name": "a frost-crawler",
+			"keywords": [
+				"frost-crawler",
+				"crawler"
+			],
+			"long": "A frost-crawler unfolds out of a crack, plate after blue plate.",
+			"description": "As long as a cart, with too many legs to be polite about. Its shell is the bluest thing you have ever seen.",
+			"level": 17,
+			"hp": 190,
+			"ac": -2,
+			"damage": "2d10+9",
+			"aggressive": true,
+			"xp": 221,
+			"loot": [
+				{
+					"item": "scute",
+					"chance": 60
+				},
+				{
+					"item": "crampons",
+					"chance": 10
+				}
+			]
+		},
+		{
+			"id": "roped",
+			"name": "a frozen mountaineer",
+			"keywords": [
+				"mountaineer"
+			],
+			"long": "A frozen mountaineer turns round, very slowly, with a rope round its waist and nobody on the end.",
+			"description": "There is frost on the insides of the goggles. It holds out a hand, and you do not think that it is asking for help.",
+			"level": 17,
+			"hp": 195,
+			"ac": -2,
+			"damage": "2d10+9",
+			"aggressive": true,
+			"xp": 221,
+			"loot": [
+				{
+					"item": "piton",
+					"chance": 50
+				},
+				{
+					"item": "alpenstock",
+					"chance": 10
+				}
+			]
+		},
+		{
+			"id": "kite",
+			"name": "an ice-kite",
+			"keywords": [
+				"ice-kite",
+				"kite"
+			],
+			"long": "An ice-kite slides down the air towards you without moving a feather.",
+			"description": "White, hook-faced, and as wide across as a sail. There is nothing up here for it to eat, as a rule.",
+			"level": 18,
+			"hp": 195,
+			"ac": -3,
+			"damage": "2d10+11",
+			"aggressive": true,
+			"xp": 234,
+			"loot": [
+				{
+					"item": "flightfeather",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "echo",
+			"name": "an echo",
+			"keywords": [
+				"echo"
+			],
+			"long": "An echo is standing at the back of the cave with your voice in its mouth.",
+			"description": "It is the shape of a shout. It says what you were about to say.",
+			"level": 18,
+			"hp": 180,
+			"ac": -4,
+			"damage": "2d10+10",
+			"aggressive": true,
+			"xp": 234,
+			"loot": [
+				{
+					"item": "tuningfork",
+					"chance": 50
+				},
+				{
+					"item": "eartrumpet",
+					"chance": 10
+				}
+			]
+		},
+		{
+			"id": "glassman",
+			"name": "a man of black glass",
+			"keywords": [
+				"glassman"
+			],
+			"long": "A man of black glass steps out from among the needles, where he had only been another one.",
+			"description": "You can see the snow through him, dark, and your own face on him, bent.",
+			"level": 18,
+			"hp": 205,
+			"ac": -3,
+			"damage": "2d10+9",
+			"aggressive": true,
+			"xp": 234,
+			"loot": [
+				{
+					"item": "marble",
+					"chance": 50
+				},
+				{
+					"item": "mirrorshield",
+					"chance": 10
+				}
+			]
+		},
+		{
+			"id": "heap",
+			"name": "the Breakage",
+			"keywords": [
+				"breakage"
+			],
+			"long": "The Breakage gets up.",
+			"description": "Forty thousand splinters in the shape of something with arms. It was all meant to be one mirror, and it has never got over it.",
+			"level": 18,
+			"hp": 400,
+			"ac": -3,
+			"damage": "3d10+13",
+			"aggressive": true,
+			"xp": 234,
+			"loot": [
+				{
+					"item": "cullet",
+					"chance": 100
+				},
+				{
+					"item": "gauntlets",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "reflection",
+			"name": "your own reflection",
+			"keywords": [
+				"reflection"
+			],
+			"long": "Your own reflection steps down out of the frame, and the frame stays empty.",
+			"description": "It has got you very nearly right. It has been practising your walk.",
+			"level": 19,
+			"hp": 190,
+			"ac": -4,
+			"damage": "2d10+10",
+			"aggressive": true,
+			"xp": 247,
+			"gold": "18d10",
+			"loot": [
+				{
+					"item": "likeness",
+					"chance": 45
+				},
+				{
+					"item": "sliver",
+					"chance": 10
+				}
+			]
+		},
+		{
+			"id": "silverer",
+			"name": "a silverer",
+			"keywords": [
+				"silverer"
+			],
+			"long": "A silverer looks up from the bath, and both its eyes are mirrors.",
+			"description": "It had a name, and a place on Glass Row, and went up the mountain to see what was flashing. It has a brush in its hand, and it does not mean to put it down.",
+			"level": 19,
+			"hp": 195,
+			"ac": -3,
+			"damage": "2d10+10",
+			"aggressive": true,
+			"xp": 247,
+			"gold": "18d10",
+			"loot": [
+				{
+					"item": "quicksilver",
+					"chance": 45
+				},
+				{
+					"item": "respirator",
+					"chance": 10
+				}
+			]
+		},
+		{
+			"id": "journeyman",
+			"name": "the Journeyman",
+			"keywords": [
+				"journeyman"
+			],
+			"long": "The Journeyman gets up off his mattress with a forty-pound weight in one hand.",
+			"description": "He has turned the wheel by a hair a minute for four years. He has not slept for more than one minute at a time in any of them.",
+			"level": 19,
+			"hp": 410,
+			"ac": -3,
+			"damage": "3d10+14",
+			"aggressive": true,
+			"xp": 260,
+			"gold": "20d10",
+			"loot": [
+				{
+					"item": "mirrorkey",
+					"chance": 100
+				},
+				{
+					"item": "pattern",
+					"chance": 100
+				}
+			]
+		},
+		{
+			"id": "glasswright",
+			"name": "the Glasswright",
+			"keywords": [
+				"glasswright"
+			],
+			"long": "The Glasswright stands before the great mirror with her hand flat against it, and the hand in the glass is holding hers.",
+			"description": "She made the lens for the Crown Light, and it showed people where to go, and they went. Now the Light is nothing to her. This one will show them everything, and nobody will ever need to go anywhere again. She has her sister's steady hands. She has not looked away from the glass to see who you are. She can see you in it.",
+			"level": 20,
+			"hp": 540,
+			"ac": -3,
+			"damage": "4d10+12",
+			"aggressive": true,
+			"xp": 520,
+			"boss": true,
+			"gold": "35d10+200",
+			"sweep": {
+				"every": 3,
+				"damage": "5d10+6",
+				"says": "The Glasswright puts a finger to the great mirror, and it turns, and the light in it goes round the room like a blade."
+			},
+			"loot": [
+				{
+					"item": "prism",
+					"chance": 100
+				},
+				{
+					"item": "burningglass",
+					"chance": 100
+				},
+				{
+					"item": "diamond",
+					"chance": 100
+				},
+				{
+					"item": "lookingcoat",
+					"chance": 50
+				}
+			]
+		}
+	],
+	"items": [
+		{
+			"id": "mirrorkey",
+			"name": "a mirror-key",
+			"keywords": [
+				"mirror-key"
+			],
+			"long": "A key of polished steel lies here, with your eye in it.",
+			"description": "There is nothing on it to see but yourself.",
+			"type": "other"
+		},
+		{
+			"id": "fleece",
+			"name": "a curl of white fleece",
+			"keywords": [
+				"fleece"
+			],
+			"long": "A curl of white fleece lies here.",
+			"description": "It weighs nothing, and your hand is warm already.",
+			"type": "other",
+			"value": 150
+		},
+		{
+			"id": "scute",
+			"name": "a plate of cobalt shell",
+			"keywords": [
+				"cobalt"
+			],
+			"long": "A plate of blue shell lies here.",
+			"description": "Cobalt blue, right through. Ground fine, a thimbleful would colour a church window.",
+			"type": "other",
+			"value": 140
+		},
+		{
+			"id": "piton",
+			"name": "a bent piton",
+			"keywords": [
+				"piton"
+			],
+			"long": "A bent piton lies here.",
+			"description": "It held. It was the rope that did not.",
+			"type": "other",
+			"value": 150
+		},
+		{
+			"id": "flightfeather",
+			"name": "a long white flight-feather",
+			"keywords": [
+				"flight-feather"
+			],
+			"long": "A flight-feather as long as your leg lies here.",
+			"description": "Every barb of it is edged with frost.",
+			"type": "other",
+			"value": 160
+		},
+		{
+			"id": "tuningfork",
+			"name": "a steel tuning-fork",
+			"keywords": [
+				"tuning-fork"
+			],
+			"long": "A tuning-fork lies here, humming.",
+			"description": "It has been humming for some time, and it does not seem to be getting tired.",
+			"type": "other",
+			"value": 165
+		},
+		{
+			"id": "marble",
+			"name": "a black glass marble",
+			"keywords": [
+				"marble"
+			],
+			"long": "A black marble lies here.",
+			"description": "There is a little snow falling, inside it.",
+			"type": "other",
+			"value": 160
+		},
+		{
+			"id": "cullet",
+			"name": "a lump of silvered cullet",
+			"keywords": [
+				"cullet"
+			],
+			"long": "A lump of cullet lies here, all points.",
+			"description": "Broken glass for melting again. Every face of it has a face in it.",
+			"type": "other",
+			"value": 190
+		},
+		{
+			"id": "likeness",
+			"name": "a small framed likeness",
+			"keywords": [
+				"likeness"
+			],
+			"long": "A small framed likeness lies here, on its face.",
+			"description": "It is of you. You look pleased about something.",
+			"type": "other",
+			"value": 180
+		},
+		{
+			"id": "quicksilver",
+			"name": "a phial of quicksilver",
+			"keywords": [
+				"quicksilver"
+			],
+			"long": "A stoppered phial lies here with something bright running about in it.",
+			"description": "Heavy as guilt.",
+			"type": "other",
+			"value": 180
+		},
+		{
+			"id": "pattern",
+			"name": "the Glasswright's pattern-book",
+			"keywords": [
+				"pattern-book"
+			],
+			"long": "A pattern-book lies here, its corners worn round.",
+			"description": "Bowls, bells, bottles, a glass fish for the moot house, and a toy duck for a sister. Then lenses. Then page after page of one mirror, and nothing else.",
+			"type": "other",
+			"value": 170
+		},
+		{
+			"id": "prism",
+			"name": "a flawless prism",
+			"keywords": [
+				"prism"
+			],
+			"long": "A prism lies here, with a strip of rainbow beside it.",
+			"description": "It takes white light to pieces, and you get the feeling that it could do it to other things.",
+			"type": "other",
+			"value": 300
+		},
+		{
+			"id": "crampons",
+			"name": "a pair of crampons",
+			"keywords": [
+				"crampons"
+			],
+			"long": "A pair of iron crampons lies here.",
+			"description": "Twelve points to each foot, and every one of them has been used.",
+			"type": "armour",
+			"slot": "feet",
+			"ac": 3,
+			"hit": 1,
+			"value": 480
+		},
+		{
+			"id": "alpenstock",
+			"name": "a long alpenstock",
+			"keywords": [
+				"alpenstock"
+			],
+			"long": "A long iron-shod alpenstock lies here.",
+			"description": "Ash, eight feet of it, with a spike at one end and a name at the other.",
+			"type": "weapon",
+			"damage": "2d8+2",
+			"value": 480
+		},
+		{
+			"id": "eartrumpet",
+			"name": "a listening-trumpet",
+			"keywords": [
+				"trumpet"
+			],
+			"long": "A listening-trumpet lies here.",
+			"description": "Hold it up, and you can hear where it hurts.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 3,
+			"classes": [
+				"cleric"
+			],
+			"heal": 7,
+			"value": 520
+		},
+		{
+			"id": "mirrorshield",
+			"name": "a mirror-shield",
+			"keywords": [
+				"mirror-shield"
+			],
+			"long": "A round mirror-shield lies here.",
+			"description": "Whoever is hitting you has to look themselves in the eye.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 3,
+			"classes": [
+				"warrior",
+				"thief"
+			],
+			"hit": 3,
+			"value": 520
+		},
+		{
+			"id": "gauntlets",
+			"name": "a pair of glazier's gloves",
+			"keywords": [
+				"glazier"
+			],
+			"long": "A pair of glazier's gloves lies here.",
+			"description": "Bull-hide, studded, and not a scratch on the insides.",
+			"type": "armour",
+			"slot": "hands",
+			"ac": 4,
+			"value": 480
+		},
+		{
+			"id": "sliver",
+			"name": "a sliver of mirror",
+			"keywords": [
+				"sliver"
+			],
+			"long": "A long sliver of mirror lies here, bound with cord at one end.",
+			"description": "From the side it is not there at all.",
+			"type": "weapon",
+			"damage": "1d12+3",
+			"dagger": true,
+			"value": 520
+		},
+		{
+			"id": "respirator",
+			"name": "a silverer's respirator",
+			"keywords": [
+				"respirator"
+			],
+			"long": "A silverer's respirator lies here, with round glass eyes.",
+			"description": "For breathing over quicksilver. It keeps your head very clear.",
+			"type": "armour",
+			"slot": "head",
+			"ac": 4,
+			"classes": [
+				"mage",
+				"cleric"
+			],
+			"mana": 1,
+			"value": 520
+		},
+		{
+			"id": "burningglass",
+			"name": "a burning-glass on a staff",
+			"keywords": [
+				"burning-glass"
+			],
+			"long": "A staff lies here with a great round lens at its head, and the floor under it is smoking.",
+			"description": "The last of the lenses that she made for anybody else.",
+			"type": "weapon",
+			"damage": "2d8+1",
+			"classes": [
+				"mage"
+			],
+			"spell": 4,
+			"mana": 1,
+			"value": 900
+		},
+		{
+			"id": "diamond",
+			"name": "the Glasswright's diamond",
+			"keywords": [
+				"diamond"
+			],
+			"long": "A cutting-diamond lies here, set in a steel handle.",
+			"description": "It has never yet met a thing it could not write on.",
+			"type": "weapon",
+			"damage": "1d12+5",
+			"dagger": true,
+			"value": 700
+		},
+		{
+			"id": "lookingcoat",
+			"name": "a coat of looking-glass",
+			"keywords": [
+				"looking-glass"
+			],
+			"long": "A coat of looking-glass scales lies here.",
+			"description": "People aim at it and hit something else.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 5,
+			"classes": [
+				"warrior",
+				"thief"
+			],
+			"hit": 2,
+			"value": 900
+		}
+	],
+	"resets": [
+		{
+			"mob": "ram",
+			"room": "moraine",
+			"max": 2
+		},
+		{
+			"mob": "crawler",
+			"room": "tongue",
+			"max": 2
+		},
+		{
+			"mob": "roped",
+			"room": "crevasse",
+			"max": 2
+		},
+		{
+			"mob": "guide",
+			"room": "hut",
+			"max": 1
+		},
+		{
+			"mob": "kite",
+			"room": "icefall",
+			"max": 2
+		},
+		{
+			"mob": "glassman",
+			"room": "shelf",
+			"max": 1
+		},
+		{
+			"mob": "echo",
+			"room": "caves",
+			"max": 2
+		},
+		{
+			"mob": "glassman",
+			"room": "needles",
+			"max": 2
+		},
+		{
+			"mob": "heap",
+			"room": "breakage",
+			"max": 1
+		},
+		{
+			"mob": "reflection",
+			"room": "gallery",
+			"max": 2
+		},
+		{
+			"mob": "journeyman",
+			"room": "grinding",
+			"max": 1
+		},
+		{
+			"mob": "silverer",
+			"room": "silvering",
+			"max": 2
+		},
+		{
+			"mob": "glasswright",
+			"room": "eye",
+			"max": 1
+		}
+	],
+	"quests": [
+		{
+			"id": "mountaineers",
+			"name": "The end of the rope",
+			"giver": "guide",
+			"level": 17,
+			"offer": "Eleven went up in the spring to see what was flashing. I had taught every one of them. I followed the rope as far as the crevasse, and it had been cut, from their end, and they were standing there with their backs to me. They are still standing there. I cannot do it. I have tried twice. Stop four of them, and let them lie down.",
+			"done": "Four. I have put the crosses in. No, do not say anything. Have some soup.",
+			"goal": {
+				"kill": "roped",
+				"count": 4
+			},
+			"reward": {
+				"xp": 425,
+				"gold": 450
+			}
+		},
+		{
+			"id": "scutes",
+			"name": "Blue",
+			"giver": "overwater:glassmaster",
+			"level": 17,
+			"offer": "Look along the Row. Green, green, green. There has been no blue glass out of Overwater for a year, and they ask for it as far off as Kingsmouth. The blue is ground from the shells of the crawlers that live in the ice, and nobody will go up. Four good plates would see me through to next summer.",
+			"done": "There. Hold one up to the window. That is the colour it is when you are nine and it is the first day of the holidays. Nobody has ever made it any other way.",
+			"goal": {
+				"fetch": "scute",
+				"count": 4
+			},
+			"reward": {
+				"xp": 425,
+				"gold": 500
+			}
+		},
+		{
+			"id": "pattern",
+			"name": "Her book",
+			"giver": "overwater:glassmaster",
+			"after": "scutes",
+			"level": 18,
+			"offer": "You have seen the hook with the nail through it. My sister was the best who ever stood at that fire. She made the lens for the Crown Light, and when she heard what it was doing to people, she said that the fault was in the size. She took her pattern-book and went up the mountain. I should like the book. Her journeyman will have it. I want to see where it went wrong.",
+			"done": "Look, the moot-house fish. And this is my duck. I was four. And then, do you see? From here. There is nothing in it from here but herself. Thank you. I know now where I should have said something.",
+			"goal": {
+				"fetch": "pattern"
+			},
+			"reward": {
+				"xp": 450,
+				"gold": 550
+			}
+		},
+		{
+			"id": "reflections",
+			"name": "Faces to the wall",
+			"giver": "overwater:reeve",
+			"level": 18,
+			"offer": "Here, you hold the fish. I will say this quickly. People have been looking in the glass, and there is one too many in it. Last week old Marden's reflection did not go away when he did. We have turned the mirrors round, but there is a gallery of them up there, and that is where they come from. Four. Break four, and perhaps we may comb our hair.",
+			"done": "I looked in a spoon this morning, and it was only me, upside-down. You have no idea. Give me back the fish.",
+			"goal": {
+				"kill": "reflection",
+				"count": 4
+			},
+			"reward": {
+				"xp": 450,
+				"gold": 550
+			}
+		},
+		{
+			"id": "glasswright",
+			"name": "The Glasswright",
+			"giver": "overwater:reeve",
+			"after": "reflections",
+			"level": 19,
+			"offer": "It is finished. You have seen it flash. She has made a mirror that can see all of us at once, and when she has it pointed straight, nobody who looks up will ever look away again. The moot has talked for two nights, and dropped the fish. Go up there. Her journeyman keeps the key of the hatch. It will be very hard, and I would take friends.",
+			"done": "It stopped in the middle of the afternoon. People just went on with what they were doing. I think that it is the best thing I have ever seen. I shall have to tell her sister. No, I will do it. That is what the string and the level are for.",
+			"goal": {
+				"kill": "glasswright",
+				"count": 1
+			},
+			"reward": {
+				"xp": 475,
+				"gold": 900
+			},
+			"news": {
+				"overwater:reeve": "We have had the mirrors turned round again. I have gone grey! Nobody told me. They were all being polite.",
+				"overwater:glassmaster": "I took the nail out of the hook. The apron is in the wash. I do not know who it is for. Somebody will turn up.",
+				"overwater:watcher": "I have been sitting here all day with my hands in my lap. It is a fine mountain, isn't it? I had forgotten that it was mine.",
+				"guide": "Nobody has knocked. I scraped a little of the paint off the window, only a corner. There was a moon.",
+				"crownlight:ringer": "So the one who made the lens is gone as well. She came here once, when I was small, to see it lit. She had never looked so happy, and it was the glass she looked at. She never once looked out to sea."
+			}
+		}
+	]
+}
