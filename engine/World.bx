@@ -23,6 +23,7 @@ class {
 		variables.doors = []
 		variables.reaches = {}
 		variables.questPlans = []
+		variables.kits = {}
 		variables.huntedMobs = ""
 		variables.questsById = [:]
 		return this
@@ -104,6 +105,7 @@ class {
 				bad( "a reset puts #reset.item# in room #reset.room#, which does not exist" )
 			}
 		}
+		checkKits()
 		buildQuests()
 		checkChanges()
 		resetAreas( true )
@@ -164,10 +166,86 @@ class {
 			}
 		}
 		loadItems( area )
+		loadKit( area )
 		loadMobs( area )
 		for ( var questData in ( area.quests ?: [] ) ) {
 			variables.questPlans.append( { area: area, data: questData } )
 		}
+	}
+
+	/**
+	 * What a new character who starts in this area begins with.
+	 */
+	function loadKit( area ) {
+		if ( !named( arguments.area, "kit" ) ) {
+			return
+		}
+		var from = arguments.area
+		var plan = from.kit ?: ""
+		if ( !isStruct( plan ) ) {
+			bad( "the kit of #from.id# is not a set of gold, gear and says" )
+		}
+		var kit = { gold: plan.gold ?: 0, says: plan.says ?: "", gear: {} }
+		if ( !whole( kit.gold, 0 ) ) {
+			bad( "the kit of #from.id# has gold that is not a whole number of 0 or more" )
+		}
+		if ( named( plan, "says" ) && !text( kit.says ) ) {
+			bad( "the kit of #from.id# says something that is not text" )
+		}
+		var gear = plan.gear ?: {}
+		if ( !isStruct( gear ) ) {
+			bad( "the kit of #from.id# has gear that is not set out by class" )
+		}
+		for ( var job in gear ) {
+			if ( !Classes::known( job ) ) {
+				bad( "the kit of #from.id# is for class #job#, which is not a class" )
+			}
+			if ( !isArray( gear[ job ] ?: "" ) ) {
+				bad( "the kit of #from.id# for a #job# is not a list of items" )
+			}
+			kit.gear[ job ] = []
+			for ( var id in gear[ job ] ) {
+				if ( !text( id ?: "" ) ) {
+					bad( "the kit of #from.id# for a #job# names something that is not an item" )
+				}
+				kit.gear[ job ].append( scoped( from, id ) )
+			}
+		}
+		variables.kits[ from.id ] = kit
+	}
+
+	function checkKits() {
+		for ( var areaId in variables.kits ) {
+			var gear = variables.kits[ areaId ].gear
+			for ( var job in gear ) {
+				for ( var id in gear[ job ] ) {
+					if ( !variables.itemTemplates.keyExists( id ) ) {
+						bad( "the kit of #areaId# gives a #job# #id#, which does not exist" )
+					}
+					var template = variables.itemTemplates[ id ]
+					if ( template.value > 0 ) {
+						bad( "the kit of #areaId# gives a #job# #id#, which has a value, and would be gold for making characters" )
+					}
+					if ( template.keyExists( "classes" ) && !template.classes.find( job ) ) {
+						bad( "the kit of #areaId# gives a #job# #id#, which a #job# may not use" )
+					}
+				}
+			}
+		}
+	}
+
+	/**
+	 * The kit for a new character of a class starting in a room, its gear
+	 * as rows ready to be worn.
+	 */
+	function kitFor( roomId, job ) {
+		var kit = variables.kits[ arguments.roomId.listFirst( ":" ) ] ?: { gold: 0, says: "", gear: {} }
+		var rows = []
+		for ( var id in ( kit.gear[ arguments.job ] ?: [] ) ) {
+			var template = variables.itemTemplates[ id ]
+			rows.append( { item: id, slot: template.type == "weapon" ? "wield" : ( template.slot ?: "" ) } )
+		}
+		return { gold: kit.gold, says: kit.says, items: rows }
 	}
 
 	/**

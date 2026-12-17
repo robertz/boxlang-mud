@@ -334,8 +334,19 @@ class {
 							return
 						}
 						sess.scratch = {}
+						var kit = game.getWorld().kitFor( character.roomId, character.job )
 						character.id = id
+						character.gold = kit.gold
+						character.items = kit.items
 						game.enterGame( sess, character )
+						if ( len( kit.says ) ) {
+							sess.send( kit.says )
+						}
+						// The row was made without the kit, so a crash before
+						// the next autosave would lose it for good.
+						if ( kit.gold || kit.items.len() ) {
+							game.save( sess )
+						}
 					}
 				)
 			}

@@ -2,6 +2,24 @@
 	"id": "village",
 	"name": "Stagbridge",
 	"start": "square",
+	"kit": {
+		"gold": 15,
+		"gear": {
+			"warrior": [
+				"cleaver"
+			],
+			"thief": [
+				"dagger"
+			],
+			"mage": [
+				"stick"
+			],
+			"cleric": [
+				"stick"
+			]
+		},
+		"says": "You have 15 gold. The outfitter is north of here, then west: type list there to see what it buys."
+	},
 	"rooms": [
 		{
 			"id": "square",
@@ -948,6 +966,30 @@
 				"thief"
 			],
 			"value": 1800
+		},
+		{
+			"id": "cleaver",
+			"name": "a chipped cleaver",
+			"keywords": [
+				"cleaver",
+				"chipped"
+			],
+			"long": "A chipped cleaver lies here.",
+			"description": "Out of somebody's kitchen, by way of somebody's quarrel. The edge has a bite out of it.",
+			"type": "weapon",
+			"damage": "1d6"
+		},
+		{
+			"id": "stick",
+			"name": "a walking stick",
+			"keywords": [
+				"stick",
+				"walking"
+			],
+			"long": "A walking stick lies here.",
+			"description": "Plain hazel, with a knob at the top the size of a fist. It has come as far as you have.",
+			"type": "weapon",
+			"damage": "1d6"
 		}
 	],
 	"mobs": [
