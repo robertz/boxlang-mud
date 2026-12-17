@@ -580,6 +580,14 @@
 	},
 	{
 		"keywords": [
+			"travel",
+			"waystone",
+			"waystones"
+		],
+		"text": "travel\ntravel <place>\n\nWaystones stand in seven safe places along the roads. Once you have walked to one, you can come back to it from any other: at a waystone, travel lists the ones you have found and what each costs, and travel and a name takes you there. The fare is 3 gold coins for each room of the walk it saves, and going home to Stagbridge (travel home) is always free.\n\nAnyone following you who has found that waystone on foot comes with you and pays nothing. Anyone who has not is left behind. You cannot travel in the middle of a fight, or from anywhere but a waystone."
+	},
+	{
+		"keywords": [
 			"renown",
 			"perk",
 			"perks",

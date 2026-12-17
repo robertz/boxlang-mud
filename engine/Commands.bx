@@ -93,6 +93,8 @@ class {
 				return game.getJobs().run( sess, arguments.args )
 			case "train":
 				return Training::run( game, sess, arguments.args )
+			case "travel":
+				return Travel::run( game, sess, arguments.args )
 			case "renown":
 				return Renown::run( game, sess, arguments.args )
 			case "title":

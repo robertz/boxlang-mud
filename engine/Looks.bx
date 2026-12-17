@@ -67,6 +67,9 @@ class {
 		if ( room.safe ) {
 			lines.append( "You feel safe here." )
 		}
+		if ( room.waystone ) {
+			lines.append( "A waystone stands here. Type travel to see where it goes." )
+		}
 		for ( var stack in Items::stacks( room.items ) ) {
 			lines.append( Items::label( stack[ 1 ].long, stack.len() ) )
 		}
@@ -170,6 +173,10 @@ class {
 					return
 				}
 			}
+		}
+		if ( room.waystone && words.len() == 1 && Targets::begins( [ "waystone", "stone" ], words[ 1 ] ) ) {
+			sess.send( "A grey stone as high as your chest, older than whatever has been built round it. The top is worn into the shape of a hand. Type travel to see where it goes." )
+			return
 		}
 		way = Doors::wayOf( room, words )
 		sess.send( len( way ) ? Looks::towards( room, way ) : "You don't see that here." )

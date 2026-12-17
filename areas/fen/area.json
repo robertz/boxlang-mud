@@ -30,7 +30,8 @@
 			"exits": {
 				"west": "reeds"
 			},
-			"safe": true
+			"safe": true,
+			"waystone": true
 		},
 		{
 			"id": "mere",

@@ -12,6 +12,7 @@ class {
 		this.after = arguments.data.after ?: []
 		this.exits = arguments.data.exits
 		this.safe = arguments.data.safe ?: false
+		this.waystone = arguments.data.waystone ?: false
 		this.occupants = []
 		this.mobs = []
 		this.items = []

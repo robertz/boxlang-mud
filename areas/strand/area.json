@@ -53,7 +53,8 @@
 			"exits": {
 				"north": "saltroad"
 			},
-			"safe": true
+			"safe": true,
+			"waystone": true
 		},
 		{
 			"id": "pans",

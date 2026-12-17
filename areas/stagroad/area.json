@@ -56,7 +56,8 @@
 			"exits": {
 				"east": "waystation"
 			},
-			"safe": true
+			"safe": true,
+			"waystone": true
 		},
 		{
 			"id": "hollow",

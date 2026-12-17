@@ -179,6 +179,7 @@
 				"north": "skygate"
 			},
 			"safe": true,
+			"waystone": true,
 			"after": [
 				{
 					"quest": "heights:glasswright",

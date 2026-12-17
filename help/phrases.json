@@ -1,5 +1,5 @@
 {
-	"moves": [ "go", "walk", "head", "run", "travel", "move", "climb" ],
+	"moves": [ "go", "walk", "head", "run", "move", "climb" ],
 	"phrases": [
 		{ "means": "get", "say": [ "take", "grab", "collect", "pick up" ] },
 		{ "means": "get *", "say": [ "pick * up" ] },
@@ -35,6 +35,7 @@
 		{ "means": "deposit *", "say": [ "put * in vault", "put * in bank" ] },
 		{ "means": "withdraw *", "say": [ "get * from vault", "take * from vault" ] },
 		{ "means": "jobs", "say": [ "bounties", "job board" ] },
+		{ "means": "travel", "say": [ "fast travel", "waystone", "use waystone", "touch waystone" ] },
 		{ "means": "pet", "say": [ "pat", "stroke" ] },
 		{ "means": "tell", "say": [ "whisper", "whisper to" ] },
 		{ "means": "gossip", "say": [ "shout", "yell" ] },
