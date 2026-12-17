@@ -1,0 +1,331 @@
+/**
+ * The engine's view of a telnet connection: the same id, address, send
+ * and close as a websocket. The game's frames become text, colours and
+ * GMCP on the way out, and typed lines become frames on the way in.
+ *
+ * send() and close() are called on the game thread and only queue. One
+ * thread of its own writes, and another reads, so a player on a slow
+ * line holds up nobody else.
+ */
+class {
+
+	static {
+		ECHO = 1
+		NAWS = 31
+		GMCP = 201
+		NOP = 241
+		GA = 249
+		CRLF = char( 13 ) & char( 10 )
+		// Frames waiting for a client that has stopped reading.
+		MAX_WAITING = 500
+		READ_TIMEOUT_MS = 15000
+		QUIET_TIMEOUTS = 4
+		// How long a goodbye may take to send.
+		CLOSE_WAIT_MS = 5000
+		// What GMCP carries. Session.Resume is left out: it is for a page to
+		// keep, and the next login picks the character up anyway.
+		OFFERED = [
+			"Char.Vitals", "Char.Status", "Char.Affects", "Char.Name", "Char.Foe", "Char.Items", "Char.Quests", "Char.Actions", "Char.Wait",
+			"Room.Info", "Room.Map", "Room.Here", "Room.Shop", "Comm.Chat"
+		]
+	}
+
+	function init( socket, address, enqueue ) {
+		variables.socket = arguments.socket
+		variables.tell = arguments.enqueue
+		variables.waiting = createObject( "java", "java.util.concurrent.LinkedBlockingQueue" ).init( javacast( "int", static.MAX_WAITING ) )
+		variables.closingSince = 0
+		variables.atPrompt = false
+		variables.masked = false
+		variables.width = 0
+		variables.gmcpOn = false
+		variables.modules = {}
+		this.address = arguments.address
+		this.id = createUUID()
+		return this
+	}
+
+	function send( text ) {
+		queue( { kind: "frame", frame: arguments.text } )
+	}
+
+	function close() {
+		if ( !variables.closingSince ) {
+			variables.closingSince = getTickCount()
+			queue( { kind: "end" } )
+		}
+	}
+
+	function queue( item ) {
+		if ( !variables.waiting.offer( arguments.item ) ) {
+			hangUp()
+		}
+	}
+
+	function hangUp() {
+		try {
+			variables.socket.close()
+		} catch ( any e ) {
+		}
+	}
+
+	function isOpen() {
+		return !variables.socket.isClosed()
+	}
+
+	/**
+	 * The writing thread's work, until the connection ends.
+	 */
+	function write() {
+		try {
+			var out = variables.socket.getOutputStream()
+			out.write( TelnetConnection::bytes( [ 255, TelnetReader::WILL, static.GMCP, 255, TelnetReader::PLEASE_DO, static.NAWS ] ) )
+			while ( true ) {
+				var item = variables.waiting.take()
+				if ( item.kind == "end" ) {
+					break
+				}
+				out.write( item.kind == "frame" ? rendered( item.frame ) : item.bytes )
+				out.flush()
+			}
+		} catch ( any e ) {
+			// It has gone; the reading thread says so.
+		}
+		hangUp()
+	}
+
+	/**
+	 * The reading thread's work: returns when the connection has ended.
+	 */
+	function read() {
+		var why = "the client closed it"
+		var reader = new TelnetReader()
+		var quiet = 0
+		try {
+			variables.socket.setSoTimeout( javacast( "int", static.READ_TIMEOUT_MS ) )
+			var from = variables.socket.getInputStream()
+			var chunk = repeatString( " ", 1024 ).getBytes( "UTF-8" )
+			while ( true ) {
+				var count = heard( from, chunk )
+				if ( count == -1 ) {
+					break
+				}
+				if ( variables.closingSince ) {
+					if ( getTickCount() - variables.closingSince > static.CLOSE_WAIT_MS ) {
+						break
+					}
+					continue
+				}
+				if ( count ) {
+					quiet = 0
+					for ( var found in reader.feed( chunk, count ) ) {
+						receive( found )
+					}
+				} else if ( ++quiet % static.QUIET_TIMEOUTS == 0 ) {
+					// Nothing to a client, but it finds out a connection that has died.
+					queue( { kind: "bytes", bytes: TelnetConnection::bytes( [ 255, static.NOP ] ) } )
+				}
+			}
+		} catch ( any e ) {
+			// BoxLang puts the call that failed in front of what went wrong.
+			why = reReplace( e.message, "^.*Due to: ", "" )
+		}
+		hangUp()
+		// Wakes the writing thread, if it is waiting for something to write.
+		variables.waiting.clear()
+		variables.waiting.offer( { kind: "end" } )
+		variables.tell( { type: "disconnect", connectionId: this.id, code: 0, reason: why } )
+	}
+
+	/**
+	 * How many bytes came, 0 if none did for a while, or -1 at the end.
+	 */
+	function heard( from, chunk ) {
+		try {
+			return arguments.from.read( arguments.chunk )
+		} catch ( any e ) {
+			if ( e.type == "java.net.SocketTimeoutException" ) {
+				return 0
+			}
+			rethrow
+		}
+	}
+
+	function receive( found ) {
+		var found = arguments.found
+		if ( found.kind == "line" ) {
+			variables.atPrompt = false
+			input( [ "t": "cmd", "d": found.text ] )
+		} else if ( found.kind == "option" ) {
+			agree( found.verb, found.option )
+		} else if ( found.option == static.NAWS && found.bytes.len() >= 2 ) {
+			variables.width = bitAnd( found.bytes[ 1 ], 255 ) * 256 + bitAnd( found.bytes[ 2 ], 255 )
+		} else if ( found.option == static.GMCP ) {
+			gmcp( found.text )
+		}
+	}
+
+	function input( message ) {
+		variables.tell( { type: "input", connectionId: this.id, frame: jsonSerialize( [ arguments.message ] ) } )
+	}
+
+	/**
+	 * Answers only what is refused. An answer to something agreed, or to
+	 * a refusal, could go back and forth for ever.
+	 */
+	function agree( verb, option ) {
+		var verb = arguments.verb
+		var option = arguments.option
+		if ( option == static.GMCP && ( verb == TelnetReader::PLEASE_DO || verb == TelnetReader::PLEASE_DONT ) ) {
+			variables.gmcpOn = verb == TelnetReader::PLEASE_DO
+		} else if ( verb == TelnetReader::PLEASE_DO && option != static.ECHO ) {
+			queue( { kind: "bytes", bytes: TelnetConnection::bytes( [ 255, TelnetReader::WONT, option ] ) } )
+		} else if ( verb == TelnetReader::WILL && option != static.NAWS ) {
+			queue( { kind: "bytes", bytes: TelnetConnection::bytes( [ 255, TelnetReader::PLEASE_DONT, option ] ) } )
+		}
+	}
+
+	/**
+	 * A GMCP message from the client: a name, then JSON if it has any.
+	 */
+	function gmcp( text ) {
+		var name = trim( arguments.text ).listFirst( " " )
+		var rest = trim( trim( arguments.text ).mid( name.len() + 1 ) )
+		if ( name == "Core.Ping" ) {
+			queue( { kind: "bytes", bytes: TelnetConnection::gmcpBytes( "Core.Ping" ) } )
+			return
+		}
+		if ( ![ "Core.Supports.Set", "Core.Supports.Add", "Core.Supports.Remove" ].findNoCase( name ) ) {
+			return
+		}
+		var said = ""
+		try {
+			said = jsonDeserialize( rest )
+		} catch ( any e ) {
+			return
+		}
+		if ( !isArray( said ) ) {
+			return
+		}
+		if ( name == "Core.Supports.Set" ) {
+			variables.modules = {}
+		}
+		for ( var module in said.filter( ( one ) => !isNull( one ) && isSimpleValue( one ) && len( trim( one ) ) ) ) {
+			var known = lCase( trim( module ).listFirst( " " ) )
+			if ( name == "Core.Supports.Remove" ) {
+				variables.modules.delete( known )
+			} else if ( variables.modules.len() < 100 ) {
+				variables.modules[ known ] = true
+			}
+		}
+		input( [ "t": "hello", "d": [ "client": "telnet", "version": "", "supports": TelnetConnection::wanted( variables.modules.keyArray() ) ] ] )
+	}
+
+	/**
+	 * Which of the game's frames a client's modules cover: "Char" is all
+	 * of Char's, "Char.Vitals" only that one.
+	 */
+	static function wanted( modules ) {
+		var modules = arguments.modules
+		return static.OFFERED.filter( ( name ) => modules.some( ( module ) => name == module || name.left( module.len() + 1 ) == module & "." ) )
+	}
+
+	/**
+	 * One of the game's frames, as bytes to write.
+	 */
+	function rendered( frame ) {
+		var out = createObject( "java", "java.io.ByteArrayOutputStream" ).init()
+		for ( var message in jsonDeserialize( arguments.frame ) ) {
+			if ( message.t == "text" ) {
+				// A line that arrives while a prompt waits starts below it.
+				var start = variables.atPrompt ? static.CRLF : ""
+				variables.atPrompt = false
+				put( out, start & TelnetConnection::laidOut( message.d, variables.width ) & static.CRLF )
+			} else if ( message.t == "prompt" ) {
+				// The page redraws its one prompt. Here each would be another
+				// line, so one is enough until something is said or typed.
+				if ( !variables.atPrompt ) {
+					put( out, message.d )
+					out.writeBytes( TelnetConnection::bytes( [ 255, static.GA ] ) )
+					variables.atPrompt = true
+				}
+			} else if ( message.t == "input" ) {
+				mask( out, message.d.mask )
+			} else if ( variables.gmcpOn ) {
+				out.writeBytes( TelnetConnection::gmcpBytes( message.t & " " & jsonSerialize( message.d ) ) )
+			}
+		}
+		return out.toByteArray()
+	}
+
+	/**
+	 * To hide typing, the server says that it will echo, and does not.
+	 */
+	function mask( out, hide ) {
+		if ( arguments.hide == variables.masked ) {
+			return
+		}
+		variables.masked = arguments.hide
+		if ( !arguments.hide ) {
+			// The last Enter was not shown either.
+			put( arguments.out, static.CRLF )
+		}
+		arguments.out.writeBytes( TelnetConnection::bytes( [ 255, arguments.hide ? TelnetReader::WILL : TelnetReader::WONT, static.ECHO ] ) )
+	}
+
+	function put( out, text ) {
+		arguments.out.writeBytes( arguments.text.getBytes( "UTF-8" ) )
+	}
+
+	static function gmcpBytes( text ) {
+		var out = createObject( "java", "java.io.ByteArrayOutputStream" ).init()
+		out.writeBytes( TelnetConnection::bytes( [ 255, TelnetReader::SB, static.GMCP ] ) )
+		out.writeBytes( arguments.text.getBytes( "UTF-8" ) )
+		out.writeBytes( TelnetConnection::bytes( [ 255, TelnetReader::SE ] ) )
+		return out.toByteArray()
+	}
+
+	static function bytes( values ) {
+		var out = createObject( "java", "java.io.ByteArrayOutputStream" ).init()
+		for ( var value in arguments.values ) {
+			out.write( javacast( "int", value ) )
+		}
+		return out.toByteArray()
+	}
+
+	/**
+	 * Text as a terminal wants it, broken between words when the client
+	 * has said how wide it is. Colour codes take no room.
+	 */
+	static function laidOut( text, width ) {
+		var width = arguments.width
+		var lines = arguments.text.replace( char( 13 ), "", "all" ).listToArray( char( 10 ), true )
+		return lines.map( ( line ) => width < 20 ? line : TelnetConnection::wrapped( line, width ) ).toList( static.CRLF )
+	}
+
+	static function wrapped( line, width ) {
+		if ( TelnetConnection::shown( arguments.line ) <= arguments.width ) {
+			return arguments.line
+		}
+		var rows = []
+		var row = ""
+		var used = 0
+		for ( var word in arguments.line.listToArray( " ", true ) ) {
+			var size = TelnetConnection::shown( word )
+			if ( used && used + 1 + size > arguments.width ) {
+				rows.append( row )
+				row = word
+				used = size
+			} else {
+				row = rows.len() || len( row ) || used ? row & " " & word : word
+				used = TelnetConnection::shown( row )
+			}
+		}
+		return rows.append( row ).toList( static.CRLF )
+	}
+
+	static function shown( text ) {
+		return len( reReplace( arguments.text, "\x1b\[[0-9;]*m", "", "all" ) )
+	}
+
+}

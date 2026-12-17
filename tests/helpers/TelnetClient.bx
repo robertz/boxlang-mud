@@ -1,0 +1,71 @@
+/**
+ * A bare telnet client for specs: it sends what it is told and keeps
+ * everything that comes back, byte for character.
+ */
+class {
+
+	function connect( port ) {
+		variables.socket = createObject( "java", "java.net.Socket" ).init( "127.0.0.1", javacast( "int", arguments.port ) )
+		variables.socket.setSoTimeout( javacast( "int", 100 ) )
+		variables.chunk = repeatString( " ", 4096 ).getBytes( "UTF-8" )
+		variables.unread = ""
+		this.ended = false
+		return this
+	}
+
+	function sendLine( text ) {
+		sendRaw( arguments.text & char( 13 ) & char( 10 ) )
+	}
+
+	/**
+	 * Characters 0 to 255, one byte each.
+	 */
+	function sendRaw( text ) {
+		var out = variables.socket.getOutputStream()
+		out.write( arguments.text.getBytes( "ISO-8859-1" ) )
+		out.flush()
+	}
+
+	/**
+	 * Everything up to and including needle, or whatever came in five seconds.
+	 */
+	function readUntil( needle ) {
+		var deadline = getTickCount() + 5000
+		while ( !variables.unread.find( arguments.needle ) && !this.ended && getTickCount() < deadline ) {
+			more()
+		}
+		var at = variables.unread.find( arguments.needle )
+		var taken = at ? variables.unread.left( at + arguments.needle.len() - 1 ) : variables.unread
+		variables.unread = variables.unread.mid( taken.len() + 1 )
+		return taken
+	}
+
+	function readToEnd() {
+		var deadline = getTickCount() + 5000
+		while ( !this.ended && getTickCount() < deadline ) {
+			more()
+		}
+		return variables.unread
+	}
+
+	function more() {
+		try {
+			var count = variables.socket.getInputStream().read( variables.chunk )
+		} catch ( any e ) {
+			if ( !findNoCase( "timed out", e.message ) ) {
+				this.ended = true
+			}
+			return
+		}
+		if ( count == -1 ) {
+			this.ended = true
+			return
+		}
+		variables.unread &= createObject( "java", "java.lang.String" ).init( variables.chunk, javacast( "int", 0 ), javacast( "int", count ), "ISO-8859-1" )
+	}
+
+	function close() {
+		variables.socket.close()
+	}
+
+}

@@ -25,6 +25,8 @@ Started 2026-12-12. Before this the roadmap lived in conversation; everything on
 
 - **Waystones.** Asked for by Rob 2026-12-16 and built the same day (branch `waystones`): seven stones in safe rooms (Stagbridge's temple, the Drowned Fen, the Stag Road, the Grey Strand, Vesper, Kingsmouth and Overwater), and `travel` between those a player has already walked to, for 3 gold a room and free to Stagbridge. Followers who have been there come too. The ships to the Outer Isles could work the same way.
 
+- **Telnet with GMCP.** Set aside 2026-12-11, asked for again and built 2026-12-17 (branch `telnet`): `MUD_TELNET_PORT` opens a port for telnet and MUD clients, off unless set. Open: not reachable in production, where the Cloudflare tunnel carries only web traffic, so it needs a published port; not encrypted; not yet tried in Mudlet or another real MUD client.
+
 ## Open, not yet chosen
 
 Carried over from the review of the rest, boss, abilities and groups work:
@@ -34,7 +36,3 @@ Carried over from the review of the rest, boss, abilities and groups work:
 - Any two characters kill the Barrow King nearly every time from level 6.
 - The Stag Lord falls to a simulated warrior and cleric of level 14 in 97 fights of 100.
 - The thief is still the weakest alone against the last bosses: 40 fights in 100 against the Stag Lord, 20 against the Lampwright, and 12 to 35 against the Last Bearer, the Tollmaster and the Uncrowned King, where the better dodge against a crowd (2026-12-16) does not help. With class gear (2026-12-16) the thief wins about 79 in 100 against the late bosses in the bought set and 92 in the last one.
-
-## Set aside
-
-- Telnet listener with GMCP (set aside 2026-12-11).
