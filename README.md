@@ -209,6 +209,10 @@ or your weapon's. Each piece of armour lowers your armour class from 10.
 A dead monster leaves a corpse with its loot, which crumbles after three
 minutes.
 
+A new character starts with a plain weapon in hand, 15 gold and a line
+pointing to the outfitter: a dagger for a thief, a cleaver for a
+warrior, a walking stick for a mage or cleric.
+
 A new character chooses a class, for good. A warrior gains 1d6+6 hit
 points and 1d2 mana a level and may use anything that is not another class's own; a thief gains 1d6+4
 and 1d4, and may not use shields or heavy gear (a pot lid is nobody's
@@ -419,6 +423,12 @@ spells do more damage, their cures mend more and their spells cost less.
 Armour with one of these may leave out `"ac"`. The slot `shield` is the off
 hand. A weapon with `"dagger": true` can be used to
 backstab or circle.
+
+The area new characters start in may have `"kit": { "gold": 15, "gear":
+{ "thief": [ "dagger" ] }, "says": "The outfitter is north." }`: the gold
+every new character gets, the items for each class, worn or wielded from
+the start, and a line shown once on arrival. An item in a kit cannot have
+a value, and its class must be able to use it.
 
 A monster or an item may have a `description`, which `look at` shows;
 without one it shows the `long` line.

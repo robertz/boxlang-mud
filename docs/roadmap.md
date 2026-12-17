@@ -25,6 +25,8 @@ Started 2026-12-12. Before this the roadmap lived in conversation; everything on
 
 - **Waystones.** Asked for by Rob 2026-12-16 and built the same day (branch `waystones`): seven stones in safe rooms (Stagbridge's temple, the Drowned Fen, the Stag Road, the Grey Strand, Vesper, Kingsmouth and Overwater), and `travel` between those a player has already walked to, for 3 gold a room and free to Stagbridge. Followers who have been there come too. The ships to the Outer Isles could work the same way. Since 2026-12-17 (branch `waystone-home`) `home set` at a stone makes it where a player wakes after dying, where recall goes, and free to travel to. Open: a home in Overwater makes another try at the Glasswright much quicker.
 
+- **A starting kit.** Asked for by Rob and built 2026-12-17 (branch `starting-kit`): a new character has a plain 1d6 weapon in hand by class, 15 gold, and a line pointing to the outfitter. The weapons are worth nothing in a shop. Characters made before it get nothing.
+
 - **Telnet with GMCP.** Set aside 2026-12-11, asked for again and built 2026-12-17 (branch `telnet`): `MUD_TELNET_PORT` opens a port for telnet and MUD clients, off unless set. Open: not reachable in production, where the Cloudflare tunnel carries only web traffic, so it needs a published port; not encrypted; not yet tried in Mudlet or another real MUD client.
 
 ## Open, not yet chosen

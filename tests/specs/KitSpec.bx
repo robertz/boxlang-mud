@@ -1,0 +1,104 @@
+/**
+ * What a new character starts with.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function kitted( kit ) {
+		var kit = arguments.kit
+		tests.helpers.TempAreas::edit( variables.dir, "town", ( area ) => {
+			area.kit = kit
+		} )
+	}
+
+	function refusal( kit ) {
+		kitted( arguments.kit )
+		try {
+			tests.helpers.TempAreas::load( variables.dir )
+		} catch ( "Mud.BadArea" e ) {
+			return e.message
+		}
+		return ""
+	}
+
+	function run() {
+		describe( "A starting kit", function() {
+
+			beforeEach( function() {
+				variables.dir = tests.helpers.TempAreas::copy()
+			} )
+
+			afterEach( function() {
+				tests.helpers.TempAreas::remove( variables.dir )
+			} )
+
+			it( "is in a new character's hands and purse, saved at once, and given only once", function() {
+				kitted( { gold: 15, gear: { warrior: [ "dagger", "cap" ] }, says: "Spend it well." } )
+				var h = new tests.helpers.MudHarness( options = { areasDir: variables.dir } )
+				var conn = h.create( "c1", "Bob" )
+				var c = h.sess( conn ).character
+				expect( [ c.equipment.wield.name, c.equipment.head.name, c.inventory.len(), c.gold ] ).toBe( [ "a rusty dagger", "a leather cap", 0, 15 ] )
+				expect( conn.texts().last() ).toBe( "Spend it well." )
+				expect( [ h.store.saves, h.store.rows.bob.gold, h.store.rows.bob.items.len() ] ).withContext( "before anything else saves" ).toBe( [ 1, 15, 2 ] )
+
+				c.gold = 4
+				h.type( conn, "remove dagger" )
+				h.type( conn, "drop dagger" )
+				h.leave( conn )
+				var again = h.login( "c2", "Bob" )
+				var back = h.sess( again ).character
+				expect( [ back.gold, back.equipment.keyExists( "wield" ), back.inventory.len() ] ).toBe( [ 4, false, 0 ] )
+				expect( again.texts().toList( "|" ) ).notToInclude( "Spend it well." )
+			} )
+
+			it( "gives a class with no gear of its own only the gold, and an area without a kit nothing", function() {
+				kitted( { gold: 15, gear: { thief: [ "dagger" ] } } )
+				var h = new tests.helpers.MudHarness( options = { areasDir: variables.dir } )
+				var c = h.sess( h.create( "c1", "Bob" ) ).character
+				expect( [ c.gold, c.equipment.count() ] ).toBe( [ 15, 0 ] )
+				var plain = new tests.helpers.MudHarness()
+				var none = plain.sess( plain.create( "c1", "Bob" ) ).character
+				expect( [ none.gold, none.equipment.count(), plain.store.saves ] ).toBe( [ 0, 0, 0 ] )
+			} )
+
+			it( "stops the boot when it is wrong", function() {
+				expect( refusal( "gold" ) ).toInclude( "not a set of" )
+				expect( refusal( { gold: -1 } ) ).toInclude( "whole number" )
+				expect( refusal( { gold: "15" } ) ).toInclude( "whole number" )
+				expect( refusal( { says: "" } ) ).toInclude( "not text" )
+				expect( refusal( { gear: [ "dagger" ] } ) ).toInclude( "by class" )
+				expect( refusal( { gear: { baker: [ "dagger" ] } } ) ).toInclude( "not a class" )
+				expect( refusal( { gear: { thief: "dagger" } } ) ).toInclude( "not a list" )
+				expect( refusal( { gear: { thief: [ 5 ] } } ) ).toInclude( "not an item" )
+				expect( refusal( { gear: { thief: [ "spoon" ] } } ) ).toInclude( "does not exist" )
+				tests.helpers.TempAreas::edit( variables.dir, "town", ( area ) => {
+					area.items[ 1 ].value = 3
+					area.resets = area.resets.filter( ( reset ) => !reset.keyExists( "item" ) )
+					area.items[ 2 ].classes = [ "mage" ]
+				} )
+				expect( refusal( { gear: { thief: [ "dagger" ] } } ) ).toInclude( "gold for making characters" )
+				expect( refusal( { gear: { thief: [ "cap" ] } } ) ).toInclude( "may not use" )
+			} )
+
+			it( "in Stagbridge arms every class alike, and buys one thing from the outfitter but no more", function() {
+				var world = new engine.World().load( expandPath( "/areas" ) )
+				for ( var job in engine.Classes::ids() ) {
+					var kit = world.kitFor( "village:square", job )
+					expect( kit.items.len() ).withContext( job ).toBe( 1 )
+					expect( kit.items[ 1 ].slot ).toBe( "wield" )
+					var weapon = world.makeItem( kit.items[ 1 ].item )
+					expect( [ weapon.damage, weapon.dagger ] ).withContext( job ).toBe( [ "1d6", job == "thief" ] )
+					expect( kit.says ).toInclude( "You have #kit.gold# gold." )
+				}
+				expect( world.getRoom( "village:square" ).exits.north ).toBe( "village:nstreet" )
+				expect( world.getRoom( "village:nstreet" ).exits.west ).toBe( "village:outfitter" )
+				var keeper = world.getRoom( "village:outfitter" ).mobs.filter( ( mob ) => !isSimpleValue( mob.shop ) )[ 1 ]
+				var prices = keeper.shop.sells.map( ( id ) => world.itemValue( id ) ).sort( "numeric" )
+				var purse = world.kitFor( "village:square", "mage" ).gold
+				expect( prices[ 1 ] ).toBeLTE( purse )
+				expect( prices[ 1 ] + prices[ 2 ] ).toBeGT( purse )
+			} )
+
+		} )
+	}
+
+}
