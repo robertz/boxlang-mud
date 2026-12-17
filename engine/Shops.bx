@@ -44,6 +44,14 @@ class {
 	}
 
 	/**
+	 * What a thing for sale costs this character.
+	 */
+	static function price( character, template ) {
+		var whole = arguments.template.value
+		return javacast( "int", Renown::gives( arguments.character, "price" ) ? max( 1, ceiling( whole * 9 / 10 ) ) : whole )
+	}
+
+	/**
 	 * A dead monster's gold, rolled once and split among its killers.
 	 */
 	function pay( mob, killers ) {
@@ -56,6 +64,9 @@ class {
 		for ( var sess in arguments.killers ) {
 			var coins = javacast( "int", share + odd )
 			odd = 0
+			if ( Renown::gives( sess.character, "gold" ) ) {
+				coins = javacast( "int", coins + ceiling( coins / 10 ) )
+			}
 			if ( coins > 0 ) {
 				sess.character.gold = Shops::more( sess.character.gold, coins )
 				sess.send( "You find #Shops::coins( coins )#." )
@@ -105,13 +116,14 @@ class {
 			return
 		}
 		var forSale = stock( keeper )
+		var c = arguments.sess.character
 		var nameWidth = forSale.reduce( ( widest, template ) => max( widest, len( template.name ) ), 0 )
-		var priceWidth = forSale.reduce( ( widest, template ) => max( widest, len( template.value ) ), 0 )
+		var priceWidth = forSale.reduce( ( widest, template ) => max( widest, len( Shops::price( c, template ) ) ), 0 )
 		var lines = [ "#Combat::cap( keeper.name )# sells:" ]
 		var gear = []
 		for ( var template in forSale ) {
 			var about = Gear::brief( template, arguments.sess.character )
-			lines.append( "  " & template.name & repeatString( " ", nameWidth - len( template.name ) + 2 + priceWidth - len( template.value ) ) & template.value & " gold" & ( len( about ) ? "  " & about : "" ) )
+			lines.append( "  " & template.name & repeatString( " ", nameWidth - len( template.name ) + 2 + priceWidth - len( Shops::price( c, template ) ) ) & Shops::price( c, template ) & " gold" & ( len( about ) ? "  " & about : "" ) )
 			if ( len( Gear::slotOf( template ) ) ) {
 				gear.append( template )
 			}
@@ -146,7 +158,7 @@ class {
 		var c = sess.character
 		var template = at ? forSale[ at ] : found[ 1 ]
 		var count = max( 1, asked.count )
-		var price = template.value * count
+		var price = Shops::price( c, template ) * count
 		if ( c.gold < price ) {
 			sess.send( count == 1 ? "You can't afford it." : "You can't afford that many. #Combat::cap( Items::label( template.name, count ) )# would cost #Shops::coins( price )#, and you have #c.gold#." )
 			return

@@ -689,6 +689,9 @@ class {
 			var c = sess.character
 			var before = c.hp & "/" & c.mp
 			var share = sess.resting ? ( roomOf( sess ).safe ? 3 : 5 ) : ( roomOf( sess ).safe ? 5 : 10 )
+			if ( Renown::gives( c, "rest" ) ) {
+				share *= 0.8
+			}
 			c.hp = healed( c.hp, c.maxHp, share )
 			c.mp = healed( c.mp, c.maxMp, share )
 			if ( before != c.hp & "/" & c.mp ) {

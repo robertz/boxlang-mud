@@ -48,7 +48,7 @@
 		"keywords": [
 			"score"
 		],
-		"text": "score\n\nYour character sheet: level, hit points, mana, armour class, damage, the experience you need for the next level, and your gold."
+		"text": "score\n\nYour character sheet: level, hit points, mana, armour class, damage, the experience you need for the next level or rank of renown, and your gold."
 	},
 	{
 		"keywords": [
@@ -577,6 +577,22 @@
 			"description"
 		],
 		"text": "describe <text>\ndescribe\ndescribe clear\n\nWrites what others see when they look at you, in up to 500 characters: describe A tall man with a scar. It takes the place of the one you had. describe alone shows it, and describe clear takes it away. Everyone can read it, so keep it fit for company."
+	},
+	{
+		"keywords": [
+			"renown",
+			"perk",
+			"perks",
+			"ranks"
+		],
+		"text": "renown\nrenown <perk>\nrenown forget <perk>\n\nLevel 20 is the last level, but not the end. From then on the experience you earn raises your renown: 2000 for the first rank, and 500 more for each rank after it. There is no last rank. Others see yours in who and when they look at you, and people in the towns begin to notice. Dying costs a tenth of the way to your next rank, and never a rank.\n\nAt renown 2, 4, 6, 8 and 10 you choose a perk, five in all. renown lists them. renown and a name chooses one, wherever you are. renown forget and a name gives one up so that you can choose another, for 500 gold coins."
+	},
+	{
+		"keywords": [
+			"title",
+			"titles"
+		],
+		"text": "title\ntitle <any word of one>\ntitle none\n\nSome quests, at any level, earn you a title: most of them are the last in their part of the world. The first is worn at once. title lists the ones you have earned, title and a word of one wears it, and title none goes without. Your title shows in who, when you are looked at, and to whoever is in the room with you."
 	},
 	{
 		"keywords": [

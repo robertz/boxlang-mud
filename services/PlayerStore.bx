@@ -11,7 +11,7 @@ class {
 
 	struct function findByName( required string name ) {
 		var q = variables.db.query(
-			"SELECT id, name, password_hash, room_id, level, xp, gold, hp, max_hp, mp, max_mp, is_admin, class_name, description, lessons_paid, lessons_undone, vault_gold, work_mob, work_progress, work_paid FROM players WHERE name = ?",
+			"SELECT id, name, password_hash, room_id, level, xp, gold, hp, max_hp, mp, max_mp, is_admin, class_name, description, lessons_paid, lessons_undone, vault_gold, work_mob, work_progress, work_paid, perks, title FROM players WHERE name = ?",
 			[ arguments.name ]
 		)
 		if ( !q.recordCount ) {
@@ -50,6 +50,7 @@ class {
 			level: q.level, xp: q.xp, gold: q.gold, hp: q.hp, maxHp: q.max_hp, mp: q.mp, maxMp: q.max_mp, items: items, aliases: aliases, affects: affects, quests: quests, rooms: rooms,
 			isAdmin: q.is_admin ? true : false, job: q.class_name, description: q.description,
 			training: { abilities: trained, paid: q.lessons_paid, undone: q.lessons_undone },
+			renown: { perks: q.perks.listToArray(), title: q.title },
 			vault: { gold: q.vault_gold, items: stored },
 			work: { mob: q.work_mob, progress: q.work_progress, paid: q.work_paid }
 		}
@@ -74,7 +75,7 @@ class {
 	/**
 	 * The player and everything they carry are saved together or not at
 	 * all. A snapshot without `items`, `aliases`, `affects`, `quests`, `xp`, `gold`,
-	 * `description`, `training`, `vault` or `work` leaves the saved ones alone. `rooms` only ever adds: a room once visited stays visited.
+	 * `description`, `training`, `renown`, `vault` or `work` leaves the saved ones alone. `rooms` only ever adds: a room once visited stays visited.
 	 */
 	function save( required struct player ) {
 		var p = arguments.player
@@ -122,6 +123,9 @@ class {
 			}
 			if ( p.keyExists( "work" ) ) {
 				variables.db.execute( "UPDATE players SET work_mob = ?, work_progress = ?, work_paid = ? WHERE id = ?", [ p.work.mob, p.work.progress, p.work.paid, p.id ] )
+			}
+			if ( p.keyExists( "renown" ) ) {
+				variables.db.execute( "UPDATE players SET perks = ?, title = ? WHERE id = ?", [ p.renown.perks.toList(), p.renown.title, p.id ] )
 			}
 			if ( p.keyExists( "training" ) ) {
 				variables.db.execute( "UPDATE players SET lessons_paid = ?, lessons_undone = ? WHERE id = ?", [ p.training.paid, p.training.undone, p.id ] )

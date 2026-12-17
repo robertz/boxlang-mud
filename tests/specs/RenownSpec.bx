@@ -1,0 +1,224 @@
+/**
+ * What a character earns at the last level: ranks, perks and titles.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function build( job = "warrior", rank = 0 ) {
+		variables.dir = tests.helpers.TempAreas::copy()
+		tests.helpers.TempAreas::edit( variables.dir, "town", ( area ) => {
+			var person = { level: 5, hp: 50, ac: 5, damage: "1d6", aggressive: false, xp: 0 }
+			area.mobs.append( structCopy( person ).append( { id: "clerk", name: "the clerk", keywords: [ "clerk" ], long: "The clerk is here.", talks: [ "Fine day." ] } ) )
+			area.mobs.append( structCopy( person ).append( { id: "cook", name: "the cook", keywords: [ "cook" ], long: "The cook is here." } ) )
+			area.mobs.append( structCopy( person ).append( { id: "smith", name: "the smith", keywords: [ "smith" ], long: "The smith is here.", shop: { sells: [ "bell" ] } } ) )
+			area.resets.append( { mob: "clerk", room: "plaza", max: 1 } )
+			area.resets.append( { mob: "cook", room: "tower", max: 1 } )
+			area.resets.append( { mob: "smith", room: "tower", max: 1 } )
+			area.items.append( { id: "bell", name: "a brass bell", keywords: [ "bell" ], long: "A bell lies here.", description: "A bell.", type: "other", value: 200 } )
+			area.quests = [
+				{ id: "rats", name: "Rats", giver: "cook", offer: "Go.", done: "Thanks.", goal: { kill: "rat" }, reward: {}, title: "the Ratcatcher" },
+				{ id: "door", name: "Door", giver: "cook", after: "rats", offer: "Go.", done: "Thanks.", goal: { kill: "rat" }, reward: {}, title: "Keeper of the Door" }
+			]
+		} )
+		variables.h = new tests.helpers.MudHarness( "good", "town:plaza", { areasDir: variables.dir } )
+		variables.bob = variables.h.create( "b", "Bob", "secret12", arguments.job )
+		variables.ann = variables.h.create( "a", "Ann" )
+		variables.sess = variables.h.sess( variables.bob )
+		variables.c = variables.sess.character
+		if ( arguments.rank ) {
+			variables.c.level = 20
+			variables.c.xp = javacast( "int", 19000 + engine.Renown::needed( arguments.rank ) )
+		}
+	}
+
+	function typed( line, conn = variables.bob ) {
+		arguments.conn.clear()
+		variables.h.type( arguments.conn, arguments.line )
+		return arguments.conn.texts().toList( char( 10 ) )
+	}
+
+	function finished( ids ) {
+		for ( var id in arguments.ids ) {
+			variables.c.journal[ id ] = { progress: 1, done: true }
+		}
+	}
+
+	function run() {
+		describe( "renown", function() {
+
+			afterEach( function() {
+				tests.helpers.TempAreas::remove( variables.dir )
+			} )
+
+			it( "is counted from experience past level 20, and each rank takes more than the last", function() {
+				build()
+				expect( [ 0, 1, 2, 3, 10 ].map( ( rank ) => engine.Renown::needed( rank ) ) ).toBe( [ 0, 2000, 4500, 7500, 42500 ] )
+				expect( [ 19000, 20999, 21000, 23499, 23500, 61500 ].map( ( xp ) => engine.Renown::rank( { level: 20, xp: xp } ) ) ).toBe( [ 0, 0, 1, 1, 2, 10 ] )
+				expect( engine.Renown::rank( { level: 19, xp: 90000 } ) ).withContext( "only at the last level" ).toBe( 0 )
+				expect( typed( "renown" ) ).toInclude( "Renown is for those who have reached level 20" )
+			} )
+
+			it( "grows with experience, tells the room, and offers a perk at every other rank", function() {
+				build( rank: 1 )
+				finished( [ "town:rats" ] )
+				variables.ann.clear()
+				variables.bob.clear()
+				variables.h.mud.getLevels().gain( variables.sess, 2500 )
+				variables.h.settle()
+				expect( variables.bob.texts().toList( char( 10 ) ) ).toInclude( "You are now of renown 2." ).toInclude( "You have a perk to choose. Type renown to see them." ).notToInclude( "title" )
+				expect( variables.ann.texts() ).toInclude( "Bob is now of renown 2!" )
+				expect( typed( "who" ) ).toInclude( "[20 Wa] Bob, renown 2" )
+				expect( typed( "look bob", variables.ann ) ).toInclude( "Bob is a level 20 warrior of renown 2." )
+			} )
+
+			it( "comes with the experience that brought the last level", function() {
+				build()
+				variables.c.level = 19
+				variables.c.xp = 18900
+				variables.bob.clear()
+				variables.h.mud.getLevels().gain( variables.sess, 2100 )
+				variables.h.settle()
+				expect( variables.bob.texts().toList( char( 10 ) ) ).toInclude( "You rise to level 20!" ).toInclude( "You are now of renown 1." )
+			} )
+
+			it( "is never lost by dying, though a tenth of the way to the next is", function() {
+				build( rank: 3 )
+				variables.c.xp += 1000
+				variables.h.mud.getLevels().penalty( variables.sess )
+				expect( variables.c.xp ).toBe( 19000 + 7500 + 900 )
+				variables.c.xp = 19000 + 7500
+				variables.h.mud.getLevels().penalty( variables.sess )
+				expect( variables.c.xp ).toBe( 19000 + 7500 )
+			} )
+
+			it( "lets a perk be chosen once, no more than have been earned, and five at most", function() {
+				build( rank: 2 )
+				expect( typed( "renown" ) ).toInclude( "You are of renown 2. 3000 more experience to renown 3." ).toInclude( "You have 1 perk to choose." ).notToInclude( "wellspring" )
+				expect( typed( "renown wellspring" ) ).toInclude( "no perk like that for you" )
+				expect( typed( "renown aim" ) ).toBe( "You choose aim: +1 to hit." )
+				expect( typed( "renown aim" ) ).toBe( "You already have aim." )
+				expect( typed( "renown guard" ) ).toBe( "You have no perk to choose until renown 4." )
+				variables.c.xp = 19000 + engine.Renown::needed( 30 )
+				for ( var name in [ "guard", "vigour", "second", "haggling", "fortune" ] ) {
+					typed( "renown #name#" )
+				}
+				expect( variables.c.renown.perks ).toBe( [ "aim", "guard", "vigour", "second wind", "haggling" ] )
+				expect( typed( "renown fortune" ) ).toBe( "You have chosen all the perks you can have." )
+			} )
+
+			it( "keeps what was chosen through logging out, and adds its hit points once", function() {
+				build( rank: 2 )
+				var most = variables.c.maxHp
+				typed( "renown vigour" )
+				expect( variables.c.maxHp ).toBe( most + 15 )
+				variables.h.leave( variables.bob )
+				variables.bob = variables.h.login( "b2", "Bob" )
+				variables.c = variables.h.sess( variables.bob ).character
+				expect( [ variables.c.renown.perks, variables.c.maxHp ] ).toBe( [ [ "vigour" ], most + 15 ] )
+				variables.c.hp = variables.c.maxHp
+				expect( typed( "renown forget vigour" ) ).toInclude( "That costs 500 gold coins." )
+				variables.c.gold = 600
+				expect( typed( "renown forget vigour" ) ).toInclude( "You may choose another." )
+				expect( [ variables.c.maxHp, variables.c.hp, variables.c.gold, variables.c.renown.perks ] ).toBe( [ most, most, 100, [] ] )
+			} )
+
+			it( "makes each perk worth what it says", function() {
+				build( "mage", 10 )
+				var before = { ac: engine.Items::armourClass( variables.c ), hit: engine.Items::edge( variables.c ), mp: variables.c.maxMp }
+				for ( var name in [ "wellspring", "guard", "aim", "haggling", "second wind" ] ) {
+					typed( "renown #name#" )
+				}
+				expect( engine.Items::armourClass( variables.c ) ).toBe( before.ac - 1 )
+				expect( engine.Items::edge( variables.c ) ).toBe( before.hit + 1 )
+				expect( variables.c.maxMp ).toBe( before.mp + 15 )
+				expect( engine.Shops::price( variables.c, { value: 2400 } ) ).toBe( 2160 )
+				expect( engine.Shops::price( variables.c, { value: 1 } ) ).toBe( 1 )
+				expect( engine.Shops::price( { }, { value: 2400 } ) ).toBe( 2400 )
+				variables.c.maxHp = 200
+				variables.c.hp = 1
+				variables.h.combat.regen()
+				expect( variables.c.hp ).withContext( "an eighth, not a tenth" ).toBe( 26 )
+				variables.c.renown.perks = [ "fortune" ]
+				variables.c.gold = 0
+				variables.h.mud.getShops().pay( { gold: "1d100" }, [ variables.sess ] )
+				expect( variables.c.gold ).withContext( "ten, and one more" ).toBe( 11 )
+			} )
+
+			it( "charges what the list says to someone who haggles", function() {
+				build( rank: 2 )
+				typed( "renown haggling" )
+				var price = engine.Shops::price( variables.c, variables.h.mud.getWorld().itemTemplate( "town:bell" ) )
+				variables.h.mud.relocate( variables.sess, "town:tower" )
+				variables.c.gold = price
+				expect( typed( "list" ) ).toInclude( "#price# gold" )
+				typed( "buy bell" )
+				expect( variables.c.gold ).toBe( 0 )
+			} )
+
+			it( "is noticed by people with nothing else to say", function() {
+				build()
+				expect( typed( "talk clerk" ) ).toBe( 'The clerk says, "Fine day."' )
+				variables.c.level = 20
+				variables.c.xp = 19000 + engine.Renown::needed( 1 )
+				expect( typed( "talk clerk" ) ).toInclude( "The clerk has heard of Bob." ).toInclude( '"Fine day."' )
+				variables.c.xp = 19000 + engine.Renown::needed( 5 )
+				expect( typed( "talk clerk" ) ).toInclude( "stands up straighter at the sight of Bob" )
+				variables.c.xp = 19000 + engine.Renown::needed( 10 )
+				expect( typed( "talk clerk" ) ).toInclude( "stops talking when you come near" )
+			} )
+
+			it( "gives a title for a quest at any level, worn at once if it is the first", function() {
+				build()
+				expect( typed( "title" ) ).toBe( "You have no titles yet. Some quests earn one." )
+				variables.h.mud.relocate( variables.sess, "town:tower" )
+				typed( "accept" )
+				variables.c.journal[ "town:rats" ].progress = 1
+				expect( typed( "talk cook" ) ).toInclude( "You have earned a title: Bob the Ratcatcher." )
+				expect( typed( "who" ) ).toInclude( "] Bob the Ratcatcher" )
+				finished( [ "town:door" ] )
+				expect( typed( "title door" ) ).toBe( "You are now known as Bob, Keeper of the Door." )
+				expect( typed( "title the rat" ) ).toBe( "You are now known as Bob the Ratcatcher." )
+				expect( typed( "title king" ) ).toInclude( "You have no title like that." )
+				expect( typed( "title none" ) ).toBe( "You are now known as Bob." )
+				expect( typed( "title" ) ).toInclude( "the Ratcatcher" ).toInclude( "Keeper of the Door" )
+			} )
+
+			it( "shows a title to whoever is in the room, keeps it through logging out, and tells those who earned one before", function() {
+				build()
+				finished( [ "town:rats" ] )
+				variables.h.leave( variables.bob )
+				variables.bob = variables.h.login( "b2", "Bob" )
+				expect( variables.bob.texts().toList( char( 10 ) ) ).toInclude( "You have earned a title. Type title to see it." )
+				typed( "title ratcatcher" )
+				expect( typed( "look", variables.ann ) ).toInclude( "Bob the Ratcatcher is here." )
+				variables.h.leave( variables.bob )
+				variables.bob = variables.h.login( "b3", "Bob" )
+				expect( variables.bob.texts().toList( char( 10 ) ) ).notToInclude( "You have earned a title" )
+				expect( typed( "look", variables.ann ) ).toInclude( "Bob the Ratcatcher is here." )
+			} )
+
+			it( "gives a title of its own for each of the great endings, and no two the same", function() {
+				build()
+				var titled = new engine.World().load( expandPath( "/areas" ) ).quests().filter( ( quest ) => len( quest.title ) )
+				expect( titled.map( ( quest ) => quest.id ).sort( "text" ) ).toBe( [ "crownlight:putitout", "harrowdown:greyback", "heights:glasswright", "kingsmouth:chain", "longdusk:king", "stagshorn:staglord", "stagshorn:wheelpin", "threshold:prior", "undercrown:fool", "village:ratking", "village:wreckmaster" ] )
+				var seen = {}
+				for ( var quest in titled ) {
+					seen[ quest.title ] = true
+				}
+				expect( seen.count() ).toBe( titled.len() )
+			} )
+
+			it( "refuses a title that is not a few words", function() {
+				build()
+				for ( var wrong in [ "", 7, repeatString( "x", 31 ), "none" ] ) {
+					var bad = wrong
+					tests.helpers.TempAreas::edit( variables.dir, "town", ( area ) => {
+						area.quests[ 1 ].title = bad
+					} )
+					expect( () => tests.helpers.TempAreas::load( variables.dir ) ).withContext( bad ).toThrow()
+				}
+			} )
+
+		} )
+	}
+
+}

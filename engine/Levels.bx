@@ -35,11 +35,21 @@ class {
 	static function status( character ) {
 		var c = arguments.character
 		var capped = c.level >= static.MAX_LEVEL
+		if ( capped ) {
+			var rank = Renown::rank( c )
+			return [
+				"level": c.level,
+				"xp": c.xp,
+				"tnl": Renown::needed( rank + 1 ) - Renown::past( c ),
+				"span": Renown::needed( rank + 1 ) - Renown::needed( rank ),
+				"renown": javacast( "int", rank )
+			]
+		}
 		return [
 			"level": c.level,
 			"xp": c.xp,
-			"tnl": capped ? 0 : Levels::needed( c.level + 1 ) - c.xp,
-			"span": capped ? 0 : Levels::needed( c.level + 1 ) - Levels::needed( c.level )
+			"tnl": Levels::needed( c.level + 1 ) - c.xp,
+			"span": Levels::needed( c.level + 1 ) - Levels::needed( c.level )
 		]
 	}
 
@@ -69,6 +79,7 @@ class {
 	function gain( sess, amount ) {
 		var sess = arguments.sess
 		var c = sess.character
+		var before = Renown::rank( c )
 		c.xp += arguments.amount
 		sess.send( "You receive #arguments.amount# experience points." )
 		var rose = false
@@ -76,6 +87,7 @@ class {
 			levelUp( sess )
 			rose = true
 		}
+		rose = Renown::rose( variables.game, sess, before ) || rose
 		sendStatus( sess )
 		if ( rose ) {
 			sess.sendData( "Char.Vitals", variables.game.vitals( sess ) )
@@ -102,11 +114,11 @@ class {
 
 	/**
 	 * Dying costs part of what was earned within the current level,
-	 * so it can never take a level away.
+	 * or rank of renown, so it can never take either away.
 	 */
 	function penalty( sess ) {
 		var c = arguments.sess.character
-		var lost = javacast( "int", int( ( c.xp - Levels::needed( c.level ) ) * static.DEATH_COST ) )
+		var lost = javacast( "int", int( ( c.xp - Levels::needed( c.level ) - Renown::needed( Renown::rank( c ) ) ) * static.DEATH_COST ) )
 		if ( lost <= 0 ) {
 			return
 		}
@@ -120,11 +132,12 @@ class {
 		var standing = Levels::status( c )
 		var gifts = Gear::given( Gear::gifts().reduce( ( all, gift ) => all.append( { "#gift#": Items::gift( c, gift ) } ), {} ) )
 		arguments.sess.send( [
-			"You are #c.name#, a level #c.level# #c.job#.",
+			"You are #Renown::called( variables.game, c )#, a level #c.level# #c.job#.",
 			"Hit points: #c.hp#/#c.maxHp#   Mana: #c.mp#/#c.maxMp#",
 			"Armour class: #Items::armourClass( c )#   Damage: #Items::weaponDice( c )#",
 			gifts.len() ? "From your gear: #gifts.toList( ', ' )#" : "",
-			"Experience: #c.xp#" & ( standing.tnl ? ", #standing.tnl# more to level #c.level + 1#." : "." ),
+			"Experience: #c.xp#" & ( standing.tnl ? ", #standing.tnl# more to #c.level < static.MAX_LEVEL ? 'level ' & c.level + 1 : 'renown ' & Renown::rank( c ) + 1#." : "." ),
+			c.level < static.MAX_LEVEL ? "" : "Renown: #Renown::rank( c )#" & ( c.renown.perks.len() ? ", with #c.renown.perks.toList( ', ' )#." : "." ),
 			"Gold: #c.gold#"
 		].filter( ( line ) => len( line ) ).toList( static.NL ) )
 	}

@@ -798,6 +798,7 @@
 		},
 		{
 			"id": "wheelpin",
+			"title": "the Lake-Bringer",
 			"name": "The sluice wheel-pin",
 			"giver": "hermit",
 			"level": 15,
@@ -826,6 +827,7 @@
 		},
 		{
 			"id": "staglord",
+			"title": "the Stag-Queller",
 			"name": "The Stag Lord",
 			"giver": "hermit",
 			"after": "wheelpin",

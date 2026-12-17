@@ -45,7 +45,7 @@ class {
 		for ( var slot in arguments.character.equipment ) {
 			total -= arguments.character.equipment[ slot ].ac
 		}
-		return total - Affects::total( arguments.character, "ac" )
+		return total - Affects::total( arguments.character, "ac" ) - Renown::gives( arguments.character, "ac" )
 	}
 
 	/**
@@ -60,10 +60,10 @@ class {
 	}
 
 	/**
-	 * How much more easily a character's blows land, from gear and spells.
+	 * How much more easily a character's blows land, from gear, spells and renown.
 	 */
 	static function edge( character ) {
-		return Items::gift( arguments.character, "hit" ) + Affects::total( arguments.character, "hit" )
+		return Items::gift( arguments.character, "hit" ) + Affects::total( arguments.character, "hit" ) + Renown::gives( arguments.character, "hit" )
 	}
 
 	static function weaponDice( character ) {

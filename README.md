@@ -137,7 +137,7 @@ client is usually given a whole network to pick addresses from.
 | `tell <player> <text>` (`t`) | Talk to one player, wherever they are. |
 | `reply <text>` (`rep`) | Answer whoever last told you something. |
 | `gossip <text>` (`gos`, `shout`) | Talk to everyone in the game. Say, tells, gossip and group talk each have a colour. |
-| `who` | See who is online. |
+| `who` | See who is online, with their titles and renown. |
 | `help`, `help <word>` | List the commands, or read about one. |
 | `alias <name> <text>`, `alias`, `unalias <name>` | Your own short words for things you type often, saved with your character. |
 | `save` | Save your character. |
@@ -152,7 +152,7 @@ client is usually given a whole network to pick addresses from.
 | `wear <item>`, `hold <item>`, `wear all` | Put on a piece of armour, take something in your off hand, or put on whatever fits. |
 | `remove <item>`, `remove all` | Take off something you are using. |
 | `look in corpse` | See what a corpse holds. |
-| `score` (`sc`) | Your level, hit points, armour class, damage, experience and gold. |
+| `score` (`sc`) | Your level, hit points, armour class, damage, experience, renown and gold. |
 | `list`, `buy <item>`, `buy 5 <things>` | In a shop: see what is for sale, with its price and its damage or armour, and buy one or several. |
 | `compare <item>`, `compare <item> with <item>` | Set something for sale here, or something you carry, beside what you are using, or beside another thing. |
 | `sell <item>`, `sell 3 <things>`, `sell all <thing>`, `sell loot`, `value <item>` | In a shop: sell something you carry for half its worth, so many or all of a kind, or every trophy at once, or ask what it would fetch. `sell loot` leaves gear and potions, and keeps what an unfinished quest asks for. |
@@ -176,6 +176,8 @@ client is usually given a whole network to pick addresses from.
 | `rest`, `stand` | Sit down to mend twice as fast, and get up again. |
 | `map` (`m`) | Draw the visited rooms around you, up to three rooms away. |
 | `follow <player>`, `group [player]`, `gtell <text>` (`gt`) | Walk after another player; as leader, take a follower into your group or list it; talk to the group. |
+| `renown`, `renown <perk>`, `renown forget <perk>` | At level 20: see your rank and the perks, choose one, or give one up for 500 gold. |
+| `title`, `title <word>`, `title none` | See the titles quests have earned you, wear one, or go without. |
 | `describe <text>`, `describe`, `describe clear` | Write what others see when they look at you, up to 500 characters; see it; or take it away. |
 | `quit` | Leave. Must be typed in full. Not while fighting. |
 
@@ -295,6 +297,12 @@ nothing at five below. Level 2 takes 100, level 3 takes 300, and so on
 up to level 20. Each level improves your aim and adds hit points and
 mana. Dying costs a tenth of what you have earned within your current
 level.
+
+Level 20 is the last. Experience past it fills ranks of renown, 2000 for
+the first and 500 more for each after it, without end. Every other rank
+up to the tenth brings a perk of the player's choosing, from the list in
+`engine/Renown.bx`. A rank is worked out from experience and is never
+lost: dying costs a tenth of the way to the next.
 
 Some monsters carry gold, and most of what monsters drop can be sold to
 the smith in the village, who also sells arms and armour, or to the
@@ -467,7 +475,8 @@ monster), what the giver says as the `offer` and when it is `done`, one
 The goal is `kill` (a monster) or `fetch` (an item, which is handed
 over), with a `count` of 1 if none is given. `"also": [ "lookout" ]` beside
 `kill` lists other monsters whose deaths count too. `"level": 3` keeps a quest
-from anyone lower, and `"after": "rats"` until that quest is finished.
+from anyone lower, `"title": "the Ratcatcher"` (at most 30 characters) is
+what finishing it entitles a player to be called, and `"after": "rats"` until that quest is finished.
 `"news": { "village:verger": "All quiet." }` is what each person named says,
 from then on, to a character who has finished the quest, when they `talk`
 and there is no work to offer.
@@ -549,7 +558,7 @@ Server to client:
 | `prompt` | The prompt string |
 | `input` | `{ "mask": true }` to hide typing (passwords), `false` to show it |
 | `Char.Vitals` | `{ "hp", "maxhp", "mp", "maxmp" }` |
-| `Char.Status` | `{ "level", "xp", "tnl", "span" }`: experience still needed for the next level, and the size of the current level |
+| `Char.Status` | `{ "level", "xp", "tnl", "span" }`: experience still needed for the next level, and the size of the current level. At level 20 both are for the next rank of renown, and `"renown"` is the rank |
 | `Room.Info` | `{ "id", "name", "area", "exits" }` |
 | `Room.Map` | `{ "rooms": [ { "x", "y", "seen", "here", "name", "up", "down" } ], "links": [ { "x", "y", "way", "fog", "door" } ], "away": [ { "x", "y", "way", "area" } ] }`: the character's level of the area, laid out around them at 0,0. An unseen room is an outline with no name. A link runs `east` or `south` from its `x`,`y`; `fog` means one end is unseen; `door` is `""`, `"open"` or `"closed"`. `away` is a way into another area. Sent on entering the game, on every move, after a reload, and when a door beside the character opens or closes. |
 | `Char.Affects` | `[ { "name", "seconds", "amount", "counts", "left" } ]`: what is at work on the character. A row with `left` is shown as it is and not counted down. |

@@ -1,0 +1,315 @@
+/**
+ * What there is to earn at the last level. Experience past it fills
+ * ranks of renown, every other rank up to the tenth brings a small perk
+ * of the player's choosing, and some quests earn a title to wear at any
+ * level. Ranks are counted from experience and titles from the journal,
+ * so only what was chosen is saved. Everything here runs on the game
+ * thread.
+ */
+class {
+
+	static {
+		NL = char( 10 )
+		NO_WAY = "No way!  You are fighting for your life!"
+		PERK_EVERY = 2
+		MOST_PERKS = 5
+		UNDO_COST = 500
+		// The quest id of a player who has chosen to go without.
+		NO_TITLE = "none"
+		// `casts`: only for a class with spells.
+		PERKS = [
+			"vigour": { about: "15 more hit points", maxHp: 15 },
+			"wellspring": { about: "15 more mana", maxMp: 15, casts: true },
+			"guard": { about: "1 more armour", ac: 1 },
+			"aim": { about: "+1 to hit", hit: 1 },
+			"second wind": { about: "hit points and mana come back a quarter faster", rest: 1 },
+			"haggling": { about: "shops charge you a tenth less", price: 1 },
+			"fortune": { about: "a tenth more gold from what you kill", gold: 1 }
+		]
+	}
+
+	static function load( character ) {
+		var held = arguments.character.renown ?: {}
+		arguments.character.renown = {
+			perks: ( held.perks ?: [] ).filter( ( name ) => static.PERKS.keyExists( name ) ),
+			title: held.title ?: ""
+		}
+	}
+
+	static function saved( character ) {
+		var held = arguments.character.renown
+		return { perks: held.perks.slice( 1 ), title: held.title }
+	}
+
+	/**
+	 * Experience past the last level that a rank takes: 2000 for the
+	 * first, and 500 more for each after it.
+	 */
+	static function needed( rank ) {
+		return 1500 * arguments.rank + 250 * arguments.rank * ( arguments.rank + 1 )
+	}
+
+	static function past( character ) {
+		return arguments.character.level < Levels::MAX_LEVEL ? 0 : max( 0, arguments.character.xp - Levels::needed( Levels::MAX_LEVEL ) )
+	}
+
+	static function rank( character ) {
+		var extra = Renown::past( arguments.character )
+		var found = 0
+		while ( Renown::needed( found + 1 ) <= extra ) {
+			found++
+		}
+		return found
+	}
+
+	/**
+	 * What a character's perks add to one thing.
+	 */
+	static function gives( character, what ) {
+		var total = 0
+		for ( var name in ( ( arguments.character.renown ?: {} ).perks ?: [] ) ) {
+			total += static.PERKS[ name ][ arguments.what ] ?: 0
+		}
+		return total
+	}
+
+	static function offered( character ) {
+		var casts = Classes::of( arguments.character ).spells.len() > 0
+		return static.PERKS.keyArray().filter( ( name ) => casts || !( static.PERKS[ name ].casts ?: false ) )
+	}
+
+	static function waiting( character ) {
+		var earned = min( static.MOST_PERKS, int( Renown::rank( arguments.character ) / static.PERK_EVERY ) )
+		return max( 0, earned - arguments.character.renown.perks.len() )
+	}
+
+	/**
+	 * Said on logging in.
+	 */
+	static function remind( game, sess ) {
+		var c = arguments.sess.character
+		Renown::offer( arguments.sess )
+		if ( !len( c.renown.title ) && Renown::titles( arguments.game, c ).len() ) {
+			arguments.sess.send( "You have earned a title. Type title to see it." )
+		}
+	}
+
+	static function offer( sess ) {
+		var count = Renown::waiting( arguments.sess.character )
+		if ( count ) {
+			arguments.sess.send( "You have #count == 1 ? 'a perk' : count & ' perks'# to choose. Type renown to see them." )
+		}
+	}
+
+	/**
+	 * Tells a player and the room of each rank gained since `before`.
+	 */
+	static function rose( game, sess, before ) {
+		var sess = arguments.sess
+		var c = sess.character
+		var now = Renown::rank( c )
+		if ( now <= arguments.before ) {
+			return false
+		}
+		sess.send( Looks::yellow( "Your renown grows! You are now of renown #now#." ) )
+		arguments.game.tellRoom( arguments.game.getWorld().getRoom( c.roomId ), "#c.name# is now of renown #now#!", sess )
+		Renown::offer( sess )
+		return true
+	}
+
+	static function run( game, sess, args ) {
+		var sess = arguments.sess
+		var c = sess.character
+		var typed = lCase( trim( arguments.args ) )
+		if ( !len( typed ) ) {
+			sess.send( Renown::listing( c ) )
+			return
+		}
+		if ( !isSimpleValue( sess.fighting ) ) {
+			sess.send( static.NO_WAY )
+			return
+		}
+		var undoing = typed.listFirst( " " ) == "forget"
+		if ( undoing ) {
+			typed = trim( typed.listRest( " " ) )
+			if ( !len( typed ) ) {
+				sess.send( "Forget which perk?" )
+				return
+			}
+		}
+		var matches = Renown::offered( c ).filter( ( name ) => compare( name.left( typed.len() ), typed ) == 0 )
+		if ( !matches.len() ) {
+			sess.send( "There is no perk like that for you. Type renown to see them." )
+		} else if ( undoing ) {
+			Renown::forget( arguments.game, sess, matches[ 1 ] )
+		} else {
+			Renown::choose( arguments.game, sess, matches[ 1 ] )
+		}
+	}
+
+	static function listing( character ) {
+		var c = arguments.character
+		if ( c.level < Levels::MAX_LEVEL ) {
+			return "Renown is for those who have reached level #Levels::MAX_LEVEL#. From then on, the experience you earn raises it."
+		}
+		var now = Renown::rank( c )
+		var lines = [ "You are of renown #now#. #Renown::needed( now + 1 ) - Renown::past( c )# more experience to renown #now + 1#.", "Perks:" ]
+		var names = Renown::offered( c )
+		var wide = names.map( ( name ) => len( name ) ).max() + 2
+		for ( var name in names ) {
+			lines.append( "  " & name & repeatString( " ", wide - len( name ) ) & static.PERKS[ name ].about & ( c.renown.perks.find( name ) ? "  (yours)" : "" ) )
+		}
+		var count = Renown::waiting( c )
+		if ( count ) {
+			lines.append( "You have #count# perk#count == 1 ? '' : 's'# to choose. Type renown and a name." )
+		} else if ( c.renown.perks.len() >= static.MOST_PERKS ) {
+			lines.append( "You have chosen all the perks you can have." )
+		} else {
+			lines.append( "You choose your next at renown #( c.renown.perks.len() + 1 ) * static.PERK_EVERY#." )
+		}
+		if ( c.renown.perks.len() ) {
+			lines.append( "To choose again, type renown forget and a name. It costs #Shops::coins( static.UNDO_COST )#." )
+		}
+		return lines.toList( static.NL )
+	}
+
+	static function choose( game, sess, name ) {
+		var sess = arguments.sess
+		var c = sess.character
+		if ( c.renown.perks.find( arguments.name ) ) {
+			sess.send( "You already have #arguments.name#." )
+			return
+		}
+		if ( !Renown::waiting( c ) ) {
+			sess.send( c.renown.perks.len() >= static.MOST_PERKS ? "You have chosen all the perks you can have." : "You have no perk to choose until renown #( c.renown.perks.len() + 1 ) * static.PERK_EVERY#." )
+			return
+		}
+		c.renown.perks.append( arguments.name )
+		Renown::stretch( arguments.game, sess, static.PERKS[ arguments.name ], 1 )
+		arguments.game.save( sess )
+		sess.send( "You choose #arguments.name#: #static.PERKS[ arguments.name ].about#." )
+	}
+
+	static function forget( game, sess, name ) {
+		var sess = arguments.sess
+		var c = sess.character
+		var name = arguments.name
+		if ( !c.renown.perks.find( name ) ) {
+			sess.send( "You have not chosen #name#." )
+			return
+		}
+		if ( c.gold < static.UNDO_COST ) {
+			sess.send( "That costs #Shops::coins( static.UNDO_COST )#. #Shops::purse( c )#" )
+			return
+		}
+		c.gold = javacast( "int", c.gold - static.UNDO_COST )
+		c.renown.perks = c.renown.perks.filter( ( held ) => held != name )
+		Renown::stretch( arguments.game, sess, static.PERKS[ name ], -1 )
+		arguments.game.save( sess )
+		sess.send( "You give up #name#, and #Shops::coins( static.UNDO_COST )#. You may choose another." )
+	}
+
+	/**
+	 * Hit points and mana are saved as whole totals, so a perk for them
+	 * is added once and taken off once.
+	 */
+	static function stretch( game, sess, perk, way ) {
+		var c = arguments.sess.character
+		c.maxHp = javacast( "int", c.maxHp + ( arguments.perk.maxHp ?: 0 ) * arguments.way )
+		c.maxMp = javacast( "int", c.maxMp + ( arguments.perk.maxMp ?: 0 ) * arguments.way )
+		c.hp = javacast( "int", min( c.hp, c.maxHp ) )
+		c.mp = javacast( "int", min( c.mp, c.maxMp ) )
+		arguments.sess.sendData( "Char.Vitals", arguments.game.vitals( arguments.sess ) )
+	}
+
+	/**
+	 * The finished quests that earned a character a title.
+	 */
+	static function titles( game, character ) {
+		var journal = arguments.character.journal ?: {}
+		return arguments.game.getWorld().quests().filter( ( quest ) => len( quest.title ) && journal.keyExists( quest.id ) && journal[ quest.id ].done )
+	}
+
+	/**
+	 * A character's name with the title they wear, if any.
+	 */
+	static function called( game, character ) {
+		var worn = ( arguments.character.renown ?: {} ).title ?: ""
+		if ( !len( worn ) || worn == static.NO_TITLE ) {
+			return arguments.character.name
+		}
+		var found = Renown::titles( arguments.game, arguments.character ).filter( ( quest ) => compare( quest.id, worn ) == 0 )
+		return found.len() ? Renown::joined( arguments.character.name, found[ 1 ].title ) : arguments.character.name
+	}
+
+	static function joined( name, title ) {
+		return arguments.name & ( compare( arguments.title.left( 4 ), "the " ) == 0 ? " " : ", " ) & arguments.title
+	}
+
+	/**
+	 * A title just earned is worn at once by someone who has none on and
+	 * has not chosen to go without.
+	 */
+	static function entitled( game, sess, quest ) {
+		if ( !len( arguments.quest.title ) ) {
+			return
+		}
+		var c = arguments.sess.character
+		var first = !len( c.renown.title )
+		if ( first ) {
+			c.renown.title = arguments.quest.id
+		}
+		arguments.sess.send( Looks::yellow( "You have earned a title: #Renown::joined( c.name, arguments.quest.title )#." ) & ( first ? " Type title to change it." : " Type title to wear it." ) )
+	}
+
+	static function title( game, sess, args ) {
+		var sess = arguments.sess
+		var c = sess.character
+		var earned = Renown::titles( arguments.game, c )
+		var typed = lCase( trim( arguments.args ) )
+		if ( !earned.len() ) {
+			sess.send( "You have no titles yet. Some quests earn one." )
+			return
+		}
+		if ( !len( typed ) ) {
+			var lines = [ "You are known as #Renown::called( arguments.game, c )#. Your titles:" ]
+			for ( var quest in earned ) {
+				lines.append( "  " & quest.title )
+			}
+			lines.append( "Type title and any word of one to wear it, or title none to go without." )
+			sess.send( lines.toList( static.NL ) )
+			return
+		}
+		if ( typed == static.NO_TITLE ) {
+			c.renown.title = static.NO_TITLE
+		} else {
+			var plain = typed.left( 4 ) == "the " ? trim( mid( typed, 5, len( typed ) ) ) : typed
+			var matches = earned.filter( ( quest ) => find( " " & plain, " " & lCase( quest.title ).replace( "-", " ", "all" ) ) || find( " " & plain, " " & lCase( quest.title ) ) )
+			if ( !matches.len() ) {
+				sess.send( "You have no title like that. Type title to see yours." )
+				return
+			}
+			c.renown.title = matches[ 1 ].id
+		}
+		arguments.game.save( sess )
+		sess.send( "You are now known as #Renown::called( arguments.game, c )#." )
+	}
+
+	/**
+	 * How someone with nothing but small talk greets a character of
+	 * renown, or "". An animal does not care.
+	 */
+	static function greeting( game, sess, mob ) {
+		var now = Renown::rank( arguments.sess.character )
+		if ( !now || len( arguments.mob.pet ) ) {
+			return ""
+		}
+		var who = Combat::cap( arguments.mob.name )
+		var known = Renown::called( arguments.game, arguments.sess.character )
+		if ( now < 5 ) {
+			return "#who# has heard of #known#."
+		}
+		return now < 10 ? "#who# stands up straighter at the sight of #known#." : "#who# stops talking when you come near. Everyone here knows #known#."
+	}
+
+}

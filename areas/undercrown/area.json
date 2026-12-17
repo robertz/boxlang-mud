@@ -971,6 +971,7 @@
 		},
 		{
 			"id": "fool",
+			"title": "the Last Laugh",
 			"name": "Minding the chair",
 			"giver": "kingsmouth:regent",
 			"after": "florins",

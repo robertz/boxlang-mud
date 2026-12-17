@@ -21,6 +21,8 @@ Started 2026-12-12. Before this the roadmap lived in conversation; everything on
 
 - **A description of your own character.** Added 2026-12-16 at Rob's request: a player can write a short description of their character, about 500 characters at most. Built the same day as `describe`. An admin can clear one with `undescribe`.
 
+- **Beyond level 20.** Chosen by Rob 2026-12-16: 20 stays the last level, with other things to earn. Renown is the first piece, built the same day (branch `renown`): ranks from experience past level 20, counting what was earned before it existed; a perk at ranks 2, 4, 6, 8 and 10, from seven; and titles from eleven quests, at any level. Next: harder forms of the bosses, woken by a level 20 about once a day, each with one new trick and something to drop; then the Outer Isles.
+
 ## Open, not yet chosen
 
 Carried over from the review of the rest, boss, abilities and groups work:

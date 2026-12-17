@@ -855,6 +855,7 @@ class {
 			sess.character.job = "warrior"
 		}
 		Training::load( sess.character )
+		Renown::load( sess.character )
 		if ( !variables.world.hasRoom( sess.character.roomId ) ) {
 			sess.character.roomId = variables.startRoomId
 		}
@@ -871,6 +872,7 @@ class {
 		room.occupants.append( sess )
 		afterEnter( sess )
 		Training::remind( this, sess )
+		Renown::remind( this, sess )
 		hook( room, "onEnter", sess )
 	}
 
@@ -1096,7 +1098,7 @@ class {
 
 	function snapshotOf( sess ) {
 		var c = arguments.sess.character
-		return { id: c.id, roomId: c.roomId, level: c.level, hp: c.hp, maxHp: c.maxHp, mp: c.mp, maxMp: c.maxMp, xp: c.xp, gold: c.gold, items: Items::saved( c ), aliases: Aliases::saved( c ), affects: Affects::saved( c ), quests: Quests::saved( c ), rooms: c.visited.keyArray(), description: c.description, training: Training::saved( c ), vault: Vaults::saved( c ), work: Jobs::saved( c ) }
+		return { id: c.id, roomId: c.roomId, level: c.level, hp: c.hp, maxHp: c.maxHp, mp: c.mp, maxMp: c.maxMp, xp: c.xp, gold: c.gold, items: Items::saved( c ), aliases: Aliases::saved( c ), affects: Affects::saved( c ), quests: Quests::saved( c ), rooms: c.visited.keyArray(), description: c.description, training: Training::saved( c ), renown: Renown::saved( c ), vault: Vaults::saved( c ), work: Jobs::saved( c ) }
 	}
 
 	function save( sess ) {

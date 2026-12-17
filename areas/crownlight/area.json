@@ -884,6 +884,7 @@
 		},
 		{
 			"id": "putitout",
+			"title": "the Lamp-Snuffer",
 			"name": "Put out the Light",
 			"giver": "ringer",
 			"after": "moths",

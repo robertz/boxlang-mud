@@ -94,17 +94,17 @@ class extends="testbox.system.BaseSpec" {
 				expect( variables.bob.texts().filter( ( text ) => text.find( "You rise" ) ) ).toBe( [ "You rise to level 2!", "You rise to level 3!" ] )
 			} )
 
-			it( "stop at level 20", function() {
+			it( "stop at level 20, and go on to renown", function() {
 				variables.c.level = 20
 				variables.c.xp = 19000
 				variables.rat.level = 20
 				variables.rat.xp = 30000
 				slay( variables.bob )
 				expect( [ variables.c.level, variables.c.xp, variables.c.maxHp ] ).toBe( [ 20, 49000, 20 ] )
-				expect( status( variables.bob ).last() ).toBe( { level: 20, xp: 49000, tnl: 0, span: 0 } )
+				expect( status( variables.bob ).last() ).toBe( { level: 20, xp: 49000, tnl: 6000, span: 6000, renown: 8 } )
 				variables.bob.clear()
 				variables.h.type( variables.bob, "score" )
-				expect( variables.bob.texts()[ 1 ].listToArray( char( 10 ) )[ 4 ] ).toBe( "Experience: 49000." )
+				expect( variables.bob.texts()[ 1 ].listToArray( char( 10 ) )[ 4 ] ).toBe( "Experience: 49000, 6000 more to renown 9." )
 			} )
 
 			it( "cost a tenth of the level's experience on death, and never a level", function() {

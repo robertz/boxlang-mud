@@ -670,6 +670,9 @@ class {
 			if ( !whole( data.level ?: 1, 1, 100 ) ) {
 				bad( "quest #id# has a level that is not a whole number from 1 up" )
 			}
+			if ( named( data, "title" ) && ( !text( data.title ?: "" ) || len( data.title ) > 30 || data.title == "none" ) ) {
+				bad( "quest #id# has a title that is not a few words, at most 30 characters" )
+			}
 			var told = data.news ?: {}
 			if ( !isStruct( told ) ) {
 				bad( "quest #id# has news that is not a list of who says what" )
@@ -690,6 +693,7 @@ class {
 				kill: kill, kills: kills, fetch: fetch, count: goal.count ?: 1,
 				xp: reward.xp ?: 0, gold: reward.gold ?: 0, item: prize,
 				level: data.level ?: 1,
+				title: data.title ?: "",
 				after: text( data.after ?: "" ) ? scoped( plan.area, data.after ) : "",
 				news: news
 			}
