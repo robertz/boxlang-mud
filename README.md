@@ -195,6 +195,7 @@ client is usually given a whole network to pick addresses from.
 | `open`, `close`, `unlock`, `lock <door>` | Work a door, named by its direction or by what it is. Locked doors need their key. |
 | `rest`, `stand` | Sit down to mend twice as fast, and get up again. |
 | `travel`, `travel <place>` | At a waystone: see the others you have walked to and the fares, or go to one. Anywhere else, hear which you have found. |
+| `home`, `home set` | Hear where you wake after dying, or, at a waystone, make it there. It is the temple until you choose. |
 | `map` (`m`) | Draw the visited rooms around you, up to three rooms away. |
 | `follow <player>`, `group [player]`, `gtell <text>` (`gt`) | Walk after another player; as leader, take a follower into your group or list it; talk to the group. |
 | `renown`, `renown <perk>`, `renown forget <perk>` | At level 20: see your rank and the perks, choose one, or give one up for 500 gold. |
@@ -461,7 +462,7 @@ it. Each must name the ways out, as the first description does.
 
 A safe room may have `"waystone": true`: `travel` goes between it and any
 other waystone the player has visited, for 3 gold a room of the walk, or
-free to the room where players wake after dying. Players type the area's
+free to the temple and to the one the player has made their home. Players type the area's
 name, so no area should have two.
 
 A room with `"safe": true` is a safe room; a reset cannot put an

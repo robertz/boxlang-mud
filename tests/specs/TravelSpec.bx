@@ -64,7 +64,7 @@ class extends="testbox.system.BaseSpec" {
 				expect( typed( "travel #variables.word#" ) ).toInclude( "You must find the waystone there on foot" )
 				expect( typed( "travel nowhere" ) ).toInclude( "You know of no waystone there." )
 				variables.c.visited[ "woods:edge" ] = true
-				var price = engine.Travel::fare( variables.h.mud, "town:plaza", "woods:edge" )
+				var price = engine.Travel::fare( variables.h.mud, variables.c, "town:plaza", "woods:edge" )
 				expect( price ).toBe( 3 * variables.h.mud.getWorld().steps( "town:plaza", "woods:edge" ) )
 				expect( price ).toBeGT( 0 )
 				expect( typed( "travel" ) ).toInclude( variables.woods ).toInclude( "#price# gold coins" )
@@ -99,6 +99,41 @@ class extends="testbox.system.BaseSpec" {
 				expect( variables.c.roomId ).toBe( "town:plaza" )
 			} )
 
+			it( "can be made a home, where the dead wake and recall goes", function() {
+				expect( typed( "home" ) ).toInclude( "you wake there when you die. You are there now." )
+				expect( typed( "home set" ) ).toBe( "This is your home already." )
+				variables.h.mud.relocate( variables.sess, "woods:edge" )
+				expect( typed( "home" ) ).toInclude( "Type home set to make it this waystone instead." )
+				expect( typed( "set home" ) ).toInclude( "This waystone is your home now." )
+				expect( variables.h.store.rows.bob.home ).toBe( "woods:edge" )
+
+				variables.h.mud.relocate( variables.sess, "town:hall" )
+				expect( typed( "home set" ) ).toInclude( "There is no waystone here." )
+				variables.bob.clear()
+				variables.h.combat.die( variables.sess )
+				variables.h.settle()
+				expect( variables.bob.texts().toList( char( 10 ) ) ).toInclude( "You wake beside the waystone, weak but alive." )
+				expect( variables.c.roomId ).toBe( "woods:edge" )
+
+				variables.c.gold = 0
+				typed( "travel #listLast( variables.h.mud.getWorld().getRoom( 'town:plaza' ).area, ' ' )#" )
+				expect( variables.c.roomId ).toBe( "town:plaza" )
+				expect( typed( "travel" ) ).toInclude( "free (your home)" )
+				typed( "go home" )
+				expect( variables.c.roomId ).toBe( "woods:edge" )
+			} )
+
+			it( "leave a home that has gone for the temple, and keep one through a login", function() {
+				variables.h.mud.relocate( variables.sess, "woods:edge" )
+				typed( "home set" )
+				variables.h.leave( variables.bob )
+				var back = variables.h.login( "b2", "Bob" )
+				var again = variables.h.sess( back ).character
+				expect( engine.Travel::home( variables.h.mud, again ) ).toBe( "woods:edge" )
+				again.home = "woods:nowhere"
+				expect( engine.Travel::home( variables.h.mud, again ) ).toBe( "town:plaza" )
+			} )
+
 			it( "still let a player travel north", function() {
 				typed( "travel north" )
 				expect( variables.c.roomId ).toBe( "town:hall" )
@@ -125,6 +160,10 @@ class extends="testbox.system.BaseSpec" {
 				var rows = engine.Panels::here( variables.h.mud, variables.sess ).filter( ( row ) => row.name == "a waystone" )
 				expect( rows.len() ).toBe( 1 )
 				expect( rows[ 1 ].buttons ).toBe( [ { label: variables.woods, line: "travel #variables.word#" } ] )
+				expect( rows[ 1 ].state ).toBe( "your home" )
+				variables.h.mud.relocate( variables.sess, "woods:edge" )
+				rows = engine.Panels::here( variables.h.mud, variables.sess ).filter( ( row ) => row.name == "a waystone" )
+				expect( rows[ 1 ].buttons.last() ).toBe( { label: "make this home", line: "home set" } )
 			} )
 
 			it( "may only stand in a safe room", function() {
@@ -141,7 +180,7 @@ class extends="testbox.system.BaseSpec" {
 				for ( var stone in stones ) {
 					var word = engine.Travel::word( stone )
 					expect( engine.Phrases::direction( word ) ).toBe( "" )
-					var named = engine.Travel::meant( variables.h.mud, stones, [ word ] )
+					var named = engine.Travel::meant( stones, [ word ] )
 					expect( named.map( ( room ) => room.id ) ).withContext( word ).toBe( [ stone.id ] )
 				}
 			} )

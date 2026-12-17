@@ -232,6 +232,7 @@ class {
 			description: row.description ?: "",
 			training: row.training ?: {},
 			renown: row.renown ?: {},
+			home: row.home ?: "",
 			vault: row.vault ?: {},
 			work: row.work ?: {},
 			isAdmin: row.isAdmin ?: false

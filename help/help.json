@@ -153,7 +153,7 @@
 			"dying",
 			"dead"
 		],
-		"text": "When you die you wake in the temple with one hit point, a tenth of the experience you had earned towards your next level gone. You keep what you carry."
+		"text": "When you die you wake in the temple, or at the waystone you have made your home (see home), with one hit point, a tenth of the experience you had earned towards your next level gone. You keep what you carry."
 	},
 	{
 		"keywords": [
@@ -321,7 +321,7 @@
 			"recall",
 			"word"
 		],
-		"text": "cast word of recall\n\nCleric, level 4, 10 mana. Takes you to the temple. It cannot be cast in a fight."
+		"text": "cast word of recall\n\nCleric, level 4, 10 mana. Takes you to the temple, or to the waystone you have made your home. It cannot be cast in a fight."
 	},
 	{
 		"keywords": [
@@ -587,11 +587,18 @@
 	},
 	{
 		"keywords": [
+			"home",
+			"spawn"
+		],
+		"text": "home\nhome set\n\nYour home is where you wake after dying. To begin with it is the temple in Stagbridge. At any waystone, home set makes that your home instead. home tells you where it is.\n\nTravelling home from another waystone is free, and a cleric's word of recall goes there too. To have the temple back, type home set at the waystone in it."
+	},
+	{
+		"keywords": [
 			"travel",
 			"waystone",
 			"waystones"
 		],
-		"text": "travel\ntravel <place>\n\nWaystones stand in seven safe places along the roads. Once you have walked to one, you can come back to it from any other: at a waystone, travel lists the ones you have found and what each costs, and travel and a name takes you there. The fare is 3 gold coins for each room of the walk it saves, and going home to Stagbridge (travel home) is always free.\n\nAnyone following you who has found that waystone on foot comes with you and pays nothing. Anyone who has not is left behind. You cannot travel in the middle of a fight, or from anywhere but a waystone."
+		"text": "travel\ntravel <place>\n\nWaystones stand in seven safe places along the roads. Once you have walked to one, you can come back to it from any other: at a waystone, travel lists the ones you have found and what each costs, and travel and a name takes you there. The fare is 3 gold coins for each room of the walk it saves, but going to Stagbridge or to your own home (travel home) is always free.\n\nAnyone following you who has found that waystone on foot comes with you and pays nothing. Anyone who has not is left behind. You cannot travel in the middle of a fight, or from anywhere but a waystone."
 	},
 	{
 		"keywords": [
