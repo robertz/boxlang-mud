@@ -1,0 +1,642 @@
+{
+	"id": "overwater",
+	"name": "Overwater",
+	"rooms": [
+		{
+			"id": "stairs",
+			"name": "The Lake Stairs",
+			"description": "A hundred stone steps were cut here so that people could come ashore. They used to come ashore at the top one. Now the steps go on and on, green, then brown, then cracked, to a plain of grey mud with fish-traps standing about in it like birdcages. A walkway on tall legs sets off north across it all. The weir house door is to the south.",
+			"exits": {
+				"south": "stagshorn:weir",
+				"north": "boards"
+			},
+			"safe": true,
+			"after": [
+				{
+					"quest": "stagshorn:wheelpin",
+					"description": "A hundred stone steps were cut here so that people could come ashore, and the water is back at the third from the top, very blue and so cold that it smokes. Skiffs knock together at a ring. A walkway sets off north across the lake with its feet wet. The weir house door is to the south."
+				}
+			]
+		},
+		{
+			"id": "boards",
+			"name": "The Long Boards",
+			"description": "The walkway runs dead straight on legs forty feet high. They were never meant to be seen. They are hung with weed, mussels and, all the way along, the things that people have dropped in three hundred years and never thought to have to look at again. There is a city at the north end, standing on one leg after another like a flock of something. The shore stairs are south.",
+			"exits": {
+				"south": "stairs",
+				"north": "watergate"
+			},
+			"safe": true,
+			"after": [
+				{
+					"quest": "stagshorn:wheelpin",
+					"description": "The walkway runs dead straight, a hand's breadth above the water, and every step you take sends a ring out across the lake. Small fish keep you company in the shade of it. There is a city at the north end, standing on its own reflection. The shore stairs are south."
+				}
+			]
+		},
+		{
+			"id": "watergate",
+			"name": "The Water-Gate",
+			"description": "An arch with a chain across it, at the height where a boat would need one. Somebody has let a rope ladder over the side, and at the foot of it, on the mud, there is a chair. Nets hang in an open loft to the west, a slipway lies to the east, and the boards go in north to the middle of the city or out south to the shore.",
+			"exits": {
+				"south": "boards",
+				"west": "loft",
+				"east": "slip",
+				"north": "raft"
+			},
+			"safe": true,
+			"after": [
+				{
+					"quest": "stagshorn:wheelpin",
+					"description": "An arch with a chain across it, and a boy who lets the chain go with a splash each time a boat wants to come through. He has been told once about the splash. Nets hang in an open loft to the west, a slipway lies to the east, and the boards go in north to the middle of the city or out south to the shore."
+				}
+			]
+		},
+		{
+			"id": "loft",
+			"name": "The Net Loft",
+			"description": "Nets hang from the rafters like brown smoke, and floats of green glass hang in them, hundreds, every one blown by somebody's grandmother. The light in here is the colour of the inside of a wave. The way out is east.",
+			"exits": {
+				"east": "watergate"
+			},
+			"safe": true
+		},
+		{
+			"id": "slip",
+			"name": "The Slipway",
+			"description": "Forty boats, nose to tail, dry as biscuits. Their seams have opened in the sun and you can see daylight through the planks. Each has a bucket of water stood inside it, and somebody comes round with a can and fills the buckets. The water-gate is to the west.",
+			"exits": {
+				"west": "watergate"
+			},
+			"safe": true,
+			"after": [
+				{
+					"quest": "stagshorn:wheelpin",
+					"description": "One boat, keel to the sky on trestles, and thirty-nine rings on the water where the others were tied. It smells of pitch and shavings here, and there is whistling. The water-gate is to the west."
+				}
+			]
+		},
+		{
+			"id": "raft",
+			"name": "The Raft",
+			"description": "The market square of Overwater is a raft, so that it will rise and fall with the lake. It has fallen. It lies on the mud at the bottom of its own four mooring-posts, a little crooked, and you get to the stalls by stairs somebody has knocked together out of doors. Reed Street goes west, Glass Row goes east, the water-gate is south, and a stone bridge climbs away north.",
+			"exits": {
+				"south": "watergate",
+				"west": "reed",
+				"east": "glassrow",
+				"north": "bridge"
+			},
+			"safe": true,
+			"after": [
+				{
+					"quest": "stagshorn:wheelpin",
+					"description": "The market square of Overwater is a raft, and it is afloat. It dips a very little when you step on to it, and everyone on it shifts a very little without looking round. Perch, cress, lamp-glass, gossip. Reed Street goes west, Glass Row goes east, the water-gate is south, and a stone bridge climbs away north."
+				}
+			]
+		},
+		{
+			"id": "glassrow",
+			"name": "Glass Row",
+			"description": "Every window in the street is a different green. Bottles, bells, beads, buttons and one entire glass harpsichord stand out on the sills, and people walk along the middle with their elbows in. It is warm underfoot: the great furnace is at the east end. A shop with a fur hat over its door is to the north, and the raft is west.",
+			"exits": {
+				"west": "raft",
+				"east": "glasshouse",
+				"north": "furrier"
+			},
+			"safe": true
+		},
+		{
+			"id": "glasshouse",
+			"name": "The Glasshouse",
+			"description": "A round hall, with a furnace in the middle of it like the sun in an almanac. Men and women walk about it in a slow ring, each with a lump of fire on the end of a pipe, and nobody ever bumps into anybody. On the wall there is a row of hooks for the masters' aprons. The one at the end has a nail through the name. The doors are to the west.",
+			"exits": {
+				"west": "glassrow"
+			},
+			"safe": true
+		},
+		{
+			"id": "furrier",
+			"name": "The Outfitter's Hulk",
+			"description": "The shop is the back half of a barge, hauled ashore and roofed. Everything in it is thick. There are coats in here that you could live in, boots with boots inside them (all of them spoken for), and a sign that says THE MOUNTAIN DOES NOT GIVE REFUNDS, AND NOR DO WE. The door gives south on Glass Row.",
+			"exits": {
+				"south": "glassrow"
+			},
+			"safe": true
+		},
+		{
+			"id": "reed",
+			"name": "Reed Street",
+			"description": "Two rows of reed houses, golden brown and round at the corners, like loaves. Each has a front door on the street and a back door with a ladder, where the boat was. An inn with a wooden drake over it stands at the west end. Bunches of herbs are drying round a doorway to the north, and the raft is back east.",
+			"exits": {
+				"east": "raft",
+				"west": "inn",
+				"north": "herbs"
+			},
+			"safe": true
+		},
+		{
+			"id": "inn",
+			"name": "The Dry Duck",
+			"description": "The floor slopes, the beer is good, and there is a line of notches by the fireplace for the height of every flood. They have had to start a new line of them, going the other way. It used to be called the Duck. The street is to the east.",
+			"exits": {
+				"east": "reed"
+			},
+			"safe": true,
+			"after": [
+				{
+					"quest": "stagshorn:wheelpin",
+					"description": "The floor slopes, the beer is good, and there is a line of notches by the fireplace for the height of every flood. On the sign outside somebody has crossed out DRY, and then, after thinking about it, put it back, because people had got to like it. The street is to the east."
+				}
+			]
+		},
+		{
+			"id": "herbs",
+			"name": "The Simpler's",
+			"description": "Bogbean, water-mint, sweet flag and a stuffed pike. There is a smell of aniseed, and a kettle that goes on quietly by itself. Behind the counter red and blue bottles stand in rows, and the lake light comes through them and lies along the floor. The doorway is to the south.",
+			"exits": {
+				"south": "reed"
+			},
+			"safe": true
+		},
+		{
+			"id": "bridge",
+			"name": "The Stone Bridge",
+			"description": "The only stone thing in Overwater that the city built itself: one arch, very steep, with a lamp at the top. It leads to the rock where the first people to come here sat and waited to see if anyone was after them. The raft lies to the south and the rock to the north.",
+			"exits": {
+				"south": "raft",
+				"north": "rock"
+			},
+			"safe": true
+		},
+		{
+			"id": "rock",
+			"name": "The Rock",
+			"description": "An island about as big as a threshing-floor, and the one place in the city that does not move. There is a well on it, which is thought to be a joke. The moot house stands on the west side and a low iron door is set in the stone to the east. The bridge goes back south. A stair has been cut to the north, towards the mountains, and people going past it do not look that way.",
+			"exits": {
+				"south": "bridge",
+				"west": "moot",
+				"east": "deep",
+				"north": "skygate"
+			},
+			"safe": true,
+			"after": [
+				{
+					"quest": "heights:glasswright",
+					"description": "An island about as big as a threshing-floor, and the one place in the city that does not move. There is a well on it, which is thought to be a joke. The moot house stands on the west side and a low iron door is set in the stone to the east. The bridge goes back south. A stair has been cut to the north, and somebody has put a bench there, so that people can look at the mountains."
+				}
+			]
+		},
+		{
+			"id": "moot",
+			"name": "The Moot House",
+			"description": "Benches in a ring, and no head to it. Whoever holds the glass fish may talk, and everybody else may not, and the fish is made hollow and thin so that nobody will want to hold it long. A board by the door is covered in chalked jobs. All the mirrors have been turned to the wall. The door is east.",
+			"exits": {
+				"east": "rock"
+			},
+			"safe": true,
+			"after": [
+				{
+					"quest": "heights:glasswright",
+					"description": "Benches in a ring, and no head to it. Whoever holds the glass fish may talk, and everybody else may not, and the fish is made hollow and thin so that nobody will want to hold it long. A board by the door is covered in chalked jobs. The mirrors have been turned round again, and people have been seen to straighten their collars. The door is east."
+				}
+			]
+		},
+		{
+			"id": "deep",
+			"name": "The Deep Room",
+			"description": "Cut into the living rock, and cold, and silent as the bottom of the lake. Stone shelves go back further than the lamp does. Anything left here is tied with a knot that only one person in the city knows, and she is the one who ties it. The iron door is to the west.",
+			"exits": {
+				"west": "rock"
+			},
+			"safe": true
+		},
+		{
+			"id": "skygate",
+			"name": "The Sky Gate",
+			"description": "Two posts of green glass, taller than a house, and between them nothing but air. This is the end of the city. A path comes to shore here and goes off north among boulders, and over it, filling the whole of the sky, stand the Glass Heights. Something at the top is flashing, on and off, like someone trying to catch your eye. The rock is to the south.",
+			"exits": {
+				"south": "rock",
+				"north": "heights:moraine"
+			},
+			"safe": true,
+			"after": [
+				{
+					"quest": "heights:glasswright",
+					"description": "Two posts of green glass, taller than a house, and between them nothing but air. This is the end of the city. A path comes to shore here and goes off north among boulders, and over it, filling the whole of the sky, stand the Glass Heights. Nothing flashes. It is only a mountain, and you could look at it all day. The rock is to the south."
+				}
+			]
+		}
+	],
+	"mobs": [
+		{
+			"id": "gateboy",
+			"name": "the gate-boy",
+			"keywords": [
+				"gate-boy"
+			],
+			"long": "The gate-boy sits on the chain with his legs swinging.",
+			"description": "Ten, with a whistle, and in charge.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"talks": [
+				"Halt! Who goes there? You can come in. I just have to say it.",
+				"You can climb on to the bottom of the lake from here. It stinks. It's brilliant.",
+				"Straight on for the raft. Glass one way, beer the other, and the moot's over the bridge."
+			]
+		},
+		{
+			"id": "netwife",
+			"name": "a netwife",
+			"keywords": [
+				"netwife"
+			],
+			"long": "A netwife is mending a net by feel and looking at nothing.",
+			"description": "She has not looked at her hands for forty years. They get on better without her.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"talks": [
+				"Three hundred yards of net and not a fish to put in it, that was our summer.",
+				"Kingsmouth had our lake, you know. All of it. Through the front door."
+			]
+		},
+		{
+			"id": "boatwright",
+			"name": "the boatwright",
+			"keywords": [
+				"boatwright"
+			],
+			"long": "The boatwright is going along the row with a watering-can.",
+			"description": "Curly grey hair full of shavings. Boats follow him with their eyes, or seem to.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"talks": [
+				"A boat is like anybody. Leave it dry for long enough and it falls to bits.",
+				"The Hornmen took eleven of mine for firewood. I know all their names. The boats, I mean."
+			]
+		},
+		{
+			"id": "fishwoman",
+			"name": "a perch-seller",
+			"keywords": [
+				"perch-seller"
+			],
+			"long": "A perch-seller is arranging very few perch on a great deal of cress.",
+			"description": "Red hands and a voice for carrying across water.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"wander": 2,
+			"arrives": "A perch-seller comes by with a basket on her head.",
+			"leaves": "A perch-seller goes off *, calling.",
+			"talks": [
+				"Perch! Half a perch! Make me an offer!",
+				"Never look behind you in a shop window. Not this year. I'm only saying."
+			]
+		},
+		{
+			"id": "glassmaster",
+			"name": "the glass-master",
+			"keywords": [
+				"glass-master"
+			],
+			"long": "The glass-master turns a pipe over and over and watches the fire at the end of it.",
+			"description": "She has no eyebrows and very steady hands. The apron on the hook with the nail in it was her sister's once, and she looks at anything but that.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"talks": [
+				"The great lens in the Crown Light was made here. We were proud of that, once. I would sooner talk about bottles.",
+				"Sand, ash and breath. That is all that glass is. The rest is knowing when to stop."
+			]
+		},
+		{
+			"id": "outfitter",
+			"name": "the mountain-outfitter",
+			"keywords": [
+				"mountain-outfitter"
+			],
+			"long": "The mountain-outfitter looks you over and tuts at your boots.",
+			"description": "He has nine toes, and will tell you about the other one.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"shop": {
+				"sells": [
+					"snowhood",
+					"overmitts",
+					"leggings",
+					"lakecoat"
+				]
+			},
+			"talks": [
+				"Cold does not care how brave you are. Buy the hood.",
+				"Two storms came through in the spring and one climbing party did not. I had sold them good rope, too."
+			]
+		},
+		{
+			"id": "landlord",
+			"name": "the landlord of the Duck",
+			"keywords": [
+				"landlord"
+			],
+			"long": "The landlord of the Duck is levelling a table with a folded letter.",
+			"description": "Built like a barrel and leaning slightly, like his floor.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"talks": [
+				"Beer is brewed from the lake, so we had to stop for a bit. Those were dark days.",
+				"If you have come up past the Hornmen you will be wanting a chair.",
+				"A glass bead rolls from that wall to this one in four seconds. You can win money with that."
+			]
+		},
+		{
+			"id": "simpler",
+			"name": "the simpler",
+			"keywords": [
+				"simpler"
+			],
+			"long": "The simpler is sorting leaves into two piles, and then back into one.",
+			"description": "A long thin person in a long thin coat, stained green to the elbows.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"shop": {
+				"sells": [
+					"village:redpotion",
+					"village:bluepotion"
+				]
+			},
+			"talks": [
+				"Red for holes, blue for headaches. People will ask me for purple.",
+				"There is a hut up on the ice where a guide keeps a stove in. Rest there. Nobody else up there is going to offer you a chair."
+			]
+		},
+		{
+			"id": "reeve",
+			"name": "the Water-Reeve",
+			"keywords": [
+				"water-reeve"
+			],
+			"long": "The Water-Reeve is holding the glass fish and wishing that she were not.",
+			"description": "A small weathered woman with a level on a string about her neck. It is her badge, and she checks things with it.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"talks": [
+				"We have no king either. We tried one, and he made the raft tip.",
+				"The glass goes round. You speak while you hold it, and you hold it very carefully. It has made us a polite people."
+			]
+		},
+		{
+			"id": "crier",
+			"name": "the moot crier",
+			"keywords": [
+				"crier"
+			],
+			"long": "The moot crier is chalking up jobs in very round letters.",
+			"description": "A voice like a ferry-horn, rested for the moment.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"board": true,
+			"talks": [
+				"One job a day, the same as at Kingsmouth. We send them our slips and they send us theirs. If you have done theirs today then you have done ours."
+			]
+		},
+		{
+			"id": "knotwife",
+			"name": "the knot-wife",
+			"keywords": [
+				"knot-wife",
+				"keeper"
+			],
+			"long": "The knot-wife sits among the shelves with a ball of tarred string.",
+			"description": "Every knot she ties is different, and she has never written one of them down.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"vault": true,
+			"talks": [
+				"Same cupboard as at Kingsmouth, dear. Do not ask me how. Leave it at one end and it is there at the other.",
+				"I could tell you how the knot goes. Then I should have to think of another one."
+			]
+		},
+		{
+			"id": "watcher",
+			"name": "an old climber",
+			"keywords": [
+				"climber"
+			],
+			"long": "An old climber sits wrapped in three blankets, watching the peaks through his fingers.",
+			"description": "His face is the colour of a saddle, with two white rings where the goggles went.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"talks": [
+				"It was never ice that frightened me. Ice only wants to fall on you.",
+				"Do not look straight at it when it flashes. That is how it got the others. They went up to see what it was."
+			]
+		},
+		{
+			"id": "duck",
+			"name": "a tame duck",
+			"keywords": [
+				"duck"
+			],
+			"long": "A tame duck walks about as though it had bought the place.",
+			"description": "Brown, stout, and the original of the sign.",
+			"level": 1,
+			"hp": 10,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"wander": 3,
+			"arrives": "A tame duck walks in, complaining.",
+			"leaves": "A tame duck walks off *, complaining.",
+			"pet": "The duck puts up with it, and bites you only at the end.",
+			"talks": [
+				"Wark."
+			]
+		}
+	],
+	"items": [
+		{
+			"id": "snowhood",
+			"name": "a snow-hood",
+			"keywords": [
+				"snow-hood"
+			],
+			"long": "A thick white hood lies here.",
+			"description": "Two layers of felt with goose between. You cannot hear much in it, and you cannot feel much through it.",
+			"type": "armour",
+			"slot": "head",
+			"ac": 4,
+			"value": 2400
+		},
+		{
+			"id": "overmitts",
+			"name": "a pair of overmitts",
+			"keywords": [
+				"overmitts"
+			],
+			"long": "A pair of overmitts lies here, on a string.",
+			"description": "The string goes through the sleeves. You will laugh, until it is windy.",
+			"type": "armour",
+			"slot": "hands",
+			"ac": 4,
+			"value": 2400
+		},
+		{
+			"id": "leggings",
+			"name": "a pair of sealed trews",
+			"keywords": [
+				"trews"
+			],
+			"long": "A pair of greased trews lies here.",
+			"description": "They stand up without you.",
+			"type": "armour",
+			"slot": "legs",
+			"ac": 4,
+			"value": 2400
+		},
+		{
+			"id": "lakecoat",
+			"name": "a lake-ice coat",
+			"keywords": [
+				"lake-coat"
+			],
+			"long": "A long stiff coat lies here, the grey of winter water.",
+			"description": "Quilted, waxed and quilted again. Nobody in it has ever been known to hurry, or to need to.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 5,
+			"value": 5000
+		}
+	],
+	"resets": [
+		{
+			"mob": "gateboy",
+			"room": "watergate",
+			"max": 1
+		},
+		{
+			"mob": "netwife",
+			"room": "loft",
+			"max": 1
+		},
+		{
+			"mob": "boatwright",
+			"room": "slip",
+			"max": 1
+		},
+		{
+			"mob": "fishwoman",
+			"room": "raft",
+			"max": 1
+		},
+		{
+			"mob": "glassmaster",
+			"room": "glasshouse",
+			"max": 1
+		},
+		{
+			"mob": "outfitter",
+			"room": "furrier",
+			"max": 1
+		},
+		{
+			"mob": "landlord",
+			"room": "inn",
+			"max": 1
+		},
+		{
+			"mob": "simpler",
+			"room": "herbs",
+			"max": 1
+		},
+		{
+			"mob": "reeve",
+			"room": "moot",
+			"max": 1
+		},
+		{
+			"mob": "crier",
+			"room": "moot",
+			"max": 1
+		},
+		{
+			"mob": "knotwife",
+			"room": "deep",
+			"max": 1
+		},
+		{
+			"mob": "watcher",
+			"room": "skygate",
+			"max": 1
+		},
+		{
+			"mob": "duck",
+			"room": "reed",
+			"max": 1
+		}
+	],
+	"quests": [
+		{
+			"id": "boats",
+			"name": "Firewood",
+			"giver": "boatwright",
+			"level": 16,
+			"offer": "When the Hornmen had drained us they walked across the mud, laughing, and took eleven of my boats to burn. The Teal. The Little Margaret. Forty years' work, for one night's fire! They sit in that yard and that hall to this day with their feet up. I am not a violent man. I should like you to go and be one for me. Five raiders.",
+			"done": "Five. I have written it on the wall, there, under the Teal. Now I am going to build something, so that I can stop thinking about it.",
+			"goal": {
+				"kill": "stagshorn:raider",
+				"count": 5
+			},
+			"reward": {
+				"xp": 400,
+				"gold": 400
+			}
+		}
+	]
+}

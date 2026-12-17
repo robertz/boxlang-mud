@@ -246,7 +246,14 @@ class {
 		var told = variables.game.getWorld().quests().filter( ( quest ) => {
 			return quest.news.keyExists( teller ) && journal.keyExists( quest.id ) && journal[ quest.id ].done
 		} )
-		return told.len() ? told.last().news[ teller ] : ""
+		// Nothing says when a quest was finished, so the hardest stands in for the latest.
+		var latest = ""
+		for ( var quest in told ) {
+			if ( isSimpleValue( latest ) || quest.level >= latest.level ) {
+				latest = quest
+			}
+		}
+		return isSimpleValue( latest ) ? "" : latest.news[ teller ]
 	}
 
 	function accept( sess ) {

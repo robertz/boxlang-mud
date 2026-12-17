@@ -1,0 +1,149 @@
+/**
+ * Overwater, the city the lake went out from under, and the Glass Heights
+ * above it.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function roomsOf( area ) {
+		var wanted = arguments.area
+		return variables.world.rooms().filter( ( room ) => room.id.listFirst( ":" ) == wanted )
+	}
+
+	function both() {
+		return roomsOf( "overwater" ).append( roomsOf( "heights" ), true )
+	}
+
+	function run() {
+		describe( "Overwater and the Glass Heights", function() {
+
+			beforeEach( function() {
+				variables.world = new engine.World().load( expandPath( "/areas" ) )
+			} )
+
+			it( "lies past the weir house, and the mountain past the city", function() {
+				expect( [ roomsOf( "overwater" ).len(), roomsOf( "heights" ).len() ] ).toBe( [ 17, 13 ] )
+				expect( variables.world.getRoom( "stagshorn:weir" ).exits.north ).toBe( "overwater:stairs" )
+				expect( variables.world.getRoom( "overwater:skygate" ).exits.north ).toBe( "heights:moraine" )
+				expect( variables.world.getRoom( "heights:moraine" ).mobs.filter( ( mob ) => mob.aggressive ) ).withContext( "a place to turn back" ).toBe( [] )
+			} )
+
+			it( "is safe in every room of the city, where everyone has something to say, and in one hut on the mountain", function() {
+				for ( var here in roomsOf( "overwater" ) ) {
+					expect( here.safe ).withContext( here.id ).toBeTrue()
+					for ( var mob in here.mobs ) {
+						expect( engine.Combat::civil( mob ) && mob.talks.len() > 0 ).withContext( mob.name ).toBeTrue()
+					}
+				}
+				expect( roomsOf( "heights" ).filter( ( room ) => room.safe ).map( ( room ) => room.id ) ).toBe( [ "heights:hut" ] )
+				expect( variables.world.getRoom( "overwater:deep" ).mobs.filter( ( mob ) => mob.vault ).len() ).toBe( 1 )
+				expect( variables.world.getRoom( "overwater:moot" ).mobs.filter( ( mob ) => mob.board ).len() ).toBe( 1 )
+			} )
+
+			it( "names every way out of a room, however the room has changed, and no way that is not there", function() {
+				for ( var here in both() ) {
+					for ( var text in [ here.description ].append( here.after.map( ( change ) => change.description ), true ) ) {
+						for ( var way in [ "north", "east", "south", "west", "up", "down" ] ) {
+							var named = reFindNoCase( "\b#way#(ward)?\b", text ) > 0
+							expect( named ).withContext( "#here.id# and its way #way#" ).toBe( here.exits.keyExists( way ) )
+						}
+					}
+				}
+			} )
+
+			it( "puts each monster where the design does, at the strength the simulation settled", function() {
+				var found = {}
+				for ( var here in roomsOf( "heights" ) ) {
+					expect( here.items ).withContext( "nothing lies free in #here.id#" ).toBe( [] )
+					expect( here.mobs.len() ).withContext( "no more than two at once in #here.id#" ).toBeLTE( 2 )
+					for ( var mob in here.mobs.filter( ( mob ) => !engine.Combat::civil( mob ) ) ) {
+						found[ here.id.listLast( ":" ) & " " & mob.name ] = [ mob.level, mob.hp, mob.ac, mob.damage, mob.aggressive ]
+					}
+				}
+				expect( found ).toBe( {
+					"moraine a white ram": [ 17, 170, 0, "2d10+6", false ],
+					"tongue a frost-crawler": [ 17, 190, -2, "2d10+9", true ],
+					"crevasse a frozen mountaineer": [ 17, 195, -2, "2d10+9", true ],
+					"icefall an ice-kite": [ 18, 195, -3, "2d10+11", true ],
+					"shelf a man of black glass": [ 18, 205, -3, "2d10+9", true ],
+					"caves an echo": [ 18, 180, -4, "2d10+10", true ],
+					"needles a man of black glass": [ 18, 205, -3, "2d10+9", true ],
+					"breakage the Breakage": [ 18, 400, -3, "3d10+13", true ],
+					"gallery your own reflection": [ 19, 190, -4, "2d10+10", true ],
+					"grinding the Journeyman": [ 19, 410, -3, "3d10+14", true ],
+					"silvering a silverer": [ 19, 195, -3, "2d10+10", true ],
+					"eye the Glasswright": [ 20, 540, -3, "4d10+12", true ]
+				} )
+			} )
+
+			it( "keeps the Glasswright behind a locked hatch, and the key with her Journeyman", function() {
+				var hatch = variables.world.getRoom( "heights:silvering" ).doors.up
+				expect( [ hatch.locked, hatch.keeps, hatch.key ] ).toBe( [ true, true, "heights:mirrorkey" ] )
+				var sure = variables.world.mobTemplate( "heights:journeyman" ).loot.filter( ( entry ) => entry.chance == 100 ).map( ( entry ) => entry.item )
+				expect( sure ).toBe( [ "heights:mirrorkey", "heights:pattern" ] )
+				expect( variables.world.getRoom( "heights:eye" ).mobs.map( ( mob ) => mob.templateId ) ).toBe( [ "heights:glasswright" ] )
+			} )
+
+			it( "gives the city its lake back for whoever shut the sluice, and its mountain back for whoever stopped the Glasswright", function() {
+				var done = ( id ) => { return { journal: { "#id#": { progress: 1, done: true } } } }
+				var raft = variables.world.getRoom( "overwater:raft" )
+				expect( raft.seenBy( { journal: {} } ) ).toInclude( "It has fallen" )
+				expect( raft.seenBy( done( "stagshorn:wheelpin" ) ) ).toInclude( "it is afloat" )
+				var gate = variables.world.getRoom( "overwater:skygate" )
+				expect( gate.seenBy( { journal: {} } ) ).toInclude( "is flashing" )
+				expect( gate.seenBy( done( "heights:glasswright" ) ) ).toInclude( "Nothing flashes" )
+			} )
+
+			it( "has people speak of the greatest thing a player has done, whichever area it was in", function() {
+				var h = new tests.helpers.MudHarness()
+				h.mud = new engine.Game( { world: variables.world, players: h.store, startRoomId: "overwater:moot", respawnRoomId: "village:temple", dbInline: true, passwordRounds: 1, journalTo: ( text ) => "", wanderTicks: 100000000 } )
+				var s = h.sess( h.create( "c1", "Bob" ) )
+				var heard = ( who ) => h.mud.getQuests().newsFrom( s, variables.world.mobTemplate( who ) )
+				var done = { progress: 1, done: true }
+				s.character.journal = { "stagshorn:wheelpin": done, "stagwater:barge": done }
+				expect( heard( "overwater:reeve" ) ).toInclude( "came up a foot a night" )
+				expect( heard( "stagwater:lockkeeper" ) ).toInclude( "back between her walls" )
+				s.character.journal[ "heights:glasswright" ] = done
+				s.character.journal[ "kingsmouth:chain" ] = done
+				for ( var quest in variables.world.quests().filter( ( quest ) => [ "heights:glasswright", "kingsmouth:chain" ].find( quest.id ) > 0 ) ) {
+					for ( var who in quest.news.keyArray().filter( ( who ) => who != "crownlight:ringer" ) ) {
+						expect( heard( who ) ).withContext( who ).toBe( quest.news[ who ] )
+					}
+				}
+			} )
+
+			it( "sells nothing a monster drops, and nothing better than what is already to be found", function() {
+				var dropped = {}
+				for ( var mob in variables.world.mobs() ) {
+					for ( var entry in mob.loot ) {
+						dropped[ entry.item ] = mob.name
+					}
+				}
+				for ( var id in variables.world.mobTemplate( "overwater:outfitter" ).shop.sells ) {
+					expect( dropped.keyExists( id ) ).withContext( id ).toBeFalse()
+					expect( variables.world.makeItem( id ).ac ).withContext( id ).toBeLTE( 5 )
+				}
+			} )
+
+			it( "gives its things words that mean nothing else a player may be carrying", function() {
+				var all = []
+				for ( var area in directoryList( expandPath( "/areas" ), false, "name" ) ) {
+					for ( var item in jsonDeserialize( fileRead( expandPath( "/areas/#area#/area.json" ) ) ).items ) {
+						all.append( { id: "#area#:#item.id#", keywords: item.keywords } )
+					}
+				}
+				for ( var thing in all.filter( ( item ) => [ "overwater", "heights" ].find( item.id.listFirst( ":" ) ) > 0 ) ) {
+					for ( var other in all.filter( ( item ) => item.id != thing.id ) ) {
+						for ( var word in thing.keywords ) {
+							for ( var theirs in other.keywords ) {
+								var short = min( len( word ), len( theirs ) )
+								expect( left( word, short ) == left( theirs, short ) ).withContext( "#thing.id# '#word#' and #other.id# '#theirs#'" ).toBeFalse()
+							}
+						}
+					}
+				}
+			} )
+
+		} )
+	}
+
+}

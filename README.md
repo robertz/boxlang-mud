@@ -18,7 +18,11 @@ breaking up what is left on the far side. Past them the Stag Road
 (levels 6 to 9) runs through outlaw country to Harrowdown (levels 10 to
 13), a hill village whose people are still standing on the green, and
 on up to the Stagshorn (levels 14 to 17), the mountain hold that sent
-the flood down, with a locked hall at the top of it. From the ferry
+the flood down, with a locked hall at the top of it. A door in its weir
+house leads out over the lake to Overwater, a small safe city on stilts
+that lost its water to that flood, with a vault, a job board and an
+outfitter; above it stand the Glass Heights (levels 17 to 20), a mountain
+where somebody is making a mirror that looks back. From the ferry
 landing the Stag Water (levels 5 to 8) follows the river to Kingsmouth, a
 city with a market, shops, a vault, a job board and people to talk to,
 where every street is safe; past its sea-gate lies a silted harbour
@@ -153,8 +157,8 @@ client is usually given a whole network to pick addresses from.
 | `sell <item>`, `sell 3 <things>`, `sell all <thing>`, `sell loot`, `value <item>` | In a shop: sell something you carry for half its worth, so many or all of a kind, or every trophy at once, or ask what it would fetch. `sell loot` leaves gear and potions, and keeps what an unfinished quest asks for. |
 | `talk [someone]`, `accept` | With someone who has work for you (`look` says who): hear the quest, take it, and come back to be paid. Some people only talk. |
 | `quests` | The quests and the job you have taken, wherever you are. |
-| `vault`, `deposit <item>`, `deposit 100 gold`, `withdraw <item>` | With the vault-keeper in Kingsmouth: see what you have left there, leave things or gold, and take them back. Forty places, up to 20 of a kind in each. |
-| `jobs`, `jobs new` | With the clerk in Kingsmouth's Guildhall: take a job near your level, be paid for it, or change it. One is paid a day, counted from midnight UTC. Anywhere else, see how far along it is. |
+| `vault`, `deposit <item>`, `deposit 100 gold`, `withdraw <item>` | With the vault-keeper in Kingsmouth, or the knot-wife in Overwater, who share one vault: see what you have left there, leave things or gold, and take them back. Forty places, up to 20 of a kind in each. |
+| `jobs`, `jobs new` | With the clerk in Kingsmouth's Guildhall or the crier in Overwater's moot house: take a job near your level, be paid for it, or change it. One is paid a day, counted from midnight UTC. Anywhere else, see how far along it is. |
 | `pet <animal>` | Pet a tame animal. |
 | `skills` | The skills of your class, and the level each is learned at. |
 | `cleave` | Warrior, in a fight, once taught: a blow at everything fighting you. |
@@ -268,7 +272,8 @@ woodcutter's hut in the Greywood, the pedlar's camp in the Barrows, and
 the fowler's hut in the Drowned Fen, the green and the farm kitchen in
 Hollin Vale, and one room in each area on the
 north and east roads but the first, and in each on the road west, the lock-keeper's cottage on the Stag Water,
-every street of Kingsmouth, and the tosher's nook beneath it)
+every street of Kingsmouth and Overwater, the tosher's nook beneath the
+one and the climbers' hut above the other)
 they come back twice as fast, nothing can be attacked, and aggressive
 monsters neither attack nor wander in.
 Some monsters roam a few rooms from where they live. `rest` speeds it
@@ -450,6 +455,7 @@ from anyone lower, and `"after": "rats"` until that quest is finished.
 `"news": { "village:verger": "All quiet." }` is what each person named says,
 from then on, to a character who has finished the quest, when they `talk`
 and there is no work to offer.
+Someone with news of several quests speaks of the one with the highest level.
 A quest's `after` may be someone else's quest; the giver should then have
 `talks` that say what they are waiting for. A giver offers its quests in the order listed, one at a time (one
 already taken comes before any new offer), and each character can do
