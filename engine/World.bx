@@ -142,10 +142,16 @@ class {
 			if ( named( roomData, "safe" ) && !isType( roomData.safe ?: "", "Boolean" ) ) {
 				bad( "room #roomId# has safe #isSimpleValue( roomData.safe ?: {} ) ? roomData.safe : 'set to something that is not text'#, which is not true or false" )
 			}
+			if ( named( roomData, "waystone" ) && !isType( roomData.waystone ?: "", "Boolean" ) ) {
+				bad( "room #roomId# has a waystone that is not true or false" )
+			}
+			if ( ( roomData.waystone ?: false ) && !( roomData.safe ?: false ) ) {
+				bad( "room #roomId# has a waystone and is not a safe room" )
+			}
 			for ( var direction in ( roomData.doors ?: {} ) ) {
 				variables.doorPlans.append( { roomId: roomId, areaId: area.id, direction: lCase( direction ), data: roomData.doors[ direction ] ?: "" } )
 			}
-			var data = { id: roomId, name: roomData.name, area: area.name, description: roomData.description, exits: exits, safe: roomData.safe ?: false, after: changes( area, roomId, roomData ) }
+			var data = { id: roomId, name: roomData.name, area: area.name, description: roomData.description, exits: exits, safe: roomData.safe ?: false, waystone: roomData.waystone ?: false, after: changes( area, roomId, roomData ) }
 			var className = roomData.class ?: ""
 			if ( len( className ) ) {
 				try {
@@ -743,6 +749,31 @@ class {
 			variables.huntedMobs = found.valueArray().filter( ( entry ) => entry.count > 1 )
 		}
 		return variables.huntedMobs
+	}
+
+	function waystones() {
+		return rooms().filter( ( room ) => room.waystone )
+	}
+
+	/**
+	 * How many rooms the shortest walk from one to another takes, doors
+	 * or no doors, or 0 if there is none.
+	 */
+	function steps( from, to ) {
+		var far = { "#arguments.from#": 0 }
+		var ahead = [ arguments.from ]
+		for ( var i = 1; i <= ahead.len(); i++ ) {
+			if ( compare( ahead[ i ], arguments.to ) == 0 ) {
+				return far[ ahead[ i ] ]
+			}
+			for ( var next in variables.roomsById[ ahead[ i ] ].exits.valueArray() ) {
+				if ( !far.keyExists( next ) ) {
+					far[ next ] = far[ ahead[ i ] ] + 1
+					ahead.append( next )
+				}
+			}
+		}
+		return 0
 	}
 
 	/**

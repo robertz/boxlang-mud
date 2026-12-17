@@ -727,8 +727,12 @@ class {
 		to.occupants.append( sess )
 		sess.character.roomId = to.id
 		sess.missedBy = {}
+		var first = to.waystone && !sess.character.visited.keyExists( to.id )
 		sess.character.visited[ to.id ] = true
 		Looks::room( this, sess )
+		if ( first ) {
+			Travel::found( sess )
+		}
 		sess.sendData( "Room.Info", roomInfo( to ) )
 		sendMap( sess )
 		hook( to, "onEnter", sess )

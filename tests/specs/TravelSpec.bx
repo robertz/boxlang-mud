@@ -1,0 +1,152 @@
+/**
+ * Waystones, and travelling between the ones already walked to.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	// The plaza, where the dead wake, and the wood's edge have stones. So
+	// has the tower, which nobody in these specs has been to.
+	function build() {
+		variables.dir = tests.helpers.TempAreas::copy()
+		tests.helpers.TempAreas::edit( variables.dir, "town", ( area ) => {
+			for ( var room in area.rooms.filter( ( room ) => [ "plaza", "tower" ].find( room.id ) > 0 ) ) {
+				room.safe = true
+				room.waystone = true
+			}
+			area.resets = area.resets.filter( ( reset ) => ( reset.mob ?: "" ) != "rat" )
+		} )
+		tests.helpers.TempAreas::edit( variables.dir, "woods", ( area ) => {
+			area.rooms[ 1 ].safe = true
+			area.rooms[ 1 ].waystone = true
+			area.resets = []
+		} )
+		variables.h = new tests.helpers.MudHarness( "good", "town:plaza", { areasDir: variables.dir, respawnRoomId: "town:plaza" } )
+		variables.bob = variables.h.create( "b", "Bob" )
+		variables.ann = variables.h.create( "a", "Ann" )
+		variables.sess = variables.h.sess( variables.bob )
+		variables.c = variables.sess.character
+		variables.woods = variables.h.mud.getWorld().getRoom( "woods:edge" ).area
+		variables.word = engine.Travel::word( variables.h.mud.getWorld().getRoom( "woods:edge" ) )
+	}
+
+	function typed( line, conn = variables.bob ) {
+		arguments.conn.clear()
+		variables.h.type( arguments.conn, arguments.line )
+		return arguments.conn.texts().toList( char( 10 ) )
+	}
+
+	function run() {
+		describe( "waystones", function() {
+
+			beforeEach( function() {
+				build()
+			} )
+
+			afterEach( function() {
+				tests.helpers.TempAreas::remove( variables.dir )
+			} )
+
+			it( "say so in the room, and the first time one is found", function() {
+				expect( typed( "look" ) ).toInclude( "A waystone stands here. Type travel to see where it goes." )
+				expect( typed( "look waystone" ) ).toInclude( "worn into the shape of a hand" )
+				expect( typed( "travel" ) ).toInclude( "You have found no other waystone yet." )
+				variables.bob.clear()
+				variables.h.mud.relocate( variables.sess, "woods:edge" )
+				variables.h.settle()
+				expect( variables.bob.texts().toList( char( 10 ) ) ).toInclude( "You have found a waystone!" )
+				variables.h.mud.relocate( variables.sess, "town:plaza" )
+				variables.bob.clear()
+				variables.h.mud.relocate( variables.sess, "woods:edge" )
+				variables.h.settle()
+				expect( variables.bob.texts().toList( char( 10 ) ) ).notToInclude( "You have found a waystone!" )
+			} )
+
+			it( "take a player only to one they have walked to, for a fare", function() {
+				expect( typed( "travel #variables.word#" ) ).toInclude( "You must find the waystone there on foot" )
+				expect( typed( "travel nowhere" ) ).toInclude( "You know of no waystone there." )
+				variables.c.visited[ "woods:edge" ] = true
+				var price = engine.Travel::fare( variables.h.mud, "town:plaza", "woods:edge" )
+				expect( price ).toBe( 3 * variables.h.mud.getWorld().steps( "town:plaza", "woods:edge" ) )
+				expect( price ).toBeGT( 0 )
+				expect( typed( "travel" ) ).toInclude( variables.woods ).toInclude( "#price# gold coins" )
+				variables.c.gold = price - 1
+				expect( typed( "travel #variables.word#" ) ).toInclude( "The way to #variables.woods# costs #price# gold coins." )
+				expect( variables.c.roomId ).toBe( "town:plaza" )
+				variables.c.gold = price
+				variables.ann.clear()
+				expect( typed( "travel to the #variables.word#" ) ).toInclude( "You lay your hand on the waystone" )
+				expect( [ variables.c.roomId, variables.c.gold ] ).toBe( [ "woods:edge", 0 ] )
+				expect( variables.ann.texts() ).toInclude( "Bob lays a hand on the waystone and is gone." )
+				expect( variables.h.store.rows.bob.roomId ).toBe( "woods:edge" )
+			} )
+
+			it( "go home for nothing", function() {
+				variables.h.mud.relocate( variables.sess, "woods:edge" )
+				variables.c.gold = 0
+				expect( typed( "travel" ) ).toInclude( "free" )
+				typed( "travel home" )
+				expect( variables.c.roomId ).toBe( "town:plaza" )
+			} )
+
+			it( "work only where one stands, and never in a fight", function() {
+				variables.c.visited[ "woods:edge" ] = true
+				variables.c.gold = 500
+				variables.h.mud.relocate( variables.sess, "town:hall" )
+				expect( typed( "travel #variables.word#" ) ).toInclude( "There is no waystone here. You have found the ones in " ).toInclude( variables.woods )
+				variables.h.mud.relocate( variables.sess, "town:plaza" )
+				variables.sess.fighting = { name: "a rat" }
+				expect( typed( "travel #variables.word#" ) ).toInclude( "No way!" )
+				variables.sess.fighting = ""
+				expect( variables.c.roomId ).toBe( "town:plaza" )
+			} )
+
+			it( "still let a player travel north", function() {
+				typed( "travel north" )
+				expect( variables.c.roomId ).toBe( "town:hall" )
+			} )
+
+			it( "take followers who have been there, for nothing, and leave the rest", function() {
+				var other = variables.h.sess( variables.ann )
+				typed( "follow bob", variables.ann )
+				variables.c.visited[ "woods:edge" ] = true
+				variables.c.gold = 500
+				variables.ann.clear()
+				expect( typed( "travel #variables.word#" ) ).toInclude( "Ann has not found this waystone on foot, and is left behind." )
+				expect( variables.ann.texts().toList( char( 10 ) ) ).toInclude( "You can't follow" )
+				expect( other.character.roomId ).toBe( "town:plaza" )
+				typed( "travel home" )
+				other.character.visited[ "woods:edge" ] = true
+				other.character.gold = 0
+				typed( "travel #variables.word#" )
+				expect( [ variables.c.roomId, other.character.roomId ] ).toBe( [ "woods:edge", "woods:edge" ] )
+			} )
+
+			it( "give the page a button for each way they go", function() {
+				variables.c.visited[ "woods:edge" ] = true
+				var rows = engine.Panels::here( variables.h.mud, variables.sess ).filter( ( row ) => row.name == "a waystone" )
+				expect( rows.len() ).toBe( 1 )
+				expect( rows[ 1 ].buttons ).toBe( [ { label: variables.woods, line: "travel #variables.word#" } ] )
+			} )
+
+			it( "may only stand in a safe room", function() {
+				tests.helpers.TempAreas::edit( variables.dir, "town", ( area ) => {
+					area.rooms.filter( ( room ) => room.id == "hall" )[ 1 ].waystone = true
+				} )
+				expect( () => tests.helpers.TempAreas::load( variables.dir ) ).toThrow()
+			} )
+
+			it( "stand in seven places, one to an area, each told from the rest by its button's word", function() {
+				var world = new engine.World().load( expandPath( "/areas" ) )
+				var stones = world.waystones()
+				expect( stones.map( ( room ) => room.id ).sort( "text" ) ).toBe( [ "fen:fowlerhut", "kingsmouth:market", "overwater:rock", "stagroad:fence", "strand:boat", "vesper:almshouse", "village:temple" ] )
+				for ( var stone in stones ) {
+					var word = engine.Travel::word( stone )
+					expect( engine.Phrases::direction( word ) ).toBe( "" )
+					var named = engine.Travel::meant( variables.h.mud, stones, [ word ] )
+					expect( named.map( ( room ) => room.id ) ).withContext( word ).toBe( [ stone.id ] )
+				}
+			} )
+
+		} )
+	}
+
+}

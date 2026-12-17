@@ -39,7 +39,8 @@
 			"exits": {
 				"north": "lampstreet"
 			},
-			"safe": true
+			"safe": true,
+			"waystone": true
 		},
 		{
 			"id": "market",

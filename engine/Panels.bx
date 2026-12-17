@@ -97,6 +97,13 @@ class {
 				"buttons": [ Panels::button( "get", "get " & Targets::handle( loose, stack[ 1 ] ) ) ]
 			] )
 		}
+		if ( room.waystone ) {
+			var stones = isSimpleValue( sess.fighting ) ? Travel::known( game, sess.character ) : []
+			rows.append( [
+				"kind": "thing", "name": "a waystone", "state": stones.len() ? "" : "you know of no other yet", "news": "",
+				"buttons": stones.map( ( stone ) => Panels::button( stone.area, "travel #Travel::word( stone )#" ) )
+			] )
+		}
 		return rows
 	}
 

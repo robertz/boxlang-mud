@@ -23,6 +23,8 @@ Started 2026-12-12. Before this the roadmap lived in conversation; everything on
 
 - **Beyond level 20.** Chosen by Rob 2026-12-16: 20 stays the last level, with other things to earn. Renown is the first piece, built the same day (branch `renown`): ranks from experience past level 20, counting what was earned before it existed; a perk at ranks 2, 4, 6, 8 and 10, from seven; and titles from eleven quests, at any level. Next: harder forms of the bosses, woken by a level 20 about once a day, each with one new trick and something to drop; then the Outer Isles.
 
+- **Waystones.** Asked for by Rob 2026-12-16 and built the same day (branch `waystones`): seven stones in safe rooms (Stagbridge's temple, the Drowned Fen, the Stag Road, the Grey Strand, Vesper, Kingsmouth and Overwater), and `travel` between those a player has already walked to, for 3 gold a room and free to Stagbridge. Followers who have been there come too. The ships to the Outer Isles could work the same way.
+
 ## Open, not yet chosen
 
 Carried over from the review of the rest, boss, abilities and groups work:

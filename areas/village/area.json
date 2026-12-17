@@ -51,6 +51,7 @@
 				"north": "chapter"
 			},
 			"safe": true,
+			"waystone": true,
 			"doors": {
 				"west": {
 					"name": "the lych door",

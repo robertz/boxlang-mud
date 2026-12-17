@@ -81,6 +81,7 @@
 				"south": "fishmarket"
 			},
 			"safe": true,
+			"waystone": true,
 			"after": [
 				{
 					"quest": "kingsmouth:chain",
