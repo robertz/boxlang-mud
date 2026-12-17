@@ -1462,6 +1462,7 @@
 		},
 		{
 			"id": "ratking",
+			"title": "the Ratcatcher",
 			"name": "The Rat King",
 			"giver": "acolyte",
 			"after": "rats",
@@ -1578,6 +1579,7 @@
 		},
 		{
 			"id": "wreckmaster",
+			"title": "the Bridge-Mender",
 			"name": "The Wreckmaster",
 			"giver": "smith",
 			"after": "chief",

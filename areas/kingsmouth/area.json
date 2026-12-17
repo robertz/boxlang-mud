@@ -1443,6 +1443,7 @@
 		},
 		{
 			"id": "chain",
+			"title": "Friend of Kingsmouth",
 			"name": "The harbour chain",
 			"giver": "harbourmaster",
 			"after": "bar",

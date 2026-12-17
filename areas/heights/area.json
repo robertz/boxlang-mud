@@ -875,6 +875,7 @@
 		},
 		{
 			"id": "glasswright",
+			"title": "the Unreflected",
 			"name": "The Glasswright",
 			"giver": "overwater:reeve",
 			"after": "reflections",

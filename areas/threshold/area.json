@@ -829,6 +829,7 @@
 		},
 		{
 			"id": "prior",
+			"title": "Keeper of the Door",
 			"name": "Let it close",
 			"giver": "housekeeper",
 			"after": "locket",

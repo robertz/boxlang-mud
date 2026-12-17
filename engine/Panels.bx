@@ -233,7 +233,7 @@ class {
 			if ( len( Gear::slotOf( template ) ) ) {
 				buttons.append( Panels::button( "compare", "compare #word#" ) )
 			}
-			return [ "name": template.name, "price": javacast( "int", template.value ), "about": Gear::brief( template, c ), "description": template.description ?: "", "buttons": buttons ]
+			return [ "name": template.name, "price": Shops::price( c, template ), "about": Gear::brief( template, c ), "description": template.description ?: "", "buttons": buttons ]
 		} ) ]
 	}
 

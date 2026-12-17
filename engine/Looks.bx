@@ -81,9 +81,9 @@ class {
 		for ( var occupant in room.occupants ) {
 			if ( occupant.id != sess.id ) {
 				if ( occupant.linkDead ) {
-					lines.append( occupant.character.name & " is here, staring into space." )
+					lines.append( Renown::called( game, occupant.character ) & " is here, staring into space." )
 				} else {
-					lines.append( occupant.character.name & ( occupant.resting ? " is resting here" : " is here" ) & ( isSimpleValue( occupant.fighting ) ? "" : ", fighting " & occupant.fighting.name ) & "." )
+					lines.append( Renown::called( game, occupant.character ) & ( occupant.resting ? " is resting here" : " is here" ) & ( isSimpleValue( occupant.fighting ) ? "" : ", fighting " & occupant.fighting.name ) & "." )
 				}
 			}
 		}
@@ -166,7 +166,7 @@ class {
 				var forSale = game.getShops().stock( mob )
 				at = Targets::pick( forSale, words )
 				if ( at ) {
-					sess.send( "#Looks::described( forSale[ at ] )##static.NL##Combat::cap( mob.name )# wants #Shops::coins( forSale[ at ].value )# for it." )
+					sess.send( "#Looks::described( forSale[ at ] )##static.NL##Combat::cap( mob.name )# wants #Shops::coins( Shops::price( sess.character, forSale[ at ] ) )# for it." )
 					return
 				}
 			}
@@ -192,7 +192,7 @@ class {
 
 	static function person( game, sess ) {
 		var c = arguments.sess.character
-		var lines = [ "#c.name# is a level #c.level# #lCase( Classes::of( c ).name )#." ]
+		var lines = [ "#Renown::called( arguments.game, c )# is a level #c.level# #lCase( Classes::of( c ).name )##Renown::rank( c ) ? ' of renown ' & Renown::rank( c ) : ''#." ]
 		if ( len( c.description ) ) {
 			lines.append( c.description )
 		}

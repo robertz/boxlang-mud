@@ -231,6 +231,7 @@ class {
 			quests: row.quests ?: [],
 			description: row.description ?: "",
 			training: row.training ?: {},
+			renown: row.renown ?: {},
 			vault: row.vault ?: {},
 			work: row.work ?: {},
 			isAdmin: row.isAdmin ?: false

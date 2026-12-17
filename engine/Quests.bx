@@ -231,6 +231,10 @@ class {
 		var heard = newsFrom( sess, mob )
 		if ( !len( heard ) && mob.talks.len() ) {
 			heard = variables.dice.pick( mob.talks )
+			var greeting = Renown::greeting( variables.game, sess, mob )
+			if ( len( greeting ) ) {
+				sess.send( greeting )
+			}
 		}
 		sess.send( len( heard ) ? '#who# says, "#heard#"' : "#who# has no work for you." )
 	}
@@ -309,6 +313,7 @@ class {
 		if ( len( lesson ) ) {
 			sess.send( Looks::yellow( "You have learned #lesson#! Type help #lesson# to read about it." ) )
 		}
+		Renown::entitled( variables.game, sess, quest )
 		if ( quest.gold ) {
 			c.gold = Shops::more( c.gold, quest.gold )
 			sess.send( "You receive #Shops::coins( quest.gold )#." )

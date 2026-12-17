@@ -133,6 +133,7 @@ const handlers = {
 	"Char.Vitals": ( d ) => { setPlaying( true ); setBar( "hp", d.hp, d.maxhp ); setBar( "mp", d.mp, d.maxmp ); setMana( d.mp ); },
 	"Char.Status": ( d ) => {
 		level = d.level;
+		renown = d.renown || 0;
 		showWho();
 		el( "xp-text" ).textContent = d.span > 0 ? d.tnl + " to go" : d.xp;
 		el( "xp-bar" ).style.width = ( d.span > 0 ? Math.max( 0, Math.min( 100, ( 1 - d.tnl / d.span ) * 100 ) ) : 100 ) + "%";
@@ -156,10 +157,11 @@ const handlers = {
 };
 
 let level = "";
+let renown = 0;
 let person = null;
 
 function showWho() {
-	el( "who" ).textContent = person ? person.name + ", level " + level + " " + person.class : "";
+	el( "who" ).textContent = person ? person.name + ", level " + level + " " + person.class + ( renown ? ", renown " + renown : "" ) : "";
 }
 
 // Before there is a character there is only the story and a line to type.

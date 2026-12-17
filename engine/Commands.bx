@@ -93,6 +93,10 @@ class {
 				return game.getJobs().run( sess, arguments.args )
 			case "train":
 				return Training::run( game, sess, arguments.args )
+			case "renown":
+				return Renown::run( game, sess, arguments.args )
+			case "title":
+				return Renown::title( game, sess, arguments.args )
 			case "describe":
 				return Commands::describe( game, sess, arguments.args )
 			case "password":
@@ -258,7 +262,7 @@ class {
 		var lines = [ "Players online:" ]
 		var online = arguments.game.playing()
 		for ( var other in online ) {
-			lines.append( "[" & right( "  " & other.character.level, 2 ) & " " & Classes::of( other.character ).short & "] " & other.character.name & ( other.linkDead ? " (link-dead)" : "" ) )
+			lines.append( "[" & right( "  " & other.character.level, 2 ) & " " & Classes::of( other.character ).short & "] " & Renown::called( arguments.game, other.character ) & ( Renown::rank( other.character ) ? ", renown " & Renown::rank( other.character ) : "" ) & ( other.linkDead ? " (link-dead)" : "" ) )
 		}
 		lines.append( online.len() & " player(s)." )
 		arguments.sess.send( lines.toList( static.NL ) )

@@ -644,6 +644,7 @@
 		},
 		{
 			"id": "king",
+			"title": "the Kingless",
 			"name": "A king without",
 			"giver": "piper",
 			"after": "knights",

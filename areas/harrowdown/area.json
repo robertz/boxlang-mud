@@ -699,6 +699,7 @@
 		},
 		{
 			"id": "greyback",
+			"title": "the Wolf's Bane",
 			"name": "Old Greyback",
 			"giver": "drover",
 			"after": "wolves",
