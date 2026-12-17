@@ -153,9 +153,10 @@ client is usually given a whole network to pick addresses from.
 | `north` `east` `south` `west` `up` `down` | Move. `n`, `e`, `s`, `w`, `u`, `d` work too. |
 | `look`, `look at <thing>` | Look at the room, or at someone or something in it, something you have, something for sale, or a door. |
 | `say <text>` or `'<text>` | Talk to the room. |
+| `emote <what you do>` or `:<what you do>` (`me`) | Show the room what you do: `emote waves` is seen as "Bob waves." `wave`, `nod`, `smile` and a dozen more work on their own. |
 | `tell <player> <text>` (`t`) | Talk to one player, wherever they are. |
 | `reply <text>` (`rep`) | Answer whoever last told you something. |
-| `gossip <text>` (`gos`, `shout`) | Talk to everyone in the game. Say, tells, gossip and group talk each have a colour. |
+| `gossip <text>` (`gos`, `shout`) | Talk to everyone in the game. Say, emotes, tells, gossip and group talk each have a colour. |
 | `who` | See who is online, with their titles and renown. |
 | `help`, `help <word>` | List the commands, or read about one. |
 | `alias <name> <text>`, `alias`, `unalias <name>` | Your own short words for things you type often, saved with your character. |
@@ -598,7 +599,7 @@ Server to client:
 | `Char.Actions` | `[ { "label", "line", "mana", "after" } ]`: what the character can do now without naming a target. `after` names the affect that has to wear off first, or is `""`. |
 | `Room.Shop` | `{ "keeper", "goods": [ { "name", "price", "about", "description", "buttons" } ] }`: what is for sale here, or `{}` |
 | `Char.Wait` | `{ "ms" }`: how long the next command has to wait, sent when a skill, spell or potion sets it |
-| `Comm.Chat` | `{ "kind", "text" }`: something said, which is also sent as `text`. `kind` is `say`, `tell`, `gossip` or `group`. |
+| `Comm.Chat` | `{ "kind", "text" }`: something said, which is also sent as `text`. `kind` is `say`, `emote`, `tell`, `gossip` or `group`. |
 
 `buttons` is a list of `{ "label", "line" }`, where `line` is the command to
 send. The frames from `Char.Name` to `Room.Shop` are sent on entering the

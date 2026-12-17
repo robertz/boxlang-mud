@@ -73,8 +73,28 @@ class extends="testbox.system.BaseSpec" {
 				} )
 
 				it( "gives tells, gossip, group talk and say a colour each, and puts it back after", function() {
-					var painted = [ "tell", "gossip", "group", "say" ].map( ( kind ) => engine.Looks::chat( kind, "x" ) )
-					expect( painted ).toBe( [ "95", "94", "92", "93" ].map( ( code ) => char( 27 ) & "[" & code & "mx" & char( 27 ) & "[0m" ) )
+					var painted = [ "tell", "gossip", "group", "say", "emote" ].map( ( kind ) => engine.Looks::chat( kind, "x" ) )
+					expect( painted ).toBe( [ "95", "94", "92", "93", "96" ].map( ( code ) => char( 27 ) & "[" & code & "mx" & char( 27 ) & "[0m" ) )
+				} )
+
+				it( "shows everyone in the room an emote, always under the player's own name", function() {
+					var seen = ( text ) => [ engine.Looks::chat( "emote", text ) ]
+					expect( says( variables.bob, "emote scratches his head" ) ).toBe( seen( "Bob scratches his head." ) )
+					expect( variables.ann.texts() ).toBe( seen( "Bob scratches his head." ) )
+					expect( says( variables.bob, ":grins at Ann!" ) ).toBe( seen( "Bob grins at Ann!" ) )
+					expect( says( variables.bob, "me 's eyes widen" ) ).toBe( seen( "Bob's eyes widen." ) )
+					expect( says( variables.bob, "wave" ) ).toBe( seen( "Bob waves." ) )
+					expect( says( variables.bob, "nod at ann" ) ).toBe( seen( "Bob nods at ann." ) )
+					expect( says( variables.bob, "bow" ) ).toBe( seen( "Bob bows." ) )
+					expect( says( variables.bob, "emote" )[ 1 ] ).toInclude( "You are talking too fast" )
+				} )
+
+				it( "asks what to do, and keeps emotes to the room", function() {
+					expect( says( variables.bob, "emote" )[ 1 ] ).toInclude( "Do what?" )
+					variables.h.type( variables.ann, "n" )
+					hush()
+					variables.h.type( variables.bob, "wave" )
+					expect( variables.ann.texts() ).toBe( [] )
 				} )
 
 				it( "gossips to everyone in the game", function() {
