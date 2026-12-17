@@ -1,0 +1,118 @@
+/**
+ * Listens for telnet and MUD clients. Like the websocket handler it runs
+ * on its own threads and only enqueues: the game thread does the rest.
+ */
+class {
+
+	static {
+		// Two threads each, so there is an end to them.
+		MAX_OPEN = 200
+		BACKLOG = 50
+		STOP_WAIT_MS = 3000
+	}
+
+	function init( game, settings = {} ) {
+		variables.game = arguments.game
+		variables.perMinute = arguments.settings.maxConnectsPerMinute ?: 0
+		variables.listener = ""
+		variables.open = createObject( "java", "java.util.concurrent.ConcurrentHashMap" ).init()
+		variables.recent = createObject( "java", "java.util.HashMap" ).init()
+		variables.windowStart = 0
+		return this
+	}
+
+	/**
+	 * Throws if the port cannot be had.
+	 */
+	function start( port ) {
+		variables.listener = createObject( "java", "java.net.ServerSocket" ).init( javacast( "int", arguments.port ), javacast( "int", static.BACKLOG ) )
+		onThread( "mud-telnet", () => listen() )
+		return this
+	}
+
+	function port() {
+		return variables.listener.getLocalPort()
+	}
+
+	function listen() {
+		while ( !variables.listener.isClosed() ) {
+			try {
+				admit( variables.listener.accept() )
+			} catch ( any e ) {
+				if ( !variables.listener.isClosed() ) {
+					variables.game.logError( "telnet", e )
+					sleep( 100 )
+				}
+			}
+		}
+	}
+
+	function admit( socket ) {
+		var address = arguments.socket.getInetAddress().getHostAddress()
+		if ( variables.open.size() >= static.MAX_OPEN || tooOften( address ) ) {
+			arguments.socket.close()
+			return
+		}
+		arguments.socket.setTcpNoDelay( true )
+		arguments.socket.setKeepAlive( true )
+		var game = variables.game
+		var open = variables.open
+		var conn = new engine.TelnetConnection( arguments.socket, address, ( event ) => game.enqueue( event ) )
+		open.put( conn.id, conn )
+		game.enqueue( { type: "connect", connectionId: conn.id, connection: conn } )
+		onThread( "mud-telnet-out", () => conn.write() )
+		onThread( "mud-telnet-in", () => {
+			try {
+				conn.read()
+			} finally {
+				open.remove( conn.id )
+			}
+		} )
+	}
+
+	/**
+	 * True for an address that has opened its share of connections this
+	 * minute. Only the listening thread asks.
+	 */
+	function tooOften( address ) {
+		if ( !variables.perMinute ) {
+			return false
+		}
+		if ( getTickCount() - variables.windowStart > 60000 ) {
+			variables.windowStart = getTickCount()
+			variables.recent.clear()
+		}
+		var key = engine.Address::key( arguments.address )
+		var count = ( variables.recent.get( key ) ?: 0 ) + 1
+		variables.recent.put( key, count )
+		return count > variables.perMinute
+	}
+
+	function stopListening() {
+		if ( !isSimpleValue( variables.listener ) ) {
+			variables.listener.close()
+		}
+	}
+
+	/**
+	 * Waits a little for goodbyes to be sent, then hangs up on the rest.
+	 */
+	function stop() {
+		stopListening()
+		var until = getTickCount() + static.STOP_WAIT_MS
+		while ( variables.open.size() && getTickCount() < until ) {
+			sleep( 20 )
+		}
+		for ( var conn in variables.open.values().toArray() ) {
+			conn.hangUp()
+		}
+	}
+
+	function onThread( name, fn ) {
+		var runnable = createDynamicProxy( new bxModules.boxexpress.models.ThreadRunnable( arguments.fn ), [ "java.lang.Runnable" ] )
+		var worker = createObject( "java", "java.lang.Thread" ).init( runnable, arguments.name )
+		worker.setDaemon( true )
+		worker.start()
+	}
+
+}

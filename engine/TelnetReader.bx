@@ -1,0 +1,137 @@
+/**
+ * Takes the telnet protocol apart: bytes in, and out come the lines
+ * typed and whatever the client said about options. It keeps what is
+ * unfinished between calls, and how much of that is bounded.
+ */
+class {
+
+	static {
+		IAC = 255
+		PLEASE_DONT = 254
+		PLEASE_DO = 253
+		WONT = 252
+		WILL = 251
+		SB = 250
+		SE = 240
+		// More than a line may hold once the game has cut it to 512 characters.
+		MAX_LINE = 2048
+		MAX_SUB = 4096
+	}
+
+	function init() {
+		variables.state = "text"
+		variables.line = newBuffer()
+		variables.sub = newBuffer()
+		variables.verb = 0
+		variables.option = 0
+		variables.afterReturn = false
+		return this
+	}
+
+	function newBuffer() {
+		return createObject( "java", "java.io.ByteArrayOutputStream" ).init()
+	}
+
+	/**
+	 * What count bytes of chunk amount to, in order: { kind: "line",
+	 * text }, { kind: "option", verb, option } or { kind: "sub", option,
+	 * text, bytes }.
+	 */
+	function feed( chunk, count ) {
+		var found = []
+		for ( var i = 1; i <= arguments.count; i++ ) {
+			take( bitAnd( arguments.chunk[ i ], 255 ), found )
+		}
+		return found
+	}
+
+	function take( value, found ) {
+		var value = arguments.value
+		switch ( variables.state ) {
+			case "text":
+				if ( value == static.IAC ) {
+					variables.state = "command"
+				} else {
+					typed( value, arguments.found )
+				}
+				break
+			case "command":
+				if ( value >= static.WILL && value <= static.PLEASE_DONT ) {
+					variables.verb = value
+					variables.state = "option"
+				} else if ( value == static.SB ) {
+					variables.sub.reset()
+					variables.state = "subOption"
+				} else {
+					variables.state = "text"
+					if ( value == static.IAC ) {
+						typed( value, arguments.found )
+					}
+				}
+				break
+			case "option":
+				arguments.found.append( { kind: "option", verb: variables.verb, option: value } )
+				variables.state = "text"
+				break
+			case "subOption":
+				variables.option = value
+				variables.state = "sub"
+				break
+			case "sub":
+				if ( value == static.IAC ) {
+					variables.state = "subCommand"
+				} else {
+					keep( variables.sub, value, static.MAX_SUB )
+				}
+				break
+			case "subCommand":
+				if ( value == static.IAC ) {
+					keep( variables.sub, value, static.MAX_SUB )
+					variables.state = "sub"
+				} else {
+					// Anything but IAC SE here is a mistake; either way it is over.
+					if ( value == static.SE ) {
+						arguments.found.append( { kind: "sub", option: variables.option, text: variables.sub.toString( "UTF-8" ), bytes: variables.sub.toByteArray() } )
+					}
+					variables.state = "text"
+				}
+				break
+		}
+	}
+
+	/**
+	 * A line ends with a line feed, a carriage return, or the one after
+	 * the other: clients differ.
+	 */
+	function typed( value, found ) {
+		var value = arguments.value
+		var second = variables.afterReturn && ( value == 10 || value == 0 )
+		variables.afterReturn = value == 13
+		if ( second ) {
+			return
+		}
+		if ( value == 10 || value == 13 ) {
+			arguments.found.append( { kind: "line", text: variables.line.toString( "UTF-8" ) } )
+			variables.line.reset()
+		} else if ( value == 8 || value == 127 ) {
+			rubOut()
+		} else {
+			keep( variables.line, value, static.MAX_LINE )
+		}
+	}
+
+	function keep( buffer, value, most ) {
+		if ( arguments.buffer.size() < arguments.most ) {
+			arguments.buffer.write( javacast( "int", arguments.value ) )
+		}
+	}
+
+	function rubOut() {
+		var text = variables.line.toString( "UTF-8" )
+		variables.line.reset()
+		if ( text.len() > 1 ) {
+			variables.line.writeBytes( text.left( text.len() - 1 ).getBytes( "UTF-8" ) )
+		}
+	}
+
+}

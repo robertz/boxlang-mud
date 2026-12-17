@@ -12,6 +12,7 @@ class {
 		var settings = {
 			env: getSystemSetting( "MUD_ENV", "production" ),
 			port: val( getSystemSetting( "MUD_PORT", "4000" ) ),
+			telnetPort: Bootstrap::whole( "MUD_TELNET_PORT", getSystemSetting( "MUD_TELNET_PORT", "0" ) ),
 			reloadOnChange: compare( getSystemSetting( "MUD_RELOAD_ON_CHANGE", "false" ), "true" ) == 0,
 			trustProxy: Bootstrap::whole( "MUD_TRUST_PROXY", getSystemSetting( "MUD_TRUST_PROXY", "0" ) ),
 			maxConnectsPerMinute: Bootstrap::whole( "MUD_MAX_CONNECTS_PER_MINUTE", getSystemSetting( "MUD_MAX_CONNECTS_PER_MINUTE", "20" ) ),
@@ -111,9 +112,14 @@ class {
 			webSocket.onMessage( ( text ) => game.enqueue( { type: "input", connectionId: conn.id, frame: text } ) )
 			webSocket.onClose( ( code, reason ) => game.enqueue( { type: "disconnect", connectionId: conn.id, code: code ?: 0, reason: reason ?: "" } ) )
 		}, { use: onUpgrade } )
-		app.onShutdown( () => game.stop() )
+		var telnet = new TelnetServer( game, arguments.settings )
+		app.onShutdown( () => {
+			telnet.stopListening()
+			game.stop()
+			telnet.stop()
+		} )
 
-		return { db: db, players: players, world: loaded, game: game, app: app }
+		return { db: db, players: players, world: loaded, game: game, app: app, telnet: telnet }
 	}
 
 }

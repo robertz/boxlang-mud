@@ -1,7 +1,6 @@
 /**
  * The engine's view of a BoxExpress WebSocket: an id, the address it
- * came from, send and close. A telnet connection would be another
- * class with the same four.
+ * came from, send and close. TelnetConnection has the same four.
  */
 class {
 

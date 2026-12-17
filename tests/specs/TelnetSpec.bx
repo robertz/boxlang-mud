@@ -1,0 +1,212 @@
+import tests.helpers.TestSupport;
+import services.Bootstrap;
+import engine.TelnetConnection;
+
+/**
+ * Telnet: the protocol taken apart, and the game played over a real socket.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function beforeAll() {
+		variables.IAC = char( 255 )
+		variables.NL = char( 13 ) & char( 10 )
+		TestSupport::resetDatabase()
+		variables.svc = build( 4096, 0 )
+	}
+
+	function afterAll() {
+		variables.svc.app.shutdown( { timeoutMs: 0 } )
+	}
+
+	function build( webPort, perMinute ) {
+		var made = Bootstrap::build( Bootstrap::loadSettings( {
+			port: arguments.webPort, datasource: TestSupport::datasource(), reloadOnChange: false,
+			maxConnectsPerMinute: arguments.perMinute, maxConnections: 0, maxFailedLogins: 0, maxNewCharacters: 0
+		} ) )
+		made.game.start()
+		made.app.listen( port = arguments.webPort, options = { block: false } )
+		// Not a port of the system's choosing: another program may hold it on
+		// 127.0.0.1 alone, and would then get the connections.
+		made.telnet.start( arguments.webPort + 100 )
+		return made
+	}
+
+	function fed( text, reader = new engine.TelnetReader() ) {
+		var sent = arguments.text.getBytes( "ISO-8859-1" )
+		return arguments.reader.feed( sent, sent.len() )
+	}
+
+	function dial( server = variables.svc ) {
+		return new tests.helpers.TelnetClient().connect( arguments.server.telnet.port() )
+	}
+
+	function create( name, server = variables.svc ) {
+		var client = dial( arguments.server )
+		client.readUntil( "known?" )
+		client.sendLine( arguments.name )
+		client.readUntil( "(Y/N)?" )
+		client.sendLine( "y" )
+		client.readUntil( "password" )
+		client.sendLine( "spec-password" )
+		client.readUntil( "retype" )
+		client.sendLine( "spec-password" )
+		client.readUntil( "Choose a class" )
+		client.sendLine( "warrior" )
+		client.readUntil( "mp> " )
+		return client
+	}
+
+	function run() {
+		describe( "the telnet reader", function() {
+
+			it( "ends a line however the client ends it", function() {
+				var ends = [ char( 10 ), char( 13 ) & char( 10 ), char( 13 ), char( 13 ) & char( 0 ) ]
+				for ( var ending in ends ) {
+					expect( fed( "look" & ending & "north" & ending ).map( ( one ) => one.text ) ).toBe( [ "look", "north" ] )
+				}
+				expect( fed( char( 10 ) & char( 10 ) ).len() ).toBe( 2 )
+			} )
+
+			it( "puts together what arrives in pieces, rubs out, and reads UTF-8", function() {
+				var reader = new engine.TelnetReader()
+				expect( fed( "no", reader ) ).toBe( [] )
+				expect( fed( "xx" & char( 8 ) & char( 127 ) & "rth" & char( 10 ), reader )[ 1 ].text ).toBe( "north" )
+				var accented = "caf" & char( 233 )
+				var sent = ( accented & char( 10 ) ).getBytes( "UTF-8" )
+				expect( reader.feed( sent, sent.len() )[ 1 ].text ).toBe( accented )
+			} )
+
+			it( "keeps options and what is inside them out of the line", function() {
+				var found = fed( "lo" & IAC & char( 253 ) & char( 201 ) & IAC & char( 250 ) & char( 201 ) & "Core.Ping" & IAC & char( 240 ) & IAC & char( 241 ) & "ok" & char( 10 ) )
+				expect( found.map( ( one ) => one.kind ) ).toBe( [ "option", "sub", "line" ] )
+				expect( [ found[ 1 ].verb, found[ 1 ].option, found[ 2 ].option ] ).toBe( [ 253, 201, 201 ] )
+				expect( found[ 2 ].text ).toBe( "Core.Ping" )
+				expect( found[ 3 ].text ).toBe( "look" )
+			} )
+
+			it( "keeps no more than so much of a line that never ends", function() {
+				expect( fed( repeatString( "x", 9000 ) & char( 10 ) )[ 1 ].text.len() ).toBe( 2048 )
+			} )
+
+		} )
+
+		describe( "telnet text", function() {
+
+			it( "is broken between words at the client's width, counting no colours", function() {
+				expect( TelnetConnection::laidOut( "one two three four five six", 20 ) ).toBe( "one two three four" & NL & "five six" )
+				var bold = char( 27 ) & "[1;36m"
+				expect( TelnetConnection::laidOut( bold & "one two three four#char( 27 )#[0m", 20 ).find( NL ) ).toBe( 0 )
+				expect( TelnetConnection::laidOut( "  a   table  row", 80 ) ).toBe( "  a   table  row" )
+				expect( TelnetConnection::laidOut( repeatString( "word ", 40 ), 0 ).find( NL ) ).toBe( 0 )
+				expect( TelnetConnection::laidOut( "a" & char( 10 ) & char( 10 ) & "b", 80 ) ).toBe( "a" & NL & NL & "b" )
+			} )
+
+			it( "shows one prompt until something is said or typed", function() {
+				var conn = new TelnetConnection( "", "", ( event ) => true )
+				var shown = ( frame ) => createObject( "java", "java.lang.String" ).init( conn.rendered( frame ), "ISO-8859-1" )
+				var prompt = '{"t":"prompt","d":"<5hp> "}'
+				expect( shown( "[#prompt#]" ) ).toBe( "<5hp> " & IAC & char( 249 ) )
+				expect( shown( '[{"t":"Char.Vitals","d":{"hp":6}},#prompt#]' ) ).toBe( "" )
+				expect( shown( '[{"t":"text","d":"Rain."},#prompt#]' ) ).toBe( NL & "Rain." & NL & "<5hp> " & IAC & char( 249 ) )
+				conn.receive( { kind: "line", text: "" } )
+				expect( shown( "[#prompt#]" ) ).toInclude( "<5hp> " )
+			} )
+
+			it( "gives a client the frames its modules cover", function() {
+				expect( TelnetConnection::wanted( [ "char.vitals", "comm" ] ) ).toBe( [ "Char.Vitals", "Comm.Chat" ] )
+				expect( TelnetConnection::wanted( [ "room" ] ) ).toBe( [ "Room.Info", "Room.Map", "Room.Here", "Room.Shop" ] )
+				expect( TelnetConnection::wanted( [ "char.skills", "ro" ] ) ).toBe( [] )
+			} )
+
+		} )
+
+		describe( "playing over telnet", function() {
+
+			it( "takes a new character from the name to the square, hiding the password", function() {
+				var client = dial()
+				var first = client.readUntil( "known?" )
+				expect( first ).toInclude( IAC & char( 251 ) & char( 201 ) ).toInclude( "Welcome to Stagbridge." & NL )
+				client.sendLine( "Telly" )
+				client.readUntil( "(Y/N)?" )
+				client.sendLine( "y" )
+				expect( client.readUntil( "Telly:" ) ).toInclude( IAC & char( 251 ) & char( 1 ) )
+				client.sendLine( "spec-password" )
+				client.readUntil( "retype" )
+				client.sendLine( "spec-password" )
+				expect( client.readUntil( "Choose a class" ) ).toInclude( IAC & char( 252 ) & char( 1 ) )
+				client.sendLine( "mage" )
+				var entered = client.readUntil( IAC & char( 249 ) )
+				expect( entered ).toInclude( "Village Square" ).toInclude( "mp> " & IAC & char( 249 ) )
+				expect( entered ).notToInclude( "Char.Vitals" ).notToInclude( '{"' )
+				client.sendLine( "quit" )
+				expect( client.readToEnd() ).toInclude( "Goodbye." )
+				expect( client.ended ).toBeTrue()
+			} )
+
+			it( "sends GMCP to a client that asks for it", function() {
+				var client = dial()
+				client.readUntil( "known?" )
+				client.sendRaw( IAC & char( 253 ) & char( 201 ) & IAC & char( 250 ) & char( 201 ) & 'Core.Supports.Set ["Char.Vitals 1","Room 1"]' & IAC & char( 240 ) )
+				client.sendRaw( IAC & char( 250 ) & char( 201 ) & "Core.Ping" & IAC & char( 240 ) )
+				expect( client.readUntil( "Core.Ping" & IAC & char( 240 ) ) ).toInclude( IAC & char( 250 ) & char( 201 ) & "Core.Ping" )
+				for ( var line in [ "Gemma", "y", "spec-password", "spec-password", "cleric" ] ) {
+					client.sendLine( line )
+					sleep( 400 )
+				}
+				var all = client.readUntil( "mp> " )
+				expect( all ).toInclude( 'Char.Vitals {"hp":' ).toInclude( "Room.Info {" ).notToInclude( "Char.Status" )
+				client.close()
+			} )
+
+			it( "refuses other options once, and argues about none", function() {
+				var client = dial()
+				client.readUntil( "known?" )
+				client.sendRaw( IAC & char( 251 ) & char( 24 ) & IAC & char( 253 ) & char( 3 ) & IAC & char( 252 ) & char( 31 ) & IAC & char( 254 ) & char( 1 ) )
+				client.sendLine( "x" )
+				var said = client.readUntil( "known?" )
+				expect( said ).toInclude( IAC & char( 254 ) & char( 24 ) ).toInclude( IAC & char( 252 ) & char( 3 ) )
+				expect( said ).notToInclude( char( 31 ) )
+				client.close()
+			} )
+
+			it( "lets players on telnet hear each other, below the prompt", function() {
+				var one = create( "Annet" )
+				var two = create( "Bertel" )
+				one.readUntil( "Bertel has entered the game" )
+				one.readUntil( "mp> " )
+				two.sendLine( "say hello" )
+				var heard = one.readUntil( "hello" )
+				expect( heard ).toInclude( IAC & char( 249 ) & NL )
+				one.close()
+				expect( two.readUntil( "lost their link" ) ).toInclude( "Annet" )
+				two.close()
+			} )
+
+			it( "opens only so many connections a minute for one address", function() {
+				var strict = build( 4097, 2 )
+				try {
+					var kept = [ dial( strict ), dial( strict ) ]
+					for ( var client in kept ) {
+						expect( client.readUntil( "known?" ) ).toInclude( "known?" )
+					}
+					var third = dial( strict )
+					expect( third.readToEnd() ).toBe( "" )
+					expect( third.ended ).toBeTrue()
+				} finally {
+					strict.app.shutdown( { timeoutMs: 0 } )
+				}
+			} )
+
+			it( "tells players when the world shuts down, then hangs up", function() {
+				var other = build( 4098, 0 )
+				var client = create( "Lastly", other )
+				other.app.shutdown( { timeoutMs: 0 } )
+				expect( client.readToEnd() ).toInclude( "The world is shutting down. Your character has been saved." )
+				expect( client.ended ).toBeTrue()
+				expect( () => dial( other ) ).toThrow()
+			} )
+
+		} )
+	}
+
+}

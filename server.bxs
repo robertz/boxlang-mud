@@ -7,4 +7,12 @@ svc = Bootstrap::build( settings )
 svc.app.listen( settings.port, ( port ) => {
 	svc.game.start()
 	println( "[mud] listening on #port#" )
+	if ( settings.telnetPort ) {
+		try {
+			svc.telnet.start( settings.telnetPort )
+			println( "[mud] telnet on #settings.telnetPort#" )
+		} catch ( any e ) {
+			println( "[mud] no telnet: port #settings.telnetPort# could not be opened (#e.message#)" )
+		}
+	}
 } )

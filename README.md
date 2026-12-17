@@ -76,6 +76,7 @@ Copy `.env.example` to `.env` and fill in the database settings:
 |---|---|---|
 | `MUD_ENV` | `production` | `development` shows error details |
 | `MUD_PORT` | `4000` | HTTP and websocket port |
+| `MUD_TELNET_PORT` | `0` | Port for telnet and MUD clients; `0` for none. See [Telnet](#telnet) |
 | `MUD_RELOAD_ON_CHANGE` | `false` | `true` restarts the server when a `.bx` or `.bxs` file is saved; for development only |
 | `MUD_TRUST_PROXY` | `0` | How many reverse proxies are in front; `1` behind one. See [Limits by address](#limits-by-address) |
 | `MUD_MAX_CONNECTS_PER_MINUTE` | `20` | Connections one address may open a minute; `0` for no limit |
@@ -100,6 +101,24 @@ saves every player before it closes their connections.
 
 The server does not terminate TLS. Put it behind a reverse proxy for
 anything but local play; the client switches to `wss:` on its own.
+
+### Telnet
+
+Set `MUD_TELNET_PORT` (4001, say) and the same game can be played with
+`telnet localhost 4001` or a MUD client such as Mudlet, by the same
+characters and beside players on the page. A client that tells the
+server how wide it is gets its text broken between words, and one that
+speaks GMCP gets the data under [Wire protocol](#wire-protocol).
+
+**Telnet is not encrypted**: anyone on the way can read what is typed,
+passwords included. The limits by address hold here too, counted by the
+address that connects, since telnet has no header for a proxy to name
+the real one. Behind a proxy or a container port that hides addresses,
+all telnet players would share one set of limits.
+
+In production nothing listens for telnet. A Cloudflare tunnel's public
+hostname carries only web traffic, so it would need a port published
+from the container and open to the internet.
 
 ### Limits by address
 
@@ -538,8 +557,10 @@ they create.
   where both appear (`resets`). A room can name a BoxLang class in the same directory
   that extends `engine.Room` and overrides `onEnter`, `onLeave` or
   `onTick`; see `areas/village/Fountain.bx`.
-- **The engine does not know about websockets.** It talks to anything with
-  an `id`, `send()` and `close()`, so a telnet listener can be added later.
+- **The engine does not know what a player connects with.** It talks to
+  anything with an `id`, an `address`, `send()` and `close()`:
+  `WsConnection` for the page, `TelnetConnection` for telnet, which turns
+  the same frames into text and GMCP on two threads of its own.
 
 ```
 server.bxs      boot
@@ -591,10 +612,15 @@ Client to server:
 | `cmd` | One typed line |
 
 Every frame but `text`, `prompt` and `input` is sent only to a client that lists it in
-`supports`. Their names follow GMCP so a telnet client can use the same
-data later. A frame from the client may be at most 4096 bytes.
+`supports`. A frame from the client may be at most 4096 bytes.
+
+Over telnet the same data goes as GMCP (option 201), one message to a
+frame, under the same names: `Char.Vitals {"hp":20,...}`. The client asks
+with `Core.Supports.Set`, `Add` and `Remove`; `Char` covers all of Char's
+and `Char.Vitals` only that one. `Session.Resume` is not offered: logging
+in again picks up a character that lost its link. `Core.Ping` is answered,
+a prompt ends with `IAC GA`, and the width comes from NAWS.
 
 ## Not built yet
 
-Scrolls, monsters that cast, a telnet listener,
-and editing the world from inside the game.
+Scrolls, monsters that cast, and editing the world from inside the game.
