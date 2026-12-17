@@ -730,14 +730,43 @@ class {
 				var template = variables.mobTemplates[ reset.mob ]
 				if ( template.aggressive && !template.boss ) {
 					if ( !found.keyExists( reset.mob ) ) {
-						found[ reset.mob ] = { mob: reset.mob, name: template.name, level: template.level, area: variables.roomsById[ reset.room ].area, count: 0 }
+						found[ reset.mob ] = { mob: reset.mob, name: template.name, level: template.level, area: variables.roomsById[ reset.room ].area, count: 0, rooms: {} }
 					}
 					found[ reset.mob ].count += reset.max
+					found[ reset.mob ].rooms[ reset.room ] = ( found[ reset.mob ].rooms[ reset.room ] ?: 0 ) + reset.max
 				}
 			}
 			variables.huntedMobs = found.valueArray().filter( ( entry ) => entry.count > 1 )
 		}
 		return variables.huntedMobs
+	}
+
+	/**
+	 * The ids of the rooms someone can walk to from one, carrying these
+	 * items. A door counts as it is when the world loads, whoever has
+	 * since opened it, and a key that breaks in the lock does not count:
+	 * it is for going in once. From the inside a lock is only a latch.
+	 */
+	function within( from, inventory ) {
+		var inventory = arguments.inventory
+		var shut = {}
+		for ( var hung in variables.doors ) {
+			var door = hung.door
+			if ( hung.locked && ( door.keeps || !inventory.some( ( item ) => compare( item.templateId, door.key ) == 0 ) ) ) {
+				shut[ hung.rooms[ 1 ].id & ">" & hung.rooms[ 2 ].id ] = true
+			}
+		}
+		var seen = { "#arguments.from#": true }
+		var ahead = [ arguments.from ]
+		for ( var i = 1; i <= ahead.len(); i++ ) {
+			for ( var next in variables.roomsById[ ahead[ i ] ].exits.valueArray() ) {
+				if ( !seen.keyExists( next ) && !shut.keyExists( ahead[ i ] & ">" & next ) ) {
+					seen[ next ] = true
+					ahead.append( next )
+				}
+			}
+		}
+		return seen
 	}
 
 	function quests() {
