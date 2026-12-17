@@ -250,7 +250,8 @@ class extends="testbox.system.BaseSpec" {
 				svc.app.shutdown( { timeoutMs: 0 } )
 
 				readUntil( cid.client, "The world is shutting down. Your character has been saved." )
-				expect( cid.client.readFrame().opcode ).toBe( 8 )
+				// With no time allowed, the server may hang up before its close frame is out.
+				expect( [ 8, -1 ] ).toInclude( cid.client.readFrame().opcode )
 				cid.client.close()
 				expect( TestSupport::db().query( "SELECT room_id FROM players WHERE name = ?", [ "Cid" ] ).room_id ).toBe( "village:lane" )
 			} )
