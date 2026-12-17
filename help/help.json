@@ -105,9 +105,13 @@
 	},
 	{
 		"keywords": [
-			"wear"
+			"wear",
+			"ring",
+			"rings",
+			"necklace",
+			"jewellery"
 		],
-		"text": "wear <item>\nhold <item>\nwear all\n\nPut on a piece of armour you carry, or hold a shield, book, symbol or charm in your off hand. Each piece lowers your armour class, and lower is better. wear all fills every place you have left bare. If you already wear something there, remove it first."
+		"text": "wear <item>\nhold <item>\nwear all\n\nPut on a piece of armour you carry, or hold a shield, book, symbol or charm in your off hand. Each piece lowers your armour class, and lower is better. wear all fills every place you have left bare. If you already wear something there, remove it first.\n\nYou can wear one necklace, and a ring on each hand, though not two of the same ring. They give no armour: some lend you hit points or mana while you wear them, and others help you hit, heal, cast or rest. The jeweller in Kingsmouth's market has the best choice, and the pedlar on the moor and the fence on the Stag Road keep a few cheap ones."
 	},
 	{
 		"keywords": [
@@ -167,7 +171,7 @@
 		"keywords": [
 			"compare"
 		],
-		"text": "compare <item>\ncompare <item> with <item>\n\nSets a weapon or a piece of armour beside what you are using in the same place, and says which is better and by how much. It looks at what is for sale where you stand, then at what you carry. Name a second thing to set the two beside each other instead: compare steel dagger with rusty dagger.\n\nDamage is given as dice and as the average of a blow. More armour means a lower armour class in score, and fewer blows that land. Some gear also makes your own blows land more easily, your spells do more damage or cost less, or your healing mend more; score shows the total as From your gear."
+		"text": "compare <item>\ncompare <item> with <item>\n\nSets a weapon or a piece of armour beside what you are using in the same place, and says which is better and by how much. It looks at what is for sale where you stand, then at what you carry. Name a second thing to set the two beside each other instead: compare steel dagger with rusty dagger.\n\nDamage is given as dice and as the average of a blow. More armour means a lower armour class in score, and fewer blows that land. Some gear also makes your own blows land more easily, your spells do more damage or cost less, or your healing mend more, or lend you hit points or mana; score shows the total as From your gear. A ring is set beside both of those you wear."
 	},
 	{
 		"keywords": [
@@ -201,7 +205,7 @@
 			"shops",
 			"shop"
 		],
-		"text": "Some monsters carry gold, which goes to whoever kills them, shared among everyone fighting. Much of what monsters drop can be sold. The smith and the outfitter in the village buy and sell, and so do the pedlar camped on the moor past the Greywood and the fowler in the fen south of the moor's tarn. North of the river the fence at the burnt waystation on the Stag Road buys and sells too, and the old drover on Harrowdown and the hermit under the Stagshorn sell potions. East of the village the lye-wife in the Smoulder buys and sells, and the net-mender on the Grey Strand and the bell-ringer at the Crown Light sell potions. West, on the road behind the temple, the bier-wright on the Lych Way, the lay sister in Vesper, the piper on the Long Dusk and the Keeper's housekeeper at the Threshold sell potions too: see list, buy, sell and value. In Hollin Vale, off the south road, Mother Hollin sells cider and potions and buys what you bring her. Down the river the lock-keeper on the Stag Water sells potions, and in Kingsmouth the chandler, the armourer and the sail-maker buy and sell; so does Nan Tosher, in the drains underneath. In Overwater the mountain-outfitter sells the warmest armour there is, at a price, and the simpler sells potions; so does the guide in the climbers' hut on the Glass Heights. You can leave gold in the vault there: see vault. You keep your gold when you die."
+		"text": "Some monsters carry gold, which goes to whoever kills them, shared among everyone fighting. Much of what monsters drop can be sold. The smith and the outfitter in the village buy and sell, and so do the pedlar camped on the moor past the Greywood and the fowler in the fen south of the moor's tarn. North of the river the fence at the burnt waystation on the Stag Road buys and sells too, and the old drover on Harrowdown and the hermit under the Stagshorn sell potions. East of the village the lye-wife in the Smoulder buys and sells, and the net-mender on the Grey Strand and the bell-ringer at the Crown Light sell potions. West, on the road behind the temple, the bier-wright on the Lych Way, the lay sister in Vesper, the piper on the Long Dusk and the Keeper's housekeeper at the Threshold sell potions too: see list, buy, sell and value. In Hollin Vale, off the south road, Mother Hollin sells cider and potions and buys what you bring her. Down the river the lock-keeper on the Stag Water sells potions, and in Kingsmouth the chandler, the armourer, the sail-maker and the jeweller in the market buy and sell; so does Nan Tosher, in the drains underneath. In Overwater the mountain-outfitter sells the warmest armour there is, at a price, the glass-master sells two rings, and the simpler sells potions; so does the guide in the climbers' hut on the Glass Heights. You can leave gold in the vault there: see vault. You keep your gold when you die."
 	},
 	{
 		"keywords": [

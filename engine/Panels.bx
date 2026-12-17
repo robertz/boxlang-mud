@@ -8,7 +8,7 @@
 class {
 
 	static {
-		PLACES = [ wield: "weapon", head: "head", body: "body", legs: "legs", feet: "feet", hands: "hands", shield: "off hand" ]
+		PLACES = [ wield: "weapon", head: "head", neck: "neck", body: "body", legs: "legs", feet: "feet", hands: "hands", rightring: "ring", leftring: "ring", shield: "off hand" ]
 		// Skills that need no target, by when they can be used. The rest
 		// work by themselves, or are a button beside what they are used on.
 		IN_FIGHT = [ "kick", "bash", "circle", "gouge", "cleave", "battle cry", "vanish" ]
@@ -197,7 +197,7 @@ class {
 			if ( item.type == "potion" ) {
 				buttons.append( Panels::button( "quaff", "quaff " & Targets::handle( c.inventory.filter( ( other ) => other.type == "potion" ), item ) ) )
 			} else if ( len( slot ) ) {
-				if ( Gear::usable( item, c ) && !c.equipment.keyExists( slot ) ) {
+				if ( Gear::usable( item, c ) && len( Items::bareFor( c, item ) ) ) {
 					buttons.append( slot == "wield" ? Panels::button( "wield", "wield #word#" ) : Panels::button( slot == "shield" ? "hold" : "wear", "wear #word#" ) )
 				}
 				if ( !buying ) {

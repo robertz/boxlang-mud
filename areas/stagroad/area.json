@@ -404,7 +404,9 @@
 					"village:redpotion",
 					"village:bluepotion",
 					"gambeson",
-					"chausses"
+					"chausses",
+					"eyebead",
+					"horseshoe"
 				]
 			}
 		}
@@ -717,6 +719,34 @@
 				"thief"
 			],
 			"value": 180
+		},
+		{
+			"id": "eyebead",
+			"name": "an evil-eye necklace",
+			"keywords": [
+				"evil-eye",
+				"necklace"
+			],
+			"long": "A blue glass eye on a cord looks up at you.",
+			"description": "It is supposed to look at trouble so that you need not. The last owner sold it, or so the fence says.",
+			"type": "armour",
+			"slot": "neck",
+			"mind": 4,
+			"value": 150
+		},
+		{
+			"id": "horseshoe",
+			"name": "a horseshoe-nail ring",
+			"keywords": [
+				"horseshoe-nail",
+				"ring"
+			],
+			"long": "A ring made from a bent nail lies here.",
+			"description": "One nail from a lucky horse, hammered round. The head has been left on for a stone.",
+			"type": "armour",
+			"slot": "finger",
+			"life": 3,
+			"value": 150
 		}
 	],
 	"resets": [

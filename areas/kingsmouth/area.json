@@ -997,6 +997,35 @@
 					"chance": 100
 				}
 			]
+		},
+		{
+			"id": "jeweller",
+			"name": "the jeweller",
+			"keywords": [
+				"jeweller"
+			],
+			"long": "The jeweller sits behind a very small stall with a very large dog under it.",
+			"description": "Ten fingers and eleven rings. The dog has not moved since you arrived, and neither have its eyes.",
+			"level": 12,
+			"hp": 150,
+			"ac": 0,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 0,
+			"shop": {
+				"sells": [
+					"coral",
+					"moonstone",
+					"boatswain",
+					"garnet",
+					"ivory"
+				]
+			},
+			"talks": [
+				"One at the neck and one on each hand. Any more than that and you clink.",
+				"Two rings of a kind do no more than one. I ought not to tell you that, but the dog does not like it when I lie.",
+				"Coral for the body, moonstone for the mind. The rest is taste."
+			]
 		}
 	],
 	"items": [
@@ -1219,6 +1248,76 @@
 			"slot": "hands",
 			"ac": 4,
 			"value": 420
+		},
+		{
+			"id": "coral",
+			"name": "a coral necklace",
+			"keywords": [
+				"coral",
+				"necklace"
+			],
+			"long": "A coral necklace lies here.",
+			"description": "Red as a cut. Sailors had it for luck against drowning, and it was mostly the ones in almshouses who could tell you that it worked.",
+			"type": "armour",
+			"slot": "neck",
+			"life": 12,
+			"value": 2000
+		},
+		{
+			"id": "moonstone",
+			"name": "a moonstone necklace",
+			"keywords": [
+				"moonstone",
+				"necklace"
+			],
+			"long": "A moonstone necklace lies here.",
+			"description": "One milky stone on a silver chain, with a light in it that stays level when you tilt it.",
+			"type": "armour",
+			"slot": "neck",
+			"mind": 12,
+			"value": 2000
+		},
+		{
+			"id": "boatswain",
+			"name": "a boatswain's ring",
+			"keywords": [
+				"boatswain",
+				"ring"
+			],
+			"long": "A boatswain's ring lies here.",
+			"description": "Broad, plain and scratched. It was cast to be felt through a rope, and it steadies the hand.",
+			"type": "armour",
+			"slot": "finger",
+			"hit": 1,
+			"value": 1500
+		},
+		{
+			"id": "garnet",
+			"name": "a garnet ring",
+			"keywords": [
+				"garnet",
+				"ring"
+			],
+			"long": "A garnet ring lies here.",
+			"description": "Dark until something is lit nearby, and then for a moment rather brighter than the thing that was lit.",
+			"type": "armour",
+			"slot": "finger",
+			"spell": 1,
+			"value": 1500
+		},
+		{
+			"id": "ivory",
+			"name": "an ivory ring",
+			"keywords": [
+				"ivory",
+				"ring"
+			],
+			"long": "An ivory ring lies here.",
+			"description": "Carved as two hands, one holding the other. The fingers have nearly worn away, and they have not let go.",
+			"type": "armour",
+			"slot": "finger",
+			"heal": 2,
+			"value": 1500
 		}
 	],
 	"resets": [
@@ -1345,6 +1444,11 @@
 		{
 			"mob": "chainwarden",
 			"room": "windlass",
+			"max": 1
+		},
+		{
+			"mob": "jeweller",
+			"room": "market",
 			"max": 1
 		}
 	],

@@ -169,7 +169,7 @@ client is usually given a whole network to pick addresses from.
 | `inventory` (`i`) | What you are carrying and your gold. You can carry 20 different things, and up to 20 of one kind count as one. |
 | `equipment` (`eq`) | What you are wearing and wielding. |
 | `wield <item>` | Fight with a weapon you are carrying. |
-| `wear <item>`, `hold <item>`, `wear all` | Put on a piece of armour, take something in your off hand, or put on whatever fits. |
+| `wear <item>`, `hold <item>`, `wear all` | Put on a piece of armour, take something in your off hand, or put on whatever fits. You can wear one necklace, and a ring on each hand. |
 | `remove <item>`, `remove all` | Take off something you are using. |
 | `look in corpse` | See what a corpse holds. |
 | `score` (`sc`) | Your level, hit points, armour class, damage, experience, renown and gold. |
@@ -420,8 +420,12 @@ An item with `"classes": [ "warrior", "cleric" ]` can be worn or wielded
 only by those classes, and `"hit"`, `"spell"`, `"heal"` and `"mana"` on a weapon
 or a piece of armour (1 to 20) make its user's blows land more easily, their
 spells do more damage, their cures mend more and their spells cost less.
-Armour with one of these may leave out `"ac"`. The slot `shield` is the off
-hand. A weapon with `"dagger": true` can be used to
+`"life"` and `"mind"` lend that many hit points and mana while worn, and each
+point of `"rest"` brings strength back a tenth faster out of a fight.
+Armour with one of these may leave out `"ac"`. The slots are `head`, `neck`,
+`body`, `legs`, `feet`, `hands`, `finger` (a ring, one on each hand, never two
+of a kind) and `shield`, the off hand. Jewellery gives no armour, which a
+character has enough of from the rest. A weapon with `"dagger": true` can be used to
 backstab or circle.
 
 The area new characters start in may have `"kit": { "gold": 15, "gear":

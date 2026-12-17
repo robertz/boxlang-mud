@@ -407,6 +407,10 @@
 				{
 					"item": "teardrop",
 					"chance": 100
+				},
+				{
+					"item": "seaglass",
+					"chance": 50
 				}
 			]
 		},
@@ -641,6 +645,20 @@
 				"warrior"
 			],
 			"value": 200
+		},
+		{
+			"id": "seaglass",
+			"name": "a necklace of sea-glass",
+			"keywords": [
+				"sea-glass",
+				"necklace"
+			],
+			"long": "A necklace of green sea-glass lies here.",
+			"description": "Bottle-green and frosted, every piece worn smooth. It is always a little damp.",
+			"type": "armour",
+			"slot": "neck",
+			"mind": 8,
+			"value": 500
 		}
 	],
 	"resets": [

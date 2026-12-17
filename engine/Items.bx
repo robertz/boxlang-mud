@@ -18,12 +18,17 @@ class {
 		SLOTS = [
 			"wield": "<wielded>",
 			"head": "<worn on head>",
+			"neck": "<worn at neck>",
 			"body": "<worn on body>",
 			"legs": "<worn on legs>",
 			"feet": "<worn on feet>",
 			"hands": "<worn on hands>",
+			"rightring": "<on right finger>",
+			"leftring": "<on left finger>",
 			"shield": "<held in off hand>"
 		]
+		// An item made for a finger goes on either hand.
+		FINGERS = [ "rightring", "leftring" ]
 	}
 
 	function init( game, dice ) {
@@ -36,8 +41,58 @@ class {
 		return static.STACK
 	}
 
+	/**
+	 * What an area file may say a piece of armour is worn on.
+	 */
 	static function armourSlots() {
-		return static.SLOTS.keyArray().filter( ( slot ) => slot != "wield" )
+		return static.SLOTS.keyArray().filter( ( slot ) => slot != "wield" && !static.FINGERS.find( slot ) ).append( "finger" )
+	}
+
+	/**
+	 * Every place on a character that takes something made for a slot.
+	 */
+	static function placesFor( slot ) {
+		return arguments.slot == "finger" ? static.FINGERS : [ arguments.slot ]
+	}
+
+	/**
+	 * Where an item would go if it were put on now, or "": a bare place
+	 * for it, and never a second ring of the same kind.
+	 */
+	static function bareFor( character, item ) {
+		var worn = arguments.character.equipment
+		var places = Items::placesFor( Gear::slotOf( arguments.item ) )
+		for ( var place in places ) {
+			if ( worn.keyExists( place ) && places.len() > 1 && compare( worn[ place ].templateId, arguments.item.templateId ) == 0 ) {
+				return ""
+			}
+		}
+		for ( var place in places ) {
+			if ( !worn.keyExists( place ) ) {
+				return place
+			}
+		}
+		return ""
+	}
+
+	/**
+	 * Adds what a thing gives to a character's most hit points and mana,
+	 * or with way -1 takes it back. Only the bare figures are saved, so
+	 * a change to an item cannot leave anyone with more or less for good.
+	 */
+	static function lend( character, item, way = 1 ) {
+		var c = arguments.character
+		c.maxHp = javacast( "int", c.maxHp + arguments.item.life * arguments.way )
+		c.maxMp = javacast( "int", c.maxMp + arguments.item.mind * arguments.way )
+	}
+
+	/**
+	 * Nobody has more than their most, as when what lent it comes off.
+	 */
+	static function settle( character ) {
+		var c = arguments.character
+		c.hp = javacast( "int", min( c.hp, c.maxHp ) )
+		c.mp = javacast( "int", min( c.mp, c.maxMp ) )
 	}
 
 	static function armourClass( character ) {
@@ -107,7 +162,7 @@ class {
 		if ( arguments.slot == "wield" ) {
 			return arguments.item.type == "weapon"
 		}
-		return arguments.item.type == "armour" && compare( arguments.item.slot, arguments.slot ) == 0
+		return arguments.item.type == "armour" && Items::placesFor( arguments.item.slot ).find( arguments.slot ) > 0
 	}
 
 	/**
@@ -145,10 +200,13 @@ class {
 			var slot = row.slot ?: ""
 			if ( len( slot ) && static.SLOTS.keyExists( slot ) && !c.equipment.keyExists( slot ) && Items::fits( item, slot ) ) {
 				c.equipment[ slot ] = item
+				Items::lend( c, item )
 			} else {
 				c.inventory.append( item )
 			}
 		}
+		// Only now: everything worn has to be counted first.
+		Items::settle( c )
 	}
 
 	function roomOf( sess ) {
@@ -439,7 +497,14 @@ class {
 			return
 		}
 		var item = c.inventory[ at ]
-		if ( item.type != ( wielding ? "weapon" : "armour" ) ) {
+		var kind = wielding ? "weapon" : "armour"
+		if ( item.type != kind ) {
+			// "wear ring" means one that can be worn, not a trinket found first.
+			var wearable = c.inventory.filter( ( other ) => other.type == kind )
+			at = Targets::pick( wearable, words, sess )
+			item = at ? wearable[ at ] : item
+		}
+		if ( item.type != kind ) {
 			sess.send( wielding ? "You can't wield that." : "You can't wear that." )
 			return
 		}
@@ -447,9 +512,13 @@ class {
 			sess.send( "You are not trained to use that." )
 			return
 		}
-		var slot = wielding ? "wield" : item.slot
-		if ( c.equipment.keyExists( slot ) ) {
-			sess.send( wielding ? "You are already wielding something." : "You are already wearing something there." )
+		var slot = Items::bareFor( c, item )
+		if ( !len( slot ) ) {
+			var both = item.slot == "finger" && static.FINGERS.every( ( finger ) => c.equipment.keyExists( finger ) )
+			sess.send( wielding ? "You are already wielding something."
+				: both ? "You have a ring on each hand. Remove one of them first."
+				: item.slot == "finger" ? "You are already wearing one of those, and a second would do nothing."
+				: "You are already wearing something there." )
 			return
 		}
 		don( sess, item, slot, arguments.verb )
@@ -459,9 +528,11 @@ class {
 		var c = arguments.sess.character
 		c.inventory = without( c.inventory, arguments.item )
 		c.equipment[ arguments.slot ] = arguments.item
+		Items::lend( c, arguments.item )
 		var act = arguments.slot == "shield" ? "hold" : arguments.verb
 		arguments.sess.send( "You #act# #arguments.item.name#." )
 		variables.game.tellRoom( roomOf( arguments.sess ), "#c.name# #act#s #arguments.item.name#.", arguments.sess )
+		showLent( arguments.sess, arguments.item )
 	}
 
 	/**
@@ -471,8 +542,9 @@ class {
 		var c = arguments.sess.character
 		var worn = 0
 		for ( var item in c.inventory ) {
-			if ( item.type == "armour" && !c.equipment.keyExists( item.slot ) && ( !item.classes.len() || item.classes.find( c.job ) ) ) {
-				don( arguments.sess, item, item.slot, "wear" )
+			var place = item.type == "armour" ? Items::bareFor( c, item ) : ""
+			if ( len( place ) && ( !item.classes.len() || item.classes.find( c.job ) ) ) {
+				don( arguments.sess, item, place, "wear" )
 				worn++
 			}
 		}
@@ -558,9 +630,18 @@ class {
 		}
 		c.equipment.delete( arguments.slot )
 		c.inventory.append( item )
+		Items::lend( c, item, -1 )
+		Items::settle( c )
 		sess.send( "You stop using #item.name#." )
 		variables.game.tellRoom( roomOf( sess ), "#c.name# stops using #item.name#.", sess )
+		showLent( sess, item )
 		return true
+	}
+
+	function showLent( sess, item ) {
+		if ( arguments.item.life || arguments.item.mind ) {
+			arguments.sess.sendData( "Char.Vitals", variables.game.vitals( arguments.sess ) )
+		}
 	}
 
 	function inventory( sess ) {

@@ -1,0 +1,187 @@
+import tests.helpers.TempAreas;
+
+/**
+ * What is worn at the neck and on the fingers: two rings at once, and
+ * gear that lends hit points, mana and rest.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function give( ids ) {
+		for ( var id in arguments.ids ) {
+			variables.c.inventory.append( variables.h.mud.getWorld().makeItem( "town:" & id ) )
+		}
+	}
+
+	function says( line ) {
+		var before = variables.conn.texts().len()
+		variables.h.type( variables.conn, arguments.line )
+		return variables.conn.texts().slice( before + 1 ).toList( "|" )
+	}
+
+	function play() {
+		variables.dir = TempAreas::copy()
+		TempAreas::edit( variables.dir, "town", ( area ) => {
+			var made = ( id, slot, gifts ) => { return { id: id, name: "a #id# thing", keywords: [ id, slot == "finger" ? "ring" : "necklace" ], long: "It is here.", type: "armour", slot: slot, value: 20 }.append( gifts ) }
+			area.items.append( [
+				made( "jade", "finger", { life: 5 } ), made( "opal", "finger", { hit: 1 } ), made( "onyx", "finger", { rest: 10 } ),
+				made( "amber", "neck", { life: 10, mind: 4 } ),
+				{ id: "trinket", name: "a tarnished trinket", keywords: [ "ring", "trinket" ], long: "It is here.", type: "other", value: 5 }
+			], true )
+		} )
+		variables.h = new tests.helpers.MudHarness( options = { areasDir: variables.dir, regenTicks: 1000 } )
+		variables.conn = variables.h.create( "c1", "Bob" )
+		variables.c = variables.h.sess( variables.conn ).character
+	}
+
+	function run() {
+		describe( "jewellery", function() {
+
+			beforeEach( function() {
+				play()
+			} )
+
+			afterEach( function() {
+				TempAreas::remove( variables.dir ?: "" )
+			} )
+
+			it( "goes on one hand and then the other, and no further", function() {
+				give( [ "trinket", "jade", "opal", "onyx", "jade" ] )
+				expect( says( "wear ring" ) ).withContext( "the one that can be worn, not the trinket carried first" ).toInclude( "You wear a jade thing." )
+				expect( says( "wear jade" ) ).toInclude( "already wearing one of those" )
+				expect( says( "wear opal" ) ).toInclude( "You wear a opal thing." )
+				expect( says( "wear onyx" ) ).toInclude( "You have a ring on each hand." )
+				expect( says( "eq" ) ).toInclude( "<on right finger>   a jade thing" )
+				expect( says( "eq" ) ).toInclude( "<on left finger>    a opal thing" )
+				expect( says( "remove jade" ) ).toInclude( "You stop using a jade thing." )
+				expect( says( "wear onyx" ) ).toInclude( "You wear a onyx thing." )
+				expect( variables.c.equipment.rightring.name ).toBe( "a onyx thing" )
+			} )
+
+			it( "is put on by wear all, one of a kind", function() {
+				give( [ "jade", "jade", "opal", "onyx", "amber" ] )
+				says( "wear all" )
+				expect( variables.c.equipment.keyArray().sort( "text" ) ).toBe( [ "leftring", "neck", "rightring" ] )
+				expect( [ variables.c.equipment.rightring.name, variables.c.equipment.leftring.name ] ).toBe( [ "a jade thing", "a opal thing" ] )
+			} )
+
+			it( "lends hit points and mana while it is worn, and takes them back", function() {
+				give( [ "amber", "jade" ] )
+				says( "wear all" )
+				expect( [ variables.c.hp, variables.c.maxHp, variables.c.mp, variables.c.maxMp ] ).withContext( "the rest of it has to be rested for" ).toBe( [ 20, 35, 10, 14 ] )
+				expect( says( "score" ) ).toInclude( "From your gear: +15 hit points, +4 mana" )
+				variables.c.hp = 33
+				says( "remove amber" )
+				expect( [ variables.c.hp, variables.c.maxHp, variables.c.maxMp ] ).toBe( [ 25, 25, 10 ] )
+			} )
+
+			it( "is worn again at the next login, with only the bare figures saved", function() {
+				give( [ "amber", "jade", "opal" ] )
+				says( "wear all" )
+				variables.c.hp = 34
+				variables.h.leave( variables.conn )
+				var row = variables.h.store.rows.bob
+				expect( [ row.hp, row.maxHp, row.maxMp ] ).toBe( [ 34, 20, 10 ] )
+				for ( var id in [ "c2", "c3" ] ) {
+					var back = variables.h.login( id, "Bob" )
+					var now = variables.h.sess( back ).character
+					expect( [ now.hp, now.maxHp, now.maxMp, now.equipment.count() ] ).withContext( id ).toBe( [ 34, 35, 14, 3 ] )
+					variables.h.leave( back )
+				}
+			} )
+
+			it( "leaves nothing behind when a thing is gone from the world", function() {
+				give( [ "amber" ] )
+				says( "wear amber" )
+				variables.c.hp = 30
+				variables.h.leave( variables.conn )
+				variables.h.store.rows.bob.items[ 1 ].item = "town:nothing"
+				var now = variables.h.sess( variables.h.login( "c2", "Bob" ) ).character
+				expect( [ now.maxHp, now.maxMp ] ).toBe( [ 20, 10 ] )
+				expect( now.hp ).toBeLTE( 20 )
+			} )
+
+			it( "brings strength back faster", function() {
+				variables.c.maxHp = 100
+				variables.c.hp = 1
+				variables.h.combat.regen()
+				var plain = variables.c.hp - 1
+				give( [ "onyx" ] )
+				says( "wear onyx" )
+				variables.c.hp = 1
+				variables.h.combat.regen()
+				expect( variables.c.hp - 1 ).toBe( plain * 2 )
+			} )
+
+			it( "is compared with a bare place, or with both rings", function() {
+				give( [ "jade", "opal", "onyx" ] )
+				var bare = says( "compare jade" )
+				expect( bare ).toInclude( "A bare finger." )
+				expect( bare ).toInclude( "5 more hit points" )
+				says( "wear jade" )
+				expect( says( "compare opal" ) ).withContext( "there is still a bare finger" ).toInclude( "A bare finger." )
+				says( "wear opal" )
+				var both = says( "compare onyx" )
+				for ( var part in [ "a jade thing has 5 more hit points", "a opal thing has 1 more to hit", "100% faster recovery" ] ) {
+					expect( both ).toInclude( part )
+				}
+				expect( both.listToArray( char( 10 ) ).filter( ( line ) => line.findNoCase( "a onyx thing (carried)" ) ).len() ).toBe( 1 )
+			} )
+
+		} )
+
+		describe( "the jewellery of the world", function() {
+
+			beforeEach( function() {
+				variables.world = new engine.World().load( expandPath( "/areas" ) )
+				variables.pieces = []
+				for ( var dir in directoryList( expandPath( "/areas" ), false, "name" ) ) {
+					var file = expandPath( "/areas/#dir#/area.json" )
+					if ( fileExists( file ) ) {
+						for ( var item in jsonDeserialize( fileRead( file ) ).items ) {
+							if ( [ "neck", "finger" ].find( item.slot ?: "" ) ) {
+								variables.pieces.append( variables.world.makeItem( "#dir#:#item.id#" ) )
+							}
+						}
+					}
+				}
+			} )
+
+			it( "gives no armour, which there is enough of, and little of anything else", function() {
+				expect( variables.pieces.filter( ( item ) => item.slot == "neck" ).len() ).toBeGTE( 6 )
+				expect( variables.pieces.filter( ( item ) => item.slot == "finger" ).len() ).toBeGTE( 8 )
+				for ( var item in variables.pieces ) {
+					expect( item.ac ).withContext( item.name ).toBe( 0 )
+					expect( engine.Gear::given( item ) ).withContext( item.name ).notToBeEmpty()
+					expect( item.keywords[ 2 ] ).withContext( item.name ).toBe( item.slot == "neck" ? "necklace" : "ring" )
+					expect( [ item.life <= 12, item.mind <= 12, item.hit <= 1, item.spell <= 2, item.heal <= 2, item.mana == 0, item.rest <= 3 ] ).withContext( item.name ).toBe( [ true, true, true, true, true, true, true ] )
+				}
+			} )
+
+			it( "can all be had, and no shop sells what a monster or a quest gives", function() {
+				var sold = {}
+				var given = {}
+				for ( var mob in variables.world.mobs() ) {
+					for ( var id in ( isSimpleValue( mob.shop ) ? [] : mob.shop.sells ) ) {
+						sold[ id ] = true
+					}
+					for ( var entry in mob.loot ) {
+						given[ entry.item ] = true
+					}
+				}
+				for ( var quest in variables.world.quests() ) {
+					given[ quest.item ] = true
+				}
+				for ( var item in variables.pieces ) {
+					expect( sold.keyExists( item.templateId ) ).withContext( item.templateId ).notToBe( given.keyExists( item.templateId ) )
+				}
+			} )
+
+			it( "is sold in Kingsmouth's market", function() {
+				var keepers = variables.world.getRoom( "kingsmouth:market" ).mobs.filter( ( mob ) => !isSimpleValue( mob.shop ) )
+				expect( keepers.map( ( mob ) => mob.name ) ).toBe( [ "the jeweller" ] )
+			} )
+
+		} )
+	}
+
+}
