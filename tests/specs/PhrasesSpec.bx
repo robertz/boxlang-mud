@@ -63,9 +63,10 @@ class extends="testbox.system.BaseSpec" {
 				for ( var typed in [ "go north", "go n", "walk to the north", "run north", "head north" ] ) {
 					expect( p.rewrite( typed ).line ).withContext( typed ).toBe( "north" )
 				}
-				for ( var typed in [ "go", "go home", "walk" ] ) {
+				for ( var typed in [ "go", "go away", "walk" ] ) {
 					expect( p.rewrite( typed ).say ).withContext( typed ).toInclude( "Go where?" )
 				}
+				expect( p.rewrite( "go home" ).line ).toBe( "travel home" )
 				expect( p.rewrite( "gos hello" ).say ).toBe( "" )
 			} )
 

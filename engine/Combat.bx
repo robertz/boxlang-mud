@@ -520,8 +520,9 @@ class {
 		sess.sneaking = false
 		sess.resting = false
 		sess.character.hp = 1
-		sess.send( "You wake in the temple, weak but alive." )
-		variables.game.relocate( sess, variables.game.getRespawnRoomId() )
+		var home = Travel::home( variables.game, sess.character )
+		sess.send( "You wake #compare( home, variables.game.getRespawnRoomId() ) == 0 ? 'in the temple' : 'beside the waystone'#, weak but alive." )
+		variables.game.relocate( sess, home )
 		sess.sendData( "Char.Vitals", variables.game.vitals( sess ) )
 	}
 

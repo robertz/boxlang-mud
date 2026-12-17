@@ -1,8 +1,8 @@
 /**
  * Waystones: stones in safe rooms, with a way from each to any other a
  * character has already reached on foot. The rooms a character has
- * visited say which those are, so nothing more is saved. Everything
- * here runs on the game thread.
+ * visited say which those are. One stone may be a character's home:
+ * where they wake after dying. Everything here runs on the game thread.
  */
 class {
 
@@ -23,13 +23,48 @@ class {
 	}
 
 	/**
-	 * Going home is free, so that nobody is left somewhere penniless.
+	 * The id of the room a character wakes in after dying: the waystone
+	 * they chose, if it still stands, or the temple.
 	 */
-	static function fare( game, from, to ) {
-		if ( compare( arguments.to, arguments.game.getRespawnRoomId() ) == 0 ) {
+	static function home( game, character ) {
+		var chosen = arguments.character.home ?: ""
+		var world = arguments.game.getWorld()
+		return len( chosen ) && world.hasRoom( chosen ) && world.getRoom( chosen ).waystone ? chosen : arguments.game.getRespawnRoomId()
+	}
+
+	static function homing( game, sess, args ) {
+		var game = arguments.game
+		var sess = arguments.sess
+		var c = sess.character
+		var here = game.getWorld().getRoom( c.roomId )
+		var home = game.getWorld().getRoom( Travel::home( game, c ) )
+		var atHome = compare( here.id, home.id ) == 0
+		var named = "#home.area# (#home.name#)"
+		if ( ![ "set", "here" ].findNoCase( trim( arguments.args ) ) ) {
+			sess.send( "Your home is #named#: you wake there when you die. " & ( atHome ? "You are there now." : here.waystone ? "Type home set to make it this waystone instead." : "To change it, type home set at another waystone." ) )
+		} else if ( !isSimpleValue( sess.fighting ) ) {
+			sess.send( static.NO_WAY )
+		} else if ( atHome ) {
+			sess.send( "This is your home already." )
+		} else if ( !here.waystone ) {
+			sess.send( "There is no waystone here. Your home is #named#." )
+		} else {
+			c.home = here.id
+			game.save( sess )
+			sess.send( Looks::yellow( "This waystone is your home now." ) & " You will wake here when you die, and coming back from any other waystone is free." )
+		}
+	}
+
+	/**
+	 * Going home is free, and so is going to the temple, so that nobody
+	 * is left somewhere penniless.
+	 */
+	static function fare( game, character, from, to ) {
+		var to = arguments.to
+		if ( [ arguments.game.getRespawnRoomId(), Travel::home( arguments.game, arguments.character ) ].some( ( free ) => compare( free, to ) == 0 ) ) {
 			return 0
 		}
-		return static.PER_ROOM * arguments.game.getWorld().steps( arguments.from, arguments.to )
+		return static.PER_ROOM * arguments.game.getWorld().steps( arguments.from, to )
 	}
 
 	static function priced( coins ) {
@@ -56,17 +91,26 @@ class {
 			return
 		}
 		if ( !words.len() ) {
-			sess.send( Travel::listing( game, here, known ) )
+			sess.send( Travel::listing( game, c, here, known ) )
 			return
 		}
-		var found = Travel::meant( game, known, words )
+		if ( words.len() == 1 && words[ 1 ] == "home" ) {
+			var home = Travel::home( game, c )
+			words = []
+			known = known.filter( ( room ) => compare( room.id, home ) == 0 )
+			if ( !known.len() ) {
+				sess.send( compare( home, here.id ) == 0 ? "You are already there." : "You must find the waystone there on foot before one will take you to it." )
+				return
+			}
+		}
+		var found = Travel::meant( known, words )
 		if ( !found.len() ) {
-			var unseen = Travel::meant( game, game.getWorld().waystones(), words ).len() > 0
-			sess.send( Travel::meant( game, [ here ], words ).len() ? "You are already there." : unseen ? "You must find the waystone there on foot before one will take you to it." : "You know of no waystone there. Type travel to see the ones you know." )
+			var unseen = Travel::meant( game.getWorld().waystones(), words ).len() > 0
+			sess.send( Travel::meant( [ here ], words ).len() ? "You are already there." : unseen ? "You must find the waystone there on foot before one will take you to it." : "You know of no waystone there. Type travel to see the ones you know." )
 			return
 		}
 		var to = found[ 1 ]
-		var price = Travel::fare( game, here.id, to.id )
+		var price = Travel::fare( game, c, here.id, to.id )
 		if ( c.gold < price ) {
 			sess.send( "The way to #to.area# costs #Shops::coins( price )#. #Shops::purse( c )#" )
 			return
@@ -92,12 +136,8 @@ class {
 	 * The stones some words name, by area or room: by whole words if any
 	 * match, so that "fen" is the fen and not the Fence's.
 	 */
-	static function meant( game, stones, words ) {
+	static function meant( stones, words ) {
 		var words = arguments.words
-		var home = arguments.game.getRespawnRoomId()
-		if ( words.len() == 1 && words[ 1 ] == "home" ) {
-			return arguments.stones.filter( ( room ) => compare( room.id, home ) == 0 )
-		}
 		var names = ( room ) => room.area.listToArray( " " ).merge( room.name.listToArray( " " ) )
 		var whole = arguments.stones.filter( ( room ) => words.every( ( word ) => names( room ).findNoCase( word ) > 0 ) )
 		return whole.len() ? whole : arguments.stones.filter( ( room ) => words.every( ( word ) => Targets::begins( names( room ), word ) ) )
@@ -113,15 +153,16 @@ class {
 		arguments.game.save( arguments.sess )
 	}
 
-	static function listing( game, here, known ) {
+	static function listing( game, character, here, known ) {
 		if ( !arguments.known.len() ) {
 			return "You have found no other waystone yet. They stand in safe places along the roads, and you must walk to each one once."
 		}
+		var home = Travel::home( arguments.game, arguments.character )
 		var lines = [ "From here the waystone can take you to:" ]
 		var wide = arguments.known.map( ( room ) => len( room.area ) ).max() + 2
 		var deep = arguments.known.map( ( room ) => len( room.name ) ).max() + 2
 		for ( var room in arguments.known ) {
-			lines.append( "  " & room.area & repeatString( " ", wide - len( room.area ) ) & room.name & repeatString( " ", deep - len( room.name ) ) & Travel::priced( Travel::fare( arguments.game, arguments.here.id, room.id ) ) )
+			lines.append( "  " & room.area & repeatString( " ", wide - len( room.area ) ) & room.name & repeatString( " ", deep - len( room.name ) ) & Travel::priced( Travel::fare( arguments.game, arguments.character, arguments.here.id, room.id ) ) & ( compare( room.id, home ) == 0 ? " (your home)" : "" ) )
 		}
 		lines.append( "Type travel and a name to go there. Anyone following you who has been there comes too, and pays nothing." )
 		return lines.toList( static.NL )
@@ -135,7 +176,7 @@ class {
 	}
 
 	static function found( sess ) {
-		arguments.sess.send( Looks::yellow( "You have found a waystone!" ) & " From now on you can come back here from any other. Type travel to see where they go." )
+		arguments.sess.send( Looks::yellow( "You have found a waystone!" ) & " From now on you can come back here from any other. Type travel to see where they go, or home set to wake here when you die." )
 	}
 
 }

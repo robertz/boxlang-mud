@@ -311,7 +311,7 @@ class {
 		} else if ( aim == "self" && combat.engaged( sess ) ) {
 			sess.send( "You can't concentrate enough." )
 			return
-		} else if ( aim == "self" && compare( c.roomId, variables.game.getRespawnRoomId() ) == 0 ) {
+		} else if ( aim == "self" && compare( c.roomId, Travel::home( variables.game, c ) ) == 0 ) {
 			sess.send( "You are already there." )
 			return
 		}
@@ -399,7 +399,7 @@ class {
 			case "bless":
 				return bestow( sess, target, "bless", "You feel righteous.", "You bless #target.character.name#.", static.LASTS, more )
 			case "word of recall":
-				return variables.game.relocate( sess, variables.game.getRespawnRoomId(), "#c.name# disappears.", "#c.name# appears in the room." )
+				return variables.game.relocate( sess, Travel::home( variables.game, c ), "#c.name# disappears.", "#c.name# appears in the room." )
 		}
 	}
 

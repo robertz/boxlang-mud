@@ -36,6 +36,8 @@
 		{ "means": "withdraw *", "say": [ "get * from vault", "take * from vault" ] },
 		{ "means": "jobs", "say": [ "bounties", "job board" ] },
 		{ "means": "travel", "say": [ "fast travel", "waystone", "use waystone", "touch waystone" ] },
+		{ "means": "travel home", "say": [ "go home" ] },
+		{ "means": "home set", "say": [ "set home", "set spawn", "make home", "bind" ] },
 		{ "means": "pet", "say": [ "pat", "stroke" ] },
 		{ "means": "tell", "say": [ "whisper", "whisper to" ] },
 		{ "means": "gossip", "say": [ "shout", "yell" ] },
