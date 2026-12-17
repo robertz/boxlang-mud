@@ -13,6 +13,7 @@ class {
 		this.exits = arguments.data.exits
 		this.safe = arguments.data.safe ?: false
 		this.waystone = arguments.data.waystone ?: false
+		this.plaque = arguments.data.plaque ?: false
 		this.occupants = []
 		this.mobs = []
 		this.items = []

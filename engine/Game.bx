@@ -51,6 +51,7 @@ class {
 		variables.vaults = new Vaults( this )
 		variables.jobs = new Jobs( this, dice )
 		variables.calendar = arguments.options.today ?: ( () => createObject( "java", "java.time.LocalDate" ).now( createObject( "java", "java.time.ZoneOffset" ).UTC ).toString() )
+		variables.toll = arguments.options.toll ?: {}
 		variables.dbInline = arguments.options.dbInline ?: false
 		variables.queue = createObject( "java", "java.util.concurrent.ConcurrentLinkedQueue" ).init()
 		variables.accepting = createObject( "java", "java.util.concurrent.atomic.AtomicBoolean" ).init( true )
@@ -146,6 +147,14 @@ class {
 
 	function getVaults() {
 		return variables.vaults
+	}
+
+	/**
+	 * How many players each kind of monster has killed, by its id. Read
+	 * from the database once, at startup, and counted up from there.
+	 */
+	function getToll() {
+		return variables.toll
 	}
 
 	function getJobs() {
@@ -849,6 +858,7 @@ class {
 		Quests::load( sess.character )
 		Vaults::load( sess.character )
 		Jobs::load( sess.character )
+		Deaths::load( sess.character )
 		sess.character.isAdmin = sess.character.isAdmin ?: false
 		sess.character.gold = javacast( "int", sess.character.gold ?: 0 )
 		sess.character.description = sess.character.description ?: ""
@@ -1102,7 +1112,7 @@ class {
 
 	function snapshotOf( sess ) {
 		var c = arguments.sess.character
-		return { id: c.id, roomId: c.roomId, level: c.level, hp: c.hp, maxHp: javacast( "int", c.maxHp - Items::gift( c, "life" ) ), mp: c.mp, maxMp: javacast( "int", c.maxMp - Items::gift( c, "mind" ) ), xp: c.xp, gold: c.gold, items: Items::saved( c ), aliases: Aliases::saved( c ), affects: Affects::saved( c ), quests: Quests::saved( c ), rooms: c.visited.keyArray(), description: c.description, training: Training::saved( c ), renown: Renown::saved( c ), home: c.home ?: "", vault: Vaults::saved( c ), work: Jobs::saved( c ) }
+		return { id: c.id, roomId: c.roomId, level: c.level, hp: c.hp, maxHp: javacast( "int", c.maxHp - Items::gift( c, "life" ) ), mp: c.mp, maxMp: javacast( "int", c.maxMp - Items::gift( c, "mind" ) ), xp: c.xp, gold: c.gold, items: Items::saved( c ), aliases: Aliases::saved( c ), affects: Affects::saved( c ), quests: Quests::saved( c ), rooms: c.visited.keyArray(), description: c.description, training: Training::saved( c ), renown: Renown::saved( c ), home: c.home ?: "", vault: Vaults::saved( c ), work: Jobs::saved( c ), deaths: Deaths::saved( c ) }
 	}
 
 	function save( sess ) {

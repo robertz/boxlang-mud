@@ -70,6 +70,7 @@
 			},
 			"safe": true,
 			"waystone": true,
+			"plaque": true,
 			"doors": {
 				"west": {
 					"name": "the lych door",

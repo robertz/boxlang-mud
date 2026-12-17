@@ -107,6 +107,9 @@ class {
 				"buttons": atHome || !free ? ways : ways.append( Panels::button( "make this home", "home set" ) )
 			] )
 		}
+		if ( room.plaque ) {
+			rows.append( [ "kind": "thing", "name": "a brass plaque", "state": "", "news": "", "buttons": [ Panels::button( "read", "look at plaque" ) ] ] )
+		}
 		return rows
 	}
 

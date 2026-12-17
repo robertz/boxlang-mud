@@ -18,7 +18,7 @@
 		{ "means": "envenom", "say": [ "poison" ] },
 		{ "means": "flee", "say": [ "run", "run away", "escape", "retreat" ] },
 		{ "means": "consider", "say": [ "size up" ] },
-		{ "means": "look at", "say": [ "examine", "inspect", "study", "x" ] },
+		{ "means": "look at", "say": [ "examine", "inspect", "study", "read", "x" ] },
 		{ "means": "look in", "say": [ "look inside", "search" ] },
 		{ "means": "look", "say": [ "look around", "where am i", "exits" ] },
 		{ "means": "score", "say": [ "stats", "status" ] },
@@ -65,7 +65,6 @@
 		{ "words": [ "put" ], "text": "Put on armour with wear, put something down with drop." },
 		{ "words": [ "eat" ], "text": "There is nothing to eat. Rest to mend, or quaff a potion." },
 		{ "words": [ "exit", "leave", "enter" ], "text": "Type a direction, such as north, to leave a room, or quit to leave the game." },
-		{ "words": [ "read" ], "text": "Try look at and its name." },
 		{ "words": [ "ask", "greet" ], "text": "Type talk to hear whether anyone here has work for you, or say to speak." }
 	]
 }

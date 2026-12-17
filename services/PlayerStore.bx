@@ -33,6 +33,10 @@ class {
 		for ( var row in variables.db.query( "SELECT quest, progress, done FROM player_quests WHERE player_id = ? ORDER BY quest", [ q.id ] ) ) {
 			quests.append( { quest: row.quest, progress: row.progress, done: row.done ? true : false } )
 		}
+		var deaths = []
+		for ( var row in variables.db.query( "SELECT mob, deaths FROM player_deaths WHERE player_id = ? ORDER BY mob", [ q.id ] ) ) {
+			deaths.append( { mob: row.mob, count: row.deaths } )
+		}
 		var rooms = []
 		for ( var row in variables.db.query( "SELECT room_id FROM player_rooms WHERE player_id = ?", [ q.id ] ) ) {
 			rooms.append( row.room_id )
@@ -52,6 +56,7 @@ class {
 			training: { abilities: trained, paid: q.lessons_paid, undone: q.lessons_undone },
 			renown: { perks: q.perks.listToArray(), title: q.title },
 			home: q.home,
+			deaths: deaths,
 			vault: { gold: q.vault_gold, items: stored },
 			work: { mob: q.work_mob, progress: q.work_progress, paid: q.work_paid }
 		}
@@ -76,7 +81,7 @@ class {
 	/**
 	 * The player and everything they carry are saved together or not at
 	 * all. A snapshot without `items`, `aliases`, `affects`, `quests`, `xp`, `gold`,
-	 * `description`, `training`, `renown`, `home`, `vault` or `work` leaves the saved ones alone. `rooms` only ever adds: a room once visited stays visited.
+	 * `description`, `training`, `renown`, `home`, `vault`, `work` or `deaths` leaves the saved ones alone. `rooms` only ever adds: a room once visited stays visited.
 	 */
 	function save( required struct player ) {
 		var p = arguments.player
@@ -125,6 +130,12 @@ class {
 			if ( p.keyExists( "work" ) ) {
 				variables.db.execute( "UPDATE players SET work_mob = ?, work_progress = ?, work_paid = ? WHERE id = ?", [ p.work.mob, p.work.progress, p.work.paid, p.id ] )
 			}
+			if ( p.keyExists( "deaths" ) ) {
+				variables.db.execute( "DELETE FROM player_deaths WHERE player_id = ?", [ p.id ] )
+				for ( var row in p.deaths ) {
+					variables.db.execute( "INSERT INTO player_deaths ( player_id, mob, deaths ) VALUES ( ?, ?, ? )", [ p.id, row.mob, row.count ] )
+				}
+			}
 			if ( p.keyExists( "renown" ) ) {
 				variables.db.execute( "UPDATE players SET perks = ?, title = ? WHERE id = ?", [ p.renown.perks.toList(), p.renown.title, p.id ] )
 			}
@@ -159,6 +170,18 @@ class {
 				}
 			}
 		}
+	}
+
+	/**
+	 * How many players each kind of monster has killed. Called once, at
+	 * startup, before the game is running.
+	 */
+	struct function toll() {
+		var all = {}
+		for ( var row in variables.db.query( "SELECT mob, CAST( SUM( deaths ) AS SIGNED ) AS total FROM player_deaths GROUP BY mob" ) ) {
+			all[ row.mob ] = row.total
+		}
+		return all
 	}
 
 	/**

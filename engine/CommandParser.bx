@@ -21,7 +21,7 @@ class {
 			{ name: "follow" }, { name: "group" }, { name: "gtell" },
 			{ name: "map" }, { name: "quaff" },
 			{ name: "open" }, { name: "close" }, { name: "lock" }, { name: "unlock" },
-			{ name: "quests" }, { name: "accept" }, { name: "password" }, { name: "pet" }, { name: "talk" }, { name: "cleave" }, { name: "battlecry" }, { name: "vanish" }, { name: "envenom" }, { name: "compare" }, { name: "describe" }, { name: "train" }, { name: "deposit" }, { name: "withdraw" }, { name: "vault" }, { name: "jobs" }, { name: "renown" }, { name: "title" }, { name: "travel" }, { name: "emote" }, { name: "home" }
+			{ name: "quests" }, { name: "accept" }, { name: "password" }, { name: "pet" }, { name: "talk" }, { name: "cleave" }, { name: "battlecry" }, { name: "vanish" }, { name: "envenom" }, { name: "compare" }, { name: "describe" }, { name: "train" }, { name: "deposit" }, { name: "withdraw" }, { name: "vault" }, { name: "jobs" }, { name: "renown" }, { name: "title" }, { name: "travel" }, { name: "emote" }, { name: "home" }, { name: "deaths" }
 		]
 	}
 

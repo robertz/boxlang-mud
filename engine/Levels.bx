@@ -138,7 +138,8 @@ class {
 			gifts.len() ? "From your gear: #gifts.toList( ', ' )#" : "",
 			"Experience: #c.xp#" & ( standing.tnl ? ", #standing.tnl# more to #c.level < static.MAX_LEVEL ? 'level ' & c.level + 1 : 'renown ' & Renown::rank( c ) + 1#." : "." ),
 			c.level < static.MAX_LEVEL ? "" : "Renown: #Renown::rank( c )#" & ( c.renown.perks.len() ? ", with #c.renown.perks.toList( ', ' )#." : "." ),
-			"Gold: #c.gold#"
+			"Gold: #c.gold#",
+			Deaths::summary( variables.game, c )
 		].filter( ( line ) => len( line ) ).toList( static.NL ) )
 	}
 

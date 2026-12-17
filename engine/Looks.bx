@@ -70,6 +70,9 @@ class {
 		if ( room.waystone ) {
 			lines.append( "A waystone stands here. Type travel to see where it goes." )
 		}
+		if ( room.plaque ) {
+			lines.append( "A brass plaque hangs here. Type look at plaque to read it." )
+		}
 		for ( var stack in Items::stacks( room.items ) ) {
 			lines.append( Items::label( stack[ 1 ].long, stack.len() ) )
 		}
@@ -176,6 +179,10 @@ class {
 		}
 		if ( room.waystone && words.len() == 1 && Targets::begins( [ "waystone", "stone" ], words[ 1 ] ) ) {
 			sess.send( "A grey stone as high as your chest, older than whatever has been built round it. The top is worn into the shape of a hand. Type travel to see where it goes." )
+			return
+		}
+		if ( room.plaque && Targets::begins( [ "plaque" ], words.last() ) ) {
+			sess.send( Deaths::plaque( game ) )
 			return
 		}
 		way = Doors::wayOf( room, words )
