@@ -107,7 +107,8 @@ class {
 
 	/**
 	 * The next data frame as { opcode, bytes } — opcode 1 is text, 2 is
-	 * binary, 8 is close.
+	 * binary, 8 is close. If the server has hung up without a close frame
+	 * the opcode is -1.
 	 */
 	function readFrame() {
 		var inStream = variables.socket.getInputStream()
@@ -115,6 +116,9 @@ class {
 		// client hides from the application, so skip them here too.
 		while ( true ) {
 			var byte1 = inStream.read()
+			if ( byte1 == -1 ) {
+				return { opcode: -1, bytes: "".getBytes( "UTF-8" ) }
+			}
 			var byte2 = inStream.read()
 			var len = bitAnd( byte2, 127 )
 			if ( len == 126 ) {
