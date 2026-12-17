@@ -7,7 +7,7 @@ class {
 	static {
 		ESC = char( 27 )
 		NL = char( 10 )
-		CHAT_COLOURS = { "tell": 95, "gossip": 94, "group": 92, "say": 93 }
+		CHAT_COLOURS = { "tell": 95, "gossip": 94, "group": 92, "say": 93, "emote": 96 }
 		ROUND = [ "room", "around", "here" ]
 		SELF = [ "me", "self", "myself" ]
 		INSIDE = [ "in", "inside", "into" ]

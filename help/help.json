@@ -26,6 +26,13 @@
 	},
 	{
 		"keywords": [
+			"emote",
+			"emotes"
+		],
+		"text": "emote <what you do>\n:<what you do>\n\nShow everyone in the room what you are doing, after your own name: emote scratches his head is seen as Bob scratches his head. A colon is short for emote.\n\nSome need only one word, such as wave, nod or smile. You can add to them, as in wave at the acolyte."
+	},
+	{
+		"keywords": [
 			"tell",
 			"reply"
 		],
@@ -36,7 +43,7 @@
 			"gossip",
 			"shout"
 		],
-		"text": "gossip <text>\n\nSpeak to everyone in the game. shout does the same.\n\nTells are pink, gossip is blue, group talk is green and say is yellow.\n\nSay, tell, reply and gossip share one limit: six lines in ten seconds."
+		"text": "gossip <text>\n\nSpeak to everyone in the game. shout does the same.\n\nTells are pink, gossip is blue, group talk is green, say is yellow and emotes are cyan.\n\nSay, emote, tell, reply and gossip share one limit: six lines in ten seconds."
 	},
 	{
 		"keywords": [

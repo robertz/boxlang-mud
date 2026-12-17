@@ -65,6 +65,8 @@ class {
 				return game.getItems().quaff( sess, arguments.args )
 			case "say":
 				return game.tooChatty( sess ) ? "" : Commands::say( game, sess, arguments.args )
+			case "emote":
+				return game.tooChatty( sess ) ? "" : Commands::emote( game, sess, arguments.args )
 			case "who":
 				return Commands::who( game, sess )
 			case "tell":
@@ -257,6 +259,25 @@ class {
 			if ( other.id != arguments.sess.id ) {
 				Looks::said( other, "say", "#arguments.sess.character.name# says, '#arguments.text#'" )
 			}
+		}
+	}
+
+	/**
+	 * Everyone in the room reads the same line, and it always begins with
+	 * who did it, so that nobody can pass it off as somebody else's.
+	 */
+	static function emote( game, sess, text ) {
+		var text = arguments.text
+		if ( !len( text ) ) {
+			arguments.sess.send( "Do what? Type emote and what you do, such as emote waves." )
+			return
+		}
+		var line = arguments.sess.character.name & ( text.left( 2 ) == "'s" ? "" : " " ) & text
+		if ( reFind( "[A-Za-z0-9]$", line ) ) {
+			line &= "."
+		}
+		for ( var other in arguments.game.getWorld().getRoom( arguments.sess.character.roomId ).occupants ) {
+			Looks::said( other, "emote", line )
 		}
 	}
 

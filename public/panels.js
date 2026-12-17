@@ -153,6 +153,7 @@ function coins( count ) {
 
 function showItems( items ) {
 	gold = items.gold;
+	document.getElementById( "gold-text" ).textContent = gold.toLocaleString() + " gold";
 	markPrices();
 	showNear();
 	const pack = document.getElementById( "panel-pack" );

@@ -1534,7 +1534,7 @@
 			"giver": "acolyte",
 			"after": "gleaners",
 			"level": 5,
-			"offer": "Every year the farms burn a straw king, so that the harvest knows it is over. Nobody burned this one. It is sitting in the tithe barn making itself a people. Go and end the harvest.",
+			"offer": "Every year the farms burn a straw king, so that the harvest knows it is over. Nobody burned this one. It is sitting in the tithe barn, plaiting itself an army out of straw. Go and end the harvest.",
 			"done": "Then it is autumn, and about time. The farms gave this for the festival. I think you have earned it.",
 			"goal": {
 				"kill": "tithe:harvestking",
