@@ -27,6 +27,8 @@ Started 2026-12-12. Before this the roadmap lived in conversation; everything on
 
 - **A starting kit.** Asked for by Rob and built 2026-12-17 (branch `starting-kit`): a new character has a plain 1d6 weapon in hand by class, 15 gold, and a line pointing to the outfitter. The weapons are worth nothing in a shop. Characters made before it get nothing.
 
+- **Quests in order.** Asked for by Rob and built 2026-12-17 (branch `quest-order`): `quests` and the Quests tab group quests by the area of whoever gave them, then by that person's name, and the tab names them under each quest.
+
 - **Telnet with GMCP.** Set aside 2026-12-11, asked for again and built 2026-12-17 (branch `telnet`): `MUD_TELNET_PORT` opens a port for telnet and MUD clients, off unless set. Open: not reachable in production, where the Cloudflare tunnel carries only web traffic, so it needs a published port; not encrypted; not yet tried in Mudlet or another real MUD client.
 
 ## Open, not yet chosen

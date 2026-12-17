@@ -128,7 +128,7 @@ class extends="testbox.system.BaseSpec" {
 					var offer = "The elder has work for you. Type talk to hear it."
 					expect( says( "quests" ) ).toBe( [ "You have no quests. Look for someone with work for you." & char( 10 ) & offer ] )
 					says( "accept" )
-					var log = [ "Your quests:" & char( 10 ) & "  Rats in the hall: a large rat (0 of 2), for the elder" ]
+					var log = [ "Your quests:" & char( 10 ) & "  Test Town" & char( 10 ) & "    Rats in the hall: a large rat (0 of 2), for the elder" ]
 					for ( var typed in [ "quests", "quest", "quest log", "journal", "my quests" ] ) {
 						expect( says( typed ) ).withContext( typed ).toBe( log )
 					}

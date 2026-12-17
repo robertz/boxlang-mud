@@ -671,7 +671,7 @@ class {
 		var placed = {}
 		for ( var reset in variables.resets ) {
 			if ( reset.max > 0 ) {
-				placed[ reset.mob ] = true
+				placed[ reset.mob ] = placed[ reset.mob ] ?: variables.roomsById[ reset.room ].area
 			}
 		}
 		var sold = {}
@@ -773,7 +773,7 @@ class {
 				news[ teller ] = told[ who ]
 			}
 			variables.questsById[ id ] = {
-				id: id, name: data.name, offer: data.offer, done: data.done, giver: giver,
+				id: id, name: data.name, offer: data.offer, done: data.done, giver: giver, area: placed[ giver ],
 				kill: kill, kills: kills, fetch: fetch, count: goal.count ?: 1,
 				xp: reward.xp ?: 0, gold: reward.gold ?: 0, item: prize,
 				level: data.level ?: 1,
