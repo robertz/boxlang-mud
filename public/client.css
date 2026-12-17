@@ -93,7 +93,10 @@ button:focus-visible, summary:focus-visible, .map [role="button"]:focus-visible 
 	overflow-wrap: anywhere;
 }
 .output > div { max-width: 640px; margin: 0 auto 0.35em; }
-.output .columns { font: 14px/1.5 var(--mono); }
+/* Tables start where the story does, and may run on past its right edge. */
+.output > .columns { max-width: none; margin-left: max( 0px, calc( ( 100% - 640px ) / 2 ) ); font: 14px/1.5 var(--mono); }
+.columns > div { max-width: 640px; min-height: 1.5em; text-wrap: pretty; }
+.columns > .row { max-width: none; padding-left: var(--in); text-indent: calc( -1 * var(--in) ); }
 .echo { color: var(--dim); font: 13px/1.6 var(--mono); }
 .system { color: var(--gold); }
 
@@ -255,7 +258,7 @@ button:focus-visible, summary:focus-visible, .map [role="button"]:focus-visible 
 	.who { display: none; }
 	.topbar .place .dim { display: none; }
 	.output { padding: 12px; font-size: 16px; }
-	.output .columns { font-size: 12px; }
+	.output > .columns { font-size: 12px; }
 	.foe { margin: 0 12px 8px; }
 	.vitals { padding: 8px 12px; gap: 6px 12px; flex-wrap: wrap; }
 	.vital { flex: 1; }

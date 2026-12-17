@@ -15,9 +15,12 @@ function ansiToHtml( text ) {
 	let bold = false;
 	let colour = "";
 	let open = false;
+	let tag = "";
 	for ( let i = 0; i < parts.length; i++ ) {
 		if ( i % 2 === 0 ) {
-			html += parts[ i ].replace( /\x1b\[[0-9;?]*[A-Za-z]|\x1b/g, "" );
+			const piece = parts[ i ].replace( /\x1b\[[0-9;?]*[A-Za-z]|\x1b/g, "" );
+			// No span crosses a line end, so that a table can be cut into its lines.
+			html += open ? piece.replace( /\n/g, "</span>\n" + tag ) : piece;
 			continue;
 		}
 		for ( const code of ( parts[ i ] || "0" ).split( ";" ).map( Number ) ) {
@@ -27,7 +30,7 @@ function ansiToHtml( text ) {
 		}
 		if ( open ) { html += "</span>"; open = false; }
 		const classes = [ bold ? "b" : "", colour ].filter( Boolean ).join( " " );
-		if ( classes ) { html += '<span class="' + classes + '">'; open = true; }
+		if ( classes ) { tag = '<span class="' + classes + '">'; html += tag; open = true; }
 	}
 	return html + ( open ? "</span>" : "" );
 }
@@ -67,11 +70,25 @@ let atEnd = true;
 output.addEventListener( "scroll", () => { atEnd = output.scrollHeight - output.scrollTop - output.clientHeight < 40; } );
 new ResizeObserver( () => { if ( atEnd ) { output.scrollTop = output.scrollHeight; } } ).observe( output );
 
+// A row too long for the page goes on further in, under its own start.
+function tableLine( html ) {
+	const row = document.createElement( "div" );
+	row.innerHTML = html;
+	if ( COLUMNS.test( row.textContent ) ) {
+		row.className = "row";
+		row.style.setProperty( "--in", row.textContent.search( /\S/ ) + 4 + "ch" );
+	}
+	return row;
+}
+
 function append( html ) {
 	const line = document.createElement( "div" );
 	line.innerHTML = html;
 	// Lists and maps are laid out in columns, which need letters of one width.
-	if ( COLUMNS.test( line.textContent ) ) { line.className = "columns"; }
+	if ( COLUMNS.test( line.textContent ) ) {
+		line.className = "columns";
+		line.replaceChildren( ...html.split( "\n" ).map( tableLine ) );
+	}
 	output.appendChild( line );
 	while ( output.childElementCount > SCROLLBACK_MAX ) {
 		output.firstElementChild.remove();
