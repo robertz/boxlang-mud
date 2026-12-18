@@ -177,14 +177,22 @@ class {
 	}
 
 	/**
-	 * The monster being fought, or an empty struct.
+	 * The monster being fought and the others here fighting the player,
+	 * or an empty struct.
 	 */
 	static function foe( game, sess ) {
-		if ( !arguments.game.getCombat().engaged( arguments.sess ) ) {
+		var sess = arguments.sess
+		var fights = arguments.game.getCombat()
+		if ( !fights.engaged( sess ) ) {
 			return {}
 		}
-		var mob = arguments.sess.fighting
-		return [ "name": mob.name, "percent": javacast( "int", max( 0, min( 100, ceiling( mob.hp * 100 / mob.maxHp ) ) ) ) ]
+		var mob = sess.fighting
+		var others = fights.roomOf( sess ).mobs.filter( ( one ) => Combat::same( one.fighting, sess ) && !Combat::same( one, mob ) )
+		return [ "name": mob.name, "percent": Panels::left( mob ), "others": others.map( ( one ) => [ "name": one.name, "percent": Panels::left( one ) ] ) ]
+	}
+
+	static function left( mob ) {
+		return javacast( "int", max( 0, min( 100, ceiling( arguments.mob.hp * 100 / arguments.mob.maxHp ) ) ) )
 	}
 
 	static function things( game, sess ) {

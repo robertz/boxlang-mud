@@ -96,7 +96,7 @@ class extends="testbox.system.BaseSpec" {
 				variables.h.type( variables.bob, "n" )
 				variables.h.rolls.push( 1 )
 				variables.h.type( variables.bob, "kill rat" )
-				expect( told( variables.bob, "Char.Foe" ).last() ).toBe( { "name": "a large rat", "percent": 100 } )
+				expect( told( variables.bob, "Char.Foe" ).last() ).toBe( { "name": "a large rat", "percent": 100, "others": [] } )
 				expect( labels( told( variables.bob, "Char.Actions" ).last() ) ).toBe( [ "kick", "flee" ] )
 				var rat = variables.bobSess.fighting
 				rat.hp = 1
@@ -106,6 +106,22 @@ class extends="testbox.system.BaseSpec" {
 				variables.h.settle()
 				expect( told( variables.bob, "Char.Foe" ).last() ).toBeEmpty()
 				expect( labels( told( variables.bob, "Char.Actions" ).last() ) ).toBe( [ "rest" ] )
+			} )
+
+			it( "show every other monster fighting the player under the foe", function() {
+				variables.h.type( variables.bob, "n" )
+				variables.h.rolls.push( 1 )
+				variables.h.type( variables.bob, "kill rat" )
+				var rats = variables.h.mobsIn( "town:hall" )
+				rats[ 2 ].fighting = variables.bobSess
+				rats[ 2 ].hp = 1
+				variables.h.settle()
+				var foe = told( variables.bob, "Char.Foe" ).last()
+				expect( foe.name ).toBe( "a large rat" )
+				expect( foe.others ).toBe( [ { "name": "a large rat", "percent": 13 } ] )
+				rats[ 2 ].fighting = ""
+				variables.h.settle()
+				expect( told( variables.bob, "Char.Foe" ).last().others ).toBeEmpty()
 			} )
 
 			it( "do not offer to attack where nobody may", function() {
