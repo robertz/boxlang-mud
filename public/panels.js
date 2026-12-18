@@ -92,6 +92,14 @@ function showFoe( foe ) {
 		document.getElementById( "foe-text" ).textContent = foe.percent + "%";
 		document.getElementById( "foe-bar" ).style.width = foe.percent + "%";
 	}
+	// The rest of the fight goes underneath, fainter, so the one being hit stands out.
+	document.getElementById( "foe-others" ).replaceChildren( ...( fighting && foe.others || [] ).flatMap( ( other ) => {
+		const bar = make( "div", "bar" );
+		const fill = make( "div", "fill hp" );
+		fill.style.width = other.percent + "%";
+		bar.append( fill );
+		return [ make( "span", "foe-name", other.name ), bar, make( "span", "value", other.percent + "%" ) ];
+	} ) );
 }
 
 // Rows are drawn afresh at every change, so which were open is kept here.

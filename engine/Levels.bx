@@ -7,12 +7,12 @@ class {
 		NL = char( 10 )
 		MAX_LEVEL = 20
 		DEATH_COST = 0.1
-		EASY_STEP = 20
+		EASY_STEP = 10
 		TOO_EASY = "You learn nothing from so easy a kill."
 	}
 
 	/**
-	 * The percentage of a monster's experience a killer gets: a fifth
+	 * The percentage of a monster's experience a killer gets: a tenth
 	 * less for each level the monster is below them.
 	 */
 	static function worth( killerLevel, mobLevel ) {

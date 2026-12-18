@@ -119,6 +119,11 @@ button:focus-visible, summary:focus-visible, .map [role="button"]:focus-visible 
 	border-radius: 8px;
 }
 .foe-name { color: #f3c9c4; font-weight: 600; }
+/* Its children are rows of the same grid, so every bar starts and ends in line. */
+.foe-others { display: contents; }
+.foe-others > * { opacity: 0.6; }
+.foe-others .foe-name { padding-left: 14px; font-weight: 400; font-size: 14px; }
+.foe-others .bar { height: 5px; }
 
 .vitals { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 10px 20px; background: var(--panel); border-top: 1px solid var(--line); }
 .vital { display: flex; align-items: center; gap: 8px; }
