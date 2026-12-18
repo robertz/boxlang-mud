@@ -319,8 +319,8 @@ three levels of the best who fought), and a monster with several
 players on it picks one to hit each round. None of this is saved.
 
 Kills earn experience, shared as above. A
-monster below your level is worth a fifth less for each level, and
-nothing at five below. Level 2 takes 100, level 3 takes 300, and so on
+monster below your level is worth a tenth less for each level, and
+nothing at ten below. Level 2 takes 100, level 3 takes 300, and so on
 up to level 20. Each level improves your aim and adds hit points and
 mana. Dying costs a tenth of what you have earned within your current
 level.
@@ -612,7 +612,7 @@ Server to client:
 | `Session.Resume` | `{ "token", "seconds" }`: what to send back in `hello` to pick the character up again, and for how long it is good. An empty token means log in. |
 | `Char.Name` | `{ "name", "class" }` |
 | `Room.Here` | `[ { "kind", "name", "state", "news", "buttons" } ]`: who and what is in the room. `kind` is `person`, `monster`, `player` or `thing`; `news` is `offer` or `ready` for someone with a quest, or `""`. |
-| `Char.Foe` | `{ "name", "percent" }`: the monster being fought and the health it has left, or `{}` |
+| `Char.Foe` | `{ "name", "percent", "others" }`: the monster being fought and the health it has left, with `{ "name", "percent" }` for each other monster fighting you, or `{}` |
 | `Char.Items` | `{ "gold", "pack": [ { "name", "count", "about", "description", "buttons" } ], "gear": [ { "place", "name", "about", "description", "buttons" } ] }` |
 | `Char.Quests` | `[ { "area", "name", "goal", "so", "count", "back" } ]`: quests in order of `area` (where to go back to) and giver, then the job in hand; `back` is who to return to |
 | `Char.Actions` | `[ { "label", "line", "mana", "after" } ]`: what the character can do now without naming a target. `after` names the affect that has to wear off first, or is `""`. |

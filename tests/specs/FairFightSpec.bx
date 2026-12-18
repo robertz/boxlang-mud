@@ -120,10 +120,10 @@ class extends="testbox.system.BaseSpec" {
 
 			describe( "experience", function() {
 
-				it( "falls by a fifth for each level the monster is below the killer", function() {
+				it( "falls by a tenth for each level the monster is below the killer", function() {
 					variables.rat.level = 5
 					variables.rat.xp = 100
-					var expected = [ [ 3, 100 ], [ 5, 100 ], [ 6, 80 ], [ 7, 60 ], [ 8, 40 ], [ 9, 20 ], [ 10, 0 ], [ 15, 0 ] ]
+					var expected = [ [ 3, 100 ], [ 5, 100 ], [ 6, 90 ], [ 7, 80 ], [ 10, 50 ], [ 14, 10 ], [ 15, 0 ], [ 20, 0 ] ]
 					for ( var row in expected ) {
 						variables.c.level = row[ 1 ]
 						variables.c.xp = engine.Levels::needed( row[ 1 ] )
@@ -138,7 +138,7 @@ class extends="testbox.system.BaseSpec" {
 					variables.c.level = 7
 					variables.c.xp = javacast( "int", 2100 )
 					variables.levels.award( variables.rat, [ variables.bobSess ] )
-					expect( variables.c.xp ).toBe( 2160 )
+					expect( variables.c.xp ).toBe( 2180 )
 					expect( variables.c.xp.getClass().getSimpleName() ).withContext( "experience stays a whole number" ).toBe( "Integer" )
 				} )
 
@@ -150,7 +150,7 @@ class extends="testbox.system.BaseSpec" {
 					variables.annSess.character.level = 5
 					variables.annSess.character.xp = 1000
 					variables.levels.award( variables.rat, [ variables.bobSess, variables.annSess ] )
-					expect( [ variables.c.xp, variables.annSess.character.xp ] ).toBe( [ 350, 1030 ] )
+					expect( [ variables.c.xp, variables.annSess.character.xp ] ).toBe( [ 350, 1040 ] )
 				} )
 
 				it( "splits first and scales after", function() {
@@ -165,13 +165,13 @@ class extends="testbox.system.BaseSpec" {
 				} )
 
 				it( "says so through a real kill, and changes nothing", function() {
-					variables.c.level = 6
-					variables.c.xp = 1500
+					variables.c.level = 11
+					variables.c.xp = 5500
 					variables.rat.hp = 1
 					variables.h.rolls.push( 20, 4 )
 					variables.h.type( variables.bob, "kill rat" )
 					expect( variables.bob.texts().last() ).toBe( "You learn nothing from so easy a kill." )
-					expect( variables.c.xp ).toBe( 1500 )
+					expect( variables.c.xp ).toBe( 5500 )
 				} )
 
 				it( "gives at least 1 while it gives anything", function() {
@@ -189,12 +189,12 @@ class extends="testbox.system.BaseSpec" {
 					variables.c.xp = 290
 					variables.h.rolls.push( 3, 2 )
 					variables.levels.award( variables.rat, [ variables.bobSess ] )
-					expect( [ variables.c.level, variables.c.xp ] ).toBe( [ 3, 314 ] )
+					expect( [ variables.c.level, variables.c.xp ] ).toBe( [ 3, 317 ] )
 				} )
 
 				it( "is explained in help", function() {
 					variables.h.type( variables.bob, "help experience" )
-					expect( variables.bob.texts()[ 1 ] ).toInclude( "five or more levels below you" )
+					expect( variables.bob.texts()[ 1 ] ).toInclude( "ten or more levels below you" )
 				} )
 
 			} )
