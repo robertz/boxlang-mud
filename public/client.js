@@ -67,8 +67,17 @@ function keepResume( data ) {
 // The bars and buttons under the story come and go, which changes its height:
 // a reader at the end is kept there, one who has scrolled back is left alone.
 let atEnd = true;
-output.addEventListener( "scroll", () => { atEnd = output.scrollHeight - output.scrollTop - output.clientHeight < 40; } );
-new ResizeObserver( () => { if ( atEnd ) { output.scrollTop = output.scrollHeight; } } ).observe( output );
+let height = output.clientHeight;
+output.addEventListener( "scroll", () => {
+	// A scroll event arrives late. If the story has changed height since, it
+	// would be measured against the new height and read as scrolling back.
+	if ( output.clientHeight !== height ) { return; }
+	atEnd = output.scrollHeight - output.scrollTop - output.clientHeight < 40;
+} );
+new ResizeObserver( () => {
+	height = output.clientHeight;
+	if ( atEnd ) { output.scrollTop = output.scrollHeight; }
+} ).observe( output );
 
 // A row too long for the page goes on further in, under its own start.
 function tableLine( html ) {
