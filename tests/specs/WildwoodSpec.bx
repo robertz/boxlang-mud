@@ -1,0 +1,255 @@
+/**
+ * The Wildwood, the last and largest wilds: forty rooms between Harrowdown
+ * and Vesper. What it promises about its shape, its monsters, its gear,
+ * its one safe hut, and the gate it must not let anyone round.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function layout() {
+		return {
+			shedback: { east: "harrowdown:shed", west: "wildwood:woodedge" },
+			rookery: { east: "wildwood:birches", south: "wildwood:holly" },
+			birches: { east: "wildwood:stump", south: "wildwood:ride", west: "wildwood:rookery" },
+			stump: { south: "wildwood:woodedge", west: "wildwood:birches" },
+			holly: { north: "wildwood:rookery", east: "wildwood:ride", south: "wildwood:badgers" },
+			ride: { north: "wildwood:birches", east: "wildwood:woodedge", south: "wildwood:saplings", west: "wildwood:holly" },
+			woodedge: { north: "wildwood:stump", east: "wildwood:shedback", south: "wildwood:deadfall", west: "wildwood:ride" },
+			badgers: { north: "wildwood:holly", east: "wildwood:saplings" },
+			saplings: { north: "wildwood:ride", east: "wildwood:deadfall", south: "wildwood:hollowway", west: "wildwood:badgers" },
+			deadfall: { north: "wildwood:woodedge", west: "wildwood:saplings" },
+			hollowway: { north: "wildwood:saplings", south: "wildwood:rootstair" },
+			rootstair: { north: "wildwood:hollowway", west: "wildwood:fernbrake" },
+			fernbrake: { east: "wildwood:rootstair", south: "wildwood:lightning" },
+			burnerspit: { east: "wildwood:greatoak", south: "wildwood:mosswall", west: "wildwood:hut" },
+			greatoak: { east: "wildwood:lightning", south: "wildwood:heartwood", west: "wildwood:burnerspit" },
+			lightning: { north: "wildwood:fernbrake", south: "wildwood:yewring", west: "wildwood:greatoak" },
+			hut: { east: "wildwood:burnerspit" },
+			mosswall: { north: "wildwood:burnerspit", east: "wildwood:heartwood", south: "wildwood:blackpond" },
+			heartwood: { north: "wildwood:greatoak", east: "wildwood:yewring", south: "wildwood:fallenking", west: "wildwood:mosswall" },
+			yewring: { north: "wildwood:lightning", south: "wildwood:thorns", west: "wildwood:heartwood" },
+			blackpond: { north: "wildwood:mosswall", east: "wildwood:fallenking", south: "wildwood:darkride" },
+			fallenking: { north: "wildwood:heartwood", east: "wildwood:thorns", west: "wildwood:blackpond" },
+			thorns: { north: "wildwood:yewring", west: "wildwood:fallenking" },
+			darkride: { north: "wildwood:blackpond", south: "wildwood:hangingmoss" },
+			hangingmoss: { north: "wildwood:darkride", west: "wildwood:footbridge" },
+			footbridge: { east: "wildwood:hangingmoss", south: "wildwood:stools" },
+			hazels: { east: "wildwood:coppice", south: "wildwood:pollards" },
+			coppice: { east: "wildwood:stools", south: "wildwood:deerlawn", west: "wildwood:hazels" },
+			stools: { north: "wildwood:footbridge", south: "wildwood:brook", west: "wildwood:coppice" },
+			pollards: { north: "wildwood:hazels", east: "wildwood:deerlawn", south: "wildwood:boundary" },
+			deerlawn: { north: "wildwood:coppice", east: "wildwood:brook", south: "wildwood:hurdles", west: "wildwood:pollards" },
+			brook: { north: "wildwood:stools", south: "wildwood:ashring", west: "wildwood:deerlawn" },
+			boundary: { north: "wildwood:pollards", east: "wildwood:hurdles", south: "wildwood:pale" },
+			hurdles: { north: "wildwood:deerlawn", east: "wildwood:ashring", west: "wildwood:boundary" },
+			ashring: { north: "wildwood:brook", west: "wildwood:hurdles" },
+			pale: { north: "wildwood:boundary", south: "wildwood:ditch" },
+			ditch: { north: "wildwood:pale", west: "wildwood:lastoak" },
+			lastoak: { east: "wildwood:ditch", south: "wildwood:lantern" },
+			lantern: { north: "wildwood:lastoak", south: "wildwood:postern" },
+			postern: { north: "wildwood:lantern", south: "vesper:weavers" }
+		}
+	}
+
+	function kinds() {
+		return [
+			{ id: "aurochs", like: "longdusk:crane", attacks: false, wander: 2, gold: "", rooms: { shedback: 1, woodedge: 1, deerlawn: 2, lantern: 1, postern: 1 } },
+			{ id: "lymer", like: "stagshorn:wardog", attacks: true, wander: 1, gold: "", rooms: { rookery: 2, birches: 1, stump: 1, holly: 1, ride: 2, saplings: 1, hurdles: 1, pale: 1, ditch: 1, lastoak: 1 } },
+			{ id: "woodwose", like: "longdusk:hyena", attacks: true, wander: 1, gold: "", rooms: { holly: 1, badgers: 1, deadfall: 1, hollowway: 1, rootstair: 1, fernbrake: 2, lightning: 1, footbridge: 1, hazels: 2, coppice: 1, pollards: 1, brook: 1, boundary: 1, hurdles: 1, pale: 1 } },
+			{ id: "huntsman", like: "stagshorn:housecarl", attacks: true, wander: 1, gold: "14d10", rooms: { burnerspit: 1, greatoak: 2, lightning: 1, mosswall: 1, blackpond: 1, thorns: 2, darkride: 1, hangingmoss: 1, stools: 1, brook: 1, ashring: 2 } },
+			{ id: "verderer", like: "longdusk:knight", attacks: true, wander: 1, gold: "16d10", rooms: { heartwood: 2, yewring: 1, blackpond: 1, fallenking: 1 } }
+		]
+	}
+
+	function wood() {
+		return variables.world.rooms().filter( ( room ) => room.id.listFirst( ":" ) == "wildwood" )
+	}
+
+	function run() {
+		describe( "the Wildwood", function() {
+
+			beforeEach( function() {
+				variables.world = new engine.World().load( expandPath( "/areas" ) )
+			} )
+
+			it( "is a wilds of forty rooms, named in the README", function() {
+				expect( variables.world.wilds() ).toInclude( "wildwood" )
+				expect( wood().len() ).toBe( 40 )
+				expect( wood()[ 1 ].area ).toBe( "The Wildwood" )
+				expect( fileRead( expandPath( "./README.md" ) ) ).toInclude( "Wildwood" )
+			} )
+
+			it( "is laid out as designed, joining Harrowdown to Vesper, and each side says so", function() {
+				var rooms = layout()
+				expect( wood().map( ( room ) => room.id.listLast( ":" ) ).sort( "text" ) ).toBe( rooms.keyArray().sort( "text" ) )
+				for ( var id in rooms ) {
+					expect( variables.world.getRoom( "wildwood:" & id ).exits ).withContext( id ).toBe( rooms[ id ] )
+				}
+				var joined = { "harrowdown:shed": "west", "vesper:weavers": "north" }
+				for ( var id in joined ) {
+					var there = variables.world.getRoom( id )
+					expect( there.exits[ joined[ id ] ] ?: "" ).withContext( id ).toInclude( "wildwood:" )
+					expect( reFindNoCase( "\b#joined[ id ]#\b", there.description ) ).withContext( "#id# says so" ).toBeGT( 0 )
+				}
+			} )
+
+			it( "is wide: at least half its rooms have three ways out or more", function() {
+				expect( wood().filter( ( room ) => room.exits.count() >= 3 ).len() ).toBeGTE( 20 )
+			} )
+
+			it( "names every way out of a room in its description, and no way that is not there", function() {
+				for ( var here in wood() ) {
+					for ( var way in [ "north", "east", "south", "west", "up", "down" ] ) {
+						var named = reFindNoCase( "\b#way#(ward)?\b", here.description ) > 0
+						expect( named ).withContext( "#here.id# and its way #way#" ).toBe( here.exits.keyExists( way ) )
+					}
+				}
+			} )
+
+			it( "never lets anyone into Vesper without the lych key", function() {
+				var door = variables.world.getRoom( "wildwood:postern" ).doors.south
+				expect( [ door.closed, door.locked, door.key, door.keeps ] ).toBe( [ true, true, "village:lychkey", false ] )
+				expect( door.inside ).withContext( "the key is needed from the forest's side" ).notToInclude( "wildwood:" )
+				var open = []
+				var doors = 0
+				for ( var room in wood() ) {
+					doors += room.doors.count()
+					for ( var way in room.exits ) {
+						if ( room.exits[ way ].listFirst( ":" ) != "wildwood" && !room.doors.keyExists( way ) ) {
+							open.append( room.exits[ way ] )
+						}
+					}
+				}
+				expect( [ doors, open ] ).toBe( [ 1, [ "harrowdown:shed" ] ] )
+			} )
+
+			it( "has one safe room, the burner's hut, and no shop or waystone anywhere", function() {
+				expect( wood().filter( ( room ) => room.safe ).map( ( room ) => room.id ) ).toBe( [ "wildwood:hut" ] )
+				expect( variables.world.getRoom( "wildwood:hut" ).mobs.map( ( mob ) => mob.templateId ) ).toBe( [ "wildwood:burner" ] )
+				for ( var room in wood() ) {
+					expect( room.waystone ).withContext( room.id ).toBeFalse()
+					expect( room.mobs.filter( ( mob ) => !isSimpleValue( mob.shop ) ).len() ).withContext( room.id ).toBe( 0 )
+				}
+			} )
+
+			it( "puts each monster where the design does, at the strength of the monster it copies, and keeps it in the wood", function() {
+				var placed = {}
+				for ( var kind in kinds() ) {
+					var mine = variables.world.mobTemplate( "wildwood:" & kind.id )
+					var theirs = variables.world.mobTemplate( kind.like )
+					expect( [ mine.level, mine.hp, mine.ac, mine.damage, mine.xp ] ).withContext( kind.id ).toBe( [ theirs.level, theirs.hp, theirs.ac, theirs.damage, theirs.xp ] )
+					expect( [ mine.aggressive, mine.wander, mine.boss, isSimpleValue( mine.gold ?: "" ) ? ( mine.gold ?: "" ) : "dice" ] ).withContext( kind.id ).toBe( [ kind.attacks, kind.wander, false, kind.gold ] )
+					for ( var id in kind.rooms ) {
+						placed[ "#id# #kind.id#" ] = kind.rooms[ id ]
+						for ( var reached in variables.world.reachOf( "wildwood:" & id, kind.wander ) ) {
+							expect( reached.listFirst( ":" ) ).withContext( "#kind.id# from #id#" ).toBe( "wildwood" )
+						}
+					}
+				}
+				var found = {}
+				for ( var room in wood() ) {
+					for ( var mob in room.mobs.filter( ( mob ) => mob.templateId != "wildwood:burner" ) ) {
+						var key = "#room.id.listLast( ':' )# #mob.templateId.listLast( ':' )#"
+						found[ key ] = ( found[ key ] ?: 0 ) + 1
+					}
+				}
+				expect( found ).toBe( placed )
+			} )
+
+			it( "lets nothing that attacks reach a way in or the hut", function() {
+				var hunters = variables.world.mobs().filter( ( mob ) => mob.templateId.listFirst( ":" ) == "wildwood" && mob.aggressive )
+				var kindsOf = {}
+				var range = {}
+				for ( var mob in hunters ) {
+					kindsOf[ mob.templateId ] = true
+					for ( var reached in variables.world.reachOf( mob.roomId, 1 ) ) {
+						range[ reached ] = true
+					}
+				}
+				expect( kindsOf.keyArray().sort( "text" ) ).toBe( [ "wildwood:huntsman", "wildwood:lymer", "wildwood:verderer", "wildwood:woodwose" ] )
+				for ( var quiet in [ "wildwood:shedback", "wildwood:postern" ] ) {
+					expect( range.keyExists( quiet ) ).withContext( quiet ).toBeFalse()
+				}
+				var game = new engine.Game( { world: variables.world, players: new tests.helpers.FakePlayerStore(), startRoomId: "village:square", respawnRoomId: "village:temple", dbInline: true } )
+				for ( var pulse = 1; pulse <= 400; pulse++ ) {
+					game.getCombat().wander()
+					expect( variables.world.getRoom( "wildwood:hut" ).mobs.len() ).toBe( 1 )
+				}
+			} )
+
+			it( "holds one or two monsters a room, two in fifteen rooms, and mixes neighbours only", function() {
+				var pairs = 0
+				for ( var room in wood().filter( ( room ) => !room.safe ) ) {
+					expect( room.mobs.len() ).withContext( room.id ).toBeBetween( 1, 2 )
+					var levels = room.mobs.map( ( mob ) => mob.level )
+					expect( levels.max() - levels.min() ).withContext( room.id ).toBeLTE( 1 )
+					pairs += room.mobs.len() == 2 ? 1 : 0
+				}
+				expect( pairs ).toBe( 15 )
+			} )
+
+			it( "drops four pieces of gear at 3 in 100, none better than a boss of its levels is sure to drop", function() {
+				var drops = { chaps: "lymer", bough: "woodwose", brittling: "huntsman", chaplet: "verderer" }
+				var sold = []
+				for ( var mob in variables.world.mobs().filter( ( mob ) => !isSimpleValue( mob.shop ) ) ) {
+					sold.append( mob.shop.sells, true )
+				}
+				for ( var id in drops ) {
+					var item = variables.world.itemTemplate( "wildwood:" & id )
+					var entry = variables.world.mobTemplate( "wildwood:" & drops[ id ] ).loot.filter( ( entry ) => entry.item == "wildwood:" & id )
+					expect( entry.len() ).withContext( id ).toBe( 1 )
+					expect( entry[ 1 ].chance ).withContext( id ).toBe( 3 )
+					expect( item.classes ?: [] ).withContext( "#id# is for anyone" ).toBe( [] )
+					expect( sold ).withContext( "no shop sells #id#" ).notToInclude( "wildwood:" & id )
+					if ( item.type == "weapon" ) {
+						expect( engine.Gear::worth( item ) ).withContext( id ).toBeLTE( ( item.dagger ?: false ) ? 8.5 : 10 )
+					} else {
+						expect( item.ac ).withContext( id ).toBe( 4 )
+					}
+				}
+				var gear = jsonDeserialize( fileRead( expandPath( "/areas/wildwood/area.json" ) ) ).items.filter( ( item ) => item.type != "other" )
+				expect( gear.len() ).toBe( 4 )
+			} )
+
+			it( "drops a trophy from every kind, worth 110 to 170, half the time", function() {
+				for ( var kind in kinds() ) {
+					var trophies = variables.world.mobTemplate( "wildwood:" & kind.id ).loot.filter( ( entry ) => variables.world.itemTemplate( entry.item ).type == "other" )
+					expect( trophies.len() ).withContext( kind.id ).toBe( 1 )
+					expect( trophies[ 1 ].chance ).withContext( kind.id ).toBe( 50 )
+					expect( variables.world.itemTemplate( trophies[ 1 ].item ).value ).withContext( kind.id ).toBeBetween( 110, 170 )
+				}
+			} )
+
+			it( "has two quests: the drover's after his own, and the burner's", function() {
+				var first = variables.world.questsFrom( "harrowdown:drover" )
+				var second = variables.world.questsFrom( "wildwood:burner" )
+				expect( first.map( ( quest ) => quest.id ) ).toBe( [ "harrowdown:wolves", "harrowdown:hollow", "harrowdown:greyback", "harrowdown:pack", "wildwood:lymers" ] )
+				expect( [ first[ 5 ].level, first[ 5 ].kill, first[ 5 ].count ] ).toBe( [ 15, "wildwood:lymer", 6 ] )
+				expect( second.map( ( quest ) => quest.id ) ).toBe( [ "wildwood:bugles" ] )
+				expect( [ second[ 1 ].level, second[ 1 ].fetch, second[ 1 ].count ] ).toBe( [ 17, "wildwood:bugle", 4 ] )
+				expect( variables.world.quests().filter( ( quest ) => quest.id.listFirst( ":" ) == "wildwood" ).len() ).toBe( 2 )
+			} )
+
+			it( "gives its things words that mean nothing else a player may be carrying", function() {
+				var all = []
+				for ( var file in directoryList( expandPath( "/areas" ), true, "path", "area.json" ) ) {
+					var area = jsonDeserialize( fileRead( file ) )
+					for ( var item in area.items ) {
+						all.append( { id: "#area.id#:#item.id#", keywords: item.keywords } )
+					}
+				}
+				for ( var thing in all.filter( ( item ) => item.id.listFirst( ":" ) == "wildwood" ) ) {
+					for ( var other in all.filter( ( item ) => item.id != thing.id ) ) {
+						for ( var word in thing.keywords.filter( ( word ) => word != "pair" ) ) {
+							for ( var theirs in other.keywords ) {
+								var short = min( len( word ), len( theirs ) )
+								expect( left( word, short ) == left( theirs, short ) ).withContext( "#thing.id# '#word#' and #other.id# '#theirs#'" ).toBeFalse()
+							}
+						}
+					}
+				}
+			} )
+
+		} )
+	}
+
+}
