@@ -33,7 +33,9 @@ class {
 			"Char.Items": () => Panels::things( game, sess ),
 			"Room.Shop": () => Panels::shop( game, sess ),
 			"Char.Quests": () => Panels::quests( game, sess ),
-			"Char.Actions": () => Panels::actions( game, sess )
+			"Char.Actions": () => Panels::actions( game, sess ),
+			// Its marks change with quests and levels, without anyone moving.
+			"Room.Map": () => game.mapFor( sess )
 		]
 		for ( var type in panels ) {
 			if ( !sess.supports.find( type ) ) {

@@ -197,8 +197,8 @@ class extends="testbox.system.BaseSpec" {
 				it( "shows a newcomer the room they stand in and outlines of the rooms beside it, without their names", function() {
 					var chart = Maps::chart( variables.real, seen( [ "village:square" ] ), "village:square" )
 					expect( chart.rooms.len() ).toBe( 5 )
-					expect( at( chart, 0, 0 )[ 1 ] ).toBe( { x: 0, y: 0, seen: true, here: true, name: "Village Square", up: false, down: false } )
-					expect( at( chart, 0, -1 )[ 1 ] ).toBe( { x: 0, y: -1, seen: false, here: false, name: "", up: false, down: false } )
+					expect( at( chart, 0, 0 )[ 1 ] ).toBe( { x: 0, y: 0, seen: true, here: true, name: "Village Square", up: false, down: false, marks: [] } )
+					expect( at( chart, 0, -1 )[ 1 ] ).toBe( { x: 0, y: -1, seen: false, here: false, name: "", up: false, down: false, marks: [] } )
 					expect( chart.links.len() ).toBe( 4 )
 					expect( chart.links.filter( ( link ) => link.fog ).len() ).toBe( 4 )
 					expect( chart.links.filter( ( link ) => link.x == 0 && link.y == 0 ).map( ( link ) => link.way ).sort( "text" ) ).toBe( [ "east", "south" ] )
@@ -224,7 +224,7 @@ class extends="testbox.system.BaseSpec" {
 
 				it( "does not say that an unseen room has a way up or down", function() {
 					var chart = Maps::chart( variables.real, seen( [ "village:nstreet" ] ), "village:nstreet" )
-					expect( at( chart, 1, 0 )[ 1 ] ).toBe( { x: 1, y: 0, seen: false, here: false, name: "", up: false, down: false } )
+					expect( at( chart, 1, 0 )[ 1 ] ).toBe( { x: 1, y: 0, seen: false, here: false, name: "", up: false, down: false, marks: [] } )
 				} )
 
 				it( "draws a link plain once both ends are known", function() {

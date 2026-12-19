@@ -11,6 +11,8 @@ class {
 		MOVES = [ north: [ 0, -1, 0 ], east: [ 1, 0, 0 ], south: [ 0, 1, 0 ], west: [ -1, 0, 0 ], up: [ 0, 0, 1 ], down: [ 0, 0, -1 ] ]
 		LEGEND = "[@] you   [<] a way up   [>] a way down   [=] both   ? not yet visited"
 		NL = char( 10 )
+		// In the order a client should prefer them when it has room for one.
+		POINT_NAMES = [ ready: "Quest to hand in", quest: "Quest", shop: "Shop", guild: "Your guild", vault: "Vault", board: "Job board", waystone: "Waystone", safe: "Safe room" ]
 	}
 
 	static function show( game, sess ) {
@@ -68,8 +70,9 @@ class {
 	 * they have visited. An unvisited room is only an outline, so the
 	 * chart tells a client nothing the character has not found.
 	 */
-	static function chart( world, visited, roomId ) {
+	static function chart( world, visited, roomId, points = "" ) {
 		var world = arguments.world
+		var pointsOf = arguments.points
 		var visited = arguments.visited
 		var start = arguments.roomId
 		var areaOf = ( id ) => listFirst( id, ":" )
@@ -113,7 +116,8 @@ class {
 				"x": spot[ 1 ], "y": spot[ 2 ], "seen": seen, "here": id == start,
 				"name": seen ? room.name : "",
 				"up": seen && room.exits.keyExists( "up" ),
-				"down": seen && room.exits.keyExists( "down" )
+				"down": seen && room.exits.keyExists( "down" ),
+				"marks": seen && !isSimpleValue( pointsOf ) ? pointsOf( room ) : []
 			} )
 			var back = { east: "west", south: "north" }
 			for ( var way in back ) {
@@ -140,6 +144,48 @@ class {
 			}
 		}
 		return { "rooms": rooms, "links": links, "away": away }
+	}
+
+	/**
+	 * What a room is worth walking back to, most pressing first: each a
+	 * kind for the client to draw and a line to say. It goes by who lives
+	 * in the room, not who is standing there, so a mark does not come and
+	 * go as a shopkeeper dies and returns. A quest is marked only while
+	 * its giver has something for this character.
+	 */
+	static function points( game, sess, room ) {
+		var quests = arguments.game.getQuests()
+		var folk = arguments.game.getWorld().residents( arguments.room.id )
+		var found = {}
+		for ( var one in folk ) {
+			var standing = arguments.game.getWorld().questsFrom( one.templateId ).len() ? quests.standing( arguments.sess, one ).kind : "none"
+			var kinds = {
+				ready: standing == "ready",
+				quest: standing == "offer",
+				shop: !isSimpleValue( one.shop ),
+				guild: len( one.trains ) > 0 && compare( one.trains, arguments.sess.character.job ) == 0,
+				vault: one.vault,
+				board: one.board
+			}
+			for ( var kind in kinds ) {
+				if ( kinds[ kind ] && !found.keyExists( kind ) ) {
+					found[ kind ] = static.POINT_NAMES[ kind ] & ": " & one.name
+				}
+			}
+		}
+		if ( arguments.room.waystone ) {
+			found.waystone = static.POINT_NAMES.waystone
+		}
+		if ( arguments.room.safe ) {
+			found.safe = static.POINT_NAMES.safe
+		}
+		var marks = []
+		for ( var kind in static.POINT_NAMES ) {
+			if ( found.keyExists( kind ) ) {
+				marks.append( [ "kind": kind, "text": found[ kind ] ] )
+			}
+		}
+		return marks
 	}
 
 	static function mark( room ) {

@@ -133,6 +133,8 @@ function enterRoom( id, ways ) {
 	exits = ways || {};
 }
 
+const POINT_SIGNS = { ready: "?", quest: "!", shop: "$", guild: "G", vault: "V", board: "J", waystone: "W" };
+
 function drawMap( map ) {
 	mapSvg.replaceChildren();
 	hideTip();
@@ -198,7 +200,8 @@ function drawMap( map ) {
 			class: "room" + ( room.seen ? "" : " fog" ) + ( room.here ? " here" : "" ) + ( way ? " near" : "" ),
 			x: room.x * CELL - BOX / 2, y: room.y * CELL - BOX / 2, width: BOX, height: BOX, rx: 6
 		} );
-		const title = room.seen ? room.name : "Somewhere you have not been";
+		const marks = room.marks || [];
+		const title = ( room.seen ? room.name : "Somewhere you have not been" ) + ( marks.length ? " (" + marks.map( ( one ) => one.text ).join( ", " ) + ")" : "" );
 		hint( box, title + ( way ? ": click to walk " + way : "" ), room.here ? title + ". You are here." : way ? "" : title + ". Not next to you: walk there a room at a time." );
 		if ( way ) {
 			reached.add( way );
@@ -207,6 +210,13 @@ function drawMap( map ) {
 		mapSvg.append( box );
 		const mark = room.up && room.down ? "↕" : room.up ? "↑" : room.down ? "↓" : "";
 		if ( mark ) { mapSvg.append( svgNode( "text", { class: "mark" + ( room.here ? " on" : "" ), x: room.x * CELL, y: room.y * CELL + 5 }, mark ) ); }
+		// One badge a room, for the first kind the page has a sign for: the engine lists the most pressing first.
+		const point = marks.find( ( one ) => one.kind in POINT_SIGNS );
+		if ( point ) {
+			const at = { x: room.x * CELL + BOX / 2 - 2, y: room.y * CELL - BOX / 2 + 2 };
+			mapSvg.append( svgNode( "circle", { class: "point " + point.kind, cx: at.x, cy: at.y, r: 7 } ) );
+			mapSvg.append( svgNode( "text", { class: "point-sign", x: at.x, y: at.y + 3.5 }, POINT_SIGNS[ point.kind ] ) );
+		}
 	}
 	showWays( Object.keys( exits ).filter( ( way ) => !reached.has( way ) ) );
 	placeMap();

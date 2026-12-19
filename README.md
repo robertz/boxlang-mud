@@ -382,7 +382,10 @@ connection that has not answered it for a minute.
 ### The page
 
 Beside the story are the map, who and what is here, and tabs for your
-pack, gear, quests and what has been said. On the map, click a room next
+pack, gear, quests and what has been said. A room you have been in wears a
+badge for what is kept there: `!` someone with work for you, `?` someone
+waiting for work you have finished, `$` a shop, `G` your guild, `V` a
+vault, `J` a job board, `W` a waystone. On the map, click a room next
 to you to walk there or a door beside you to open or close it, drag to
 look around, and use the wheel or the buttons to zoom; ways with no room
 to click, such as up and down, are buttons on it. Under the story are
@@ -627,7 +630,7 @@ Server to client:
 | `Char.Vitals` | `{ "hp", "maxhp", "mp", "maxmp" }` |
 | `Char.Status` | `{ "level", "xp", "tnl", "span" }`: experience still needed for the next level, and the size of the current level. At level 20 both are for the next rank of renown, and `"renown"` is the rank |
 | `Room.Info` | `{ "id", "name", "area", "exits" }` |
-| `Room.Map` | `{ "rooms": [ { "x", "y", "seen", "here", "name", "up", "down" } ], "links": [ { "x", "y", "way", "fog", "door" } ], "away": [ { "x", "y", "way", "area" } ] }`: the character's level of the area, laid out around them at 0,0. An unseen room is an outline with no name. A link runs `east` or `south` from its `x`,`y`; `fog` means one end is unseen; `door` is `""`, `"open"` or `"closed"`. `away` is a way into another area. Sent on entering the game, on every move, after a reload, and when a door beside the character opens or closes. |
+| `Room.Map` | `{ "rooms": [ { "x", "y", "seen", "here", "name", "up", "down", "marks": [ { "kind", "text" } ] } ], "links": [ { "x", "y", "way", "fog", "door" } ], "away": [ { "x", "y", "way", "area" } ] }`: the character's level of the area, laid out around them at 0,0. An unseen room is an outline with no name. A link runs `east` or `south` from its `x`,`y`; `fog` means one end is unseen; `door` is `""`, `"open"` or `"closed"`. `away` is a way into another area. `marks` are a seen room's points of interest, most pressing first: `kind` is `ready` or `quest` (only while whoever lives there has a quest for this character to hand in or to take), `shop`, `guild` (the character's own), `vault`, `board`, `waystone` or `safe`, and `text` is a line to show. They go by who lives in the room, alive or not. Sent on entering the game, on every move, after a reload, when a door beside the character opens or closes, and when a mark changes. |
 | `Char.Affects` | `[ { "name", "seconds", "amount", "counts", "left" } ]`: what is at work on the character. A row with `left` is shown as it is and not counted down. |
 | `Session.Resume` | `{ "token", "seconds" }`: what to send back in `hello` to pick the character up again, and for how long it is good. An empty token means log in. |
 | `Char.Name` | `{ "name", "class" }` |
