@@ -38,7 +38,7 @@ class {
 		TOP_WORD = { you: "massacre", they: "massacres" }
 		ODDS = [
 			{ upTo: -5, text: "Now where did that chicken go?" },
-			{ upTo: -2, text: "You could do it with a needle!" },
+			{ upTo: -2, text: "Very easy." },
 			{ upTo: -1, text: "Easy." },
 			{ upTo: 0, text: "Fairly easy." },
 			{ upTo: 1, text: "The perfect match!" },
