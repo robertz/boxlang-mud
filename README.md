@@ -315,7 +315,8 @@ woodcutter's hut in the Greywood, the pedlar's camp in the Barrows, and
 the fowler's hut in the Drowned Fen, the green and the farm kitchen in
 Hollin Vale, and one room in each area on the
 north and east roads but the first, and in each on the road west, the lock-keeper's cottage on the Stag Water,
-every street of Kingsmouth and Overwater, the sea stair between Kingsmouth and the Grey Strand, the charcoal-burner's hut in the Wildwood, the tosher's nook beneath the
+the charcoal-burner's hut in the Wildwood,
+every street of Kingsmouth and Overwater, the sea stair between Kingsmouth and the Grey Strand, the tosher's nook beneath the
 one and the climbers' hut above the other)
 they come back twice as fast, nothing can be attacked, and aggressive
 monsters neither attack nor wander in.

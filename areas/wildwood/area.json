@@ -89,7 +89,7 @@
 			"exits": {
 				"north": "ride",
 				"east": "deadfall",
-				"south": "hollowway",
+				"south": "sunkenlane",
 				"west": "badgers"
 			}
 		},
@@ -103,7 +103,7 @@
 			}
 		},
 		{
-			"id": "hollowway",
+			"id": "sunkenlane",
 			"name": "The Sunken Lane",
 			"description": "An old cart road has worn itself deep between banks of roots, and the trees have met overhead. Leaves lie in it to the knee. It is very still. The lane rises north among saplings, and south it comes to a stair of roots.",
 			"exits": {
@@ -116,7 +116,7 @@
 			"name": "The Root Stair",
 			"description": "The lane drops over a ledge of rock by way of the roots of one enormous beech, which have grown into steps as regular as a mason's. Each tread is polished. The sunken lane is north, and ferns fill the hollow to the west.",
 			"exits": {
-				"north": "hollowway",
+				"north": "sunkenlane",
 				"west": "fernbrake"
 			}
 		},
@@ -142,7 +142,7 @@
 		{
 			"id": "greatoak",
 			"name": "The Great Oak",
-			"description": "The oldest tree in the wood, hollow enough to stable a horse in and still putting out leaves. Notices were nailed to it once, and the nails remain, hundreds of them, in rows. A split tree stands to the east, the trees grow closest to the south, and smoke-blackened ground lies west.",
+			"description": "The oldest tree in the wood, hollow enough to stable a horse in and still putting out leaves. Notices were nailed to it once, and the nails remain, row upon row. A split tree stands to the east, the trees grow closest to the south, and smoke-blackened ground lies west.",
 			"exits": {
 				"east": "lightning",
 				"south": "heartwood",
@@ -328,7 +328,7 @@
 		{
 			"id": "hurdles",
 			"name": "The Hurdle-Maker's Yard",
-			"description": "A cleared space with a shaving-horse, a mould of pegs set in a log, and hurdles stacked twenty deep, the withies gone silver. The last one stands half woven in the mould. The lawn is north, a ring of ash lies east, and a great oak stands west.",
+			"description": "A cleared space with a shaving-horse, a mould of pegs set in a log, and hurdles stacked twenty deep, the withies gone silver. The last one stands half woven in the mould. The lawn is north, a ring of ash lies east, and the boundary oak stands west.",
 			"exits": {
 				"north": "deerlawn",
 				"east": "ashring",
@@ -365,7 +365,7 @@
 		{
 			"id": "lastoak",
 			"name": "The Last Oak",
-			"description": "Beyond this tree there are no more: only scrub, and rough grass, and a sky the wrong colour for the hour. Ribbons and rags have been tied to its lowest branches, hundreds of them, by people who were leaving. The ditch is east, and a path runs south into the strange light.",
+			"description": "Beyond this tree there are no more: only scrub, and rough grass, and a sky the wrong colour for the hour. Ribbons and rags have been tied to its lowest branches by people who were leaving. The ditch is east, and a path runs south into the strange light.",
 			"exits": {
 				"east": "ditch",
 				"south": "lantern"
@@ -411,7 +411,7 @@
 				"aurochs",
 				"ox"
 			],
-			"long": "An aurochs stands among the trunks, black and enormous, chewing.",
+			"long": "An aurochs stands here, black and enormous, chewing.",
 			"description": "A wild ox taller at the shoulder than a man, with horns that sweep forward like the arms of a chair. The kings kept them to hunt. Nobody hunts them now, and they have forgotten to be afraid.",
 			"level": 16,
 			"hp": 135,
@@ -420,7 +420,7 @@
 			"aggressive": false,
 			"xp": 208,
 			"wander": 2,
-			"arrives": "An aurochs shoulders through the trees.",
+			"arrives": "An aurochs shoulders its way in.",
 			"leaves": "An aurochs moves off *, unhurried.",
 			"loot": [
 				{
@@ -531,7 +531,7 @@
 			"aggressive": true,
 			"xp": 234,
 			"wander": 1,
-			"arrives": "A verderer walks out of the green, and the birds stop.",
+			"arrives": "A verderer walks out of the green, and everything goes still.",
 			"leaves": "A verderer walks off *.",
 			"loot": [
 				{
@@ -629,7 +629,7 @@
 			"description": "Bull-hide to the hip, laced behind, and scarred all over by thorns that never got through. A man could walk all day in these and not feel it.",
 			"type": "armour",
 			"slot": "legs",
-			"ac": 4,
+			"ac": 3,
 			"rest": 1,
 			"value": 460
 		},
@@ -668,7 +668,7 @@
 			"description": "Oak leaves, lacquered or grown hard as horn, bound on a hoop of iron. Whoever wears it sees a little further between the trees.",
 			"type": "armour",
 			"slot": "head",
-			"ac": 4,
+			"ac": 3,
 			"hit": 1,
 			"value": 520
 		}
@@ -766,7 +766,7 @@
 		},
 		{
 			"mob": "woodwose",
-			"room": "hollowway",
+			"room": "sunkenlane",
 			"max": 1
 		},
 		{
@@ -891,13 +891,8 @@
 		},
 		{
 			"mob": "verderer",
-			"room": "blackpond",
-			"max": 1
-		},
-		{
-			"mob": "verderer",
 			"room": "fallenking",
-			"max": 1
+			"max": 2
 		},
 		{
 			"mob": "burner",

@@ -15,10 +15,10 @@ class extends="testbox.system.BaseSpec" {
 			ride: { north: "wildwood:birches", east: "wildwood:woodedge", south: "wildwood:saplings", west: "wildwood:holly" },
 			woodedge: { north: "wildwood:stump", east: "wildwood:shedback", south: "wildwood:deadfall", west: "wildwood:ride" },
 			badgers: { north: "wildwood:holly", east: "wildwood:saplings" },
-			saplings: { north: "wildwood:ride", east: "wildwood:deadfall", south: "wildwood:hollowway", west: "wildwood:badgers" },
+			saplings: { north: "wildwood:ride", east: "wildwood:deadfall", south: "wildwood:sunkenlane", west: "wildwood:badgers" },
 			deadfall: { north: "wildwood:woodedge", west: "wildwood:saplings" },
-			hollowway: { north: "wildwood:saplings", south: "wildwood:rootstair" },
-			rootstair: { north: "wildwood:hollowway", west: "wildwood:fernbrake" },
+			sunkenlane: { north: "wildwood:saplings", south: "wildwood:rootstair" },
+			rootstair: { north: "wildwood:sunkenlane", west: "wildwood:fernbrake" },
 			fernbrake: { east: "wildwood:rootstair", south: "wildwood:lightning" },
 			burnerspit: { east: "wildwood:greatoak", south: "wildwood:mosswall", west: "wildwood:hut" },
 			greatoak: { east: "wildwood:lightning", south: "wildwood:heartwood", west: "wildwood:burnerspit" },
@@ -54,9 +54,9 @@ class extends="testbox.system.BaseSpec" {
 		return [
 			{ id: "aurochs", like: "longdusk:crane", attacks: false, wander: 2, gold: "", rooms: { shedback: 1, woodedge: 1, deerlawn: 2, lantern: 1, postern: 1 } },
 			{ id: "lymer", like: "stagshorn:wardog", attacks: true, wander: 1, gold: "", rooms: { rookery: 2, birches: 1, stump: 1, holly: 1, ride: 2, saplings: 1, hurdles: 1, pale: 1, ditch: 1, lastoak: 1 } },
-			{ id: "woodwose", like: "longdusk:hyena", attacks: true, wander: 1, gold: "", rooms: { holly: 1, badgers: 1, deadfall: 1, hollowway: 1, rootstair: 1, fernbrake: 2, lightning: 1, footbridge: 1, hazels: 2, coppice: 1, pollards: 1, brook: 1, boundary: 1, hurdles: 1, pale: 1 } },
+			{ id: "woodwose", like: "longdusk:hyena", attacks: true, wander: 1, gold: "", rooms: { holly: 1, badgers: 1, deadfall: 1, sunkenlane: 1, rootstair: 1, fernbrake: 2, lightning: 1, footbridge: 1, hazels: 2, coppice: 1, pollards: 1, brook: 1, boundary: 1, hurdles: 1, pale: 1 } },
 			{ id: "huntsman", like: "stagshorn:housecarl", attacks: true, wander: 1, gold: "14d10", rooms: { burnerspit: 1, greatoak: 2, lightning: 1, mosswall: 1, blackpond: 1, thorns: 2, darkride: 1, hangingmoss: 1, stools: 1, brook: 1, ashring: 2 } },
-			{ id: "verderer", like: "longdusk:knight", attacks: true, wander: 1, gold: "16d10", rooms: { heartwood: 2, yewring: 1, blackpond: 1, fallenking: 1 } }
+			{ id: "verderer", like: "longdusk:knight", attacks: true, wander: 1, gold: "16d10", rooms: { heartwood: 2, yewring: 1, fallenking: 2 } }
 		]
 	}
 
@@ -203,7 +203,8 @@ class extends="testbox.system.BaseSpec" {
 					if ( item.type == "weapon" ) {
 						expect( engine.Gear::worth( item ) ).withContext( id ).toBeLTE( ( item.dagger ?: false ) ? 8.5 : 10 )
 					} else {
-						expect( item.ac ).withContext( id ).toBe( 4 )
+						// The roads' best head and legs are ac 4 and plain. A gift costs a point, as on the High Moor.
+						expect( [ item.ac, ( item.hit ?: 0 ) + ( item.rest ?: 0 ) ] ).withContext( id ).toBe( [ 3, 1 ] )
 					}
 				}
 				var gear = jsonDeserialize( fileRead( expandPath( "/areas/wildwood/area.json" ) ) ).items.filter( ( item ) => item.type != "other" )
