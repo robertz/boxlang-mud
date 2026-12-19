@@ -15,11 +15,12 @@
 		{
 			"id": "ride",
 			"name": "The Cinder Ride",
-			"description": "A broad ride, laid with cinders that crunch underfoot. The footprints that came through the fields are here too, but some of them stop at the edge of the trees, where there are drag marks instead. The singed wood is west, a stand of birches shows pale to the north, and the sound of a saw comes from the east.",
+			"description": "A broad ride, laid with cinders that crunch underfoot. The footprints that came through the fields are here too, but some of them stop at the edge of the trees, where there are drag marks instead. The singed wood is west, a stand of birches shows pale to the north, and the sound of a saw comes from the east. To the south the cinders trail out from under the trees.",
 			"exits": {
 				"west": "singed",
 				"east": "sawpit",
-				"north": "birches"
+				"north": "birches",
+				"south": "downs:cinderpath"
 			}
 		},
 		{

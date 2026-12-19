@@ -1,0 +1,486 @@
+{
+	"id": "downs",
+	"name": "The Chalk Downs",
+	"wilds": true,
+	"start": "hedgegap",
+	"rooms": [
+		{
+			"id": "hedgegap",
+			"name": "The Gap in the Hedge",
+			"description": "The orchard's hedge gives out here in a gap trodden bare, and beyond it there are no more trees: only short turf, a great deal of sky, and the wind. Chalk shows white wherever a hoof has cut the grass. The orchard is back west, old terraces step along the slope to the north, and to the east the ground folds into a dry valley.",
+			"exits": {
+				"north": "lynchets",
+				"east": "combe",
+				"west": "hollin:orchard"
+			}
+		},
+		{
+			"id": "stile",
+			"name": "The Stile",
+			"description": "A stile of grey ash rails crosses the bank beside the cart track, its step worn into a saddle. On the far side the plough has never been. The track is over the stile to the north, and a sheep path climbs south onto the open hill.",
+			"exits": {
+				"north": "tithe:cartway",
+				"south": "lynchets"
+			}
+		},
+		{
+			"id": "lynchets",
+			"name": "The Lynchets",
+			"description": "The hillside is cut into long level steps, each the width of a plough team, by people who farmed here before anyone wrote anything. Harebells grow on the risers. A stile shows by the cart track to the north, a pond glints on the hilltop to the east, and a hedge with a gap in it lies south.",
+			"exits": {
+				"north": "stile",
+				"east": "dewpond",
+				"south": "hedgegap"
+			}
+		},
+		{
+			"id": "dewpond",
+			"name": "The Dew Pond",
+			"description": "A round pond lies on the very top of the hill, where no stream could reach it, lined with puddled clay and never dry. Its rim is poached to mud by generations of feet. The old terraces are west, bare chalk shows through the turf to the east, and a valley opens to the south.",
+			"exits": {
+				"east": "figure",
+				"south": "combe",
+				"west": "lynchets"
+			}
+		},
+		{
+			"id": "figure",
+			"name": "The Chalk Figure",
+			"description": "Trenches as wide as a cart have been cut through the turf to the white beneath, curving away across the slope. Whatever they draw is too big to read from inside it: this may be an eye, or a hoof. The hilltop pond is west, gorse begins to the east, and a green road runs along the crest to the south.",
+			"exits": {
+				"east": "furze",
+				"south": "ridgeway",
+				"west": "dewpond"
+			}
+		},
+		{
+			"id": "furze",
+			"name": "The Furze Brake",
+			"description": "Gorse stands shoulder high in a thicket full of narrow runs. On one side it is yellow with flower, and on the other every tip is black and curled, as if a hot breath had passed over it. The cut chalk is west, the turf is burnt bare to the east, and south the ground is all banks and holes.",
+			"exits": {
+				"east": "scorch",
+				"south": "warren",
+				"west": "figure"
+			}
+		},
+		{
+			"id": "scorch",
+			"name": "The Scorched Turf",
+			"description": "The grass here has burnt off to the chalk, and the chalk has gone grey. Nothing has come back but a few spikes of fireweed. It smells of a cold hearth. A path of cinders leads north toward the trees, gorse stands to the west, and ash has drifted deep against a bank to the south.",
+			"exits": {
+				"north": "cinderpath",
+				"south": "ashbank",
+				"west": "furze"
+			}
+		},
+		{
+			"id": "cinderpath",
+			"name": "The Cinder Path",
+			"description": "The cinders of the ride spill out from under the last trees and thin away across the hill, where the wind has carried them. Smoke hangs in the wood behind. The ride is north among the trees, and south the open hillside lies burnt bare.",
+			"exits": {
+				"north": "smoulder:ride",
+				"south": "scorch"
+			}
+		},
+		{
+			"id": "combe",
+			"name": "The Combe",
+			"description": "A dry valley, steep on both sides and so quiet that your own footsteps sound loud. No water has run here in living memory, but the turf in the bottom is greener than anywhere else. The hilltop pond is north, a hedge shows to the west, a path climbs east to the crest, and a white quarry face stands south.",
+			"exits": {
+				"north": "dewpond",
+				"east": "ridgeway",
+				"south": "chalkpit",
+				"west": "hedgegap"
+			}
+		},
+		{
+			"id": "ridgeway",
+			"name": "The Ridgeway",
+			"description": "A broad green road runs along the crest of the hill, rutted by wheels that stopped rolling long ago. From here the farms look like toys, and the wood beyond them like a stain with smoke over it. Cut chalk gleams to the north, a valley falls away west, banks full of holes lie east, and a clump of beeches stands south.",
+			"exits": {
+				"north": "figure",
+				"east": "warren",
+				"south": "clump",
+				"west": "combe"
+			}
+		},
+		{
+			"id": "warren",
+			"name": "The Warren",
+			"description": "The banks here are riddled with holes, and the turf between them is nibbled as close as a bowling green. Every few steps the ground gives a little underfoot. Gorse stands to the north, the green road is west, a grey drift of ash lies east, and south there is a hut on wheels.",
+			"exits": {
+				"north": "furze",
+				"east": "ashbank",
+				"south": "hut",
+				"west": "ridgeway"
+			}
+		},
+		{
+			"id": "ashbank",
+			"name": "The Ash Bank",
+			"description": "Ash has blown out of the burning wood and settled against a long bank, knee deep and as soft as flour. Tracks cross it in every direction, and none of them were made by boots. The burnt turf is north, and the holes of a warren begin to the west.",
+			"exits": {
+				"north": "scorch",
+				"west": "warren"
+			}
+		},
+		{
+			"id": "chalkpit",
+			"name": "The Chalk Pit",
+			"description": "A quarry has been bitten out of the hillside, its face so white in the sun that it hurts to look at. Blocks lie where they were dropped, and a flint the size of a skull grins from the wall. The dry valley is north, and a path leads east to a knoll crowned with beeches.",
+			"exits": {
+				"north": "combe",
+				"east": "clump"
+			}
+		},
+		{
+			"id": "clump",
+			"name": "The Beech Clump",
+			"description": "A ring of old beeches crowns a knoll, planted by somebody who wanted to be seen from a long way off. Under them it is dim and bare, floored with brown mast, and the wind sounds like the sea. The green road is north, a quarry shows white to the west, and a hut stands in the open to the east.",
+			"exits": {
+				"north": "ridgeway",
+				"east": "hut",
+				"west": "chalkpit"
+			}
+		},
+		{
+			"id": "hut",
+			"name": "The Shepherd's Hut",
+			"description": "A hut on four iron wheels stands with its shafts in the grass. The stove is cold and the bunk is made, and a crook leans by the door as if its owner had only stepped outside. Banks full of holes lie to the north, and beeches stand on a knoll to the west.",
+			"exits": {
+				"north": "warren",
+				"west": "clump"
+			}
+		}
+	],
+	"mobs": [
+		{
+			"id": "ewe",
+			"name": "a down ewe",
+			"keywords": [
+				"ewe"
+			],
+			"long": "A ewe crops the turf, and lifts her head to stare.",
+			"description": "Long in the leg and narrow in the face, with a fleece gone grey from the weather. Nobody has shorn her in years, and she has opinions about being approached.",
+			"level": 2,
+			"hp": 18,
+			"ac": 8,
+			"damage": "1d5",
+			"aggressive": false,
+			"xp": 50,
+			"wander": 2,
+			"arrives": "A ewe wanders in, cropping as she comes.",
+			"leaves": "A ewe wanders off *.",
+			"loot": [
+				{
+					"item": "staple",
+					"chance": 50
+				},
+				{
+					"item": "bonnet",
+					"chance": 4
+				}
+			]
+		},
+		{
+			"id": "bustard",
+			"name": "a great bustard",
+			"keywords": [
+				"bustard"
+			],
+			"long": "A great bustard paces the turf like a magistrate.",
+			"description": "A bird as tall as a child and heavier than a goose, with a moustache of white bristles. It could fly if it cared to. It would rather stand its ground.",
+			"level": 3,
+			"hp": 15,
+			"ac": 7,
+			"damage": "1d5",
+			"aggressive": false,
+			"xp": 75,
+			"wander": 2,
+			"arrives": "A great bustard stalks in.",
+			"leaves": "A great bustard stalks off *.",
+			"loot": [
+				{
+					"item": "wishbone",
+					"chance": 50
+				},
+				{
+					"item": "wristlets",
+					"chance": 4
+				}
+			]
+		},
+		{
+			"id": "tup",
+			"name": "a horned tup",
+			"keywords": [
+				"tup"
+			],
+			"long": "A tup with a full curl of horn stands square and watches you.",
+			"description": "A ram in his prime, broad as a barrel, with a red smear of raddle still on his chest. He has seen off dogs.",
+			"level": 4,
+			"hp": 26,
+			"ac": 4,
+			"damage": "1d6",
+			"aggressive": false,
+			"xp": 100,
+			"wander": 2,
+			"arrives": "A horned tup shoulders in.",
+			"leaves": "A horned tup trots off *.",
+			"loot": [
+				{
+					"item": "tuphorn",
+					"chance": 50
+				},
+				{
+					"item": "spud",
+					"chance": 3
+				}
+			]
+		},
+		{
+			"id": "sootfox",
+			"name": "a soot-fox",
+			"keywords": [
+				"soot-fox",
+				"fox",
+				"sootfox"
+			],
+			"long": "A fox the colour of a burnt stick shows its teeth.",
+			"description": "It came out of the burning wood with its coat singed black and its temper gone. Its eyes are red-rimmed from the smoke, and it does not run from people any more.",
+			"level": 5,
+			"hp": 34,
+			"ac": 6,
+			"damage": "1d8",
+			"aggressive": true,
+			"xp": 75,
+			"wander": 1,
+			"arrives": "A soot-fox slinks in, low to the ground.",
+			"leaves": "A soot-fox slinks off *.",
+			"loot": [
+				{
+					"item": "sootpelt",
+					"chance": 50
+				},
+				{
+					"item": "dagging",
+					"chance": 3
+				}
+			]
+		}
+	],
+	"items": [
+		{
+			"id": "staple",
+			"name": "a staple of down wool",
+			"keywords": [
+				"staple"
+			],
+			"long": "A lock of grey wool lies here.",
+			"description": "Short, dense and springy. The weavers in town pay more for this than for anything off the valley sheep.",
+			"type": "other",
+			"value": 6
+		},
+		{
+			"id": "wishbone",
+			"name": "a bustard's wishbone",
+			"keywords": [
+				"wishbone"
+			],
+			"long": "A forked bone lies here, big enough for two hands.",
+			"description": "Dried, it is hung over a door for luck. It takes two strong people to break one.",
+			"type": "other",
+			"value": 9
+		},
+		{
+			"id": "tuphorn",
+			"name": "a curl of tup's horn",
+			"keywords": [
+				"tuphorn"
+			],
+			"long": "A heavy curled horn lies here.",
+			"description": "Ridged like a shell, a full turn and a half. A horner would make a dozen spoons of it.",
+			"type": "other",
+			"value": 14
+		},
+		{
+			"id": "sootpelt",
+			"name": "a soot-fox's pelt",
+			"keywords": [
+				"sootpelt"
+			],
+			"long": "A black, singed pelt lies here.",
+			"description": "The guard hairs are crisped at the ends and it smells of smoke, but the underfur is sound.",
+			"type": "other",
+			"value": 18
+		},
+		{
+			"id": "bonnet",
+			"name": "a lambswool bonnet",
+			"keywords": [
+				"bonnet"
+			],
+			"long": "A thick knitted bonnet lies here.",
+			"description": "Knitted double and felted in the wash until it would turn rain, or a cudgel.",
+			"type": "armour",
+			"slot": "head",
+			"ac": 2,
+			"value": 30
+		},
+		{
+			"id": "wristlets",
+			"name": "a pair of feathered wristlets",
+			"keywords": [
+				"pair",
+				"wristlets"
+			],
+			"long": "A pair of quilted wristlets lies here.",
+			"description": "Linen cuffs stuffed with bustard feathers and stitched in diamonds. Some shepherd's wife made them against the wind.",
+			"type": "armour",
+			"slot": "hands",
+			"ac": 2,
+			"value": 30
+		},
+		{
+			"id": "spud",
+			"name": "a thistle-spud",
+			"keywords": [
+				"spud"
+			],
+			"long": "A long ash pole with a chisel blade on its end lies here.",
+			"description": "Made for cutting thistles out of pasture without bending. The blade has been kept keen.",
+			"type": "weapon",
+			"damage": "1d7+1",
+			"value": 40
+		},
+		{
+			"id": "dagging",
+			"name": "a pair of dagging shears",
+			"keywords": [
+				"dagging"
+			],
+			"long": "A pair of short spring shears lies here.",
+			"description": "One-handed shears for trimming a sheep's hindquarters, sprung with a bow of steel. The points are very fine.",
+			"type": "weapon",
+			"damage": "1d7+1",
+			"dagger": true,
+			"value": 45
+		}
+	],
+	"resets": [
+		{
+			"mob": "ewe",
+			"room": "hedgegap",
+			"max": 1
+		},
+		{
+			"mob": "ewe",
+			"room": "stile",
+			"max": 1
+		},
+		{
+			"mob": "ewe",
+			"room": "lynchets",
+			"max": 2
+		},
+		{
+			"mob": "ewe",
+			"room": "combe",
+			"max": 2
+		},
+		{
+			"mob": "ewe",
+			"room": "chalkpit",
+			"max": 1
+		},
+		{
+			"mob": "bustard",
+			"room": "dewpond",
+			"max": 2
+		},
+		{
+			"mob": "bustard",
+			"room": "figure",
+			"max": 1
+		},
+		{
+			"mob": "bustard",
+			"room": "ridgeway",
+			"max": 2
+		},
+		{
+			"mob": "bustard",
+			"room": "clump",
+			"max": 1
+		},
+		{
+			"mob": "tup",
+			"room": "figure",
+			"max": 1
+		},
+		{
+			"mob": "tup",
+			"room": "furze",
+			"max": 1
+		},
+		{
+			"mob": "tup",
+			"room": "warren",
+			"max": 2
+		},
+		{
+			"mob": "tup",
+			"room": "hut",
+			"max": 1
+		},
+		{
+			"mob": "sootfox",
+			"room": "cinderpath",
+			"max": 1
+		},
+		{
+			"mob": "sootfox",
+			"room": "scorch",
+			"max": 1
+		},
+		{
+			"mob": "sootfox",
+			"room": "ashbank",
+			"max": 2
+		}
+	],
+	"quests": [
+		{
+			"id": "wool",
+			"name": "Wool off the hill",
+			"giver": "hollin:beewife",
+			"level": 2,
+			"offer": "A skep wants wrapping before the cold, and nothing wraps like the wool off the hill sheep: it is thick as felt. They leave it on every thorn, but there is never enough. Go through the gap in the orchard hedge and bring me four good staples. You may have to argue with a ewe for them.",
+			"done": "Four, and clean. That will see two hives through the winter. Here, you have earned it.",
+			"goal": {
+				"fetch": "staple",
+				"count": 4
+			},
+			"reward": {
+				"xp": 60,
+				"gold": 20
+			}
+		},
+		{
+			"id": "foxes",
+			"name": "Foxes out of the smoke",
+			"giver": "hollin:beewife",
+			"level": 4,
+			"offer": "Something has been at my skeps in the night, and it leaves black hairs on the straw. Foxes, out of the burning wood, with the fear singed off them. They lie on the far side of the hill, where the grass is burnt. Kill four, and mind yourself: these ones come at you.",
+			"done": "Four the fewer. The bees have been quieter already, and they always know. Take this, with my thanks.",
+			"goal": {
+				"kill": "sootfox",
+				"count": 4
+			},
+			"reward": {
+				"xp": 110,
+				"gold": 45
+			}
+		}
+	]
+}

@@ -358,7 +358,7 @@ class extends="testbox.system.BaseSpec" {
 					}
 					// On the roads few hunters roam. In a wilds they all do: that is what makes it one.
 					var wilds = world.wilds()
-					expect( hunters.keyArray().filter( ( id ) => wilds.find( id.listFirst( ":" ) ) > 0 ).sort( "text" ) ).toBe( [ "highmoor:cutter", "highmoor:stealer", "highmoor:walker", "highmoor:wife" ] )
+					expect( hunters.keyArray().filter( ( id ) => wilds.find( id.listFirst( ":" ) ) > 0 ).sort( "text" ) ).toBe( [ "downs:sootfox", "highmoor:cutter", "highmoor:stealer", "highmoor:walker", "highmoor:wife" ] )
 					expect( hunters.keyArray().filter( ( id ) => !wilds.find( id.listFirst( ":" ) ) ).sort( "text" ) ).toBe( [ "fen:wisp", "harrowdown:hillwolf", "longdusk:hyena", "lychway:grim", "smoulder:lynx", "stagroad:leanwolf", "stagshorn:snowcat", "strand:crab" ] )
 					expect( seen.keyArray().filter( ( key ) => key.listFirst( " " ) == "harrowdown:hillwolf" ).len() ).withContext( "the hill wolves roam" ).toBeGT( 2 )
 					var strayed = seen.keyArray().filter( ( key ) => key.listFirst( " " ) == "greywood:fox" ).len()

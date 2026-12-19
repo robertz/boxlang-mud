@@ -1,0 +1,211 @@
+/**
+ * The Chalk Downs, the wilds for a new character: ground between Hollin
+ * Vale, the Tithe Fields and the Smoulder where almost nothing attacks
+ * first. What it promises about its shape, its monsters and where the
+ * danger is kept.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function layout() {
+		return {
+			stile: { north: "tithe:cartway", south: "downs:lynchets" },
+			cinderpath: { north: "smoulder:ride", south: "downs:scorch" },
+			lynchets: { north: "downs:stile", east: "downs:dewpond", south: "downs:hedgegap" },
+			dewpond: { west: "downs:lynchets", east: "downs:figure", south: "downs:combe" },
+			figure: { west: "downs:dewpond", east: "downs:furze", south: "downs:ridgeway" },
+			furze: { west: "downs:figure", east: "downs:scorch", south: "downs:warren" },
+			scorch: { north: "downs:cinderpath", west: "downs:furze", south: "downs:ashbank" },
+			hedgegap: { north: "downs:lynchets", west: "hollin:orchard", east: "downs:combe" },
+			combe: { north: "downs:dewpond", west: "downs:hedgegap", east: "downs:ridgeway", south: "downs:chalkpit" },
+			ridgeway: { north: "downs:figure", west: "downs:combe", east: "downs:warren", south: "downs:clump" },
+			warren: { north: "downs:furze", west: "downs:ridgeway", east: "downs:ashbank", south: "downs:hut" },
+			ashbank: { north: "downs:scorch", west: "downs:warren" },
+			chalkpit: { north: "downs:combe", east: "downs:clump" },
+			clump: { north: "downs:ridgeway", west: "downs:chalkpit", east: "downs:hut" },
+			hut: { north: "downs:warren", west: "downs:clump" }
+		}
+	}
+
+	function kinds() {
+		return [
+			{ id: "ewe", like: "hollin:goat", wander: 2, rooms: { hedgegap: 1, stile: 1, lynchets: 2, combe: 2, chalkpit: 1 } },
+			{ id: "bustard", like: "tithe:goose", wander: 2, rooms: { dewpond: 2, figure: 1, ridgeway: 2, clump: 1 } },
+			{ id: "tup", like: "tithe:badger", wander: 2, rooms: { figure: 1, furze: 1, warren: 2, hut: 1 } },
+			{ id: "sootfox", like: "tithe:farmdog", wander: 1, rooms: { cinderpath: 1, scorch: 1, ashbank: 2 } }
+		]
+	}
+
+	function downs() {
+		return variables.world.rooms().filter( ( room ) => room.id.listFirst( ":" ) == "downs" )
+	}
+
+	function run() {
+		describe( "the Chalk Downs", function() {
+
+			beforeEach( function() {
+				variables.world = new engine.World().load( expandPath( "/areas" ) )
+			} )
+
+			it( "is a wilds of fifteen rooms, named in the README", function() {
+				expect( variables.world.wilds() ).toInclude( "downs" )
+				expect( downs().len() ).toBe( 15 )
+				expect( downs()[ 1 ].area ).toBe( "The Chalk Downs" )
+				expect( fileRead( expandPath( "./README.md" ) ) ).toInclude( "Chalk Downs" )
+			} )
+
+			it( "is laid out as designed, joining Hollin, the Tithe Fields and the Smoulder, and each side says so", function() {
+				var rooms = layout()
+				expect( downs().map( ( room ) => room.id.listLast( ":" ) ).sort( "text" ) ).toBe( rooms.keyArray().sort( "text" ) )
+				for ( var id in rooms ) {
+					expect( variables.world.getRoom( "downs:" & id ).exits ).withContext( id ).toBe( rooms[ id ] )
+				}
+				var joined = { "hollin:orchard": "east", "tithe:cartway": "south", "smoulder:ride": "south" }
+				for ( var id in joined ) {
+					var there = variables.world.getRoom( id )
+					expect( there.exits[ joined[ id ] ] ?: "" ).withContext( id ).toInclude( "downs:" )
+					expect( reFindNoCase( "\b#joined[ id ]#\b", there.description ) ).withContext( "#id# says so" ).toBeGT( 0 )
+				}
+			} )
+
+			it( "is wide: at least ten rooms have three ways out or more", function() {
+				expect( downs().filter( ( room ) => room.exits.count() >= 3 ).len() ).toBeGTE( 10 )
+			} )
+
+			it( "names every way out of a room in its description, and no way that is not there", function() {
+				for ( var here in downs() ) {
+					for ( var way in [ "north", "east", "south", "west", "up", "down" ] ) {
+						var named = reFindNoCase( "\b#way#(ward)?\b", here.description ) > 0
+						expect( named ).withContext( "#here.id# and its way #way#" ).toBe( here.exits.keyExists( way ) )
+					}
+				}
+			} )
+
+			it( "has no door, no shop, no waystone and no safe room", function() {
+				for ( var room in downs() ) {
+					expect( [ room.safe, room.waystone, room.doors.count() ] ).withContext( room.id ).toBe( [ false, false, 0 ] )
+					expect( room.mobs.filter( ( mob ) => !isSimpleValue( mob.shop ) ).len() ).withContext( room.id ).toBe( 0 )
+				}
+			} )
+
+			it( "puts each monster where the design does, at its neighbour's strength, and keeps it on the downs", function() {
+				var placed = {}
+				for ( var kind in kinds() ) {
+					var mine = variables.world.mobTemplate( "downs:" & kind.id )
+					var theirs = variables.world.mobTemplate( kind.like )
+					expect( [ mine.level, mine.hp, mine.ac, mine.damage, mine.aggressive ] ).withContext( kind.id ).toBe( [ theirs.level, theirs.hp, theirs.ac, theirs.damage, theirs.aggressive ] )
+					// Rob, 2026-12-19: the downs pay what the neighbours pay, or nobody would level here.
+					expect( [ mine.xp, mine.wander, mine.boss ] ).withContext( kind.id ).toBe( [ theirs.xp, kind.wander, false ] )
+					for ( var id in kind.rooms ) {
+						placed[ "#id# #kind.id#" ] = kind.rooms[ id ]
+						for ( var reached in variables.world.reachOf( "downs:" & id, kind.wander ) ) {
+							expect( reached.listFirst( ":" ) ).withContext( "#kind.id# from #id#" ).toBe( "downs" )
+						}
+					}
+				}
+				var found = {}
+				for ( var room in downs() ) {
+					for ( var mob in room.mobs ) {
+						var key = "#room.id.listLast( ':' )# #mob.templateId.listLast( ':' )#"
+						found[ key ] = ( found[ key ] ?: 0 ) + 1
+					}
+				}
+				expect( found ).toBe( placed )
+			} )
+
+			it( "keeps what attacks to the side nearest the Smoulder", function() {
+				var hunters = variables.world.mobs().filter( ( mob ) => mob.templateId.listFirst( ":" ) == "downs" && mob.aggressive )
+				var kindsOf = {}
+				var range = {}
+				for ( var mob in hunters ) {
+					kindsOf[ mob.templateId ] = true
+					for ( var reached in variables.world.reachOf( mob.roomId, 1 ) ) {
+						range[ reached ] = true
+					}
+				}
+				expect( kindsOf.keyArray() ).toBe( [ "downs:sootfox" ] )
+				expect( range.keyArray().sort( "text" ) ).toBe( [ "downs:ashbank", "downs:cinderpath", "downs:furze", "downs:scorch", "downs:warren" ] )
+				for ( var door in [ "downs:hedgegap", "downs:stile" ] ) {
+					for ( var near in variables.world.reachOf( door, 2 ) ) {
+						expect( range.keyExists( near ) ).withContext( "#near#, two steps from #door#" ).toBeFalse()
+					}
+				}
+			} )
+
+			it( "holds one or two monsters a room, two in seven rooms, and mixes neighbours only", function() {
+				for ( var room in downs() ) {
+					expect( room.mobs.len() ).withContext( room.id ).toBeBetween( 1, 2 )
+					var levels = room.mobs.map( ( mob ) => mob.level )
+					expect( levels.max() - levels.min() ).withContext( room.id ).toBeLTE( 1 )
+				}
+				expect( downs().filter( ( room ) => room.mobs.len() == 2 ).len() ).toBe( 7 )
+			} )
+
+			it( "drops four pieces of gear, a few times in a hundred, none better than a boss of its levels is sure to drop", function() {
+				var drops = { bonnet: [ "ewe", 4 ], wristlets: [ "bustard", 4 ], spud: [ "tup", 3 ], dagging: [ "sootfox", 3 ] }
+				var sold = []
+				for ( var mob in variables.world.mobs().filter( ( mob ) => !isSimpleValue( mob.shop ) ) ) {
+					sold.append( mob.shop.sells, true )
+				}
+				for ( var id in drops ) {
+					var item = variables.world.itemTemplate( "downs:" & id )
+					var entry = variables.world.mobTemplate( "downs:" & drops[ id ][ 1 ] ).loot.filter( ( entry ) => entry.item == "downs:" & id )
+					expect( entry.len() ).withContext( id ).toBe( 1 )
+					expect( entry[ 1 ].chance ).withContext( id ).toBe( drops[ id ][ 2 ] )
+					expect( item.classes ?: [] ).withContext( "#id# is for anyone" ).toBe( [] )
+					expect( sold ).withContext( "no shop sells #id#" ).notToInclude( "downs:" & id )
+					if ( item.type == "weapon" ) {
+						expect( engine.Gear::worth( item ) ).withContext( id ).toBeLTE( ( item.dagger ?: false ) ? 5 : 5.5 )
+						expect( engine.Gear::worth( item ) ).withContext( "#id# beats the smith's" ).toBeGT( engine.Gear::worth( variables.world.itemTemplate( "village:steel" ) ) )
+					} else {
+						expect( item.ac ).withContext( id ).toBe( 2 )
+					}
+				}
+				var gear = jsonDeserialize( fileRead( expandPath( "/areas/downs/area.json" ) ) ).items.filter( ( item ) => item.type != "other" )
+				expect( gear.len() ).toBe( 4 )
+			} )
+
+			it( "drops a trophy from every kind, worth 6 to 18, half the time", function() {
+				for ( var kind in kinds() ) {
+					var trophies = variables.world.mobTemplate( "downs:" & kind.id ).loot.filter( ( entry ) => variables.world.itemTemplate( entry.item ).type == "other" )
+					expect( trophies.len() ).withContext( kind.id ).toBe( 1 )
+					expect( trophies[ 1 ].chance ).withContext( kind.id ).toBe( 50 )
+					expect( variables.world.itemTemplate( trophies[ 1 ].item ).value ).withContext( kind.id ).toBeBetween( 6, 18 )
+				}
+			} )
+
+			it( "has two quests from the bee-wife, at 2 and at 4, after her own", function() {
+				var mine = variables.world.questsFrom( "hollin:beewife" )
+				expect( mine.map( ( quest ) => quest.id ) ).toBe( [ "hollin:wasps", "downs:wool", "downs:foxes" ] )
+				expect( [ mine[ 2 ].level, mine[ 2 ].fetch, mine[ 2 ].count ] ).toBe( [ 2, "downs:staple", 4 ] )
+				expect( [ mine[ 3 ].level, mine[ 3 ].kill, mine[ 3 ].count ] ).toBe( [ 4, "downs:sootfox", 4 ] )
+				expect( variables.world.quests().filter( ( quest ) => quest.id.listFirst( ":" ) == "downs" ).len() ).toBe( 2 )
+			} )
+
+			it( "leaves the farmhand free to give a new character his advice", function() {
+				expect( variables.world.questsFrom( "hollin:farmhand" ) ).toBe( [] )
+			} )
+
+			it( "gives its things words that mean nothing else a player may be carrying", function() {
+				var all = []
+				for ( var file in directoryList( expandPath( "/areas" ), true, "path", "area.json" ) ) {
+					var area = jsonDeserialize( fileRead( file ) )
+					for ( var item in area.items ) {
+						all.append( { id: "#area.id#:#item.id#", keywords: item.keywords } )
+					}
+				}
+				for ( var thing in all.filter( ( item ) => item.id.listFirst( ":" ) == "downs" ) ) {
+					for ( var other in all.filter( ( item ) => item.id != thing.id ) ) {
+						for ( var word in thing.keywords.filter( ( word ) => word != "pair" ) ) {
+							for ( var theirs in other.keywords ) {
+								var short = min( len( word ), len( theirs ) )
+								expect( left( word, short ) == left( theirs, short ) ).withContext( "#thing.id# '#word#' and #other.id# '#theirs#'" ).toBeFalse()
+							}
+						}
+					}
+				}
+			} )
+
+		} )
+	}
+
+}
