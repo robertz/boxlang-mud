@@ -26,10 +26,11 @@
 		{
 			"id": "weavers",
 			"name": "The Weavers' Shed",
-			"description": "Forty looms in two rows, all strung with the same white thread. Bolts of finished cloth are stacked to the rafters and out along the walls, enough to wrap a city. The street is to the south, and a door on the west side lets in a smell of hot fat.",
+			"description": "Forty looms in two rows, all strung with the same white thread. Bolts of finished cloth are stacked to the rafters and out along the walls, enough to wrap a city. The street is to the south, and a door on the west side lets in a smell of hot fat. A narrow door bound with iron is set in the north wall.",
 			"exits": {
 				"south": "lampstreet",
-				"west": "chandlery"
+				"west": "chandlery",
+				"north": "wildwood:postern"
 			}
 		},
 		{

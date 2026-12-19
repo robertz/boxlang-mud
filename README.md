@@ -51,8 +51,10 @@ same key. The gentlest is the Chalk Downs (levels 2 to 5), between Hollin
 Vale, the Tithe Fields and the Smoulder, where only the foxes on the
 burnt side come at you. The Windward Hills (levels 7 to 10) lie between
 the Stag Road's toll house and the back of Kingsmouth's sail-loft, and
-half of what lives there attacks. Quit, and you come back where you left
-off.
+half of what lives there attacks. The largest is the Wildwood (levels 15
+to 18), from behind Harrowdown's shearing shed to a door in Vesper's
+wall that takes the lych key, with a charcoal-burner's hut in the middle
+of it. Quit, and you come back where you left off.
 
 ## Requirements
 
@@ -313,7 +315,7 @@ woodcutter's hut in the Greywood, the pedlar's camp in the Barrows, and
 the fowler's hut in the Drowned Fen, the green and the farm kitchen in
 Hollin Vale, and one room in each area on the
 north and east roads but the first, and in each on the road west, the lock-keeper's cottage on the Stag Water,
-every street of Kingsmouth and Overwater, the sea stair between Kingsmouth and the Grey Strand, the tosher's nook beneath the
+every street of Kingsmouth and Overwater, the sea stair between Kingsmouth and the Grey Strand, the charcoal-burner's hut in the Wildwood, the tosher's nook beneath the
 one and the climbers' hut above the other)
 they come back twice as fast, nothing can be attacked, and aggressive
 monsters neither attack nor wander in.
