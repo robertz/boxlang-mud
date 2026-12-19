@@ -42,10 +42,11 @@
 		{
 			"id": "cartway",
 			"name": "The Cartway",
-			"description": "A hay cart stands in the middle of the track with its shafts on the ground, half loaded, a fork still standing in the load. Whoever was loading it stopped between one forkful and the next. The field cross is west, and farm roofs show to the east.",
+			"description": "A hay cart stands in the middle of the track with its shafts on the ground, half loaded, a fork still standing in the load. Whoever was loading it stopped between one forkful and the next. The field cross is west, and farm roofs show to the east. A stile in the bank leads south onto the open hill.",
 			"exits": {
 				"west": "fieldcross",
-				"east": "farmyard"
+				"east": "farmyard",
+				"south": "downs:stile"
 			}
 		},
 		{

@@ -46,7 +46,9 @@ group. The sexton in the Drowned Fen has the key.
 Between the roads lie the wilds, where more comes at you and now and
 then something worth wearing drops. The first is the High Moor (levels
 12 to 15), above the Barrows: its two doors onto the road west take the
-same key. Quit, and you come back where you left off.
+same key. The gentlest is the Chalk Downs (levels 2 to 5), between Hollin
+Vale, the Tithe Fields and the Smoulder, where only the foxes on the
+burnt side come at you. Quit, and you come back where you left off.
 
 ## Requirements
 

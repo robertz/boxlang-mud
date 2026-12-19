@@ -93,7 +93,8 @@ class extends="testbox.system.BaseSpec" {
 					var mine = variables.world.mobTemplate( "downs:" & kind.id )
 					var theirs = variables.world.mobTemplate( kind.like )
 					expect( [ mine.level, mine.hp, mine.ac, mine.damage, mine.aggressive ] ).withContext( kind.id ).toBe( [ theirs.level, theirs.hp, theirs.ac, theirs.damage, theirs.aggressive ] )
-					expect( [ mine.xp, mine.wander, mine.boss ] ).withContext( kind.id ).toBe( [ mine.level * 15, kind.wander, false ] )
+					// Rob, 2026-12-19: the downs pay what the neighbours pay, or nobody would level here.
+					expect( [ mine.xp, mine.wander, mine.boss ] ).withContext( kind.id ).toBe( [ theirs.xp, kind.wander, false ] )
 					for ( var id in kind.rooms ) {
 						placed[ "#id# #kind.id#" ] = kind.rooms[ id ]
 						for ( var reached in variables.world.reachOf( "downs:" & id, kind.wander ) ) {

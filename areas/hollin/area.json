@@ -50,10 +50,11 @@
 		{
 			"id": "orchard",
 			"name": "The Cider Orchard",
-			"description": "Old apple trees lean on their elbows in long grass, with windfalls all about them going brown and sweet. The air is heavy with the smell, and it hums. A gate in the hedge leads north to a garden with a row of straw hives, and the green is back to the west.",
+			"description": "Old apple trees lean on their elbows in long grass, with windfalls all about them going brown and sweet. The air is heavy with the smell, and it hums. A gate in the hedge leads north to a garden with a row of straw hives, and the green is back to the west. A gap in the far hedge opens east onto bare hillside.",
 			"exits": {
 				"west": "green",
-				"north": "bees"
+				"north": "bees",
+				"east": "downs:hedgegap"
 			}
 		},
 		{
