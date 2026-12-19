@@ -30,6 +30,16 @@ Started 2026-12-12. Before this the roadmap lived in conversation; everything on
 
   Not in the plan: levels past 20, and anything that needs a group.
 
+- **Wilds, and loops in the map.** Planned with Rob 2026-12-19. The world is a plus sign: four thin roads out of Stagbridge and four empty quarters between them, with little to fight at levels 1 to 4, 7, 9, 13 and 14. A wilds is a lighter kind of area that fills a quarter and joins one road to the next: wide, roamed by monsters that mostly attack on sight and stand two to a room, with one or two bounty or fetch quests, no boss, and a small chance (2 to 5 in 100) of gear no better than the nearest boss's sure drop. The roads stay as they are and feel safer by comparison. Danger grows with level: the downs are mostly not aggressive. Every wilds exit onto the west road takes the lych key. Six pieces, each its own branch and deploy, in this order:
+  1. **A way home for everyone.** Built 2026-12-19 (branch `recall-stone`): `recall` takes anyone home by the chip of waystone they carry, alone and not in a fight, once every half hour of play. The wait is a saved affect (`cold chip`), so it survives logging out but does not run while logged out. The page offers it when away from home.
+  2. **The moor** (south-west), levels 12 to 15, about 16 rooms, joining the Barrows to the Lych Way and Vesper. Settles the `wilds` flag and the relaxed quest spec.
+  3. **The downs** (south-east), levels 2 to 5, about 14 rooms, joining Hollin Vale to the Tithe Fields and the Smoulder.
+  4. **The coast path**, one room from Kingsmouth's south quay to the Grey Strand. Kept by Rob knowing it puts two waystones 8 rooms apart.
+  5. **The hills** (north-east), levels 7 to 10, about 16 rooms, joining the Stag Road to Kingsmouth.
+  6. **The forest** (north-west), levels 15 to 18, about 26 rooms, joining Harrowdown to Vesper.
+
+  Open: whether a monster that does not attack on sight joins in when the one beside it is attacked, which decides how safe two to a room is in the downs.
+
 - **Waystones.** Asked for by Rob 2026-12-16 and built the same day (branch `waystones`): seven stones in safe rooms (Stagbridge's temple, the Drowned Fen, the Stag Road, the Grey Strand, Vesper, Kingsmouth and Overwater), and `travel` between those a player has already walked to, for 3 gold a room and free to Stagbridge. Followers who have been there come too. The ships to the Outer Isles could work the same way. Since 2026-12-17 (branch `waystone-home`) `home set` at a stone makes it where a player wakes after dying, where recall goes, and free to travel to. Open: a home in Overwater makes another try at the Glasswright much quicker.
 
 - **A starting kit.** Asked for by Rob and built 2026-12-17 (branch `starting-kit`): a new character has a plain 1d6 weapon in hand by class, 15 gold, and a line pointing to the outfitter. The weapons are worth nothing in a shop. Characters made before it get nothing.

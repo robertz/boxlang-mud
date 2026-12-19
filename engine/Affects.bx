@@ -21,7 +21,8 @@ class {
 			"spared": { ac: 0, hit: 0, ends: "You could cheat death again.", wait: true },
 			"hallowed": { ac: 0, hit: 0, ends: "You could bear the white light again.", wait: true },
 			"hoarse": { ac: 0, hit: 0, ends: "You have your voice back.", wait: true },
-			"winded": { ac: 0, hit: 0, ends: "You have your breath back.", wait: true }
+			"winded": { ac: 0, hit: 0, ends: "You have your breath back.", wait: true },
+			"cold chip": { ac: 0, hit: 0, ends: "The chip of waystone is warm again.", wait: true }
 		}
 	}
 

@@ -23,6 +23,13 @@ class extends="testbox.system.BaseSpec" {
 				}
 			} )
 
+			it( "adds recall without changing what shorter words mean", function() {
+				var expected = [ "rec": "recall", "reca": "recall", "recall": "recall", "re": "remove", "rem": "remove", "res": "rescue", "ren": "renown", "rep": "reply" ]
+				for ( var typed in expected ) {
+					expect( variables.parser.parse( typed ).verb ?: "" ).withContext( typed ).toBe( expected[ typed ] )
+				}
+			} )
+
 			it( "splits the verb from its arguments", function() {
 				expect( variables.parser.parse( "say hello there" ) ).toBe( { kind: "command", verb: "say", args: "hello there" } )
 				expect( variables.parser.parse( "  look  " ) ).toBe( { kind: "command", verb: "look", args: "" } )

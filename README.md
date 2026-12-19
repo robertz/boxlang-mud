@@ -197,6 +197,7 @@ client is usually given a whole network to pick addresses from.
 | `travel`, `travel <place>` | At a waystone: see the others you have walked to and the fares, or go to one. Anywhere else, hear which you have found. |
 | `deaths` | How often you have died, and to what, worst first. Only you see it. `score` gives the total. |
 | `home`, `home set` | Hear where you wake after dying, or, at a waystone, make it there. It is the temple until you choose. |
+| `recall` | Go home at once by the chip of waystone everyone carries, once every half hour of play. Not in a fight, and it takes you alone. |
 | `map` (`m`) | Draw the visited rooms around you, up to three rooms away. |
 | `follow <player>`, `group [player]`, `gtell <text>` (`gt`) | Walk after another player; as leader, take a follower into your group or list it; talk to the group. |
 | `renown`, `renown <perk>`, `renown forget <perk>` | At level 20: see your rank and the perks, choose one, or give one up for 500 gold. |

@@ -186,6 +186,116 @@ class extends="testbox.system.BaseSpec" {
 			} )
 
 		} )
+
+		describe( "recall", function() {
+
+			beforeEach( function() {
+				build()
+			} )
+
+			afterEach( function() {
+				tests.helpers.TempAreas::remove( variables.dir )
+			} )
+
+			it( "takes anyone home and leaves the chip cold for half an hour", function() {
+				expect( variables.c.job ).toBe( "warrior" )
+				variables.h.mud.relocate( variables.sess, "town:hall" )
+				variables.h.settle()
+				expect( typed( "recall" ) ).toInclude( "You close your hand round the chip of waystone, and the world folds." )
+				expect( variables.c.roomId ).toBe( "town:plaza" )
+				expect( variables.c.affects.filter( ( one ) => one.name == "cold chip" )[ 1 ].seconds ).toBeGTE( 1799 )
+				expect( variables.sess.busyUntil - variables.h.mud.ticks() ).toBeBetween( 25, 30 )
+				expect( variables.h.store.rows.bob.roomId ).toBe( "town:plaza" )
+			} )
+
+			it( "tells the room left and the room reached, and takes nobody else", function() {
+				var other = variables.h.sess( variables.ann )
+				var cal = variables.h.create( "c", "Cal" )
+				typed( "follow bob", variables.ann )
+				variables.h.mud.relocate( variables.sess, "town:hall" )
+				variables.h.settle()
+				variables.h.mud.relocate( other, "town:hall" )
+				variables.ann.clear()
+				cal.clear()
+				typed( "recall" )
+				expect( variables.ann.texts() ).toInclude( "Bob closes a hand round a chip of stone and is gone." )
+				expect( cal.texts() ).toInclude( "Bob appears in the room." )
+				expect( other.character.roomId ).toBe( "town:hall" )
+			} )
+
+			it( "will not work again until the chip is warm", function() {
+				variables.h.mud.relocate( variables.sess, "town:hall" )
+				variables.h.settle()
+				typed( "recall" )
+				variables.h.mud.relocate( variables.sess, "town:hall" )
+				variables.h.settle()
+				variables.sess.busyUntil = 0
+				expect( typed( "recall" ) ).toBe( "The chip of waystone is still cold." )
+				expect( variables.c.roomId ).toBe( "town:hall" )
+				engine.Affects::drop( variables.c, "cold chip" )
+				expect( typed( "recall" ) ).toInclude( "the world folds" )
+				expect( variables.c.roomId ).toBe( "town:plaza" )
+			} )
+
+			it( "does nothing at home and does not start the wait", function() {
+				expect( typed( "recall" ) ).toBe( "You are home already." )
+				expect( engine.Affects::has( variables.c, "cold chip" ) ).toBeFalse()
+			} )
+
+			it( "cannot be used in a fight", function() {
+				variables.h.mud.relocate( variables.sess, "town:hall" )
+				variables.h.settle()
+				variables.sess.fighting = { name: "a rat" }
+				expect( typed( "recall" ) ).toBe( "No way!  You are fighting for your life!" )
+				variables.sess.fighting = ""
+				expect( variables.c.roomId ).toBe( "town:hall" )
+				expect( engine.Affects::has( variables.c, "cold chip" ) ).toBeFalse()
+			} )
+
+			it( "goes to a waystone made home", function() {
+				variables.h.mud.relocate( variables.sess, "woods:edge" )
+				typed( "home set" )
+				variables.h.mud.relocate( variables.sess, "town:hall" )
+				variables.h.settle()
+				typed( "recall" )
+				expect( variables.c.roomId ).toBe( "woods:edge" )
+			} )
+
+			it( "stands a resting character up first", function() {
+				variables.h.mud.relocate( variables.sess, "town:hall" )
+				variables.h.settle()
+				typed( "rest" )
+				expect( variables.sess.resting ).toBeTrue()
+				typed( "recall" )
+				expect( variables.sess.resting ).toBeFalse()
+				expect( variables.c.roomId ).toBe( "town:plaza" )
+			} )
+
+			it( "is saved with the character, so logging out does not warm the chip", function() {
+				variables.h.mud.relocate( variables.sess, "town:hall" )
+				variables.h.settle()
+				typed( "recall" )
+				variables.h.leave( variables.bob )
+				var back = variables.h.sess( variables.h.login( "b2", "Bob" ) ).character
+				expect( engine.Affects::has( back, "cold chip" ) ).toBeTrue()
+			} )
+
+			it( "is treated by death like any other wait", function() {
+				engine.Affects::add( variables.c, "winded", 100 )
+				engine.Affects::add( variables.c, "cold chip", 100 )
+				variables.h.mud.relocate( variables.sess, "town:hall" )
+				variables.h.settle()
+				variables.h.combat.die( variables.sess )
+				variables.h.settle()
+				expect( engine.Affects::has( variables.c, "cold chip" ) ).toBe( engine.Affects::has( variables.c, "winded" ) )
+			} )
+
+			it( "is explained in help", function() {
+				expect( typed( "help recall" ) ).toInclude( "half an hour" )
+				expect( typed( "help home" ) ).toInclude( "recall" )
+			} )
+
+		} )
 	}
 
 }
