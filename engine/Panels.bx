@@ -321,6 +321,9 @@ class {
 			rows.append( Panels::action( "flee", "flee" ) )
 		} else {
 			rows.append( sess.resting ? Panels::action( "stand", "stand" ) : Panels::action( "rest", "rest" ) )
+			if ( compare( c.roomId, Travel::home( arguments.game, c ) ) != 0 ) {
+				rows.append( Panels::action( "recall", "recall", 0, Affects::has( c, "cold chip" ) ? "cold chip" : "" ) )
+			}
 		}
 		return rows
 	}

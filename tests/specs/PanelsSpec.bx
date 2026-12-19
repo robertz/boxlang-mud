@@ -105,7 +105,7 @@ class extends="testbox.system.BaseSpec" {
 				variables.h.combat.hurt( rat, 50 )
 				variables.h.settle()
 				expect( told( variables.bob, "Char.Foe" ).last() ).toBeEmpty()
-				expect( labels( told( variables.bob, "Char.Actions" ).last() ) ).toBe( [ "rest" ] )
+				expect( labels( told( variables.bob, "Char.Actions" ).last() ) ).toBe( [ "rest", "recall" ] )
 			} )
 
 			it( "show every other monster fighting the player under the foe", function() {
@@ -122,6 +122,24 @@ class extends="testbox.system.BaseSpec" {
 				rats[ 2 ].fighting = ""
 				variables.h.settle()
 				expect( told( variables.bob, "Char.Foe" ).last().others ).toBeEmpty()
+			} )
+
+			it( "offer recall away from home, name the wait once used, and not in a fight or at home", function() {
+				// The harness makes the tower home, and Bob starts in the plaza.
+				expect( told( variables.bob, "Char.Actions" ).last() ).toBe( [
+					{ "label": "rest", "line": "rest", "mana": 0, "after": "" },
+					{ "label": "recall", "line": "recall", "mana": 0, "after": "" }
+				] )
+				engine.Affects::add( variables.bobSess.character, "cold chip", 100 )
+				variables.h.settle()
+				expect( told( variables.bob, "Char.Actions" ).last()[ 2 ].after ).toBe( "cold chip" )
+				variables.h.mud.relocate( variables.bobSess, "town:tower" )
+				variables.h.settle()
+				expect( labels( told( variables.bob, "Char.Actions" ).last() ) ).toBe( [ "rest" ] )
+				variables.h.type( variables.bob, "d" )
+				variables.h.rolls.push( 1 )
+				variables.h.type( variables.bob, "kill rat" )
+				expect( labels( told( variables.bob, "Char.Actions" ).last() ) ).notToInclude( "recall" )
 			} )
 
 			it( "do not offer to attack where nobody may", function() {
@@ -179,7 +197,7 @@ class extends="testbox.system.BaseSpec" {
 				variables.h.sess( mia ).character.level = 4
 				variables.h.settle()
 				var calm = told( mia, "Char.Actions" ).last()
-				expect( labels( calm ) ).toBe( [ "armor", "rest" ] )
+				expect( labels( calm ) ).toBe( [ "armor", "rest", "recall" ] )
 				expect( calm[ 1 ].mana ).toBe( 6 )
 				variables.h.type( mia, "n" )
 				variables.h.rolls.push( 1 )
