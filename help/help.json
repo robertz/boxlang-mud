@@ -324,8 +324,8 @@
 	},
 	{
 		"keywords": [
-			"recall",
-			"word"
+			"word",
+			"cleric recall"
 		],
 		"text": "cast word of recall\n\nCleric, level 4, 10 mana. Takes you to the temple, or to the waystone you have made your home. It cannot be cast in a fight."
 	},
@@ -593,10 +593,17 @@
 	},
 	{
 		"keywords": [
+			"recall",
+			"chip"
+		],
+		"text": "recall\n\nEveryone carries a chip of waystone. Close your hand round it and you are home: the temple in Stagbridge, or the waystone you chose with home set. It cannot be used in a fight, it takes you alone, and the chip is then cold for half an hour of play before it will work again. affects shows how long is left.\n\nA cleric's word of recall does the same with no wait."
+	},
+	{
+		"keywords": [
 			"home",
 			"spawn"
 		],
-		"text": "home\nhome set\n\nYour home is where you wake after dying. To begin with it is the temple in Stagbridge. At any waystone, home set makes that your home instead. home tells you where it is.\n\nTravelling home from another waystone is free, and a cleric's word of recall goes there too. To have the temple back, type home set at the waystone in it."
+		"text": "home\nhome set\n\nYour home is where you wake after dying. To begin with it is the temple in Stagbridge. At any waystone, home set makes that your home instead. home tells you where it is.\n\nTravelling home from another waystone is free, and a cleric's word of recall goes there too. To have the temple back, type home set at the waystone in it.\n\nrecall takes you home from anywhere, once every half hour."
 	},
 	{
 		"keywords": [

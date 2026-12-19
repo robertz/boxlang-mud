@@ -12,6 +12,8 @@ class {
 		// Gold for each room of the walk it saves.
 		PER_ROOM = 3
 		SKIP = [ "to", "the", "waystone", "stone", "at", "in" ]
+		RECALL_SECONDS = 1800
+		RECALL_TICKS = 30
 	}
 
 	/**
@@ -151,6 +153,31 @@ class {
 		arguments.sess.send( "You lay your hand on the waystone, and take it off another." )
 		arguments.game.relocate( arguments.sess, arguments.to.id, "#name# lays a hand on the waystone and is gone.", "#name# is standing at the waystone." )
 		arguments.game.save( arguments.sess )
+	}
+
+	/**
+	 * Home from anywhere, for anyone, by the chip of waystone everyone
+	 * carries: alone, and not again until the chip has warmed.
+	 */
+	static function recall( game, sess ) {
+		var sess = arguments.sess
+		var c = sess.character
+		var home = Travel::home( arguments.game, c )
+		if ( !isSimpleValue( sess.fighting ) ) {
+			return sess.send( static.NO_WAY )
+		}
+		if ( compare( c.roomId, home ) == 0 ) {
+			return sess.send( "You are home already." )
+		}
+		if ( Affects::has( c, "cold chip" ) ) {
+			return sess.send( "The chip of waystone is still cold." )
+		}
+		sess.send( "You close your hand round the chip of waystone, and the world folds." )
+		arguments.game.relocate( sess, home, "#c.name# closes a hand round a chip of stone and is gone.", "#c.name# appears in the room." )
+		Affects::add( c, "cold chip", static.RECALL_SECONDS )
+		arguments.game.getSpells().sendAffects( sess )
+		arguments.game.busy( sess, static.RECALL_TICKS )
+		arguments.game.save( sess )
 	}
 
 	static function listing( game, character, here, known ) {
