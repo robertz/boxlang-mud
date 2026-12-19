@@ -324,8 +324,7 @@
 	},
 	{
 		"keywords": [
-			"word",
-			"cleric recall"
+			"word"
 		],
 		"text": "cast word of recall\n\nCleric, level 4, 10 mana. Takes you to the temple, or to the waystone you have made your home. It cannot be cast in a fight."
 	},
