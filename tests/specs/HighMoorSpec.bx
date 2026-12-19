@@ -1,0 +1,223 @@
+/**
+ * The High Moor, the first wilds: ground between the Barrows and the road
+ * west to roam and fight in. What it promises about its shape, its danger,
+ * its gear and the gate it must not let anyone round.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	// Every room, and the way out of it in each direction.
+	function layout() {
+		return {
+			wicket: { north: "vesper:washhouse", south: "highmoor:sheepfold" },
+			lichgate: { north: "lychway:pauperfield", south: "highmoor:causeway" },
+			sheepfold: { north: "highmoor:wicket", east: "highmoor:drystone" },
+			drystone: { west: "highmoor:sheepfold", east: "highmoor:whin", south: "highmoor:sump" },
+			whin: { west: "highmoor:drystone", east: "highmoor:gallows", south: "highmoor:blackpool" },
+			gallows: { west: "highmoor:whin", east: "highmoor:standing", south: "highmoor:crossing" },
+			standing: { west: "highmoor:gallows", east: "highmoor:peathags", south: "highmoor:turfstack" },
+			peathags: { west: "highmoor:standing", east: "highmoor:causeway", south: "highmoor:hagg" },
+			causeway: { north: "highmoor:lichgate", west: "highmoor:peathags", east: "highmoor:cotton", south: "highmoor:stepping" },
+			cotton: { west: "highmoor:causeway", south: "highmoor:tracktop" },
+			sump: { north: "highmoor:drystone", east: "highmoor:blackpool" },
+			blackpool: { north: "highmoor:whin", west: "highmoor:sump", east: "highmoor:crossing" },
+			crossing: { north: "highmoor:gallows", west: "highmoor:blackpool", east: "highmoor:turfstack", south: "highmoor:hollow" },
+			turfstack: { north: "highmoor:standing", west: "highmoor:crossing", east: "highmoor:hagg" },
+			hagg: { north: "highmoor:peathags", west: "highmoor:turfstack", east: "highmoor:stepping" },
+			stepping: { north: "highmoor:causeway", west: "highmoor:hagg", east: "highmoor:tracktop" },
+			tracktop: { north: "highmoor:cotton", west: "highmoor:stepping", south: "highmoor:sheeptrack" },
+			hollow: { north: "highmoor:crossing", south: "highmoor:kerb" },
+			sheeptrack: { north: "highmoor:tracktop", south: "barrows:stones" },
+			kerb: { north: "highmoor:hollow", east: "barrows:mound" }
+		}
+	}
+
+	// Each kind, the monster it takes its numbers from, and how many stand in which rooms.
+	function kinds() {
+		return [
+			{ id: "pony", like: "lychway:hare", rooms: { sheeptrack: 1, tracktop: 1, kerb: 1 } },
+			{ id: "stealer", like: "lychway:returner", rooms: { lichgate: 1, causeway: 2, cotton: 1, hagg: 1, stepping: 1, hollow: 2 } },
+			{ id: "cutter", like: "lychway:grim", rooms: { standing: 2, peathags: 1, crossing: 1, turfstack: 1, hagg: 1 } },
+			{ id: "walker", like: "vesper:weaver", rooms: { whin: 2, gallows: 1, sump: 1, blackpool: 1, crossing: 1 } },
+			{ id: "wife", like: "vesper:washer", rooms: { wicket: 1, sheepfold: 2, drystone: 1, sump: 1 } }
+		]
+	}
+
+	function moor() {
+		return variables.world.rooms().filter( ( room ) => room.id.listFirst( ":" ) == "highmoor" )
+	}
+
+	function run() {
+		describe( "the High Moor", function() {
+
+			beforeEach( function() {
+				variables.world = new engine.World().load( expandPath( "/areas" ) )
+			} )
+
+			it( "is a wilds of twenty rooms, named in the README", function() {
+				expect( variables.world.wilds() ).toInclude( "highmoor" )
+				expect( moor().len() ).toBe( 20 )
+				expect( moor()[ 1 ].area ).toBe( "The High Moor" )
+				var readme = fileRead( expandPath( "./README.md" ) )
+				expect( readme ).toInclude( "High Moor" ).toInclude( """wilds"": true" )
+			} )
+
+			it( "is laid out as designed, joining the Barrows to the west road, and each side says so", function() {
+				var rooms = layout()
+				expect( moor().map( ( room ) => room.id.listLast( ":" ) ).sort( "text" ) ).toBe( rooms.keyArray().sort( "text" ) )
+				for ( var id in rooms ) {
+					expect( variables.world.getRoom( "highmoor:" & id ).exits ).withContext( id ).toBe( rooms[ id ] )
+				}
+				var joined = { "barrows:stones": "north", "barrows:mound": "west", "lychway:pauperfield": "south", "vesper:washhouse": "south" }
+				for ( var id in joined ) {
+					var there = variables.world.getRoom( id )
+					expect( there.exits[ joined[ id ] ] ?: "" ).withContext( id ).toInclude( "highmoor:" )
+					expect( reFindNoCase( "\b#joined[ id ]#\b", there.description ) ).withContext( "#id# says so" ).toBeGT( 0 )
+				}
+			} )
+
+			it( "is wide: at least half its rooms have three ways out or more", function() {
+				expect( moor().filter( ( room ) => room.exits.count() >= 3 ).len() ).toBeGTE( 10 )
+			} )
+
+			it( "names every way out of a room in its description, and no way that is not there", function() {
+				for ( var here in moor() ) {
+					for ( var way in [ "north", "east", "south", "west", "up", "down" ] ) {
+						var named = reFindNoCase( "\b#way#(ward)?\b", here.description ) > 0
+						expect( named ).withContext( "#here.id# and its way #way#" ).toBe( here.exits.keyExists( way ) )
+					}
+				}
+			} )
+
+			it( "never lets anyone onto the west road without the lych key", function() {
+				for ( var id in [ "lichgate", "wicket" ] ) {
+					var door = variables.world.getRoom( "highmoor:" & id ).doors.north
+					expect( [ door.closed, door.locked, door.key, door.keeps ] ).withContext( id ).toBe( [ true, true, "village:lychkey", false ] )
+					expect( door.inside ).withContext( "#id# needs the key from the moor's side" ).notToInclude( "highmoor:" )
+				}
+				var out = []
+				for ( var room in moor() ) {
+					for ( var way in room.exits ) {
+						if ( room.exits[ way ].listFirst( ":" ) != "highmoor" && !room.doors.keyExists( way ) ) {
+							out.append( room.exits[ way ] )
+						}
+					}
+				}
+				expect( out.sort( "text" ) ).toBe( [ "barrows:mound", "barrows:stones" ] )
+			} )
+
+			it( "puts each monster where the design does, at its neighbour's strength, and keeps it on the moor", function() {
+				var placed = {}
+				for ( var kind in kinds() ) {
+					var mine = variables.world.mobTemplate( "highmoor:" & kind.id )
+					var theirs = variables.world.mobTemplate( kind.like )
+					expect( [ mine.level, mine.hp, mine.ac, mine.damage, mine.aggressive ] ).withContext( kind.id ).toBe( [ theirs.level, theirs.hp, theirs.ac, theirs.damage, theirs.aggressive ] )
+					expect( mine.xp ).withContext( kind.id ).toBe( mine.level * 13 )
+					expect( mine.wander ).withContext( kind.id ).toBe( 2 )
+					expect( mine.boss ).withContext( kind.id ).toBeFalse()
+					for ( var id in kind.rooms ) {
+						placed[ "#id# #kind.id#" ] = kind.rooms[ id ]
+						for ( var reached in variables.world.reachOf( "highmoor:" & id, 2 ) ) {
+							expect( reached.listFirst( ":" ) ).withContext( "#kind.id# from #id#" ).toBe( "highmoor" )
+						}
+					}
+				}
+				var found = {}
+				for ( var room in moor() ) {
+					for ( var mob in room.mobs ) {
+						var key = "#room.id.listLast( ':' )# #mob.templateId.listLast( ':' )#"
+						found[ key ] = ( found[ key ] ?: 0 ) + 1
+					}
+				}
+				expect( found ).toBe( placed )
+			} )
+
+			it( "holds one monster at each door and each way in from the Barrows, and never more than two anywhere", function() {
+				for ( var id in [ "lichgate", "wicket", "sheeptrack", "kerb" ] ) {
+					expect( variables.world.getRoom( "highmoor:" & id ).mobs.len() ).withContext( id ).toBe( 1 )
+				}
+				for ( var id in [ "sheeptrack", "kerb" ] ) {
+					expect( variables.world.getRoom( "highmoor:" & id ).mobs[ 1 ].aggressive ).withContext( "#id# is a place to turn back" ).toBeFalse()
+				}
+				for ( var room in moor() ) {
+					expect( room.mobs.len() ).withContext( room.id ).toBeBetween( 1, 2 )
+					var levels = room.mobs.map( ( mob ) => mob.level )
+					expect( levels.max() - levels.min() ).withContext( "#room.id# mixes neighbours only" ).toBeLTE( 1 )
+				}
+				expect( moor().filter( ( room ) => room.mobs.len() == 2 ).len() ).toBe( 8 )
+			} )
+
+			it( "has no shop, no waystone and no safe room", function() {
+				for ( var room in moor() ) {
+					expect( [ room.safe, room.waystone ] ).withContext( room.id ).toBe( [ false, false ] )
+					expect( room.mobs.filter( ( mob ) => !isSimpleValue( mob.shop ) ).len() ).withContext( room.id ).toBe( 0 )
+				}
+			} )
+
+			it( "drops four pieces of gear at 3 in 100, none better than a boss of its levels is sure to drop", function() {
+				var drops = { slane: "cutter", whittle: "stealer", bogshoes: "walker", cuffs: "wife" }
+				var sold = []
+				for ( var mob in variables.world.mobs().filter( ( mob ) => !isSimpleValue( mob.shop ) ) ) {
+					sold.append( mob.shop.sells, true )
+				}
+				for ( var id in drops ) {
+					var item = variables.world.itemTemplate( "highmoor:" & id )
+					var entry = variables.world.mobTemplate( "highmoor:" & drops[ id ] ).loot.filter( ( entry ) => entry.item == "highmoor:" & id )
+					expect( entry.len() ).withContext( id ).toBe( 1 )
+					expect( entry[ 1 ].chance ).withContext( id ).toBe( 3 )
+					expect( item.classes ?: [] ).withContext( "#id# is for anyone" ).toBe( [] )
+					expect( sold ).withContext( "no shop sells #id#" ).notToInclude( "highmoor:" & id )
+					if ( item.type == "weapon" ) {
+						expect( engine.Gear::worth( item ) ).withContext( id ).toBeLTE( item.dagger ? 7.5 : 9 )
+					} else {
+						expect( item.ac ).withContext( id ).toBeLTE( 4 )
+					}
+				}
+				var gear = jsonDeserialize( fileRead( expandPath( "/areas/highmoor/area.json" ) ) ).items.filter( ( item ) => item.type != "other" )
+				expect( gear.len() ).toBe( 4 )
+			} )
+
+			it( "drops a trophy from every kind, worth 80 to 110, half the time", function() {
+				for ( var kind in kinds() ) {
+					var trophies = variables.world.mobTemplate( "highmoor:" & kind.id ).loot.filter( ( entry ) => variables.world.itemTemplate( entry.item ).type == "other" )
+					expect( trophies.len() ).withContext( kind.id ).toBe( 1 )
+					expect( trophies[ 1 ].chance ).withContext( kind.id ).toBe( 50 )
+					expect( variables.world.itemTemplate( trophies[ 1 ].item ).value ).withContext( kind.id ).toBeBetween( 80, 110 )
+				}
+			} )
+
+			it( "has two quests, at 12 from the pedlar and at 14 from the bier-wright", function() {
+				var quests = variables.world.quests().filter( ( quest ) => quest.id.listFirst( ":" ) == "highmoor" )
+				var told = {}
+				for ( var quest in quests ) {
+					told[ quest.giver ] = [ quest.level, len( quest.kill ) ? quest.kill : quest.fetch, quest.count ]
+				}
+				expect( told ).toBe( {
+					"barrows:pedlar": [ 12, "highmoor:stealer", 6 ],
+					"lychway:bierwright": [ 14, "highmoor:hemp", 4 ]
+				} )
+			} )
+
+			it( "gives its things words that mean nothing else a player may be carrying", function() {
+				var all = []
+				for ( var file in directoryList( expandPath( "/areas" ), true, "path", "area.json" ) ) {
+					var area = jsonDeserialize( fileRead( file ) )
+					for ( var item in area.items ) {
+						all.append( { id: "#area.id#:#item.id#", keywords: item.keywords } )
+					}
+				}
+				for ( var thing in all.filter( ( item ) => item.id.listFirst( ":" ) == "highmoor" ) ) {
+					for ( var other in all.filter( ( item ) => item.id != thing.id ) ) {
+						for ( var word in thing.keywords.filter( ( word ) => word != "pair" ) ) {
+							for ( var theirs in other.keywords ) {
+								var short = min( len( word ), len( theirs ) )
+								expect( left( word, short ) == left( theirs, short ) ).withContext( "#thing.id# '#word#' and #other.id# '#theirs#'" ).toBeFalse()
+							}
+						}
+					}
+				}
+			} )
+
+		} )
+	}
+
+}
