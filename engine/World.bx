@@ -908,7 +908,11 @@ class {
 
 	function questsFrom( giver ) {
 		var wanted = arguments.giver
-		return variables.questsById.valueArray().filter( ( quest ) => compare( quest.giver, wanted ) == 0 )
+		var theirs = variables.questsById.valueArray().filter( ( quest ) => compare( quest.giver, wanted ) == 0 )
+		// A giver asks one thing at a time, in this order. Work another area's file
+		// gives them must not cut into the chain that leads to their own boss.
+		var home = wanted.listFirst( ":" )
+		return theirs.filter( ( quest ) => quest.id.listFirst( ":" ) == home ).append( theirs.filter( ( quest ) => quest.id.listFirst( ":" ) != home ), true )
 	}
 
 	function mobTemplate( templateId ) {

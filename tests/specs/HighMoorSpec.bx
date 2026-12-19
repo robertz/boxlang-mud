@@ -197,6 +197,17 @@ class extends="testbox.system.BaseSpec" {
 				} )
 			} )
 
+			it( "is offered by each giver only after that giver's own quests", function() {
+				var asked = {}
+				for ( var giver in [ "barrows:pedlar", "lychway:bierwright" ] ) {
+					asked[ giver ] = variables.world.questsFrom( giver ).map( ( quest ) => quest.id )
+				}
+				expect( asked ).toBe( {
+					"barrows:pedlar": [ "barrows:plumes", "barrows:bones", "barrows:torc", "highmoor:stealers" ],
+					"lychway:bierwright": [ "lychway:candles", "lychway:bearers", "lychway:lastbearer", "highmoor:hemp" ]
+				} )
+			} )
+
 			it( "gives its things words that mean nothing else a player may be carrying", function() {
 				var all = []
 				for ( var file in directoryList( expandPath( "/areas" ), true, "path", "area.json" ) ) {
