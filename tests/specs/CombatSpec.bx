@@ -110,7 +110,7 @@ class extends="testbox.system.BaseSpec" {
 			it( "sizes a mob up against the character's level", function() {
 				var lines = [
 					[ -7, "Now where did that chicken go?" ], [ -5, "Now where did that chicken go?" ],
-					[ -4, "You could do it with a needle!" ], [ -2, "You could do it with a needle!" ],
+					[ -4, "Very easy." ], [ -2, "Very easy." ],
 					[ -1, "Easy." ], [ 0, "Fairly easy." ], [ 1, "The perfect match!" ],
 					[ 2, "You would need some luck!" ], [ 3, "You would need a lot of luck!" ],
 					[ 4, "Do you feel lucky, punk?" ], [ 9, "Do you feel lucky, punk?" ]
