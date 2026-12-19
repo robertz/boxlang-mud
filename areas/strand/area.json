@@ -31,7 +31,7 @@
 		{
 			"id": "rockpools",
 			"name": "The Rock Pools",
-			"description": "Black rock, slick with weed, with pools in it as clear as windows. Things have been cracked open here against the stone: mussels, mostly. The beach is back to the south. To the north, steps climb a sea wall toward the masts of the city.",
+			"description": "Black rock, slick with weed, with pools in it as clear as windows. Things have been cracked open here against the stone: mussels, mostly. The beach is back to the south. To the north, steps climb the city's wall toward its masts.",
 			"exits": {
 				"south": "strandline",
 				"north": "seastair"
