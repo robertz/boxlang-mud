@@ -483,7 +483,12 @@ class extends="testbox.system.BaseSpec" {
 							areas[ room.id.listFirst( ":" ) ] = []
 						}
 					}
-					expect( areas.keyArray().sort( "text" ) ).withContext( "every area has its boss listed here" ).toBe( bosses.keyArray().sort( "text" ) )
+					// A wilds is somewhere to roam: one quest is enough, and it has no boss.
+					var wilds = world.wilds()
+					expect( areas.keyArray().filter( ( area ) => !wilds.find( area ) ).sort( "text" ) ).withContext( "every area has its boss listed here" ).toBe( bosses.keyArray().sort( "text" ) )
+					for ( var room in world.rooms().filter( ( room ) => wilds.find( room.id.listFirst( ":" ) ) > 0 ) ) {
+						expect( room.mobs.filter( ( mob ) => mob.boss ).len() ).withContext( "no boss in #room.id#" ).toBe( 0 )
+					}
 					var levels = {}
 					for ( var quest in world.quests() ) {
 						var target = len( quest.kill ) ? quest.kill : quest.fetch
@@ -491,6 +496,10 @@ class extends="testbox.system.BaseSpec" {
 						levels[ quest.level ] = true
 					}
 					for ( var area in areas ) {
+						if ( wilds.find( area ) ) {
+							expect( areas[ area ].len() ).withContext( "quests in #area#" ).toBeGTE( 1 )
+							continue
+						}
 						expect( areas[ area ].len() ).withContext( "quests in #area#" ).toBeGTE( 3 )
 						var boss = world.mobTemplate( area & ":" & bosses[ area ] )
 						expect( boss.boss ).withContext( "#boss.name# stays away a while once killed" ).toBeTrue()

@@ -138,6 +138,20 @@ class extends="testbox.system.BaseSpec" {
 				expect( hall.mobs[ 1 ].hp ).withContext( "a survivor is left as it is" ).toBe( 2 )
 			} )
 
+			it( "knows which areas are wilds, and refuses one that is neither true nor false", function() {
+				var dir = tests.helpers.TempAreas::copy()
+				try {
+					expect( tests.helpers.TempAreas::load( dir ).wilds() ).toBe( [] )
+					tests.helpers.TempAreas::edit( dir, "woods", ( area ) => { area.wilds = true } )
+					tests.helpers.TempAreas::edit( dir, "town", ( area ) => { area.wilds = false } )
+					expect( tests.helpers.TempAreas::load( dir ).wilds() ).toBe( [ "woods" ] )
+					tests.helpers.TempAreas::edit( dir, "woods", ( area ) => { area.wilds = "yes" } )
+					expect( () => tests.helpers.TempAreas::load( dir ) ).toThrow( type = "Mud.BadArea", regex = "woods" )
+				} finally {
+					tests.helpers.TempAreas::remove( dir )
+				}
+			} )
+
 			it( "keeps a boss away for one whole turn of the clock after it dies", function() {
 				var dir = tests.helpers.TempAreas::copy()
 				try {

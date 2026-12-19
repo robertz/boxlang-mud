@@ -24,6 +24,7 @@ class {
 		variables.reaches = {}
 		variables.questPlans = []
 		variables.kits = {}
+		variables.wildAreas = []
 		variables.huntedMobs = ""
 		variables.questsById = [:]
 		return this
@@ -118,6 +119,14 @@ class {
 			area = jsonDeserialize( fileRead( arguments.areaFile ) )
 		} catch ( any e ) {
 			bad( "#arguments.areaFile# is not valid JSON: #e.message#" )
+		}
+		if ( named( area, "wilds" ) ) {
+			if ( !isType( area.wilds ?: "", "Boolean" ) ) {
+				bad( "area #area.id# has wilds set to something that is not true or false" )
+			}
+			if ( area.wilds ) {
+				variables.wildAreas.append( area.id )
+			}
 		}
 		for ( var roomData in area.rooms ) {
 			var roomId = area.id & ":" & roomData.id
@@ -830,6 +839,14 @@ class {
 			variables.huntedMobs = found.valueArray().filter( ( entry ) => entry.count > 1 )
 		}
 		return variables.huntedMobs
+	}
+
+	/**
+	 * The ids of the areas that are wilds: ground between the roads to
+	 * roam and fight in, with a quest or two and no boss.
+	 */
+	function wilds() {
+		return variables.wildAreas.sort( "text" )
 	}
 
 	function waystones() {
