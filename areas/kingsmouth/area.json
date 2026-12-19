@@ -352,10 +352,11 @@
 		{
 			"id": "southquay",
 			"name": "The South Quay",
-			"description": "The small boats lived here: crabbers, wherries, the pilots' cutters. They have been carried above the tidemark and turned over in a row, each with its name outwards. Someone comes and paints them. A chandler's shop stands to the east, with everything it sells hung out on hooks, and the King's Quay is north.",
+			"description": "The small boats lived here: crabbers, wherries, the pilots' cutters. They have been carried above the tidemark and turned over in a row, each with its name outwards. Someone comes and paints them. A chandler's shop stands to the east, with everything it sells hung out on hooks, and the King's Quay is north. A stair in the sea wall goes south to the rocks, outside the city.",
 			"exits": {
 				"north": "quay",
-				"east": "chandlery"
+				"east": "chandlery",
+				"south": "strand:seastair"
 			},
 			"safe": true
 		},
