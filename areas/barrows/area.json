@@ -45,10 +45,11 @@
 		{
 			"id": "stones",
 			"name": "The Standing Stones",
-			"description": "Nine stones lean in a ring, taller than a man and furred with lichen. Bones lie gnawed in the grass between them. The moor is to the east; westward the ground rises to a long ridge humped with mounds.",
+			"description": "Nine stones lean in a ring, taller than a man and furred with lichen. Bones lie gnawed in the grass between them. The moor is to the east; westward the ground rises to a long ridge humped with mounds. A sheep-track climbs north onto the high moor.",
 			"exits": {
 				"east": "moor",
-				"west": "ridge"
+				"west": "ridge",
+				"north": "highmoor:sheeptrack"
 			}
 		},
 		{
@@ -90,10 +91,11 @@
 		{
 			"id": "mound",
 			"name": "The Great Mound",
-			"description": "The greatest of the barrows rises like a hill, ringed with kerbstones carved in spirals. Its doorway stands open, a slab thrown down beside it, and worn steps lead down into the dark. The barrow field is back to the east.",
+			"description": "The greatest of the barrows rises like a hill, ringed with kerbstones carved in spirals. Its doorway stands open, a slab thrown down beside it, and worn steps lead down into the dark. The barrow field is back to the east. To the west the kerbstones run out onto the open moor.",
 			"exits": {
 				"east": "field",
-				"down": "passage"
+				"down": "passage",
+				"west": "highmoor:kerb"
 			}
 		},
 		{

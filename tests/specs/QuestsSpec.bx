@@ -487,7 +487,7 @@ class extends="testbox.system.BaseSpec" {
 					var wilds = world.wilds()
 					expect( areas.keyArray().filter( ( area ) => !wilds.find( area ) ).sort( "text" ) ).withContext( "every area has its boss listed here" ).toBe( bosses.keyArray().sort( "text" ) )
 					for ( var room in world.rooms().filter( ( room ) => wilds.find( room.id.listFirst( ":" ) ) > 0 ) ) {
-						expect( room.mobs.filter( ( mob ) => mob.boss ).len() ).withContext( "no boss in #room.id#" ).toBe( 0 )
+						expect( room.mobs.filter( ( mob ) => world.mobTemplate( mob.templateId ).boss ).len() ).withContext( "no boss in #room.id#" ).toBe( 0 )
 					}
 					var levels = {}
 					for ( var quest in world.quests() ) {

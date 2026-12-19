@@ -65,10 +65,11 @@
 		{
 			"id": "washhouse",
 			"name": "The Washing House",
-			"description": "Stone slabs with a runnel round the edge of each, a spring that has never frozen, and linen folded in threes. Over the door someone carved FOR LOVE, and someone else has cut a line through it. The market is to the north, and a low arch leads west.",
+			"description": "Stone slabs with a runnel round the edge of each, a spring that has never frozen, and linen folded in threes. Over the door someone carved FOR LOVE, and someone else has cut a line through it. The market is to the north, and a low arch leads west. A wicket in the back wall gives south onto the moor.",
 			"exits": {
 				"north": "market",
-				"west": "pledgehouse"
+				"west": "pledgehouse",
+				"south": "highmoor:wicket"
 			}
 		},
 		{

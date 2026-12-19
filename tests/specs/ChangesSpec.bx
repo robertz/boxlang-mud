@@ -179,7 +179,9 @@ class extends="testbox.system.BaseSpec" {
 						}
 					}
 				}
-				expect( kept.len() ).toBe( 8 )
+				// Seven bosses' doors, and three onto the west road: the temple's and the High Moor's two.
+				expect( kept.len() ).toBe( 10 )
+				expect( kept.filter( ( key ) => key == "village:lychkey" ).len() ).toBe( 3 )
 			} )
 
 			it( "puts out the Light, shuts the sluice and gives the King his crown", function() {

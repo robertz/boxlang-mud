@@ -41,8 +41,12 @@ the temple, is the road the dead are carried along: the Lych Way (levels
 where it is always evening and the dead pay a toll; the Long Dusk (levels
 16 to 18), the plain where they wait; and the Threshold (levels 18 to
 20), the last house there is, with a fight at the end of it that takes a
-group. The sexton in the Drowned Fen has the key. Quit, and you come back
-where you left off.
+group. The sexton in the Drowned Fen has the key.
+
+Between the roads lie the wilds, where more comes at you and now and
+then something worth wearing drops. The first is the High Moor (levels
+12 to 15), above the Barrows: its two doors onto the road west take the
+same key. Quit, and you come back where you left off.
 
 ## Requirements
 
@@ -438,6 +442,12 @@ a value, and its class must be able to use it.
 
 A monster or an item may have a `description`, which `look at` shows;
 without one it shows the `long` line.
+
+An area with `"wilds": true` is a wilds: ground between the roads to
+roam and fight in. It needs only one quest and may not have a boss; its
+monsters wander, mostly attack on sight and often stand two to a room,
+and each kind may drop a piece of gear a few times in a hundred. Every
+other rule for an area still holds.
 
 A monster with `"pet": "Its tail thumps twice."` is tame: `pet` shows
 that text to whoever pets it, and does nothing else. It cannot also be

@@ -34,9 +34,10 @@
 		{
 			"id": "pauperfield",
 			"name": "The Paupers' Field",
-			"description": "A rough field with numbered pegs in it instead of names. A good many of the numbers stand beside holes, narrow and neat-sided, and the earth from them is thrown outward. The yews are to the north.",
+			"description": "A rough field with numbered pegs in it instead of names. A good many of the numbers stand beside holes, narrow and neat-sided, and the earth from them is thrown outward. The yews are to the north. In the wall to the south is a plank door, latched on this side.",
 			"exits": {
-				"north": "yewwalk"
+				"north": "yewwalk",
+				"south": "highmoor:lichgate"
 			}
 		},
 		{

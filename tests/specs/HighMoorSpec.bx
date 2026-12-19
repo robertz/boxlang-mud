@@ -167,7 +167,7 @@ class extends="testbox.system.BaseSpec" {
 					expect( item.classes ?: [] ).withContext( "#id# is for anyone" ).toBe( [] )
 					expect( sold ).withContext( "no shop sells #id#" ).notToInclude( "highmoor:" & id )
 					if ( item.type == "weapon" ) {
-						expect( engine.Gear::worth( item ) ).withContext( id ).toBeLTE( item.dagger ? 7.5 : 9 )
+						expect( engine.Gear::worth( item ) ).withContext( id ).toBeLTE( ( item.dagger ?: false ) ? 7.5 : 9 )
 					} else {
 						expect( item.ac ).withContext( id ).toBeLTE( 4 )
 					}
