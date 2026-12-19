@@ -49,7 +49,10 @@ then something worth wearing drops. The first is the High Moor (levels
 12 to 15), above the Barrows: its two doors onto the road west take the
 same key. The gentlest is the Chalk Downs (levels 2 to 5), between Hollin
 Vale, the Tithe Fields and the Smoulder, where only the foxes on the
-burnt side come at you. Quit, and you come back where you left off.
+burnt side come at you. The Windward Hills (levels 7 to 10) lie between
+the Stag Road's toll house and the back of Kingsmouth's sail-loft, and
+half of what lives there attacks. Quit, and you come back where you left
+off.
 
 ## Requirements
 

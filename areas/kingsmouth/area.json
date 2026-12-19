@@ -23,9 +23,10 @@
 		{
 			"id": "sailloft",
 			"name": "The Sail-Loft",
-			"description": "A floor the size of a ballroom, swept clean and covered with one enormous sail, with a path round the edge for people in their stockings. There is no ship for it, so part of it has been cut into coats. The stair comes out on the Landgate to the south.",
+			"description": "A floor the size of a ballroom, swept clean and covered with one enormous sail, with a path round the edge for people in their stockings. There is no ship for it, so part of it has been cut into coats. The stair comes out on the Landgate to the south. A wide door in the north wall opens on an outside stair, and the hills beyond the city.",
 			"exits": {
-				"south": "landgate"
+				"south": "landgate",
+				"north": "hills:backstair"
 			},
 			"safe": true
 		},
