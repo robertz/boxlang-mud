@@ -33,7 +33,8 @@ to 12): drains, a thieves' market, a mint that should have stopped, and
 a locked door beneath the throne. East of the village is the road the reeve closed: the Tithe Fields (levels 3 to 6), farms
 whose people all got up and walked the same way; the Smoulder (levels 6
 to 9), a wood the charcoal burners keep full of smoke; the Grey Strand
-(levels 10 to 13), where the farmers are raking salt; and the Crown
+(levels 10 to 13), where the farmers are raking salt, and where a stair
+in Kingsmouth's sea wall comes out among the rock pools; and the Crown
 Light (levels 16 to 19), the lighthouse they were looking at, with a
 hard fight behind a locked door at the top. West, behind a locked door in
 the temple, is the road the dead are carried along: the Lych Way (levels

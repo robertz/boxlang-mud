@@ -107,7 +107,8 @@ class extends="testbox.system.BaseSpec" {
 
 	function roomsOf( plan ) {
 		var prefix = arguments.plan.id & ":"
-		return variables.world.rooms().filter( ( room ) => room.id.left( prefix.len() ) == prefix )
+		// The sea stair is in the Strand's file but is the coast path's, and CoastPathSpec pins it.
+		return variables.world.rooms().filter( ( room ) => room.id.left( prefix.len() ) == prefix && room.id != "strand:seastair" )
 	}
 
 	function fighters( plan, ids ) {
@@ -196,7 +197,7 @@ class extends="testbox.system.BaseSpec" {
 						}
 					}
 				}
-				expect( reached.count() ).toBe( 9 + 11 + 12 + 13 )
+				expect( reached.count() ).withContext( "and the sea stair" ).toBe( 9 + 11 + 12 + 13 + 1 )
 			} )
 
 			it( "gets more dangerous in three tiers", function() {
