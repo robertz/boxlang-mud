@@ -1,0 +1,76 @@
+/**
+ * The coast path: one room that joins Kingsmouth's quay to the Grey
+ * Strand, so the river road and the east road make a loop.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function steps( from, to ) {
+		var seen = { "#arguments.from#": 0 }
+		var queue = [ arguments.from ]
+		while ( queue.len() ) {
+			var here = queue[ 1 ]
+			queue.deleteAt( 1 )
+			if ( here == arguments.to ) {
+				return seen[ here ]
+			}
+			var exits = variables.world.getRoom( here ).exits
+			for ( var way in exits ) {
+				if ( !seen.keyExists( exits[ way ] ) ) {
+					seen[ exits[ way ] ] = seen[ here ] + 1
+					queue.append( exits[ way ] )
+				}
+			}
+		}
+		return -1
+	}
+
+	function run() {
+		describe( "the coast path", function() {
+
+			beforeEach( function() {
+				variables.world = new engine.World().load( expandPath( "/areas" ) )
+			} )
+
+			it( "is a sea stair between the south quay and the rock pools, and each side says so", function() {
+				var stair = variables.world.getRoom( "strand:seastair" )
+				expect( stair.name ).toBe( "The Sea Stair" )
+				expect( stair.exits ).toBe( { north: "kingsmouth:southquay", south: "strand:rockpools" } )
+				var quay = variables.world.getRoom( "kingsmouth:southquay" )
+				var pools = variables.world.getRoom( "strand:rockpools" )
+				expect( [ quay.exits.south ?: "", pools.exits.north ?: "" ] ).toBe( [ "strand:seastair", "strand:seastair" ] )
+				expect( reFindNoCase( "\bsouth\b", quay.description ) ).toBeGT( 0 )
+				expect( reFindNoCase( "\bnorth\b", pools.description ) ).toBeGT( 0 )
+			} )
+
+			it( "names its two ways out and no other", function() {
+				var stair = variables.world.getRoom( "strand:seastair" )
+				for ( var way in [ "north", "east", "south", "west", "up", "down" ] ) {
+					var named = reFindNoCase( "\b#way#(ward)?\b", stair.description ) > 0
+					expect( named ).withContext( way ).toBe( stair.exits.keyExists( way ) )
+				}
+			} )
+
+			it( "is safe, with no waystone, no door and nothing placed on it", function() {
+				var stair = variables.world.getRoom( "strand:seastair" )
+				expect( [ stair.safe, stair.waystone, stair.doors.count(), stair.mobs.len() ] ).toBe( [ true, false, 0, 0 ] )
+			} )
+
+			it( "is never stood on by anything, however the crabs wander", function() {
+				var world = variables.world
+				var game = new engine.Game( { world: world, players: new tests.helpers.FakePlayerStore(), startRoomId: "village:square", respawnRoomId: "village:temple", dbInline: true } )
+				var most = 0
+				for ( var pulse = 1; pulse <= 600; pulse++ ) {
+					game.getCombat().wander()
+					most = max( most, world.getRoom( "strand:seastair" ).mobs.len() )
+				}
+				expect( most ).toBe( 0 )
+			} )
+
+			it( "brings the market's waystone and the boat's to eight rooms apart", function() {
+				expect( steps( "kingsmouth:market", "strand:boat" ) ).toBe( 8 )
+			} )
+
+		} )
+	}
+
+}
