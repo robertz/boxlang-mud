@@ -113,7 +113,7 @@
 		{
 			"id": "beacon",
 			"name": "The Beacon Top",
-			"description": "The highest ground for miles. An iron basket hangs on a pole here, to be lit when ships came in or enemies did, and it has been cold long enough for a bird to nest in it and leave. A cliff falls away to the north, heather lies west, and a path goes east past a kiln toward the roofs of the city.",
+			"description": "The highest ground for miles. An iron basket hangs on a pole here, to be lit when ships came in or enemies did, and it has been cold long enough for rust to eat through its bars. A cliff falls away to the north, heather lies west, and a path goes east past a kiln toward the roofs of the city.",
 			"exits": {
 				"north": "crag",
 				"east": "limekiln",
@@ -440,17 +440,22 @@
 		{
 			"mob": "wildcat",
 			"room": "scree",
+			"max": 1
+		},
+		{
+			"mob": "wildcat",
+			"room": "limekiln",
+			"max": 1
+		},
+		{
+			"mob": "wildcat",
+			"room": "quarry",
 			"max": 2
 		},
 		{
 			"mob": "wildcat",
-			"room": "shieling",
-			"max": 1
-		},
-		{
-			"mob": "wildcat",
 			"room": "intake",
-			"max": 1
+			"max": 2
 		},
 		{
 			"mob": "stag",
@@ -484,6 +489,11 @@
 		},
 		{
 			"mob": "eagle",
+			"room": "tarn",
+			"max": 1
+		},
+		{
+			"mob": "eagle",
 			"room": "ling",
 			"max": 1
 		},
@@ -495,11 +505,6 @@
 		{
 			"mob": "eagle",
 			"room": "beacon",
-			"max": 1
-		},
-		{
-			"mob": "eagle",
-			"room": "quarry",
 			"max": 1
 		}
 	],

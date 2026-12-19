@@ -31,9 +31,9 @@ class extends="testbox.system.BaseSpec" {
 	function kinds() {
 		return [
 			{ id: "kite", like: "stagroad:outlaw", attacks: false, wander: 2, rooms: { elder: 1, packway: 2, bracken: 1, marker: 1, bleach: 2, ropewalk: 1, backstair: 1 } },
-			{ id: "wildcat", like: "stagroad:yardhound", attacks: true, wander: 1, rooms: { marker: 1, ford: 1, scree: 2, shieling: 1, intake: 1 } },
+			{ id: "wildcat", like: "stagroad:yardhound", attacks: true, wander: 1, rooms: { marker: 1, ford: 1, scree: 1, limekiln: 1, quarry: 2, intake: 2 } },
 			{ id: "stag", like: "fen:leech", attacks: false, wander: 2, rooms: { saddle: 2, tarn: 1, shieling: 1, ling: 1, beacon: 1, limekiln: 1 } },
-			{ id: "eagle", like: "harrowdown:hillwolf", attacks: true, wander: 1, rooms: { ling: 1, crag: 2, beacon: 1, quarry: 1 } }
+			{ id: "eagle", like: "harrowdown:hillwolf", attacks: true, wander: 1, rooms: { tarn: 1, ling: 1, crag: 2, beacon: 1 } }
 		]
 	}
 
@@ -129,13 +129,22 @@ class extends="testbox.system.BaseSpec" {
 				}
 			} )
 
-			it( "holds one or two monsters a room, two in nine rooms, and mixes neighbours only", function() {
+			it( "keeps five wildcats on the city's side of the beacon, where the shipwright sends people", function() {
+				var near = [ "hills:limekiln", "hills:quarry", "hills:intake" ]
+				var cats = variables.world.mobs().filter( ( mob ) => mob.templateId == "hills:wildcat" && near.find( mob.roomId ) > 0 )
+				expect( cats.len() ).toBe( 5 )
+				for ( var id in [ "hills:limekiln", "hills:quarry", "hills:intake", "hills:bleach", "hills:ropewalk", "hills:backstair" ] ) {
+					expect( variables.world.getRoom( id ).mobs.filter( ( mob ) => mob.templateId == "hills:eagle" ).len() ).withContext( id ).toBe( 0 )
+				}
+			} )
+
+			it( "holds one or two monsters a room, two in eleven rooms, and mixes neighbours only", function() {
 				for ( var room in hills() ) {
 					expect( room.mobs.len() ).withContext( room.id ).toBeBetween( 1, 2 )
 					var levels = room.mobs.map( ( mob ) => mob.level )
 					expect( levels.max() - levels.min() ).withContext( room.id ).toBeLTE( 1 )
 				}
-				expect( hills().filter( ( room ) => room.mobs.len() == 2 ).len() ).toBe( 9 )
+				expect( hills().filter( ( room ) => room.mobs.len() == 2 ).len() ).toBe( 11 )
 			} )
 
 			it( "drops four pieces of gear at 3 in 100, none better than a boss of its levels is sure to drop", function() {
