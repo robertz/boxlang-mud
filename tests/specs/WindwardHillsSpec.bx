@@ -1,0 +1,207 @@
+/**
+ * The Windward Hills, the wilds between the Stag Road and Kingsmouth:
+ * half of what lives there attacks, and none of that half can reach a
+ * way in. What it promises about its shape, its monsters and its gear.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function layout() {
+		return {
+			elder: { west: "stagroad:tollhouse", east: "hills:packway" },
+			packway: { west: "hills:elder", east: "hills:marker", south: "hills:bracken" },
+			marker: { west: "hills:packway", east: "hills:scree", south: "hills:ford" },
+			scree: { west: "hills:marker", south: "hills:saddle" },
+			bracken: { north: "hills:packway", east: "hills:ford" },
+			ford: { north: "hills:marker", west: "hills:bracken", east: "hills:saddle" },
+			saddle: { north: "hills:scree", west: "hills:ford", east: "hills:tarn", south: "hills:shieling" },
+			tarn: { west: "hills:saddle", east: "hills:crag", south: "hills:ling" },
+			crag: { west: "hills:tarn", south: "hills:beacon" },
+			shieling: { north: "hills:saddle", east: "hills:ling" },
+			ling: { north: "hills:tarn", west: "hills:shieling", east: "hills:beacon" },
+			beacon: { north: "hills:crag", west: "hills:ling", east: "hills:limekiln" },
+			limekiln: { west: "hills:beacon", east: "hills:quarry", south: "hills:intake" },
+			quarry: { west: "hills:limekiln", south: "hills:bleach" },
+			intake: { north: "hills:limekiln", east: "hills:bleach" },
+			bleach: { north: "hills:quarry", west: "hills:intake", east: "hills:ropewalk" },
+			ropewalk: { west: "hills:bleach", south: "hills:backstair" },
+			backstair: { north: "hills:ropewalk", south: "kingsmouth:sailloft" }
+		}
+	}
+
+	function kinds() {
+		return [
+			{ id: "kite", like: "stagroad:outlaw", attacks: false, wander: 2, rooms: { elder: 1, packway: 2, bracken: 1, marker: 1, bleach: 2, ropewalk: 1, backstair: 1 } },
+			{ id: "wildcat", like: "stagroad:yardhound", attacks: true, wander: 1, rooms: { marker: 1, ford: 1, scree: 2, shieling: 1, intake: 1 } },
+			{ id: "stag", like: "fen:leech", attacks: false, wander: 2, rooms: { saddle: 2, tarn: 1, shieling: 1, ling: 1, beacon: 1, limekiln: 1 } },
+			{ id: "eagle", like: "harrowdown:hillwolf", attacks: true, wander: 1, rooms: { ling: 1, crag: 2, beacon: 1, quarry: 1 } }
+		]
+	}
+
+	function hills() {
+		return variables.world.rooms().filter( ( room ) => room.id.listFirst( ":" ) == "hills" )
+	}
+
+	function run() {
+		describe( "the Windward Hills", function() {
+
+			beforeEach( function() {
+				variables.world = new engine.World().load( expandPath( "/areas" ) )
+			} )
+
+			it( "is a wilds of eighteen rooms, named in the README", function() {
+				expect( variables.world.wilds() ).toInclude( "hills" )
+				expect( hills().len() ).toBe( 18 )
+				expect( hills()[ 1 ].area ).toBe( "The Windward Hills" )
+				expect( fileRead( expandPath( "./README.md" ) ) ).toInclude( "Windward Hills" )
+			} )
+
+			it( "is laid out as designed, joining the Stag Road to Kingsmouth, and each side says so", function() {
+				var rooms = layout()
+				expect( hills().map( ( room ) => room.id.listLast( ":" ) ).sort( "text" ) ).toBe( rooms.keyArray().sort( "text" ) )
+				for ( var id in rooms ) {
+					expect( variables.world.getRoom( "hills:" & id ).exits ).withContext( id ).toBe( rooms[ id ] )
+				}
+				var joined = { "stagroad:tollhouse": "east", "kingsmouth:sailloft": "north" }
+				for ( var id in joined ) {
+					var there = variables.world.getRoom( id )
+					expect( there.exits[ joined[ id ] ] ?: "" ).withContext( id ).toInclude( "hills:" )
+					expect( reFindNoCase( "\b#joined[ id ]#\b", there.description ) ).withContext( "#id# says so" ).toBeGT( 0 )
+				}
+			} )
+
+			it( "is wide: at least nine rooms have three ways out or more", function() {
+				expect( hills().filter( ( room ) => room.exits.count() >= 3 ).len() ).toBeGTE( 9 )
+			} )
+
+			it( "names every way out of a room in its description, and no way that is not there", function() {
+				for ( var here in hills() ) {
+					for ( var way in [ "north", "east", "south", "west", "up", "down" ] ) {
+						var named = reFindNoCase( "\b#way#(ward)?\b", here.description ) > 0
+						expect( named ).withContext( "#here.id# and its way #way#" ).toBe( here.exits.keyExists( way ) )
+					}
+				}
+			} )
+
+			it( "has no door, no shop, no waystone and no safe room", function() {
+				for ( var room in hills() ) {
+					expect( [ room.safe, room.waystone, room.doors.count() ] ).withContext( room.id ).toBe( [ false, false, 0 ] )
+					expect( room.mobs.filter( ( mob ) => !isSimpleValue( mob.shop ) ).len() ).withContext( room.id ).toBe( 0 )
+				}
+			} )
+
+			it( "puts each monster where the design does, at the strength of the monster it copies, and keeps it on the hills", function() {
+				var placed = {}
+				for ( var kind in kinds() ) {
+					var mine = variables.world.mobTemplate( "hills:" & kind.id )
+					var theirs = variables.world.mobTemplate( kind.like )
+					expect( [ mine.level, mine.hp, mine.ac, mine.damage, mine.xp ] ).withContext( kind.id ).toBe( [ theirs.level, theirs.hp, theirs.ac, theirs.damage, theirs.xp ] )
+					expect( [ mine.aggressive, mine.wander, mine.boss, isSimpleValue( mine.gold ?: "" ) ? ( mine.gold ?: "" ) : "dice" ] ).withContext( kind.id ).toBe( [ kind.attacks, kind.wander, false, "" ] )
+					for ( var id in kind.rooms ) {
+						placed[ "#id# #kind.id#" ] = kind.rooms[ id ]
+						for ( var reached in variables.world.reachOf( "hills:" & id, kind.wander ) ) {
+							expect( reached.listFirst( ":" ) ).withContext( "#kind.id# from #id#" ).toBe( "hills" )
+						}
+					}
+				}
+				var found = {}
+				for ( var room in hills() ) {
+					for ( var mob in room.mobs ) {
+						var key = "#room.id.listLast( ':' )# #mob.templateId.listLast( ':' )#"
+						found[ key ] = ( found[ key ] ?: 0 ) + 1
+					}
+				}
+				expect( found ).toBe( placed )
+			} )
+
+			it( "lets nothing that attacks reach a way in", function() {
+				var hunters = variables.world.mobs().filter( ( mob ) => mob.templateId.listFirst( ":" ) == "hills" && mob.aggressive )
+				var kindsOf = {}
+				var range = {}
+				for ( var mob in hunters ) {
+					kindsOf[ mob.templateId ] = true
+					for ( var reached in variables.world.reachOf( mob.roomId, 1 ) ) {
+						range[ reached ] = true
+					}
+				}
+				expect( kindsOf.keyArray().sort( "text" ) ).toBe( [ "hills:eagle", "hills:wildcat" ] )
+				for ( var quiet in [ "hills:elder", "hills:backstair", "hills:ropewalk" ] ) {
+					expect( range.keyExists( quiet ) ).withContext( quiet ).toBeFalse()
+				}
+			} )
+
+			it( "holds one or two monsters a room, two in nine rooms, and mixes neighbours only", function() {
+				for ( var room in hills() ) {
+					expect( room.mobs.len() ).withContext( room.id ).toBeBetween( 1, 2 )
+					var levels = room.mobs.map( ( mob ) => mob.level )
+					expect( levels.max() - levels.min() ).withContext( room.id ).toBeLTE( 1 )
+				}
+				expect( hills().filter( ( room ) => room.mobs.len() == 2 ).len() ).toBe( 9 )
+			} )
+
+			it( "drops four pieces of gear at 3 in 100, none better than a boss of its levels is sure to drop", function() {
+				var drops = { hawking: [ "kite", 3 ], skean: [ "wildcat", 3 ], whinyard: [ "stag", 3 ], buskins: [ "eagle", 3 ] }
+				var sold = []
+				for ( var mob in variables.world.mobs().filter( ( mob ) => !isSimpleValue( mob.shop ) ) ) {
+					sold.append( mob.shop.sells, true )
+				}
+				for ( var id in drops ) {
+					var item = variables.world.itemTemplate( "hills:" & id )
+					var entry = variables.world.mobTemplate( "hills:" & drops[ id ][ 1 ] ).loot.filter( ( entry ) => entry.item == "hills:" & id )
+					expect( entry.len() ).withContext( id ).toBe( 1 )
+					expect( entry[ 1 ].chance ).withContext( id ).toBe( drops[ id ][ 2 ] )
+					expect( item.classes ?: [] ).withContext( "#id# is for anyone" ).toBe( [] )
+					expect( sold ).withContext( "no shop sells #id#" ).notToInclude( "hills:" & id )
+					if ( item.type == "weapon" ) {
+						expect( engine.Gear::worth( item ) ).withContext( id ).toBeLTE( ( item.dagger ?: false ) ? 6 : 7 )
+						expect( engine.Gear::worth( item ) ).withContext( "#id# beats the smith's" ).toBeGT( engine.Gear::worth( variables.world.itemTemplate( "village:steel" ) ) )
+					} else {
+						expect( item.ac ).withContext( id ).toBeBetween( 2, 3 )
+					}
+				}
+				var gear = jsonDeserialize( fileRead( expandPath( "/areas/hills/area.json" ) ) ).items.filter( ( item ) => item.type != "other" )
+				expect( gear.len() ).toBe( 4 )
+			} )
+
+			it( "drops a trophy from every kind, worth 24 to 42, half the time", function() {
+				for ( var kind in kinds() ) {
+					var trophies = variables.world.mobTemplate( "hills:" & kind.id ).loot.filter( ( entry ) => variables.world.itemTemplate( entry.item ).type == "other" )
+					expect( trophies.len() ).withContext( kind.id ).toBe( 1 )
+					expect( trophies[ 1 ].chance ).withContext( kind.id ).toBe( 50 )
+					expect( variables.world.itemTemplate( trophies[ 1 ].item ).value ).withContext( kind.id ).toBeBetween( 24, 42 )
+				}
+			} )
+
+			it( "has two quests, each asked after its giver's own", function() {
+				var first = variables.world.questsFrom( "kingsmouth:landlady" )
+				var second = variables.world.questsFrom( "kingsmouth:shipwright" )
+				expect( first.map( ( quest ) => quest.id ) ).toBe( [ "kingsmouth:mail", "hills:feathers" ] )
+				expect( second.map( ( quest ) => quest.id ) ).toBe( [ "kingsmouth:charcoal", "hills:wildcats" ] )
+				expect( [ first[ 2 ].level, first[ 2 ].fetch, first[ 2 ].count ] ).toBe( [ 7, "hills:forktail", 4 ] )
+				expect( [ second[ 2 ].level, second[ 2 ].kill, second[ 2 ].count ] ).toBe( [ 8, "hills:wildcat", 5 ] )
+				expect( variables.world.quests().filter( ( quest ) => quest.id.listFirst( ":" ) == "hills" ).len() ).toBe( 2 )
+			} )
+
+			it( "gives its things words that mean nothing else a player may be carrying", function() {
+				var all = []
+				for ( var file in directoryList( expandPath( "/areas" ), true, "path", "area.json" ) ) {
+					var area = jsonDeserialize( fileRead( file ) )
+					for ( var item in area.items ) {
+						all.append( { id: "#area.id#:#item.id#", keywords: item.keywords } )
+					}
+				}
+				for ( var thing in all.filter( ( item ) => item.id.listFirst( ":" ) == "hills" ) ) {
+					for ( var other in all.filter( ( item ) => item.id != thing.id ) ) {
+						for ( var word in thing.keywords.filter( ( word ) => word != "pair" ) ) {
+							for ( var theirs in other.keywords ) {
+								var short = min( len( word ), len( theirs ) )
+								expect( left( word, short ) == left( theirs, short ) ).withContext( "#thing.id# '#word#' and #other.id# '#theirs#'" ).toBeFalse()
+							}
+						}
+					}
+				}
+			} )
+
+		} )
+	}
+
+}
