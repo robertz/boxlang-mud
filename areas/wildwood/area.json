@@ -1,0 +1,937 @@
+{
+	"id": "wildwood",
+	"name": "The Wildwood",
+	"wilds": true,
+	"start": "shedback",
+	"rooms": [
+		{
+			"id": "shedback",
+			"name": "Behind the Shearing Shed",
+			"description": "A board has been prised off the back of the shed, and beyond it the hill pasture stops as if cut with a knife. The trees begin all at once, grey trunks standing close, and the wind does not go in among them. The gap in the shed wall is east, and the first of the trees stand to the west.",
+			"exits": {
+				"east": "harrowdown:shed",
+				"west": "woodedge"
+			}
+		},
+		{
+			"id": "rookery",
+			"name": "The Rookery",
+			"description": "The tops of the elms are black with old nests, hundreds of them, and the ground beneath is white and soft and smells of ammonia. Nothing is calling. Whatever built here has gone. Birches show silver to the east, and holly grows thick to the south.",
+			"exits": {
+				"east": "birches",
+				"south": "holly"
+			}
+		},
+		{
+			"id": "birches",
+			"name": "The Birches",
+			"description": "Slim white trunks stand in a crowd, their bark peeling in curls like paper. The light is better here than anywhere in the wood, and it shows how many of them have been clawed. A huge stump squats to the east, a grass ride runs south, and dark elms stand west.",
+			"exits": {
+				"east": "stump",
+				"south": "ride",
+				"west": "rookery"
+			}
+		},
+		{
+			"id": "stump",
+			"name": "The Great Stump",
+			"description": "A stump as broad as a threshing floor, cut so long ago that its rings have weathered into ridges. Someone has counted them with a knife and stopped near four hundred. The edge of the wood is south, and birches stand to the west.",
+			"exits": {
+				"south": "woodedge",
+				"west": "birches"
+			}
+		},
+		{
+			"id": "holly",
+			"name": "The Holly Brake",
+			"description": "Holly has grown into a wall twice a man's height, glossy and dark, with tunnels through it at knee level. Scraps of cloth hang on the prickles, some of them very good cloth. Old elms rise to the north, a grass ride lies east, and a bank of bare earth shows to the south.",
+			"exits": {
+				"north": "rookery",
+				"east": "ride",
+				"south": "badgers"
+			}
+		},
+		{
+			"id": "ride",
+			"name": "The Green Ride",
+			"description": "A ride forty paces wide was cut through the wood for a king to gallop along, and the grass has kept it open since. Hoofprints are stamped deep in the turf, and none of them are shod. Birches stand north, the wood's edge is east, young trees crowd in to the south, and holly closes the ride to the west.",
+			"exits": {
+				"north": "birches",
+				"east": "woodedge",
+				"south": "saplings",
+				"west": "holly"
+			}
+		},
+		{
+			"id": "woodedge",
+			"name": "The Wood's Edge",
+			"description": "Under the first branches the light turns green and the sound of the hill falls away behind. Old hurdles lean against the trunks, grown through with bramble, where somebody once tried to fence the wood out. A great stump shows pale to the north, the shed is back east, fallen timber lies in a tangle south, and a broad grass ride opens to the west.",
+			"exits": {
+				"north": "stump",
+				"east": "shedback",
+				"south": "deadfall",
+				"west": "ride"
+			}
+		},
+		{
+			"id": "badgers",
+			"name": "The Badger Bank",
+			"description": "A bank of orange earth, mined with holes big enough to lose a leg in, and heaps of old bedding thrown out at every door. The paths between them are trodden as hard as a road. Holly stands north, and saplings grow to the east.",
+			"exits": {
+				"north": "holly",
+				"east": "saplings"
+			}
+		},
+		{
+			"id": "saplings",
+			"name": "The Saplings",
+			"description": "Ash and hazel no thicker than a wrist grow so close here that they have to be pushed apart. Something large has pushed them apart before you, and recently. The grass ride is north, a tangle of fallen timber lies east, a sunken lane leads south, and a bank of earth rises to the west.",
+			"exits": {
+				"north": "ride",
+				"east": "deadfall",
+				"south": "sunkenlane",
+				"west": "badgers"
+			}
+		},
+		{
+			"id": "deadfall",
+			"name": "The Deadfall",
+			"description": "A gale laid a dozen great beeches across one another here, and they have been rotting ever since. Fungus stands on them in shelves, and the hollows underneath are dry and have been slept in. The wood's edge is north, and saplings grow to the west.",
+			"exits": {
+				"north": "woodedge",
+				"west": "saplings"
+			}
+		},
+		{
+			"id": "sunkenlane",
+			"name": "The Sunken Lane",
+			"description": "An old cart road has worn itself deep between banks of roots, and the trees have met overhead. Leaves lie in it to the knee. It is very still. The lane rises north among saplings, and south it comes to a stair of roots.",
+			"exits": {
+				"north": "saplings",
+				"south": "rootstair"
+			}
+		},
+		{
+			"id": "rootstair",
+			"name": "The Root Stair",
+			"description": "The lane drops over a ledge of rock by way of the roots of one enormous beech, which have grown into steps as regular as a mason's. Each tread is polished. The sunken lane is north, and ferns fill the hollow to the west.",
+			"exits": {
+				"north": "sunkenlane",
+				"west": "fernbrake"
+			}
+		},
+		{
+			"id": "fernbrake",
+			"name": "The Fern Brake",
+			"description": "Ferns stand head high in a hollow where the air is wet and warm. Paths wind through them and cross and come back to where they began. A stair of roots climbs east, and a blasted tree shows through the fronds to the south.",
+			"exits": {
+				"east": "rootstair",
+				"south": "lightning"
+			}
+		},
+		{
+			"id": "burnerspit",
+			"name": "The Burners' Pit",
+			"description": "A round floor of black earth where wood has been stacked and burned to charcoal for longer than anyone remembers. A stack stands half built. The smell of smoke never leaves. A great oak stands east, a wall of mossy stone runs south, and a turf hut stands close by to the west.",
+			"exits": {
+				"east": "greatoak",
+				"south": "mosswall",
+				"west": "hut"
+			}
+		},
+		{
+			"id": "greatoak",
+			"name": "The Great Oak",
+			"description": "The oldest tree in the wood, hollow enough to stable a horse in and still putting out leaves. Notices were nailed to it once, and the nails remain, row upon row. A split tree stands to the east, the trees grow closest to the south, and smoke-blackened ground lies west.",
+			"exits": {
+				"east": "lightning",
+				"south": "heartwood",
+				"west": "burnerspit"
+			}
+		},
+		{
+			"id": "lightning",
+			"name": "The Lightning Tree",
+			"description": "An oak split from crown to root stands in a ring of scorched earth, both halves still alive and both in leaf. Iron has been hung in the cleft: horseshoes, a ploughshare, a sword. Ferns fill a hollow to the north, yews stand dark to the south, and a far greater oak rises west.",
+			"exits": {
+				"north": "fernbrake",
+				"south": "yewring",
+				"west": "greatoak"
+			}
+		},
+		{
+			"id": "hut",
+			"name": "The Charcoal-Burner's Hut",
+			"description": "A cone of poles and turf with a hole at the top for the smoke, a bed of bracken, and a kettle that is never quite off the boil. Rowan is tied over the doorway and iron nails are driven into the threshold. Nothing from the wood comes in. The doorway looks east onto the pit.",
+			"safe": true,
+			"exits": {
+				"east": "burnerspit"
+			}
+		},
+		{
+			"id": "mosswall",
+			"name": "The Moss Wall",
+			"description": "A wall of fitted stone runs through the trees, too well made for a field and too long for a house, every block of it furred green. Nobody knows what it kept in. Black earth shows to the north, the heart of the wood is east, and still water glints south.",
+			"exits": {
+				"north": "burnerspit",
+				"east": "heartwood",
+				"south": "blackpond"
+			}
+		},
+		{
+			"id": "heartwood",
+			"name": "The Heartwood",
+			"description": "The trunks here are so thick and so close that it is dusk at noon. No bird sings. The leaf litter has been raked into long straight lines, as if for a procession. A great oak stands north, yews make a ring to the east, a fallen giant lies south, and a mossy wall runs west.",
+			"exits": {
+				"north": "greatoak",
+				"east": "yewring",
+				"south": "fallenking",
+				"west": "mosswall"
+			}
+		},
+		{
+			"id": "yewring",
+			"name": "The Yew Ring",
+			"description": "Nine yews stand in a circle, each wider than a door, their branches grown together overhead into one roof. The ground inside is bare and red. A split oak stands to the north, thorn trees close in to the south, and the wood is darkest west.",
+			"exits": {
+				"north": "lightning",
+				"south": "thorns",
+				"west": "heartwood"
+			}
+		},
+		{
+			"id": "blackpond",
+			"name": "The Black Pond",
+			"description": "A pond the colour of strong tea lies under the trees, covered edge to edge with fallen leaves. They do not move, even when the wind does. A mossy wall is north, a huge fallen trunk lies east, and a dark ride leads away south.",
+			"exits": {
+				"north": "mosswall",
+				"east": "fallenking",
+				"south": "darkride"
+			}
+		},
+		{
+			"id": "fallenking",
+			"name": "The Fallen King",
+			"description": "The largest oak in the wood came to earth here and took a dozen others with it. Its trunk lies like a wall, and a notch has been cut through for the path. The foresters called it the King and marked it with a crown. The heart of the wood is north, thorns grow to the east, and a pond lies west.",
+			"exits": {
+				"north": "heartwood",
+				"east": "thorns",
+				"west": "blackpond"
+			}
+		},
+		{
+			"id": "thorns",
+			"name": "The Thorns",
+			"description": "Blackthorn and hawthorn have grown into one mass, bearded with lichen, with thorns as long as a finger. The only way through is a tunnel, and it was not made by anything walking upright. Yews stand to the north, and a great fallen trunk shows to the west.",
+			"exits": {
+				"north": "yewring",
+				"west": "fallenking"
+			}
+		},
+		{
+			"id": "darkride",
+			"name": "The Dark Ride",
+			"description": "Another of the old king's rides, but the trees have closed over this one, and it runs like a corridor with a floor of moss. Something has kept the middle of it trodden. A pond glimmers north, and moss hangs in curtains to the south.",
+			"exits": {
+				"north": "blackpond",
+				"south": "hangingmoss"
+			}
+		},
+		{
+			"id": "hangingmoss",
+			"name": "The Hanging Moss",
+			"description": "Grey moss trails from every branch in ropes and curtains, long enough to brush the face. It is damp, and warmer than it should be. Sound does not carry. A dark ride leads north, and water runs under a bridge to the west.",
+			"exits": {
+				"north": "darkride",
+				"west": "footbridge"
+			}
+		},
+		{
+			"id": "footbridge",
+			"name": "The Footbridge",
+			"description": "Two split logs laid side by side cross a stream that runs black and fast in a deep cut. A handrail was fitted once, and the posts are still there. Hanging moss closes the path east, and cut stumps begin on the far bank to the south.",
+			"exits": {
+				"east": "hangingmoss",
+				"south": "stools"
+			}
+		},
+		{
+			"id": "hazels",
+			"name": "The Hazels",
+			"description": "Hazel grows in fountains from old roots, hung with nuts that nobody gathers. Shells lie thick underfoot, every one of them cracked across the middle. Coppice lies east, and lopped trees stand in a row to the south.",
+			"exits": {
+				"east": "coppice",
+				"south": "pollards"
+			}
+		},
+		{
+			"id": "coppice",
+			"name": "The Coppice",
+			"description": "Pole wood stands in blocks with rides between them, each block marked with a painted post. The paint has gone, and the blocks have grown into one another. Old cut stumps stand east, a lawn opens to the south, and hazels grow to the west.",
+			"exits": {
+				"east": "stools",
+				"south": "deerlawn",
+				"west": "hazels"
+			}
+		},
+		{
+			"id": "stools",
+			"name": "The Stools",
+			"description": "Rows of cut stumps, each sprouting a head of straight poles: a wood that was farmed once, and is twenty years past its cutting. The poles have grown into a thicket. A footbridge crosses the stream north, a brook runs south, and coppice stretches away west.",
+			"exits": {
+				"north": "footbridge",
+				"south": "brook",
+				"west": "coppice"
+			}
+		},
+		{
+			"id": "pollards",
+			"name": "The Pollards",
+			"description": "A line of willows and oaks, each lopped at head height generations ago and grown out since into a fist of branches. They mark where the old park began. Hazels grow north, a lawn lies east, and a single huge oak stands south.",
+			"exits": {
+				"north": "hazels",
+				"east": "deerlawn",
+				"south": "boundary"
+			}
+		},
+		{
+			"id": "deerlawn",
+			"name": "The Deer Lawn",
+			"description": "A clearing of fine grass, close-cropped and bright after the dimness of the trees. A feeding rack stands in the middle, its hay long gone to dust, and a salt stone licked into a saddle. Coppice stands north, a brook runs along the east side, hurdles are stacked to the south, and lopped trees line the lawn to the west.",
+			"exits": {
+				"north": "coppice",
+				"east": "brook",
+				"south": "hurdles",
+				"west": "pollards"
+			}
+		},
+		{
+			"id": "brook",
+			"name": "The Brook",
+			"description": "A clear stream runs over gravel between banks of mint, the first water in the wood that looks fit to drink. A drinking horn hangs from a branch on a chain. Cut stumps stand north, a ring of grey ash lies south, and the lawn is west.",
+			"exits": {
+				"north": "stools",
+				"south": "ashring",
+				"west": "deerlawn"
+			}
+		},
+		{
+			"id": "boundary",
+			"name": "The Boundary Oak",
+			"description": "An oak with a girth of ten paces, cut with a broad arrow and a date nobody can read. Every road in the old park was measured from it. Lopped trees stand north, a hurdle yard is east, and a paling fence shows to the south.",
+			"exits": {
+				"north": "pollards",
+				"east": "hurdles",
+				"south": "pale"
+			}
+		},
+		{
+			"id": "hurdles",
+			"name": "The Hurdle-Maker's Yard",
+			"description": "A cleared space with a shaving-horse, a mould of pegs set in a log, and hurdles stacked twenty deep, the withies gone silver. The last one stands half woven in the mould. The lawn is north, a ring of ash lies east, and the boundary oak stands west.",
+			"exits": {
+				"north": "deerlawn",
+				"east": "ashring",
+				"west": "boundary"
+			}
+		},
+		{
+			"id": "ashring",
+			"name": "The Ash Ring",
+			"description": "A circle of pale ash a dozen paces across, raked smooth. Whatever was burned here was burned often, and the trees all round are scorched on the side that faces it. A brook runs north, and a yard of stacked hurdles lies west.",
+			"exits": {
+				"north": "brook",
+				"west": "hurdles"
+			}
+		},
+		{
+			"id": "pale",
+			"name": "The Park Pale",
+			"description": "A fence of cleft oak stakes on a bank, built to keep the king's deer in. Most of it leans, and here a length has been thrown flat and trodden into the mud. A huge oak stands north, and the bank drops to a ditch on the south side.",
+			"exits": {
+				"north": "boundary",
+				"south": "ditch"
+			}
+		},
+		{
+			"id": "ditch",
+			"name": "The Ditch",
+			"description": "The ditch behind the pale is as deep as a man and choked with leaves and the bones of things that fell in. A plank has been laid across. The broken fence is north, and one last oak stands by itself to the west.",
+			"exits": {
+				"north": "pale",
+				"west": "lastoak"
+			}
+		},
+		{
+			"id": "lastoak",
+			"name": "The Last Oak",
+			"description": "Beyond this tree there are no more: only scrub, and rough grass, and a sky the wrong colour for the hour. Ribbons and rags have been tied to its lowest branches by people who were leaving. The ditch is east, and a path runs south into the strange light.",
+			"exits": {
+				"east": "ditch",
+				"south": "lantern"
+			}
+		},
+		{
+			"id": "lantern",
+			"name": "Where the Evening Begins",
+			"description": "A few paces along the path the day stops. It is evening here, the last quarter hour of it, whatever it was under the trees. A lamp on a post is already lit. The last oak stands north, and a high wall with a small door in it stands south.",
+			"exits": {
+				"north": "lastoak",
+				"south": "postern"
+			}
+		},
+		{
+			"id": "postern",
+			"name": "The Weavers' Postern",
+			"description": "A wall of pale brick, without a window, runs as far as can be seen in the dusk, and the rattle of looms comes through it. A narrow door bound with iron is set in it, with a lock that has been oiled. The path back to the wood is north, and the door is in the wall to the south.",
+			"exits": {
+				"north": "lantern",
+				"south": "vesper:weavers"
+			},
+			"doors": {
+				"south": {
+					"name": "the iron-bound door",
+					"keywords": [
+						"door",
+						"postern",
+						"iron-bound"
+					],
+					"closed": true,
+					"locked": true,
+					"key": "village:lychkey"
+				}
+			}
+		}
+	],
+	"mobs": [
+		{
+			"id": "aurochs",
+			"name": "a wood aurochs",
+			"keywords": [
+				"aurochs",
+				"ox"
+			],
+			"long": "An aurochs stands here, black and enormous, chewing.",
+			"description": "A wild ox taller at the shoulder than a man, with horns that sweep forward like the arms of a chair. The kings kept them to hunt. Nobody hunts them now, and they have forgotten to be afraid.",
+			"level": 16,
+			"hp": 135,
+			"ac": 1,
+			"damage": "2d9+2",
+			"aggressive": false,
+			"xp": 208,
+			"wander": 2,
+			"arrives": "An aurochs shoulders its way in.",
+			"leaves": "An aurochs moves off *, unhurried.",
+			"loot": [
+				{
+					"item": "oxhorn",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "lymer",
+			"name": "a masterless lymer",
+			"keywords": [
+				"lymer",
+				"hound"
+			],
+			"long": "A great hound casts about with its nose to the ground, then lifts its head and sees you.",
+			"description": "A scent-hound of the old hunt, heavy in the jowl and long in the ear, with a collar grown into its neck. It was bred to find things and hold them until somebody came. Nobody comes.",
+			"level": 15,
+			"hp": 125,
+			"ac": 0,
+			"damage": "2d8+4",
+			"aggressive": true,
+			"xp": 195,
+			"wander": 1,
+			"arrives": "A lymer comes in on your scent, baying.",
+			"leaves": "A lymer casts off *.",
+			"loot": [
+				{
+					"item": "lyam",
+					"chance": 50
+				},
+				{
+					"item": "chaps",
+					"chance": 3
+				}
+			]
+		},
+		{
+			"id": "woodwose",
+			"name": "a woodwose",
+			"keywords": [
+				"woodwose",
+				"wose"
+			],
+			"long": "A woodwose, shaggy as a bear and crowned with ivy, hefts a bough.",
+			"description": "A man once, or the child of one, grown over with hair and leaf-mould. It has no words left, and it does not like to be looked at.",
+			"level": 16,
+			"hp": 135,
+			"ac": -1,
+			"damage": "2d9+6",
+			"aggressive": true,
+			"xp": 208,
+			"wander": 1,
+			"arrives": "A woodwose crashes out of the undergrowth.",
+			"leaves": "A woodwose lopes off *.",
+			"loot": [
+				{
+					"item": "girdle",
+					"chance": 50
+				},
+				{
+					"item": "bough",
+					"chance": 3
+				}
+			]
+		},
+		{
+			"id": "huntsman",
+			"name": "a lost huntsman",
+			"keywords": [
+				"huntsman"
+			],
+			"long": "A huntsman in rotted green stands listening for a horn, a long knife in his hand.",
+			"description": "He rode in behind the king's hounds and never found the way out. The livery has gone the colour of the moss and so has he. He takes anything that moves for the quarry.",
+			"level": 17,
+			"hp": 150,
+			"ac": -1,
+			"damage": "2d10+2",
+			"aggressive": true,
+			"xp": 221,
+			"wander": 1,
+			"arrives": "A huntsman steps from behind a trunk, without a sound.",
+			"leaves": "A huntsman slips away *.",
+			"loot": [
+				{
+					"item": "bugle",
+					"chance": 50
+				},
+				{
+					"item": "brittling",
+					"chance": 3
+				}
+			],
+			"gold": "14d10"
+		},
+		{
+			"id": "verderer",
+			"name": "a green verderer",
+			"keywords": [
+				"verderer"
+			],
+			"long": "A verderer in a coat of leaves turns a face like bark towards you.",
+			"description": "The wood's own officer, sworn to keep the vert and the venison. He has kept his oath so long that the wood has taken him for one of its own, and what he judges now is trespass.",
+			"level": 18,
+			"hp": 172,
+			"ac": -2,
+			"damage": "2d10+6",
+			"aggressive": true,
+			"xp": 234,
+			"wander": 1,
+			"arrives": "A verderer walks out of the green, and everything goes still.",
+			"leaves": "A verderer walks off *.",
+			"loot": [
+				{
+					"item": "greenseal",
+					"chance": 50
+				},
+				{
+					"item": "chaplet",
+					"chance": 3
+				}
+			],
+			"gold": "16d10"
+		},
+		{
+			"id": "burner",
+			"name": "the charcoal-burner",
+			"keywords": [
+				"burner",
+				"charcoal-burner"
+			],
+			"long": "The charcoal-burner squats by her kettle, black to the eyes, watching the door.",
+			"description": "A small woman of no particular age, with a voice gone to gravel from the smoke. She has burned charcoal here since before the hunt was lost, and has no intention of being the next thing the wood keeps.",
+			"level": 15,
+			"hp": 180,
+			"ac": 0,
+			"damage": "2d8",
+			"aggressive": false,
+			"xp": 0
+		}
+	],
+	"items": [
+		{
+			"id": "oxhorn",
+			"name": "an aurochs horn",
+			"keywords": [
+				"oxhorn"
+			],
+			"long": "A great curved horn lies here.",
+			"description": "As long as an arm and black at the tip. A horn like this was a king's drinking cup once.",
+			"type": "other",
+			"value": 120
+		},
+		{
+			"id": "lyam",
+			"name": "a lymer's lyam",
+			"keywords": [
+				"lyam"
+			],
+			"long": "A long plaited leash lies here.",
+			"description": "Three fathoms of plaited horsehair, with a swivel at one end. The other end has been chewed through.",
+			"type": "other",
+			"value": 110
+		},
+		{
+			"id": "girdle",
+			"name": "an ivy girdle",
+			"keywords": [
+				"girdle"
+			],
+			"long": "A rope of twisted ivy lies here.",
+			"description": "Ivy and old man's beard, plaited green and worn until it set hard. It is all the clothing its owner had.",
+			"type": "other",
+			"value": 120
+		},
+		{
+			"id": "bugle",
+			"name": "a huntsman's bugle",
+			"keywords": [
+				"bugle"
+			],
+			"long": "A small curved horn bound with silver lies here.",
+			"description": "The silver is black and the baldric has rotted off it, but it would still sound. Better not.",
+			"type": "other",
+			"value": 150
+		},
+		{
+			"id": "greenseal",
+			"name": "a verderer's seal",
+			"keywords": [
+				"greenseal"
+			],
+			"long": "A seal of green wax on a cord lies here.",
+			"description": "Stamped with an oak leaf and a stirrup: the warrant of the forest court. The wax has never dried.",
+			"type": "other",
+			"value": 170
+		},
+		{
+			"id": "chaps",
+			"name": "a pair of forester's chaps",
+			"keywords": [
+				"pair",
+				"chaps"
+			],
+			"long": "A pair of thick hide leggings lies here.",
+			"description": "Bull-hide to the hip, laced behind, and scarred all over by thorns that never got through. A man could walk all day in these and not feel it.",
+			"type": "armour",
+			"slot": "legs",
+			"ac": 3,
+			"rest": 1,
+			"value": 460
+		},
+		{
+			"id": "bough",
+			"name": "a woodwose's bough",
+			"keywords": [
+				"bough"
+			],
+			"long": "A length of oak as thick as a thigh lies here.",
+			"description": "Torn off, not cut, and worn smooth where it was gripped. One end is knotted like a fist.",
+			"type": "weapon",
+			"damage": "2d9",
+			"value": 480
+		},
+		{
+			"id": "brittling",
+			"name": "a brittling knife",
+			"keywords": [
+				"brittling"
+			],
+			"long": "A heavy knife with a curved back lies here.",
+			"description": "The knife a huntsman breaks up a deer with, broad enough to joint and fine enough to flay. This one has been kept for other work.",
+			"type": "weapon",
+			"damage": "2d6+1",
+			"dagger": true,
+			"value": 460
+		},
+		{
+			"id": "chaplet",
+			"name": "a verderer's chaplet",
+			"keywords": [
+				"chaplet"
+			],
+			"long": "A wreath of stiff green leaves lies here.",
+			"description": "Oak leaves, lacquered or grown hard as horn, bound on a hoop of iron. Whoever wears it sees a little further between the trees.",
+			"type": "armour",
+			"slot": "head",
+			"ac": 3,
+			"hit": 1,
+			"value": 520
+		}
+	],
+	"resets": [
+		{
+			"mob": "aurochs",
+			"room": "shedback",
+			"max": 1
+		},
+		{
+			"mob": "aurochs",
+			"room": "woodedge",
+			"max": 1
+		},
+		{
+			"mob": "aurochs",
+			"room": "deerlawn",
+			"max": 2
+		},
+		{
+			"mob": "aurochs",
+			"room": "lantern",
+			"max": 1
+		},
+		{
+			"mob": "aurochs",
+			"room": "postern",
+			"max": 1
+		},
+		{
+			"mob": "lymer",
+			"room": "rookery",
+			"max": 2
+		},
+		{
+			"mob": "lymer",
+			"room": "birches",
+			"max": 1
+		},
+		{
+			"mob": "lymer",
+			"room": "stump",
+			"max": 1
+		},
+		{
+			"mob": "lymer",
+			"room": "holly",
+			"max": 1
+		},
+		{
+			"mob": "lymer",
+			"room": "ride",
+			"max": 2
+		},
+		{
+			"mob": "lymer",
+			"room": "saplings",
+			"max": 1
+		},
+		{
+			"mob": "lymer",
+			"room": "hurdles",
+			"max": 1
+		},
+		{
+			"mob": "lymer",
+			"room": "pale",
+			"max": 1
+		},
+		{
+			"mob": "lymer",
+			"room": "ditch",
+			"max": 1
+		},
+		{
+			"mob": "lymer",
+			"room": "lastoak",
+			"max": 1
+		},
+		{
+			"mob": "woodwose",
+			"room": "holly",
+			"max": 1
+		},
+		{
+			"mob": "woodwose",
+			"room": "badgers",
+			"max": 1
+		},
+		{
+			"mob": "woodwose",
+			"room": "deadfall",
+			"max": 1
+		},
+		{
+			"mob": "woodwose",
+			"room": "sunkenlane",
+			"max": 1
+		},
+		{
+			"mob": "woodwose",
+			"room": "rootstair",
+			"max": 1
+		},
+		{
+			"mob": "woodwose",
+			"room": "fernbrake",
+			"max": 2
+		},
+		{
+			"mob": "woodwose",
+			"room": "lightning",
+			"max": 1
+		},
+		{
+			"mob": "woodwose",
+			"room": "footbridge",
+			"max": 1
+		},
+		{
+			"mob": "woodwose",
+			"room": "hazels",
+			"max": 2
+		},
+		{
+			"mob": "woodwose",
+			"room": "coppice",
+			"max": 1
+		},
+		{
+			"mob": "woodwose",
+			"room": "pollards",
+			"max": 1
+		},
+		{
+			"mob": "woodwose",
+			"room": "brook",
+			"max": 1
+		},
+		{
+			"mob": "woodwose",
+			"room": "boundary",
+			"max": 1
+		},
+		{
+			"mob": "woodwose",
+			"room": "hurdles",
+			"max": 1
+		},
+		{
+			"mob": "woodwose",
+			"room": "pale",
+			"max": 1
+		},
+		{
+			"mob": "huntsman",
+			"room": "burnerspit",
+			"max": 1
+		},
+		{
+			"mob": "huntsman",
+			"room": "greatoak",
+			"max": 2
+		},
+		{
+			"mob": "huntsman",
+			"room": "lightning",
+			"max": 1
+		},
+		{
+			"mob": "huntsman",
+			"room": "mosswall",
+			"max": 1
+		},
+		{
+			"mob": "huntsman",
+			"room": "blackpond",
+			"max": 1
+		},
+		{
+			"mob": "huntsman",
+			"room": "thorns",
+			"max": 2
+		},
+		{
+			"mob": "huntsman",
+			"room": "darkride",
+			"max": 1
+		},
+		{
+			"mob": "huntsman",
+			"room": "hangingmoss",
+			"max": 1
+		},
+		{
+			"mob": "huntsman",
+			"room": "stools",
+			"max": 1
+		},
+		{
+			"mob": "huntsman",
+			"room": "brook",
+			"max": 1
+		},
+		{
+			"mob": "huntsman",
+			"room": "ashring",
+			"max": 2
+		},
+		{
+			"mob": "verderer",
+			"room": "heartwood",
+			"max": 2
+		},
+		{
+			"mob": "verderer",
+			"room": "yewring",
+			"max": 1
+		},
+		{
+			"mob": "verderer",
+			"room": "fallenking",
+			"max": 2
+		},
+		{
+			"mob": "burner",
+			"room": "hut",
+			"max": 1
+		}
+	],
+	"quests": [
+		{
+			"id": "lymers",
+			"name": "The hounds behind the shed",
+			"giver": "harrowdown:drover",
+			"level": 15,
+			"offer": "There is a wood behind the shearing shed that was not there when I was a boy, or not so near. Hounds come out of it at night: big ones, the old king's breed, with nobody's hand on them. I have lost count of what they have taken. Go in by the loose board and kill six, and do not go deep. What is further in is worse than dogs.",
+			"done": "Six. I heard them go quiet, one after another. That is the first night's sleep I shall have had since lambing. Take this, and stay out of that wood if you have any sense.",
+			"goal": {
+				"kill": "lymer",
+				"count": 6
+			},
+			"reward": {
+				"xp": 370,
+				"gold": 350
+			}
+		},
+		{
+			"id": "bugles",
+			"name": "Silence the horns",
+			"giver": "burner",
+			"level": 17,
+			"offer": "Hear that? No, you would not, not yet. The huntsmen blow for the hounds every dusk, and every dusk more of what is in this wood wakes to it. They were men once and they carry their horns still. Bring me four of those bugles and I will put them in the stack and burn them. Then perhaps the place will sleep.",
+			"done": "Four. Into the fire with them, and listen to that. Nothing. First quiet dusk in thirty years. Here, I have no use for coin out here, and you have.",
+			"goal": {
+				"fetch": "bugle",
+				"count": 4
+			},
+			"reward": {
+				"xp": 420,
+				"gold": 450
+			}
+		}
+	]
+}

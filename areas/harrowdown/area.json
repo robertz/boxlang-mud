@@ -90,9 +90,10 @@
 		{
 			"id": "shed",
 			"name": "The Shearing Shed",
-			"description": "A low shed with a boarded floor black from years of wool grease. Fleeces are still stacked to the roof at one end, a season's clip that nobody came to buy. The shears on the bench have been kept sharp. The door is to the east.",
+			"description": "A low shed with a boarded floor black from years of wool grease. Fleeces are still stacked to the roof at one end, a season's clip that nobody came to buy. The shears on the bench have been kept sharp. The door is to the east. A board has been prised off the west wall, and trees stand close behind it.",
 			"exits": {
-				"east": "highfold"
+				"east": "highfold",
+				"west": "wildwood:shedback"
 			}
 		},
 		{
