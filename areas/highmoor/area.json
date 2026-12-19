@@ -1,0 +1,637 @@
+{
+	"id": "highmoor",
+	"name": "The High Moor",
+	"wilds": true,
+	"start": "sheeptrack",
+	"rooms": [
+		{
+			"id": "sheeptrack",
+			"name": "The Sheep-Walk",
+			"description": "A track no wider than a sheep climbs between banks of heather, and the wind meets you halfway. Behind and below, nine leaning stones stand in their ring. The track goes on north to the brow of the moor, and back south to the stones.",
+			"exits": {
+				"north": "tracktop",
+				"south": "barrows:stones"
+			}
+		},
+		{
+			"id": "tracktop",
+			"name": "The Track Head",
+			"description": "A sheep-walk comes over the brow here and the whole moor opens ahead: black banks, white tufts, grey stone, and not a roof in sight. A cairn of small stones marks the place. Cotton-grass spreads to the north, stepping stones lie west, and the track falls away south.",
+			"exits": {
+				"north": "cotton",
+				"south": "sheeptrack",
+				"west": "stepping"
+			}
+		},
+		{
+			"id": "cotton",
+			"name": "The Cotton-Grass",
+			"description": "Bog cotton covers the ground like a fall of snow that never melts, and the wind combs it all one way. It is the only bright thing in sight. A causeway of laid stones begins to the west, and a track leads south toward the head of the sheep-walk.",
+			"exits": {
+				"south": "tracktop",
+				"west": "causeway"
+			}
+		},
+		{
+			"id": "causeway",
+			"name": "The Stone Causeway",
+			"description": "Flat stones have been laid end to end across the wettest of the moor, each one worn in the middle. Rushes close in on both sides. A gate in a wall is north, the peat banks are west, white tufts of cotton-grass nod to the east, and south are stepping stones.",
+			"exits": {
+				"north": "lichgate",
+				"east": "cotton",
+				"south": "stepping",
+				"west": "peathags"
+			}
+		},
+		{
+			"id": "lichgate",
+			"name": "The Moor Gate",
+			"description": "A wall of field-stone closes the moor off from the burying ground, and the only way through is a plank door with a lock too good for it. Numbered pegs can be seen through the gaps. The door is to the north; south, a causeway of laid stones crosses the wet ground.",
+			"exits": {
+				"north": "lychway:pauperfield",
+				"south": "causeway"
+			},
+			"doors": {
+				"north": {
+					"name": "the plank door",
+					"keywords": [
+						"door",
+						"plank"
+					],
+					"closed": true,
+					"locked": true,
+					"key": "village:lychkey"
+				}
+			}
+		},
+		{
+			"id": "stepping",
+			"name": "The Stepping Stones",
+			"description": "A line of stones crosses a slow black stream, set a stride apart for somebody with longer legs than yours. One of them rocks. The causeway is north, a deep hag is west, and the head of a track shows to the east.",
+			"exits": {
+				"north": "causeway",
+				"east": "tracktop",
+				"west": "hagg"
+			}
+		},
+		{
+			"id": "peathags",
+			"name": "The Peat Hags",
+			"description": "The moor is cut here into black banks taller than a man, with standing water between them and the marks of the spade still sharp. A barrow of turves has been left half loaded. Tall stones stand to the west, a causeway begins to the east, and south the banks grow deeper.",
+			"exits": {
+				"east": "causeway",
+				"south": "hagg",
+				"west": "standing"
+			}
+		},
+		{
+			"id": "hagg",
+			"name": "The Deep Hag",
+			"description": "The banks close in overhead and the light goes brown. Roots hang out of the peat on either side, and among them are things that are not roots: a sleeve, a boot-sole, the rim of a wheel. The cut banks are north, a stack of turf is west, and stepping stones lead east.",
+			"exits": {
+				"north": "peathags",
+				"east": "stepping",
+				"west": "turfstack"
+			}
+		},
+		{
+			"id": "standing",
+			"name": "The Standing Stones",
+			"description": "Three stones stand in a row and a fourth lies on its face, each of them cut with the same spiral as the barrows have. Offerings have been left in the hollows: a coin, a ribbon, a milk tooth. A rise with a post on it is west, the peat is cut into banks to the east, and south is a stack of drying turf.",
+			"exits": {
+				"east": "peathags",
+				"south": "turfstack",
+				"west": "gallows"
+			}
+		},
+		{
+			"id": "turfstack",
+			"name": "The Turf Stack",
+			"description": "Turves are stacked to dry in a wall twenty paces long, thatched with rushes against the rain. The bottom rows have gone back to earth, and the top row is fresh. The standing stones are north, tracks meet to the west, and a deep hag opens to the east.",
+			"exits": {
+				"north": "standing",
+				"east": "hagg",
+				"west": "crossing"
+			}
+		},
+		{
+			"id": "gallows",
+			"name": "Gallows Rise",
+			"description": "A low rise with a single post on it, grey and split, and a crossbeam that the wind has turned to point at nothing. The grass round its foot is worn to earth. Gorse lies west, tall stones stand to the east, and tracks meet in the dip to the south.",
+			"exits": {
+				"east": "standing",
+				"south": "crossing",
+				"west": "whin"
+			}
+		},
+		{
+			"id": "crossing",
+			"name": "The Crossing of the Tracks",
+			"description": "Four tracks meet in a dip, and a boundary stone leans where they cross with the name of a parish worn off it. Somebody has scratched an arrow on each face and they do not agree. The gallows rise is north, a black pool lies west, a turf stack stands east, and south the track sinks between banks.",
+			"exits": {
+				"north": "gallows",
+				"east": "turfstack",
+				"south": "hollow",
+				"west": "blackpool"
+			}
+		},
+		{
+			"id": "hollow",
+			"name": "The Hollow Way",
+			"description": "The track has worn itself deep between two banks, and it is dry underfoot for once. The earth here rings a little when you tread on it, as if there were a room beneath. The way climbs north to where the tracks cross, and south to a ring of kerbstones.",
+			"exits": {
+				"north": "crossing",
+				"south": "kerb"
+			}
+		},
+		{
+			"id": "kerb",
+			"name": "The Kerbstones",
+			"description": "The great barrow's ring of carved kerbstones runs out here onto open moor, and a path of trodden heather leaves it. The spirals on this side are deeper cut and have been reddened with something. The barrow's doorway is back east, and a sunken way leads north.",
+			"exits": {
+				"north": "hollow",
+				"east": "barrows:mound"
+			}
+		},
+		{
+			"id": "whin",
+			"name": "The Whin",
+			"description": "Gorse grows head high here in a maze of narrow ways, yellow with flower in every season. The thorns have tufts of cloth on them as well as wool. A dyke of stacked stone is west, a bare rise shows to the east, and south the gorse thins beside black water.",
+			"exits": {
+				"east": "gallows",
+				"south": "blackpool",
+				"west": "drystone"
+			}
+		},
+		{
+			"id": "blackpool",
+			"name": "The Black Pool",
+			"description": "A round pool, perfectly still, that shows the sky darker than it is. Nothing grows at its edge and no bird sits on it. The gorse is north, brown water gathers to the west, and to the east four tracks come together.",
+			"exits": {
+				"north": "whin",
+				"east": "crossing",
+				"west": "sump"
+			}
+		},
+		{
+			"id": "drystone",
+			"name": "The Drystone Dyke",
+			"description": "A dyke of stacked stone marches over the moor in a line too straight to be natural and too long to be sensible. Whoever built it never came to the end. A fold stands west along it, gorse thickens to the east, and south the ground sinks and shines.",
+			"exits": {
+				"east": "whin",
+				"south": "sump",
+				"west": "sheepfold"
+			}
+		},
+		{
+			"id": "sump",
+			"name": "The Sump",
+			"description": "Every runnel on this side of the moor ends here, in a basin of brown water with no way out of it. Things that were dropped a mile off turn slowly at the middle. The dyke is north, and the shore of a black pool curves away east.",
+			"exits": {
+				"north": "drystone",
+				"east": "blackpool"
+			}
+		},
+		{
+			"id": "sheepfold",
+			"name": "A Ruined Sheepfold",
+			"description": "Four walls and no roof, and a gap where the hurdle went. Wool hangs in the stones, grey and very old, and nothing has grazed here in years. A path leads north toward a high wall, and a dyke runs off east across the open moor.",
+			"exits": {
+				"north": "wicket",
+				"east": "drystone"
+			}
+		},
+		{
+			"id": "wicket",
+			"name": "The Wicket",
+			"description": "A drystone wall as high as a man's chin runs across the moor's edge, and in it is a wicket of black oak with an iron lock. Beyond it are the backs of houses and the sound of running water. The wicket is to the north, and a trodden path leads south to a fold.",
+			"exits": {
+				"north": "vesper:washhouse",
+				"south": "sheepfold"
+			},
+			"doors": {
+				"north": {
+					"name": "the oak wicket",
+					"keywords": [
+						"wicket",
+						"oak",
+						"door"
+					],
+					"closed": true,
+					"locked": true,
+					"key": "village:lychkey"
+				}
+			}
+		}
+	],
+	"mobs": [
+		{
+			"id": "pony",
+			"name": "a moor pony",
+			"keywords": [
+				"pony"
+			],
+			"long": "A shaggy pony crops what it can find, one eye on you.",
+			"description": "Nobody's, and has been nobody's for generations. Its mane is clotted with burrs and it has never worn a shoe.",
+			"level": 12,
+			"hp": 82,
+			"ac": 3,
+			"damage": "2d7+2",
+			"aggressive": false,
+			"xp": 156,
+			"wander": 2,
+			"arrives": "A moor pony ambles in, cropping as it comes.",
+			"leaves": "A moor pony ambles off *.",
+			"loot": [
+				{
+					"item": "forelock",
+					"chance": 50
+				}
+			]
+		},
+		{
+			"id": "stealer",
+			"name": "a sheep-stealer",
+			"keywords": [
+				"stealer",
+				"sheep-stealer"
+			],
+			"long": "A sheep-stealer crouches low, a knife in his fist.",
+			"description": "He was hanged for it, by the mark on his neck, and has gone straight back to work. There are no sheep left. He has not noticed.",
+			"level": 12,
+			"hp": 92,
+			"ac": 1,
+			"damage": "2d8+3",
+			"aggressive": true,
+			"xp": 156,
+			"wander": 2,
+			"arrives": "A sheep-stealer comes creeping through the heather.",
+			"leaves": "A sheep-stealer creeps off *.",
+			"loot": [
+				{
+					"item": "lugmark",
+					"chance": 50
+				},
+				{
+					"item": "whittle",
+					"chance": 3
+				}
+			],
+			"gold": "7d10"
+		},
+		{
+			"id": "cutter",
+			"name": "a drowned peat-cutter",
+			"keywords": [
+				"cutter",
+				"peat-cutter"
+			],
+			"long": "A peat-cutter, black to the elbows, swings a long spade at nothing.",
+			"description": "The bank fell on him and the water did the rest. He is the colour of the peat now, and as well kept, and he cuts on.",
+			"level": 13,
+			"hp": 100,
+			"ac": 1,
+			"damage": "2d8+4",
+			"aggressive": true,
+			"xp": 169,
+			"wander": 2,
+			"arrives": "A peat-cutter wades in, dripping.",
+			"leaves": "A peat-cutter wades off *.",
+			"loot": [
+				{
+					"item": "peatline",
+					"chance": 50
+				},
+				{
+					"item": "slane",
+					"chance": 3
+				}
+			],
+			"gold": "9d10"
+		},
+		{
+			"id": "walker",
+			"name": "a gallows-walker",
+			"keywords": [
+				"walker",
+				"gallows-walker"
+			],
+			"long": "A gallows-walker paces with its head on one side, trailing rope.",
+			"description": "Cut loose by the weather, not by any friend. It walks the length of its rope and a little farther every year.",
+			"level": 14,
+			"hp": 120,
+			"ac": 0,
+			"damage": "2d8+5",
+			"aggressive": true,
+			"xp": 182,
+			"wander": 2,
+			"arrives": "A gallows-walker paces in, head on one side.",
+			"leaves": "A gallows-walker paces off *.",
+			"loot": [
+				{
+					"item": "hemp",
+					"chance": 50
+				},
+				{
+					"item": "bogshoes",
+					"chance": 3
+				}
+			],
+			"gold": "9d10"
+		},
+		{
+			"id": "wife",
+			"name": "a bog-wife",
+			"keywords": [
+				"wife",
+				"bog-wife"
+			],
+			"long": "A bog-wife wrings out something grey, and watches you.",
+			"description": "Tall and thin as a rush, with peat-brown hands. What she washes never comes clean, and she looks at you as though you might do instead.",
+			"level": 15,
+			"hp": 128,
+			"ac": -1,
+			"damage": "2d9+4",
+			"aggressive": true,
+			"xp": 195,
+			"wander": 2,
+			"arrives": "A bog-wife comes gliding over the wet ground.",
+			"leaves": "A bog-wife glides off *.",
+			"loot": [
+				{
+					"item": "rushlight",
+					"chance": 50
+				},
+				{
+					"item": "cuffs",
+					"chance": 3
+				}
+			],
+			"gold": "9d10"
+		}
+	],
+	"items": [
+		{
+			"id": "forelock",
+			"name": "a pony's forelock",
+			"keywords": [
+				"forelock"
+			],
+			"long": "A hank of coarse black hair lies here.",
+			"description": "Burred, and long enough to plait. Saddlers pay for it.",
+			"type": "other",
+			"value": 80
+		},
+		{
+			"id": "lugmark",
+			"name": "a clipped lug-mark",
+			"keywords": [
+				"lugmark"
+			],
+			"long": "A scrap of notched leather lies here.",
+			"description": "The notch says whose sheep it was. He carried a pocketful, none of them his.",
+			"type": "other",
+			"value": 90
+		},
+		{
+			"id": "peatline",
+			"name": "a peat-cutter's line",
+			"keywords": [
+				"peatline"
+			],
+			"long": "A coil of tarred line lies here, a peg at each end.",
+			"description": "Stretched along the bank to keep the cut straight. It is the only straight thing on the moor.",
+			"type": "other",
+			"value": 100
+		},
+		{
+			"id": "hemp",
+			"name": "a length of gallows hemp",
+			"keywords": [
+				"hemp"
+			],
+			"long": "A length of grey rope lies here.",
+			"description": "Weathered soft, and stretched. It has borne a weight for a long time.",
+			"type": "other",
+			"value": 100
+		},
+		{
+			"id": "rushlight",
+			"name": "a bog-wife's rushlight",
+			"keywords": [
+				"rushlight"
+			],
+			"long": "A peeled rush dipped in fat lies here.",
+			"description": "It burns blue, and the flame leans toward whoever holds it.",
+			"type": "other",
+			"value": 110
+		},
+		{
+			"id": "slane",
+			"name": "a peat-cutter's slane",
+			"keywords": [
+				"slane"
+			],
+			"long": "A long narrow spade with a wing on its blade lies here.",
+			"description": "Made to cut a turf square on two sides at one push. The edge is bright where everything else about it is black.",
+			"type": "weapon",
+			"damage": "2d7+1",
+			"value": 380
+		},
+		{
+			"id": "whittle",
+			"name": "a sheep-stealer's whittle",
+			"keywords": [
+				"whittle"
+			],
+			"long": "A short knife with a horn handle lies here.",
+			"description": "Kept sharp enough to take a fleece off in the dark without waking the sheep.",
+			"type": "weapon",
+			"damage": "1d10+1",
+			"dagger": true,
+			"value": 280
+		},
+		{
+			"id": "bogshoes",
+			"name": "a pair of bog-shoes",
+			"keywords": [
+				"pair",
+				"bogshoes",
+				"bog-shoes"
+			],
+			"long": "A pair of broad wooden shoes lies here.",
+			"description": "Boards the width of two hands, strapped under the foot, for walking where the ground will not hold a man. They make the going easy.",
+			"type": "armour",
+			"slot": "feet",
+			"ac": 3,
+			"rest": 1,
+			"value": 300
+		},
+		{
+			"id": "cuffs",
+			"name": "a pair of hedger's cuffs",
+			"keywords": [
+				"pair",
+				"cuffs"
+			],
+			"long": "A pair of long leather cuffs lies here.",
+			"description": "Stiff hide to the elbow, for laying blackthorn. A hand that is not afraid of the thorns goes straighter to its mark.",
+			"type": "armour",
+			"slot": "hands",
+			"ac": 3,
+			"hit": 1,
+			"value": 340
+		}
+	],
+	"resets": [
+		{
+			"mob": "pony",
+			"room": "sheeptrack",
+			"max": 1
+		},
+		{
+			"mob": "pony",
+			"room": "tracktop",
+			"max": 1
+		},
+		{
+			"mob": "pony",
+			"room": "kerb",
+			"max": 1
+		},
+		{
+			"mob": "stealer",
+			"room": "lichgate",
+			"max": 1
+		},
+		{
+			"mob": "stealer",
+			"room": "causeway",
+			"max": 2
+		},
+		{
+			"mob": "stealer",
+			"room": "cotton",
+			"max": 1
+		},
+		{
+			"mob": "stealer",
+			"room": "hagg",
+			"max": 1
+		},
+		{
+			"mob": "stealer",
+			"room": "stepping",
+			"max": 1
+		},
+		{
+			"mob": "stealer",
+			"room": "hollow",
+			"max": 2
+		},
+		{
+			"mob": "cutter",
+			"room": "standing",
+			"max": 2
+		},
+		{
+			"mob": "cutter",
+			"room": "peathags",
+			"max": 1
+		},
+		{
+			"mob": "cutter",
+			"room": "crossing",
+			"max": 1
+		},
+		{
+			"mob": "cutter",
+			"room": "turfstack",
+			"max": 1
+		},
+		{
+			"mob": "cutter",
+			"room": "hagg",
+			"max": 1
+		},
+		{
+			"mob": "walker",
+			"room": "whin",
+			"max": 2
+		},
+		{
+			"mob": "walker",
+			"room": "gallows",
+			"max": 1
+		},
+		{
+			"mob": "walker",
+			"room": "sump",
+			"max": 1
+		},
+		{
+			"mob": "walker",
+			"room": "blackpool",
+			"max": 1
+		},
+		{
+			"mob": "walker",
+			"room": "crossing",
+			"max": 1
+		},
+		{
+			"mob": "wife",
+			"room": "wicket",
+			"max": 1
+		},
+		{
+			"mob": "wife",
+			"room": "sheepfold",
+			"max": 2
+		},
+		{
+			"mob": "wife",
+			"room": "drystone",
+			"max": 1
+		},
+		{
+			"mob": "wife",
+			"room": "sump",
+			"max": 1
+		}
+	],
+	"quests": [
+		{
+			"id": "stealers",
+			"name": "No sheep left to steal",
+			"giver": "barrows:pedlar",
+			"level": 12,
+			"offer": "I used to bring my packs over the high moor and save a day. Not now. There are men up there who were hanged for sheep-stealing and have not let it stop them, and a pedlar looks much like a sheep in the dark. The track climbs from the nine stones. Put six of them back to rest and I will make it worth the walk.",
+			"done": "Six? Then I may see the far side of that moor again before I die. Here, and thank you.",
+			"goal": {
+				"kill": "stealer",
+				"count": 6
+			},
+			"reward": {
+				"xp": 300,
+				"gold": 200
+			}
+		},
+		{
+			"id": "hemp",
+			"name": "Rope for the bier",
+			"giver": "lychway:bierwright",
+			"level": 14,
+			"offer": "A bier is lowered on ropes, and I will not use new rope for it: it has to be rope that has borne a man already. The things that pace the moor beyond the pauper field trail plenty. Bring me four lengths. The door in the wall opens from this side.",
+			"done": "Good hemp, and well stretched. They will go into the ground gently on this.",
+			"goal": {
+				"fetch": "hemp",
+				"count": 4
+			},
+			"reward": {
+				"xp": 350,
+				"gold": 300
+			}
+		}
+	]
+}

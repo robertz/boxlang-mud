@@ -24,6 +24,7 @@ class {
 		variables.reaches = {}
 		variables.questPlans = []
 		variables.kits = {}
+		variables.wildAreas = []
 		variables.huntedMobs = ""
 		variables.questsById = [:]
 		return this
@@ -118,6 +119,14 @@ class {
 			area = jsonDeserialize( fileRead( arguments.areaFile ) )
 		} catch ( any e ) {
 			bad( "#arguments.areaFile# is not valid JSON: #e.message#" )
+		}
+		if ( named( area, "wilds" ) ) {
+			if ( !isType( area.wilds ?: "", "Boolean" ) ) {
+				bad( "area #area.id# has wilds set to something that is not true or false" )
+			}
+			if ( area.wilds ) {
+				variables.wildAreas.append( area.id )
+			}
 		}
 		for ( var roomData in area.rooms ) {
 			var roomId = area.id & ":" & roomData.id
@@ -832,6 +841,14 @@ class {
 		return variables.huntedMobs
 	}
 
+	/**
+	 * The ids of the areas that are wilds: ground between the roads to
+	 * roam and fight in, with a quest or two and no boss.
+	 */
+	function wilds() {
+		return variables.wildAreas.sort( "text" )
+	}
+
 	function waystones() {
 		return rooms().filter( ( room ) => room.waystone )
 	}
@@ -891,7 +908,11 @@ class {
 
 	function questsFrom( giver ) {
 		var wanted = arguments.giver
-		return variables.questsById.valueArray().filter( ( quest ) => compare( quest.giver, wanted ) == 0 )
+		var theirs = variables.questsById.valueArray().filter( ( quest ) => compare( quest.giver, wanted ) == 0 )
+		// A giver asks one thing at a time, in this order. Work another area's file
+		// gives them must not cut into the chain that leads to their own boss.
+		var home = wanted.listFirst( ":" )
+		return theirs.filter( ( quest ) => quest.id.listFirst( ":" ) == home ).append( theirs.filter( ( quest ) => quest.id.listFirst( ":" ) != home ), true )
 	}
 
 	function mobTemplate( templateId ) {
