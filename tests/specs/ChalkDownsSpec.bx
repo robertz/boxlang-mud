@@ -173,17 +173,16 @@ class extends="testbox.system.BaseSpec" {
 				}
 			} )
 
-			it( "has two quests, at 2 from the farmhand and at 4 from the bee-wife after her own", function() {
-				var told = {}
-				for ( var quest in variables.world.quests().filter( ( quest ) => quest.id.listFirst( ":" ) == "downs" ) ) {
-					told[ quest.giver ] = [ quest.level, len( quest.kill ) ? quest.kill : quest.fetch, quest.count ]
-				}
-				expect( told ).toBe( {
-					"hollin:farmhand": [ 2, "downs:staple", 4 ],
-					"hollin:beewife": [ 4, "downs:sootfox", 4 ]
-				} )
-				expect( variables.world.questsFrom( "hollin:beewife" ).map( ( quest ) => quest.id ) ).toBe( [ "hollin:wasps", "downs:foxes" ] )
-				expect( variables.world.mobTemplate( "hollin:farmhand" ).talks.len() ).toBeGT( 0 )
+			it( "has two quests from the bee-wife, at 2 and at 4, after her own", function() {
+				var mine = variables.world.questsFrom( "hollin:beewife" )
+				expect( mine.map( ( quest ) => quest.id ) ).toBe( [ "hollin:wasps", "downs:wool", "downs:foxes" ] )
+				expect( [ mine[ 2 ].level, mine[ 2 ].fetch, mine[ 2 ].count ] ).toBe( [ 2, "downs:staple", 4 ] )
+				expect( [ mine[ 3 ].level, mine[ 3 ].kill, mine[ 3 ].count ] ).toBe( [ 4, "downs:sootfox", 4 ] )
+				expect( variables.world.quests().filter( ( quest ) => quest.id.listFirst( ":" ) == "downs" ).len() ).toBe( 2 )
+			} )
+
+			it( "leaves the farmhand free to give a new character his advice", function() {
+				expect( variables.world.questsFrom( "hollin:farmhand" ) ).toBe( [] )
 			} )
 
 			it( "gives its things words that mean nothing else a player may be carrying", function() {

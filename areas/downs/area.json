@@ -453,10 +453,10 @@
 		{
 			"id": "wool",
 			"name": "Wool off the hill",
-			"giver": "hollin:farmhand",
+			"giver": "hollin:beewife",
 			"level": 2,
-			"offer": "I was going to go and gather wool off the hill sheep. They leave it on every thorn, and they are not ours, so it is free. But it is a long walk. Through the gap in the orchard hedge. Four good staples would do, and I would split what the weaver gives. You may have to argue with a ewe.",
-			"done": "Four, and clean. Well, that is my day's work done. Here is your half, and a bit over, since you did the walking.",
+			"offer": "A skep wants wrapping before the cold, and nothing wraps like the wool off the hill sheep: it is thick as felt. They leave it on every thorn, but there is never enough. Go through the gap in the orchard hedge and bring me four good staples. You may have to argue with a ewe for them.",
+			"done": "Four, and clean. That will see two hives through the winter. Here, you have earned it.",
 			"goal": {
 				"fetch": "staple",
 				"count": 4
