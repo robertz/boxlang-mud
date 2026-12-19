@@ -901,8 +901,17 @@ class {
 
 	function sendMap( sess ) {
 		if ( arguments.sess.supports.find( "Room.Map" ) ) {
-			arguments.sess.sendData( "Room.Map", Maps::chart( variables.world, arguments.sess.character.visited, arguments.sess.character.roomId ) )
+			var data = mapFor( arguments.sess )
+			// Remembered, so the panels send it again only when a mark on it changes.
+			arguments.sess.toldPanels[ "Room.Map" ] = jsonSerialize( data )
+			arguments.sess.sendData( "Room.Map", data )
 		}
+	}
+
+	function mapFor( sess ) {
+		var game = this
+		var sess = arguments.sess
+		return Maps::chart( variables.world, sess.character.visited, sess.character.roomId, ( room ) => Maps::points( game, sess, room ) )
 	}
 
 	/**

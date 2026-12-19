@@ -1,0 +1,130 @@
+import engine.Maps;
+import tests.helpers.TempAreas;
+
+/**
+ * Points of interest on the map panel: who lives in a room a character
+ * has found, and whether they have anything for that character now.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	/**
+	 * The fixture town with an elder in the hall who keeps a shop, trains
+	 * `trains`, and has two quests, and an inn west of the plaza.
+	 */
+	function town( trains = "warrior" ) {
+		var teaches = arguments.trains
+		variables.dir = TempAreas::copy()
+		TempAreas::edit( variables.dir, "town", ( area ) => {
+			area.mobs.append( {
+				id: "elder", name: "the elder", keywords: [ "elder" ], long: "The elder sits by the hearth.",
+				level: 10, hp: 100, ac: 0, damage: "1d8", shop: { sells: [ "loaf" ] }, trains: teaches
+			} )
+			area.items.append( { id: "loaf", name: "a loaf", keywords: [ "loaf" ], long: "A loaf lies here.", type: "other", value: 4 } )
+			area.resets.append( { mob: "elder", room: "hall", max: 1 } )
+			area.rooms[ 1 ].exits.west = "inn"
+			area.rooms.append( { id: "inn", name: "Inn", description: "An inn. The plaza is east.", exits: { east: "plaza" }, safe: true, waystone: true } )
+			area.quests = [
+				{
+					id: "rats", name: "Rats in the hall", giver: "elder",
+					offer: "The hall is full of rats. Kill two of them.", done: "Quieter already.",
+					goal: { kill: "rat", count: 2 }, reward: { xp: 40, gold: 7 }
+				},
+				{
+					id: "stones", name: "Stones for the well", giver: "elder", after: "rats", level: 2,
+					offer: "Bring me two smooth stones.", done: "Just the size.",
+					goal: { fetch: "stone", count: 2 }, reward: { xp: 10, gold: 300 }
+				}
+			]
+		} )
+		variables.h = new tests.helpers.MudHarness( options = { areasDir: variables.dir } )
+		variables.bob = variables.h.create( "b", "Bob" )
+		variables.sess = variables.h.sess( variables.bob )
+		variables.c = variables.sess.character
+	}
+
+	function marksAt( x, y ) {
+		var chart = Maps::chart( variables.h.mud.getWorld(), variables.c.visited, variables.c.roomId, ( room ) => Maps::points( variables.h.mud, variables.sess, room ) )
+		return chart.rooms.filter( ( room ) => room.x == x && room.y == y )[ 1 ].marks
+	}
+
+	function kindsAt( x, y ) {
+		return marksAt( arguments.x, arguments.y ).map( ( mark ) => mark.kind )
+	}
+
+	function maps() {
+		return variables.bob.messages().filter( ( m ) => m.t == "Room.Map" )
+	}
+
+	function run() {
+		describe( "points of interest on the map", function() {
+
+			afterEach( function() {
+				TempAreas::remove( variables.dir ?: "" )
+			} )
+
+			it( "marks nothing in a room the character has not been in", function() {
+				town()
+				expect( marksAt( 0, -1 ) ).toBe( [] )
+				expect( marksAt( -1, 0 ) ).toBe( [] )
+			} )
+
+			it( "marks who lives in a room once it has been found, and says who", function() {
+				town()
+				variables.c.visited[ "town:hall" ] = true
+				variables.c.visited[ "town:inn" ] = true
+				expect( marksAt( 0, -1 ) ).toBe( [
+					[ "kind": "quest", "text": "Quest: the elder" ],
+					[ "kind": "shop", "text": "Shop: the elder" ],
+					[ "kind": "guild", "text": "Your guild: the elder" ]
+				] )
+				expect( marksAt( -1, 0 ) ).toBe( [ [ "kind": "waystone", "text": "Waystone" ], [ "kind": "safe", "text": "Safe room" ] ] )
+				expect( marksAt( 0, 0 ) ).toBe( [] )
+			} )
+
+			it( "marks a guild only for its own class", function() {
+				town( "mage" )
+				variables.c.visited[ "town:hall" ] = true
+				expect( kindsAt( 0, -1 ) ).toBe( [ "quest", "shop" ] )
+			} )
+
+			it( "marks a quest giver only while they have something for this character", function() {
+				town()
+				variables.h.type( variables.bob, "north" )
+				expect( kindsAt( 0, 0 ) ).toBe( [ "quest", "shop", "guild" ] )
+				variables.h.type( variables.bob, "talk" )
+				variables.h.type( variables.bob, "accept" )
+				expect( kindsAt( 0, 0 ) ).withContext( "work under way" ).toBe( [ "shop", "guild" ] )
+				variables.c.journal[ "town:rats" ].progress = 2
+				expect( marksAt( 0, 0 )[ 1 ] ).toBe( [ "kind": "ready", "text": "Quest to hand in: the elder" ] )
+				variables.h.type( variables.bob, "talk" )
+				expect( kindsAt( 0, 0 ) ).withContext( "the next quest is for level 2" ).toBe( [ "shop", "guild" ] )
+				variables.c.level = 2
+				expect( kindsAt( 0, 0 ) ).toBe( [ "quest", "shop", "guild" ] )
+			} )
+
+			it( "keeps the mark while whoever lives there is dead", function() {
+				town()
+				variables.c.visited[ "town:hall" ] = true
+				var world = variables.h.mud.getWorld()
+				world.removeMob( variables.h.mobsIn( "town:hall" ).filter( ( mob ) => mob.templateId == "town:elder" )[ 1 ] )
+				expect( kindsAt( 0, -1 ) ).toBe( [ "quest", "shop", "guild" ] )
+			} )
+
+			it( "sends the marks with the map, and the map again when a mark changes", function() {
+				town()
+				variables.h.type( variables.bob, "north" )
+				expect( maps().last().d.rooms.filter( ( room ) => room.here )[ 1 ].marks.map( ( mark ) => mark.kind ) ).toBe( [ "quest", "shop", "guild" ] )
+				variables.h.type( variables.bob, "talk" )
+				variables.bob.clear()
+				variables.h.settle()
+				expect( maps().len() ).withContext( "nothing changed" ).toBe( 0 )
+				variables.h.type( variables.bob, "accept" )
+				variables.h.settle()
+				expect( maps().len() ).withContext( "the quest mark went" ).toBe( 1 )
+				expect( maps()[ 1 ].d.rooms.filter( ( room ) => room.here )[ 1 ].marks.map( ( mark ) => mark.kind ) ).toBe( [ "shop", "guild" ] )
+			} )
+
+		} )
+	}
+
+}

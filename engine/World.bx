@@ -915,6 +915,14 @@ class {
 		return theirs.filter( ( quest ) => quest.id.listFirst( ":" ) == home ).append( theirs.filter( ( quest ) => quest.id.listFirst( ":" ) != home ), true )
 	}
 
+	/**
+	 * The templates of the monsters and people a room is home to, whether
+	 * or not any of them is alive or at home just now.
+	 */
+	function residents( roomId ) {
+		return variables.resets.filter( ( reset ) => reset.room == roomId ).map( ( reset ) => variables.mobTemplates[ reset.mob ] )
+	}
+
 	function mobTemplate( templateId ) {
 		return variables.mobTemplates[ arguments.templateId ]
 	}
