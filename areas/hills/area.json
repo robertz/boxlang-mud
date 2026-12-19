@@ -1,0 +1,545 @@
+{
+	"id": "hills",
+	"name": "The Windward Hills",
+	"wilds": true,
+	"start": "elder",
+	"rooms": [
+		{
+			"id": "elder",
+			"name": "Behind the Toll House",
+			"description": "The toll house's back wall has fallen outward, and the elder's roots have gone through what is left of it. Beyond the rubble the ground lifts at once into rough grass and grey stone, and the wind has salt in it. The broken wall and the road lie west, and a paved track climbs away east into the hills.",
+			"exits": {
+				"east": "packway",
+				"west": "stagroad:tollhouse"
+			}
+		},
+		{
+			"id": "packway",
+			"name": "The Pack Road",
+			"description": "A track paved with single slabs, one horse wide, each worn into a trough along its middle. Strings of ponies carried the city's salt fish over here once, before the road was made and long before it was closed. The toll house is west, a stone post stands on the skyline to the east, and bracken fills the slope to the south.",
+			"exits": {
+				"east": "marker",
+				"south": "bracken",
+				"west": "elder"
+			}
+		},
+		{
+			"id": "marker",
+			"name": "The Guide Stoop",
+			"description": "A squared stone post stands where the track divides, with a hand carved on each face and a name under every hand. Frost has taken most of the letters; one hand has lost its fingers. The paved track runs west, loose stone spills across the hillside to the east, and south a stream can be heard.",
+			"exits": {
+				"east": "scree",
+				"south": "ford",
+				"west": "packway"
+			}
+		},
+		{
+			"id": "scree",
+			"name": "The Scree",
+			"description": "A fan of broken stone has slid from the tops and lies across the hillside, every piece of it ready to move again. A line of flat slabs has been laid over it, and some of them have gone. The guide stoop is west, and the stones run out south into a dip between two summits.",
+			"exits": {
+				"south": "saddle",
+				"west": "marker"
+			}
+		},
+		{
+			"id": "bracken",
+			"name": "The Bracken",
+			"description": "Fern grows to the shoulder here, green in the hollows and rust-red where the wind gets at it, with narrow runs trodden through. It is warm out of the wind, and very quiet. The paved track is north, and the sound of water comes from the east.",
+			"exits": {
+				"north": "packway",
+				"east": "ford"
+			}
+		},
+		{
+			"id": "ford",
+			"name": "The Beck Ford",
+			"description": "A quick brown stream comes off the hill and crosses the path over a bed of flat stones, ankle deep and cold enough to ache. Someone has set a line of bigger stones for dry feet. The guide stoop is north, bracken lies west, and the path climbs east to a saddle of bare ground.",
+			"exits": {
+				"north": "marker",
+				"east": "saddle",
+				"west": "bracken"
+			}
+		},
+		{
+			"id": "saddle",
+			"name": "The Saddle",
+			"description": "The dip between two tops, where every path on the hill has to come. The grass is worn to earth, and from here both the road and the sea can be seen at once: one grey line and one silver one. Scree lies north, the ford is west, water shines black to the east, and south stand the walls of a hut.",
+			"exits": {
+				"north": "scree",
+				"east": "tarn",
+				"south": "shieling",
+				"west": "ford"
+			}
+		},
+		{
+			"id": "tarn",
+			"name": "The Tarn",
+			"description": "A small lake lies in a hollow of the hill, black and unruffled though the wind blows hard everywhere else. Nothing flows into it that can be seen. The saddle is west, a broken cliff stands over the water to the east, and heather slopes away south.",
+			"exits": {
+				"east": "crag",
+				"south": "ling",
+				"west": "saddle"
+			}
+		},
+		{
+			"id": "crag",
+			"name": "The Crag",
+			"description": "A cliff of dark rock, split into ledges and whitened in streaks. Bones lie at its foot, picked very clean, and not all of them are small. The tarn is west, and a path follows the cliff's foot south toward a pole with an iron basket.",
+			"exits": {
+				"south": "beacon",
+				"west": "tarn"
+			}
+		},
+		{
+			"id": "shieling",
+			"name": "The Ruined Shieling",
+			"description": "Four walls of turf and stone, breast high, where the herds were kept in summer when there were herds. The hearthstone is still black. A quern lies broken in the doorway. The saddle is north, and open heather begins to the east.",
+			"exits": {
+				"north": "saddle",
+				"east": "ling"
+			}
+		},
+		{
+			"id": "ling",
+			"name": "The Ling",
+			"description": "Heather to the knee, purple and loud with bees for a few weeks and brown the rest of the year. It hides the holes, and the holes are deep. The tarn is north, turf walls show to the west, and a pole stands against the sky to the east.",
+			"exits": {
+				"north": "tarn",
+				"east": "beacon",
+				"west": "shieling"
+			}
+		},
+		{
+			"id": "beacon",
+			"name": "The Beacon Top",
+			"description": "The highest ground for miles. An iron basket hangs on a pole here, to be lit when ships came in or enemies did, and it has been cold long enough for rust to eat through its bars. A cliff falls away to the north, heather lies west, and a path goes east past a kiln toward the roofs of the city.",
+			"exits": {
+				"north": "crag",
+				"east": "limekiln",
+				"west": "ling"
+			}
+		},
+		{
+			"id": "limekiln",
+			"name": "The Lime Kiln",
+			"description": "A kiln as big as a cottage is built into the bank, with an arch at its foot where the lime was drawn. The stone round its mouth has been burnt pink. The beacon is west, a cutting opens in the hillside to the east, and a field wall begins to the south.",
+			"exits": {
+				"east": "quarry",
+				"south": "intake",
+				"west": "beacon"
+			}
+		},
+		{
+			"id": "quarry",
+			"name": "The Whetstone Quarry",
+			"description": "A cutting in fine grey stone, with whetstones lying about it in every stage of making: split, squared, and rubbed smooth. The best of them have been left behind, as if the men meant to come back tomorrow. The kiln is west, and a green slope falls away south.",
+			"exits": {
+				"south": "bleach",
+				"west": "limekiln"
+			}
+		},
+		{
+			"id": "intake",
+			"name": "The Intake Wall",
+			"description": "A drystone wall takes in the last field the city ever claimed from the hill, and the hill has been taking it back since. Rushes stand in the old furrows. The kiln is north, and through a gap to the east the grass is cropped as short as a carpet.",
+			"exits": {
+				"north": "limekiln",
+				"east": "bleach"
+			}
+		},
+		{
+			"id": "bleach",
+			"name": "The Bleaching Green",
+			"description": "A slope of fine short grass, pegged out in long rectangles for laying sailcloth in the sun. One length still lies here, grey with weather and torn in strips. The quarry is north, a field wall stands west, and a straight path with posts runs east toward the city wall.",
+			"exits": {
+				"north": "quarry",
+				"east": "ropewalk",
+				"west": "intake"
+			}
+		},
+		{
+			"id": "ropewalk",
+			"name": "The Rope Walk",
+			"description": "A path as straight as a rule and a furlong long, with a post every few paces and a wheel at the far end, where rope was laid for the king's ships. A few yards of cable still hang between the last posts, gone green. The bleaching green is west, and the city's wall stands close to the south.",
+			"exits": {
+				"south": "backstair",
+				"west": "bleach"
+			}
+		},
+		{
+			"id": "backstair",
+			"name": "The Loft Stair",
+			"description": "A wooden stair climbs the back of the city wall to a door wide enough for a bolt of canvas, with a hoist beam above it. The treads are polished by generations of bare feet. The rope walk is north, and the door at the stair's head opens south into the sail-loft.",
+			"exits": {
+				"north": "ropewalk",
+				"south": "kingsmouth:sailloft"
+			}
+		}
+	],
+	"mobs": [
+		{
+			"id": "kite",
+			"name": "a carrion kite",
+			"keywords": [
+				"kite"
+			],
+			"long": "A kite sits hunched with its wings half open, waiting for something to die.",
+			"description": "Rust-red, fork-tailed, and as big as a goose. It has fed well since the road was closed, and it is in no hurry.",
+			"level": 7,
+			"hp": 42,
+			"ac": 5,
+			"damage": "1d8+2",
+			"aggressive": false,
+			"xp": 90,
+			"wander": 2,
+			"arrives": "A kite drops out of the wind and settles.",
+			"leaves": "A kite lifts and slides away *.",
+			"loot": [
+				{
+					"item": "forktail",
+					"chance": 50
+				},
+				{
+					"item": "hawking",
+					"chance": 3
+				}
+			]
+		},
+		{
+			"id": "wildcat",
+			"name": "a hill wildcat",
+			"keywords": [
+				"wildcat",
+				"cat"
+			],
+			"long": "A wildcat flattens its ears and comes at you sideways.",
+			"description": "Twice the weight of a house cat, striped like bracken, with a tail as thick as a club. It has never been anybody's.",
+			"level": 8,
+			"hp": 48,
+			"ac": 5,
+			"damage": "2d5",
+			"aggressive": true,
+			"xp": 100,
+			"wander": 1,
+			"arrives": "A wildcat pours out of the cover, low and fast.",
+			"leaves": "A wildcat slips away *.",
+			"loot": [
+				{
+					"item": "catskin",
+					"chance": 50
+				},
+				{
+					"item": "skean",
+					"chance": 3
+				}
+			]
+		},
+		{
+			"id": "stag",
+			"name": "a hill stag",
+			"keywords": [
+				"stag"
+			],
+			"long": "A stag lifts its head and looks at you down a long nose.",
+			"description": "A red stag in his prime, with ten points and a neck like a bull's. He will let you pass. He will not be chased.",
+			"level": 9,
+			"hp": 60,
+			"ac": 5,
+			"damage": "2d6",
+			"aggressive": false,
+			"xp": 110,
+			"wander": 2,
+			"arrives": "A stag walks in, unhurried.",
+			"leaves": "A stag walks off *.",
+			"loot": [
+				{
+					"item": "velvet",
+					"chance": 50
+				},
+				{
+					"item": "whinyard",
+					"chance": 3
+				}
+			]
+		},
+		{
+			"id": "eagle",
+			"name": "a fell eagle",
+			"keywords": [
+				"eagle"
+			],
+			"long": "An eagle mantles on the rock and screams at you.",
+			"description": "Its wings would span a doorway and its feet are the size of your hands. It has learned that things on two legs are slow.",
+			"level": 10,
+			"hp": 56,
+			"ac": 3,
+			"damage": "2d6+1",
+			"aggressive": true,
+			"xp": 125,
+			"wander": 1,
+			"arrives": "An eagle stoops out of the sky.",
+			"leaves": "An eagle beats away *.",
+			"loot": [
+				{
+					"item": "primary",
+					"chance": 50
+				},
+				{
+					"item": "buskins",
+					"chance": 3
+				}
+			]
+		}
+	],
+	"items": [
+		{
+			"id": "forktail",
+			"name": "a kite's forked tail feather",
+			"keywords": [
+				"forktail"
+			],
+			"long": "A long rust-red feather lies here.",
+			"description": "Notched at the tip, and stiff enough to fletch with. Fletchers and hatters both want them.",
+			"type": "other",
+			"value": 24
+		},
+		{
+			"id": "catskin",
+			"name": "a wildcat's skin",
+			"keywords": [
+				"catskin"
+			],
+			"long": "A striped skin lies here.",
+			"description": "Barred grey and black, with the ringed tail still on. It would line a good pair of gloves.",
+			"type": "other",
+			"value": 30
+		},
+		{
+			"id": "velvet",
+			"name": "a strip of antler velvet",
+			"keywords": [
+				"velvet"
+			],
+			"long": "A strip of soft brown skin lies here.",
+			"description": "Rubbed off the horn against a tree, and still furred. Apothecaries pay for it and do not say why.",
+			"type": "other",
+			"value": 36
+		},
+		{
+			"id": "primary",
+			"name": "an eagle's primary",
+			"keywords": [
+				"primary"
+			],
+			"long": "A dark feather as long as your forearm lies here.",
+			"description": "The longest feather of the wing. A clerk would cut a year's pens from it.",
+			"type": "other",
+			"value": 42
+		},
+		{
+			"id": "hawking",
+			"name": "a hawking gauntlet",
+			"keywords": [
+				"hawking"
+			],
+			"long": "A thick left-hand gauntlet lies here.",
+			"description": "Three layers of hide, scored all over by talons, with a ring for the jesses. Whoever wore it had a steady fist.",
+			"type": "armour",
+			"slot": "hands",
+			"ac": 2,
+			"hit": 1,
+			"value": 160
+		},
+		{
+			"id": "skean",
+			"name": "a drover's skean",
+			"keywords": [
+				"skean"
+			],
+			"long": "A long narrow knife lies here.",
+			"description": "A single edge and a point like a needle, made to be worn under the arm. The grip is bound with wire.",
+			"type": "weapon",
+			"damage": "2d4+1",
+			"dagger": true,
+			"value": 170
+		},
+		{
+			"id": "whinyard",
+			"name": "a hunter's whinyard",
+			"keywords": [
+				"whinyard"
+			],
+			"long": "A short heavy sword lies here.",
+			"description": "A hunting sword, broad and plain, for finishing what the hounds have brought to bay. There is a stag's head on the pommel.",
+			"type": "weapon",
+			"damage": "1d10+1",
+			"value": 190
+		},
+		{
+			"id": "buskins",
+			"name": "a pair of fell buskins",
+			"keywords": [
+				"pair",
+				"buskins"
+			],
+			"long": "A pair of high laced boots lies here.",
+			"description": "Calf-high and nailed in the sole, with the leather doubled over the ankle. Somebody climbed in these, and did not come back for them.",
+			"type": "armour",
+			"slot": "feet",
+			"ac": 3,
+			"value": 200
+		}
+	],
+	"resets": [
+		{
+			"mob": "kite",
+			"room": "elder",
+			"max": 1
+		},
+		{
+			"mob": "kite",
+			"room": "packway",
+			"max": 2
+		},
+		{
+			"mob": "kite",
+			"room": "bracken",
+			"max": 1
+		},
+		{
+			"mob": "kite",
+			"room": "marker",
+			"max": 1
+		},
+		{
+			"mob": "kite",
+			"room": "bleach",
+			"max": 2
+		},
+		{
+			"mob": "kite",
+			"room": "ropewalk",
+			"max": 1
+		},
+		{
+			"mob": "kite",
+			"room": "backstair",
+			"max": 1
+		},
+		{
+			"mob": "wildcat",
+			"room": "marker",
+			"max": 1
+		},
+		{
+			"mob": "wildcat",
+			"room": "ford",
+			"max": 1
+		},
+		{
+			"mob": "wildcat",
+			"room": "scree",
+			"max": 1
+		},
+		{
+			"mob": "wildcat",
+			"room": "limekiln",
+			"max": 1
+		},
+		{
+			"mob": "wildcat",
+			"room": "quarry",
+			"max": 2
+		},
+		{
+			"mob": "wildcat",
+			"room": "intake",
+			"max": 2
+		},
+		{
+			"mob": "stag",
+			"room": "saddle",
+			"max": 2
+		},
+		{
+			"mob": "stag",
+			"room": "tarn",
+			"max": 1
+		},
+		{
+			"mob": "stag",
+			"room": "shieling",
+			"max": 1
+		},
+		{
+			"mob": "stag",
+			"room": "ling",
+			"max": 1
+		},
+		{
+			"mob": "stag",
+			"room": "beacon",
+			"max": 1
+		},
+		{
+			"mob": "stag",
+			"room": "limekiln",
+			"max": 1
+		},
+		{
+			"mob": "eagle",
+			"room": "tarn",
+			"max": 1
+		},
+		{
+			"mob": "eagle",
+			"room": "ling",
+			"max": 1
+		},
+		{
+			"mob": "eagle",
+			"room": "crag",
+			"max": 2
+		},
+		{
+			"mob": "eagle",
+			"room": "beacon",
+			"max": 1
+		}
+	],
+	"quests": [
+		{
+			"id": "feathers",
+			"name": "Feathers for the fletcher",
+			"giver": "kingsmouth:landlady",
+			"level": 7,
+			"offer": "There is a fletcher in my back room who cannot pay his score until he has made his arrows, and cannot make his arrows without kite feathers, the forked ones off the tail. The kites sit all over the hills behind the sail-loft. Bring me four and I will take them for his bill, and pay you the difference.",
+			"done": "Four, and not a barb broken. He can get to work, and I can stop feeding him on trust. Here is yours.",
+			"goal": {
+				"fetch": "forktail",
+				"count": 4
+			},
+			"reward": {
+				"xp": 170,
+				"gold": 120
+			}
+		},
+		{
+			"id": "wildcats",
+			"name": "Claws in the canvas",
+			"giver": "kingsmouth:shipwright",
+			"level": 8,
+			"offer": "A hull is no use without sails, and sailcloth has to lie out on the bleaching green before it is fit to cut. Something comes off the hill at night and tears it to ribbons. Wildcats: I have seen the claw marks. Go out by the sail-loft's back stair and kill five of them, and mind them, for they do not wait to be asked.",
+			"done": "Five. Then the next bolt may come home whole. That is a ship nearer the water, and here is what it is worth to me.",
+			"goal": {
+				"kill": "wildcat",
+				"count": 5
+			},
+			"reward": {
+				"xp": 190,
+				"gold": 150
+			}
+		}
+	]
+}

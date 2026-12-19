@@ -33,10 +33,11 @@
 		{
 			"id": "tollhouse",
 			"name": "The Overgrown Toll House",
-			"description": "The toll house has lost its roof and gained an elder tree, which has come through the floor and out of a window. The bar that closed the road lies in the nettles. Somebody has been sleeping in the one dry corner. The road runs south to the milestone and north towards a smear of old smoke.",
+			"description": "The toll house has lost its roof and gained an elder tree, which has come through the floor and out of a window. The bar that closed the road lies in the nettles. Somebody has been sleeping in the one dry corner. The road runs south to the milestone and north towards a smear of old smoke. Where the back wall has fallen, a way leads east into the hills.",
 			"exits": {
 				"south": "milestone",
-				"north": "waystation"
+				"north": "waystation",
+				"east": "hills:elder"
 			}
 		},
 		{
