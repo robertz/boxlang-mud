@@ -40,7 +40,7 @@
 		{
 			"id": "seastair",
 			"name": "The Sea Stair",
-			"description": "Steps cut in the city's sea wall, green to the height of the tide and dry above it, with an iron ring set in the stone for a boat that is not here. On the wall's top the paint of a row of hulls shows bright; at its foot there is only black rock, wet weed, and the sound of something cracking shells. The quay is north, at the head of the steps. South the last step gives onto the rocks, where the city's peace stops.",
+			"description": "Steps cut in the city's sea wall, green to the height of the tide and dry above it, with an iron ring set in the stone for a boat that is not here. On the wall's top the paint of a row of hulls shows bright; at its foot there is only black rock, wet weed, and a litter of cracked shells. The quay is north, at the head of the steps. South the last step gives onto the rocks, where the city's peace stops.",
 			"safe": true,
 			"exits": {
 				"north": "kingsmouth:southquay",
