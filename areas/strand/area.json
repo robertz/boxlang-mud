@@ -423,7 +423,30 @@
 					"item": "seaglass",
 					"chance": 50
 				}
-			]
+			],
+			"woken": {
+				"step": 12,
+				"name": "the woken Salt Widow",
+				"long": "The Salt Widow stands at the window with the lamp lit, and the room is white to the rafters.",
+				"description": "She is salt all through now, and clear as a window where the lamp shines into her. He has still not come, and she has stopped expecting that he will.",
+				"rises": "Salt runs up from the floor like snow falling the wrong way. The Salt Widow stands in it, and lights the lamp.",
+				"hp": 846,
+				"ac": -6,
+				"damage": "4d10+19",
+				"xp": 1080,
+				"gold": "54d10+440",
+				"mend": {
+					"every": 6,
+					"heals": "2d10+6",
+					"says": "Salt creeps over the Salt Widow's wounds and sets hard."
+				},
+				"drops": {
+					"warrior": "rocksalt",
+					"thief": "brine",
+					"mage": "lampblack",
+					"cleric": "wedding"
+				}
+			}
 		},
 		{
 			"id": "netmender",
@@ -670,6 +693,74 @@
 			"slot": "neck",
 			"mind": 8,
 			"value": 500
+		},
+		{
+			"id": "rocksalt",
+			"name": "a ring of rock salt",
+			"keywords": [
+				"rock-salt"
+			],
+			"long": "A ring of rock salt lies here.",
+			"description": "A band cut from a single crystal. It stings in a cut and keeps the cut clean.",
+			"type": "armour",
+			"slot": "finger",
+			"hit": 2,
+			"life": 10,
+			"classes": [
+				"warrior"
+			],
+			"bound": true
+		},
+		{
+			"id": "brine",
+			"name": "a brine-green ring",
+			"keywords": [
+				"brine"
+			],
+			"long": "A brine-green ring lies here.",
+			"description": "Glass the colour of a deep pan before it is boiled. Your hand is steadier wet.",
+			"type": "armour",
+			"slot": "finger",
+			"hit": 2,
+			"life": 8,
+			"classes": [
+				"thief"
+			],
+			"bound": true
+		},
+		{
+			"id": "lampblack",
+			"name": "a lamp-black ring",
+			"keywords": [
+				"lamp-black"
+			],
+			"long": "A lamp-black ring lies here.",
+			"description": "A stone the black of a chimney, in a band of pewter. It drinks light and gives it back when asked.",
+			"type": "armour",
+			"slot": "finger",
+			"spell": 2,
+			"mind": 4,
+			"classes": [
+				"mage"
+			],
+			"bound": true
+		},
+		{
+			"id": "wedding",
+			"name": "a wedding ring",
+			"keywords": [
+				"wedding"
+			],
+			"long": "A wedding ring lies here.",
+			"description": "Thin and worn, and kept. Whoever it was meant to bring home, it will do its best for you.",
+			"type": "armour",
+			"slot": "finger",
+			"hit": 2,
+			"heal": 4,
+			"classes": [
+				"cleric"
+			],
+			"bound": true
 		}
 	],
 	"resets": [

@@ -452,7 +452,35 @@
 					"item": "lookingcoat",
 					"chance": 50
 				}
-			]
+			],
+			"woken": {
+				"step": 20,
+				"name": "the woken Glasswright",
+				"long": "The Glasswright stands with her back to the great mirror, and the one in the glass has turned round too.",
+				"description": "She has looked away from the glass at last, and it is no better. There are two of her, and they have the same steady hands, and only one of them is on this side.",
+				"rises": "The hand in the glass lets go. The Glasswright turns round, and so, a moment later, does her reflection.",
+				"hp": 1140,
+				"ac": -8,
+				"damage": "4d10+23",
+				"xp": 1400,
+				"gold": "70d10+600",
+				"ward": {
+					"every": 6,
+					"rounds": 2,
+					"says": "The Glasswright steps aside, and it is the one in the mirror that takes your blows."
+				},
+				"sweep": {
+					"every": 3,
+					"damage": "5d10+10",
+					"says": "The Glasswright puts a finger to the great mirror, and it turns, and the light in it goes round the room like a blade."
+				},
+				"drops": {
+					"warrior": "mirrored",
+					"thief": "dazzle",
+					"mage": "spunglass",
+					"cleric": "stainedglass"
+				}
+			}
 		}
 	],
 	"items": [
@@ -739,6 +767,78 @@
 			],
 			"hit": 2,
 			"value": 900
+		},
+		{
+			"id": "mirrored",
+			"name": "a mirrored coat of plates",
+			"keywords": [
+				"mirrored"
+			],
+			"long": "A mirrored coat of plates lies here.",
+			"description": "Every plate is backed like a mirror. Whoever strikes at you sees themselves doing it.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 6,
+			"hit": 3,
+			"life": 20,
+			"classes": [
+				"warrior"
+			],
+			"bound": true
+		},
+		{
+			"id": "dazzle",
+			"name": "a dazzle coat",
+			"keywords": [
+				"dazzle"
+			],
+			"long": "A dazzle coat lies here.",
+			"description": "Cut from the cloth they polish lenses with, and sewn with slivers. The eye slides off it.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 6,
+			"hit": 4,
+			"life": 18,
+			"classes": [
+				"thief"
+			],
+			"bound": true
+		},
+		{
+			"id": "spunglass",
+			"name": "a robe of spun glass",
+			"keywords": [
+				"spun-glass"
+			],
+			"long": "A robe of spun glass lies here.",
+			"description": "Glass drawn finer than hair and woven. It weighs nothing, rings faintly, and does not break.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 6,
+			"spell": 3,
+			"mind": 10,
+			"classes": [
+				"mage"
+			],
+			"bound": true
+		},
+		{
+			"id": "stainedglass",
+			"name": "a stained-glass cope",
+			"keywords": [
+				"stained-glass"
+			],
+			"long": "A stained-glass cope lies here.",
+			"description": "Small panes of every colour, leaded together and somehow supple. In it you are a window.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 6,
+			"heal": 6,
+			"mind": 16,
+			"classes": [
+				"cleric"
+			],
+			"bound": true
 		}
 	],
 	"resets": [

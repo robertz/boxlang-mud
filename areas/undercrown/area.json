@@ -489,7 +489,30 @@
 					"item": "motley",
 					"chance": 50
 				}
-			]
+			],
+			"woken": {
+				"step": 10,
+				"name": "the woken Fool",
+				"long": "The King's Fool stands on the seat of the chair with his arms out, balancing, and the bells on his cap are ringing.",
+				"description": "The bells have their tongues back. He is still an old, old man in motley, and he is laughing, and it is the worst thing in the room.",
+				"rises": "A bell rings that has no tongue. The King's Fool is on his feet on the chair, and he takes a bow.",
+				"hp": 880,
+				"ac": -6,
+				"damage": "4d10+18",
+				"xp": 1000,
+				"gold": "50d10+400",
+				"daze": {
+					"every": 5,
+					"ticks": 30,
+					"says": "The King's Fool asks you a riddle, and for a moment you cannot think of anything else."
+				},
+				"drops": {
+					"warrior": "tongueless",
+					"thief": "spangle",
+					"mage": "riddle",
+					"cleric": "jingle"
+				}
+			}
 		}
 	],
 	"items": [
@@ -818,6 +841,76 @@
 			],
 			"hit": 1,
 			"value": 900
+		},
+		{
+			"id": "tongueless",
+			"name": "a collar of tongueless bells",
+			"keywords": [
+				"tongueless"
+			],
+			"long": "A collar of tongueless bells lies here.",
+			"description": "Thirteen little bells on a leather collar, not one with a clapper. When you are struck, they ring.",
+			"type": "armour",
+			"slot": "neck",
+			"life": 17,
+			"hit": 1,
+			"classes": [
+				"warrior"
+			],
+			"bound": true
+		},
+		{
+			"id": "spangle",
+			"name": "a spangle on a string",
+			"keywords": [
+				"spangle"
+			],
+			"long": "A spangle on a string lies here.",
+			"description": "A star cut from a biscuit tin. It catches the light just before something catches you.",
+			"type": "armour",
+			"slot": "neck",
+			"life": 15,
+			"hit": 2,
+			"classes": [
+				"thief"
+			],
+			"bound": true
+		},
+		{
+			"id": "riddle",
+			"name": "a folded riddle",
+			"keywords": [
+				"riddle"
+			],
+			"long": "A folded riddle lies here.",
+			"description": "A slip of paper on a ribbon, folded very small. Unfolded, the riddle is a different one each time.",
+			"type": "armour",
+			"slot": "neck",
+			"mind": 14,
+			"spell": 1,
+			"life": 2,
+			"classes": [
+				"mage"
+			],
+			"bound": true
+		},
+		{
+			"id": "jingle",
+			"name": "a jingle on a cord",
+			"keywords": [
+				"jingle"
+			],
+			"long": "A jingle on a cord lies here.",
+			"description": "One round bell from a fool's cap. It is a comfort to hear, which was the point of him.",
+			"type": "armour",
+			"slot": "neck",
+			"mind": 17,
+			"heal": 3,
+			"spell": 2,
+			"classes": [
+				"cleric"
+			],
+			"bound": true
 		}
 	],
 	"resets": [

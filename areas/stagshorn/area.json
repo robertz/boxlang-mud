@@ -453,7 +453,30 @@
 					"item": "staghorn",
 					"chance": 50
 				}
-			]
+			],
+			"woken": {
+				"step": 17,
+				"name": "the woken Stag Lord",
+				"long": "The Stag Lord stands before the high seat with the greataxe in one hand, and his antlers brush the roof.",
+				"description": "He has troubled to rise. The antlers have another year's growth on them, and the hill is in the hall with him: you can smell bracken and rain.",
+				"rises": "The high seat creaks. The Stag Lord rises from it for the first time in a hundred years.",
+				"hp": 1160,
+				"ac": -7,
+				"damage": "4d10+21",
+				"xp": 1280,
+				"gold": "64d10+540",
+				"rage": {
+					"below": 40,
+					"damage": "4d10+32",
+					"says": "The Stag Lord lowers his antlers, and the hill comes down behind them."
+				},
+				"drops": {
+					"warrior": "browtine",
+					"thief": "rutting",
+					"mage": "hillfog",
+					"cleric": "holly"
+				}
+			}
 		},
 		{
 			"id": "hermit",
@@ -729,6 +752,74 @@
 			"hit": 1,
 			"life": 4,
 			"value": 700
+		},
+		{
+			"id": "browtine",
+			"name": "a brow-tine ring",
+			"keywords": [
+				"brow-tine"
+			],
+			"long": "A brow-tine ring lies here.",
+			"description": "The tip of an antler, hollowed and worn on the thumb. It has been through a man.",
+			"type": "armour",
+			"slot": "finger",
+			"hit": 2,
+			"life": 14,
+			"classes": [
+				"warrior"
+			],
+			"bound": true
+		},
+		{
+			"id": "rutting",
+			"name": "a rutting-season ring",
+			"keywords": [
+				"rutting"
+			],
+			"long": "A rutting-season ring lies here.",
+			"description": "Bone, scored with a tally of autumns. You are quicker with it on, and angrier.",
+			"type": "armour",
+			"slot": "finger",
+			"hit": 2,
+			"life": 12,
+			"classes": [
+				"thief"
+			],
+			"bound": true
+		},
+		{
+			"id": "hillfog",
+			"name": "a ring of hill-fog",
+			"keywords": [
+				"hill-fog"
+			],
+			"long": "A ring of hill-fog lies here.",
+			"description": "A grey band that is cold and a little damp, and is not always quite there.",
+			"type": "armour",
+			"slot": "finger",
+			"spell": 3,
+			"mind": 5,
+			"classes": [
+				"mage"
+			],
+			"bound": true
+		},
+		{
+			"id": "holly",
+			"name": "a holly-wood ring",
+			"keywords": [
+				"holly"
+			],
+			"long": "A holly-wood ring lies here.",
+			"description": "White wood from the tree at the door of the hall, green all winter.",
+			"type": "armour",
+			"slot": "finger",
+			"spell": 4,
+			"mind": 12,
+			"classes": [
+				"cleric"
+			],
+			"bound": true
 		}
 	],
 	"resets": [

@@ -425,7 +425,30 @@
 					"item": "flail",
 					"chance": 100
 				}
-			]
+			],
+			"woken": {
+				"step": 2,
+				"name": "woken Grindle",
+				"long": "Grindle stands on the hoist with the whole mill turning behind him, and nobody at the sluice.",
+				"description": "He has stopped being furious. He is two feet high, brown as a nut, and perfectly calm, and every stone, cog and sack in the mill is listening to him.",
+				"rises": "The wheel turns over once with no water on it. Grindle climbs back onto the hoist and dusts off his hands.",
+				"hp": 830,
+				"ac": -4,
+				"damage": "4d10+14",
+				"xp": 680,
+				"gold": "34d10+240",
+				"daze": {
+					"every": 5,
+					"ticks": 30,
+					"says": "Grindle claps his hands, and a sack of flour bursts about your head."
+				},
+				"drops": {
+					"warrior": "millnail",
+					"thief": "nightshirt",
+					"mage": "floury",
+					"cleric": "cassock"
+				}
+			}
 		}
 	],
 	"items": [
@@ -591,6 +614,78 @@
 			"type": "weapon",
 			"damage": "1d8+1",
 			"value": 30
+		},
+		{
+			"id": "millnail",
+			"name": "a coat of mill-nails",
+			"keywords": [
+				"millnail"
+			],
+			"long": "A coat of mill-nails lies here.",
+			"description": "Hundreds of square-headed nails, drawn from the mill's floor and clenched into leather. Somebody very small did the work.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 5,
+			"hit": 2,
+			"life": 6,
+			"classes": [
+				"warrior"
+			],
+			"bound": true
+		},
+		{
+			"id": "nightshirt",
+			"name": "a sacking nightshirt",
+			"keywords": [
+				"nightshirt"
+			],
+			"long": "A sacking nightshirt lies here.",
+			"description": "Cut down from a flour sack and darned a hundred times. It makes no sound at all, and blades slide off the weave.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 5,
+			"hit": 2,
+			"life": 5,
+			"classes": [
+				"thief"
+			],
+			"bound": true
+		},
+		{
+			"id": "floury",
+			"name": "a floury gown",
+			"keywords": [
+				"floury"
+			],
+			"long": "A floury gown lies here.",
+			"description": "White with a hundred years of milling. Shake it and the dust hangs in the air in shapes.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 5,
+			"spell": 1,
+			"mind": 4,
+			"classes": [
+				"mage"
+			],
+			"bound": true
+		},
+		{
+			"id": "cassock",
+			"name": "a miller's cassock",
+			"keywords": [
+				"cassock"
+			],
+			"long": "A miller's cassock lies here.",
+			"description": "Plain brown stuff, patched at the knees, with a saucer-shaped stain over the heart.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 5,
+			"heal": 3,
+			"mind": 5,
+			"classes": [
+				"cleric"
+			],
+			"bound": true
 		}
 	],
 	"resets": [

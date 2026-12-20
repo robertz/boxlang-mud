@@ -315,7 +315,30 @@
 					"item": "snickersnee",
 					"chance": 100
 				}
-			]
+			],
+			"woken": {
+				"step": 15,
+				"name": "the woken Tollmaster",
+				"long": "The Tollmaster stands at the desk with the book open and the pen wet, and the gate is shut behind you.",
+				"description": "Still plump, still reasonable, still beautifully shaved. He has found your name in the book. There is a great deal written after it.",
+				"rises": "A pen scratches. The Tollmaster looks up from the book, and smiles, and stands.",
+				"hp": 1015,
+				"ac": -7,
+				"damage": "4d10+20",
+				"xp": 1200,
+				"gold": "60d10+500",
+				"daze": {
+					"every": 5,
+					"ticks": 30,
+					"says": "The Tollmaster reads out what you owe, and it takes you a moment to see that you need not pay it."
+				},
+				"drops": {
+					"warrior": "turnpike",
+					"thief": "shilling",
+					"mage": "tariff",
+					"cleric": "almsdish"
+				}
+			}
 		},
 		{
 			"id": "sister",
@@ -468,6 +491,79 @@
 			"damage": "1d12+2",
 			"dagger": true,
 			"value": 500
+		},
+		{
+			"id": "turnpike",
+			"name": "a turnpike bar",
+			"keywords": [
+				"turnpike"
+			],
+			"long": "A turnpike bar lies here.",
+			"description": "A yard of the gate's own bar, banded with iron, to be carried on the arm.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 4,
+			"hit": 3,
+			"life": 10,
+			"classes": [
+				"warrior"
+			],
+			"bound": true
+		},
+		{
+			"id": "shilling",
+			"name": "a clipped shilling",
+			"keywords": [
+				"shilling"
+			],
+			"long": "A clipped shilling lies here.",
+			"description": "A coin pared so close to the king's head that it cuts. Flipped, it comes down the way you need.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 3,
+			"hit": 4,
+			"life": 8,
+			"classes": [
+				"thief"
+			],
+			"bound": true
+		},
+		{
+			"id": "tariff",
+			"name": "a book of tariffs",
+			"keywords": [
+				"tariff"
+			],
+			"long": "A book of tariffs lies here.",
+			"description": "What everything costs, and what everything is worth, in two columns that have never once agreed.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 2,
+			"spell": 5,
+			"mana": 1,
+			"mind": 4,
+			"classes": [
+				"mage"
+			],
+			"bound": true
+		},
+		{
+			"id": "almsdish",
+			"name": "an alms-dish",
+			"keywords": [
+				"alms-dish"
+			],
+			"long": "An alms-dish lies here.",
+			"description": "A shallow pewter dish that was passed along the queue. What was put in it was given freely, and it remembers every coin.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 4,
+			"heal": 10,
+			"mana": 1,
+			"classes": [
+				"cleric"
+			],
+			"bound": true
 		}
 	],
 	"resets": [

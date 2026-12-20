@@ -1,0 +1,288 @@
+/**
+ * Fights the woken bosses with a character of each class played by
+ * rule, to settle their strengths. Run from the project root:
+ *   boxlang scripts/woken-sim.bxs 40             every boss, 40 fights a class
+ *   boxlang scripts/woken-sim.bxs 40 3,4 thief   steps 3 and 4, thieves only
+ *   boxlang scripts/woken-sim.bxs 40 21 all 2    the last, two of a class together
+ * A character at step n wears the best that is sold or dropped today,
+ * and the pieces of every woken boss below n. Nothing is saved.
+ */
+import engine.Affects;
+import engine.Classes;
+import engine.Commands;
+import engine.Items;
+import engine.Spells;
+
+positionals = cliGetArgs().positionals
+fights = positionals.len() > 1 ? val( positionals[ 2 ] ) : 20
+onlySteps = positionals.len() > 2 && positionals[ 3 ] != "all" ? positionals[ 3 ].listToArray() : []
+onlyJobs = positionals.len() > 3 && positionals[ 4 ] != "all" ? positionals[ 4 ].listToArray() : [ "warrior", "thief", "mage", "cleric" ]
+party = positionals.len() > 4 ? val( positionals[ 5 ] ) : 1
+// How many woken pieces short of the full ladder below a step the character is.
+behind = positionals.len() > 5 ? val( positionals[ 6 ] ) : 0
+// Anything as a sixth argument prints what the first character of each class saw of a fight.
+show = positionals.len() > 6
+
+SETS = {
+	warrior: { hp: 200, mp: 38, lessons: [ "kick", "bash", "second attack", "last stand" ],
+		gear: { wield: "longdusk:espadon", body: "threshold:cuirass", shield: "longdusk:escutcheon", neck: "kingsmouth:coral", rightring: "kingsmouth:boatswain", leftring: "stagshorn:staghorn" } },
+	thief: { hp: 162, mp: 58, lessons: [ "circle", "dodge", "gouge", "riposte" ],
+		gear: { wield: "longdusk:kris", body: "threshold:tunic", shield: "crownlight:talisman", neck: "kingsmouth:coral", rightring: "kingsmouth:boatswain", leftring: "stagshorn:staghorn" } },
+	mage: { hp: 101, mp: 147, lessons: [ "frostbite", "stone skin", "mirror image", "armor" ],
+		gear: { wield: "heights:burningglass", body: "threshold:gaberdine", shield: "threshold:folio", head: "heights:respirator", neck: "kingsmouth:moonstone", rightring: "overwater:seaglint", leftring: "kingsmouth:garnet" } },
+	cleric: { hp: 141, mp: 124, lessons: [ "cure serious", "bless", "sanctuary", "deathward" ],
+		gear: { wield: "crownlight:morningstar", body: "threshold:chasuble", shield: "threshold:monstrance", head: "heights:respirator", neck: "kingsmouth:moonstone", rightring: "kingsmouth:ivory", leftring: "stagshorn:staghorn" } }
+}
+COMMON = { head: "overwater:snowhood", legs: "overwater:leggings", feet: "longdusk:sabatons", hands: "overwater:overmitts" }
+
+store = new tests.helpers.FakePlayerStore()
+world = new engine.World().load( expandPath( "/areas" ) )
+clock = { day: 1 }
+game = new engine.Game( {
+	world: world, players: store, startRoomId: "village:square", respawnRoomId: "village:temple",
+	dbInline: true, passwordRounds: 1, journalTo: ( text ) => 0,
+	respawnTicks: 100000000, wanderTicks: 100000000, autosaveTicks: 100000000,
+	today: () => "day " & clock.day,
+	limits: { held: 0, failedLogins: 0, characterFailures: 0, newCharacters: 0 }
+} )
+ladder = world.ladder()
+
+function typed( conn, line ) {
+	game.enqueue( { type: "input", connectionId: conn.id, frame: jsonSerialize( [ [ "t": "cmd", "d": line ] ] ) } )
+	game.tick()
+	game.tick()
+}
+
+function make( name, job ) {
+	var conn = new tests.helpers.FakeConnection( name )
+	game.enqueue( { type: "connect", connectionId: name, connection: conn } )
+	game.enqueue( { type: "input", connectionId: name, frame: '[{"t":"hello","d":{"client":"sim","version":"1","supports":[]}}]' } )
+	game.tick()
+	for ( var line in [ name, "y", "secret12", "secret12", job ] ) {
+		typed( conn, line )
+	}
+	var sess = game.sessionFor( name )
+	if ( !sess.isPlaying() ) {
+		throw( message = "could not make #name#: #conn.texts().toList( ' / ' )#" )
+	}
+	return { conn: conn, sess: sess }
+}
+
+/**
+ * Dresses a character for a step of the ladder.
+ */
+function dress( sess, job, step ) {
+	var c = sess.character
+	var kit = SETS[ job ]
+	c.level = 20
+	c.xp = engine.Levels::needed( 20 )
+	c.equipment = {}
+	c.inventory = []
+	c.maxHp = kit.hp
+	c.maxMp = kit.mp
+	c.journal = { "village:firstlesson": { progress: 0, done: true }, "village:secondlesson": { progress: 0, done: true }, "village:lastlesson": { progress: 0, done: true } }
+	c.training = { abilities: kit.lessons, paid: 4, undone: 0 }
+	var wearing = duplicate( COMMON ).append( kit.gear )
+	for ( var slot in wearing ) {
+		c.equipment[ slot ] = world.makeItem( wearing[ slot ] )
+	}
+	var ringNext = "rightring"
+	for ( var form in ladder ) {
+		if ( form.step >= step - behind ) {
+			continue
+		}
+		var piece = world.makeItem( form.drops[ job ] )
+		var slot = piece.type == "weapon" ? "wield" : piece.slot
+		if ( slot == "finger" ) {
+			slot = ringNext
+			ringNext = ringNext == "rightring" ? "leftring" : "rightring"
+		}
+		c.equipment[ slot ] = piece
+	}
+	for ( var slot in c.equipment ) {
+		Items::lend( c, c.equipment[ slot ] )
+	}
+}
+
+function ready( sess, lair ) {
+	var c = sess.character
+	c.hp = c.maxHp
+	c.mp = c.maxMp
+	c.affects = []
+	c.woken = { day: "", beaten: [] }
+	sess.fighting = ""
+	sess.busyUntil = 0
+	sess.sneaking = false
+	sess.resting = false
+	sess.missedBy = {}
+	sess.pending = []
+	if ( compare( c.roomId, lair ) != 0 ) {
+		game.relocate( sess, lair )
+	}
+}
+
+function act( sess, line ) {
+	var verb = line.listFirst( " " )
+	Commands::run( game, sess, verb, line.listRest( " " ) )
+}
+
+function idle( sess ) {
+	return sess.busyUntil <= game.ticks()
+}
+
+/**
+ * Lets the clock run until a character may act again.
+ */
+function wait( sess ) {
+	var guard = 0
+	while ( !idle( sess ) && guard++ < 200 ) {
+		game.tick()
+	}
+}
+
+function before( sess, job ) {
+	var lines = { warrior: [], thief: [ "envenom", "sneak" ], mage: [ "cast armor", "cast mirror image" ], cleric: [ "cast bless", "cast armor", "cast deathward" ] }[ job ]
+	for ( var line in lines ) {
+		act( sess, line )
+		wait( sess )
+	}
+	// Mana spent getting ready comes back before the fight, as it would while walking there.
+	sess.character.mp = sess.character.maxMp
+}
+
+function can( c, spell ) {
+	return c.mp >= Spells::costTo( c, spell )
+}
+
+function choose( sess, job, mob ) {
+	var c = sess.character
+	if ( job == "warrior" ) {
+		if ( isSimpleValue( sess.fighting ) ) {
+			return "kill woken"
+		}
+		if ( !Affects::has( c, "hoarse" ) ) {
+			return "battlecry"
+		}
+		return mob.down == 0 && mob.braced == 0 ? "bash" : "kick"
+	}
+	if ( job == "thief" ) {
+		if ( isSimpleValue( sess.fighting ) && isSimpleValue( mob.fighting ) && mob.hp == mob.maxHp ) {
+			return "backstab woken"
+		}
+		if ( isSimpleValue( sess.fighting ) ) {
+			return "kill woken"
+		}
+		return mob.blind == 0 && mob.wary == 0 ? "gouge" : "circle"
+	}
+	if ( job == "mage" ) {
+		if ( mob.chilled == 0 && mob.thawing == 0 && can( c, "frostbite" ) ) {
+			return "cast frostbite woken"
+		}
+		if ( !Affects::has( c, "stone skin" ) && !Affects::has( c, "mirror image" ) && can( c, "stone skin" ) ) {
+			return "cast stone skin"
+		}
+		// The great spell only if there is mana to finish the fight with it: a bolt does more for each point.
+		var gift = Items::gift( c, "spell" )
+		var great = int( c.mp / Spells::costTo( c, "disintegrate" ) ) * ( 47 + gift )
+		for ( var spell in ( great >= mob.hp ? [ "disintegrate", "lightning bolt", "magic missile" ] : [ "lightning bolt", "magic missile" ] ) ) {
+			if ( can( c, spell ) ) {
+				return "cast #spell# woken"
+			}
+		}
+		return isSimpleValue( sess.fighting ) ? "kill woken" : ""
+	}
+	if ( !Affects::has( c, "sanctuary" ) && !Affects::has( c, "hallowed" ) && can( c, "sanctuary" ) ) {
+		return "cast sanctuary"
+	}
+	if ( c.hp < c.maxHp * 0.55 && can( c, "cure serious" ) ) {
+		return "cast cure serious"
+	}
+	if ( c.mp >= Spells::costTo( c, "smite" ) + Spells::costTo( c, "cure serious" ) ) {
+		return "cast smite woken"
+	}
+	return isSimpleValue( sess.fighting ) ? "kill woken" : ""
+}
+
+function fight( players, job, form ) {
+	var lair = world.lairOf( form.of )
+	var room = world.getRoom( lair )
+	for ( var player in players ) {
+		ready( player.sess, lair )
+	}
+	for ( var other in room.mobs ) {
+		world.removeMob( other )
+	}
+	for ( var player in players ) {
+		before( player.sess, job )
+	}
+	clock.day++
+	act( players[ 1 ].sess, "wake" )
+	var found = room.mobs.filter( ( mob ) => mob.woken )
+	if ( !found.len() ) {
+		throw( message = "nothing woke in #lair#: #players[ 1 ].conn.texts().toList( ' / ' )#" )
+	}
+	var mob = found[ 1 ]
+	var started = game.ticks()
+	while ( game.ticks() - started < 12000 ) {
+		if ( mob.hp <= 0 ) {
+			return { won: true, ticks: game.ticks() - started }
+		}
+		var standing = players.filter( ( player ) => compare( player.sess.character.roomId, lair ) == 0 )
+		if ( !standing.len() ) {
+			return { won: false, ticks: game.ticks() - started, left: mob.hp }
+		}
+		for ( var player in standing ) {
+			if ( idle( player.sess ) && mob.hp > 0 ) {
+				var line = choose( player.sess, job, mob )
+				if ( len( line ) ) {
+					act( player.sess, line )
+				}
+			}
+		}
+		game.tick()
+	}
+	return { won: false, ticks: 12000, left: mob.hp }
+}
+
+players = {}
+for ( job in onlyJobs ) {
+	players[ job ] = []
+	for ( n = 1; n <= party; n++ ) {
+		players[ job ].append( make( "Sim" & job & char( 64 + n ), job ) )
+	}
+}
+println( "step boss                       " & onlyJobs.map( ( job ) => left( job & "        ", 9 ) ).toList( "" ) & " (wins in #fights#, rounds to win, boss hp left on a loss)" )
+for ( form in ladder ) {
+	if ( onlySteps.len() && !onlySteps.find( form.step ) ) {
+		continue
+	}
+	row = left( form.step & "    ", 5 ) & left( form.name & repeatString( " ", 27 ), 27 )
+	notes = []
+	for ( job in onlyJobs ) {
+		for ( player in players[ job ] ) {
+			dress( player.sess, job, form.step )
+		}
+		wins = 0
+		rounds = 0
+		left = 0
+		for ( n = 1; n <= fights; n++ ) {
+			result = fight( players[ job ], job, form )
+			if ( result.won ) {
+				wins++
+				rounds += result.ticks / 20
+			} else {
+				left += result.left
+			}
+			if ( show && n == 1 ) {
+				game.tick()
+				println( players[ job ][ 1 ].conn.texts().toList( char( 10 ) ) )
+			}
+			for ( player in players[ job ] ) {
+				player.conn.clear()
+			}
+		}
+		row &= left( wins & "        ", 9 )
+		notes.append( "#job.left( 2 )# #wins ? int( rounds / wins ) : '-'#r/#wins < fights ? int( left / ( fights - wins ) ) : '-'#hp" )
+	}
+	println( row & " " & notes.toList( ", " ) )
+}

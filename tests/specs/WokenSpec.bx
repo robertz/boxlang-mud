@@ -118,6 +118,16 @@ class extends="testbox.system.BaseSpec" {
 				expect( says( "wake" ) ).toInclude( "The woken ogre is already awake." )
 			} )
 
+			it( "are offered on the page only where one can be woken now", function() {
+				var offered = () => engine.Panels::actions( variables.h.mud, variables.s ).map( ( row ) => row.label )
+				toTower()
+				expect( offered() ).notToInclude( "wake" )
+				slay( "ogre" )
+				expect( offered() ).toInclude( "wake" )
+				says( "wake" )
+				expect( offered() ).notToInclude( "wake" )
+			} )
+
 			it( "leave the winner a piece for their class, once a day", function() {
 				toTower()
 				slay( "ogre" )

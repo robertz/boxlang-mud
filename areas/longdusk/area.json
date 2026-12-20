@@ -328,7 +328,30 @@
 					"item": "rondel",
 					"chance": 100
 				}
-			]
+			],
+			"woken": {
+				"step": 18,
+				"name": "the woken Uncrowned King",
+				"long": "The Uncrowned King stands before the folding throne with his hands at his brow, feeling for what is not there.",
+				"description": "The white mark round his brow is bleeding light. He has stopped asking whether you have it. He has decided that you do.",
+				"rises": "The folding throne shuts with a snap. The Uncrowned King is standing, and the mark on his brow is brighter than the dusk.",
+				"hp": 1080,
+				"ac": -7,
+				"damage": "4d10+22",
+				"xp": 1320,
+				"gold": "66d10+560",
+				"mend": {
+					"every": 6,
+					"heals": "2d10+6",
+					"says": "The Uncrowned King touches the mark round his brow, and stands up straighter."
+				},
+				"drops": {
+					"warrior": "defaced",
+					"thief": "ditch",
+					"mage": "dusk",
+					"cleric": "coronation"
+				}
+			}
 		},
 		{
 			"id": "piper",
@@ -534,6 +557,74 @@
 				"thief"
 			],
 			"value": 520
+		},
+		{
+			"id": "defaced",
+			"name": "a defaced ring",
+			"keywords": [
+				"defaced"
+			],
+			"long": "A defaced ring lies here.",
+			"description": "A king's ring with the device filed off. What is left is the weight, and the habit of command.",
+			"type": "armour",
+			"slot": "finger",
+			"hit": 3,
+			"life": 10,
+			"classes": [
+				"warrior"
+			],
+			"bound": true
+		},
+		{
+			"id": "ditch",
+			"name": "a ring from a ditch",
+			"keywords": [
+				"ditch"
+			],
+			"long": "A ring from a ditch lies here.",
+			"description": "Somebody running dropped it, and somebody following picked it up. It has been lucky for one of them.",
+			"type": "armour",
+			"slot": "finger",
+			"hit": 3,
+			"life": 8,
+			"classes": [
+				"thief"
+			],
+			"bound": true
+		},
+		{
+			"id": "dusk",
+			"name": "a ring of dusk",
+			"keywords": [
+				"dusk"
+			],
+			"long": "A ring of dusk lies here.",
+			"description": "The colour of the sky an hour after sunset, in a band. It never gets darker than that.",
+			"type": "armour",
+			"slot": "finger",
+			"spell": 3,
+			"mind": 4,
+			"classes": [
+				"mage"
+			],
+			"bound": true
+		},
+		{
+			"id": "coronation",
+			"name": "a coronation ring",
+			"keywords": [
+				"coronation"
+			],
+			"long": "A coronation ring lies here.",
+			"description": "Made for a crowning that did not happen. It is still waiting to be of use to somebody.",
+			"type": "armour",
+			"slot": "finger",
+			"hit": 2,
+			"heal": 5,
+			"classes": [
+				"cleric"
+			],
+			"bound": true
 		}
 	],
 	"resets": [

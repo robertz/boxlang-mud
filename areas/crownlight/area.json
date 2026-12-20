@@ -468,7 +468,30 @@
 					"item": "oldcrown",
 					"chance": 100
 				}
-			]
+			],
+			"woken": {
+				"step": 19,
+				"name": "the woken Lampwright",
+				"long": "The Lampwright stands inside the light with the lenses turning round him, and he has no shadow anywhere.",
+				"description": "There is no face at all now, only brightness with clever hands. He has got the setting right at last, and he would like you to see.",
+				"rises": "The great lenses begin to turn again with nobody's hand on them. The Lampwright steps out of the brightest of them.",
+				"hp": 1260,
+				"ac": -7,
+				"damage": "4d10+22",
+				"xp": 1360,
+				"gold": "68d10+580",
+				"sweep": {
+					"every": 4,
+					"damage": "5d10+15",
+					"says": "The Lampwright brings two lenses into line, and the light comes through the room like a scythe."
+				},
+				"drops": {
+					"warrior": "shutter",
+					"thief": "bullseye",
+					"mage": "speculum",
+					"cleric": "sanctuarylamp"
+				}
+			}
 		},
 		{
 			"id": "ringer",
@@ -762,6 +785,79 @@
 			"long": "A thin gold crown lies here, too hot to look at for long.",
 			"description": "A plain thin band with no stones in it. Three hundred years of light have been burned out of it, and it is hardly even scorched. It belongs on somebody's cushion.",
 			"type": "other"
+		},
+		{
+			"id": "shutter",
+			"name": "a lamp shutter",
+			"keywords": [
+				"shutter"
+			],
+			"long": "A lamp shutter lies here.",
+			"description": "A curved leaf of blackened brass from the great lamp, with a grip riveted on. It has stood between the Light and the sea.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 4,
+			"hit": 4,
+			"life": 14,
+			"classes": [
+				"warrior"
+			],
+			"bound": true
+		},
+		{
+			"id": "bullseye",
+			"name": "a bull's-eye glass",
+			"keywords": [
+				"bullseye"
+			],
+			"long": "A bull's-eye glass lies here.",
+			"description": "A thick round lens in a brass hood. It throws a beam where you look and darkness everywhere else.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 4,
+			"hit": 5,
+			"life": 12,
+			"classes": [
+				"thief"
+			],
+			"bound": true
+		},
+		{
+			"id": "speculum",
+			"name": "a speculum",
+			"keywords": [
+				"speculum"
+			],
+			"long": "A speculum lies here.",
+			"description": "A mirror of polished metal, slightly hollow. What it gathers, it gathers to a point.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 2,
+			"spell": 6,
+			"mana": 1,
+			"mind": 6,
+			"classes": [
+				"mage"
+			],
+			"bound": true
+		},
+		{
+			"id": "sanctuarylamp",
+			"name": "a sanctuary lamp",
+			"keywords": [
+				"sanctuary-lamp"
+			],
+			"long": "A sanctuary lamp lies here.",
+			"description": "A small red lamp on a chain, of the kind that is never let go out. This one never has.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 4,
+			"heal": 12,
+			"mana": 1,
+			"classes": [
+				"cleric"
+			],
+			"bound": true
 		}
 	],
 	"resets": [

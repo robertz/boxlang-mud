@@ -991,6 +991,74 @@
 			"description": "Plain hazel, with a knob at the top the size of a fist. It has come as far as you have.",
 			"type": "weapon",
 			"damage": "1d6"
+		},
+		{
+			"id": "gnawed",
+			"name": "the gnawed sword",
+			"keywords": [
+				"gnawed"
+			],
+			"long": "The gnawed sword lies here.",
+			"description": "Something with long teeth has chewed this blade to an edge, and gone on chewing. It is sharper than any whetstone would have left it.",
+			"type": "weapon",
+			"damage": "2d11+2",
+			"hit": 2,
+			"classes": [
+				"warrior"
+			],
+			"bound": true
+		},
+		{
+			"id": "incisor",
+			"name": "a yellow incisor",
+			"keywords": [
+				"incisor"
+			],
+			"long": "A yellow incisor lies here.",
+			"description": "A tooth as long as a hand, curved and grooved, with a grip of wound gut. It does not blunt.",
+			"type": "weapon",
+			"damage": "1d12+5",
+			"hit": 2,
+			"dagger": true,
+			"classes": [
+				"thief"
+			],
+			"bound": true
+		},
+		{
+			"id": "verminous",
+			"name": "a verminous rod",
+			"keywords": [
+				"verminous"
+			],
+			"long": "A verminous rod lies here.",
+			"description": "A rod of something plaited and dry. It twitches towards warm things.",
+			"type": "weapon",
+			"damage": "2d8+2",
+			"spell": 4,
+			"mana": 1,
+			"classes": [
+				"mage"
+			],
+			"bound": true
+		},
+		{
+			"id": "sewer",
+			"name": "a sewer mace",
+			"keywords": [
+				"sewer"
+			],
+			"long": "A sewer mace lies here.",
+			"description": "An iron drain cover on a stout shaft. Whoever swung it last kept the undertown clean with it.",
+			"type": "weapon",
+			"damage": "2d10+1",
+			"heal": 3,
+			"spell": 3,
+			"hit": 1,
+			"classes": [
+				"cleric"
+			],
+			"bound": true
 		}
 	],
 	"mobs": [
@@ -1226,7 +1294,30 @@
 					"item": "hook",
 					"chance": 100
 				}
-			]
+			],
+			"woken": {
+				"step": 1,
+				"name": "the woken Rat King",
+				"long": "The Rat King stands on its hind legs, as tall as a man, with every tail in its crown alive and pulling.",
+				"description": "The dozen tails knotted about its brow belong to a dozen rats again, and they have come up through the floor to be near them. It no longer needs to carry its head carefully.",
+				"rises": "The filth heaves. The Rat King gets up on its hind legs, and the tails of its crown begin to pull.",
+				"hp": 640,
+				"ac": -4,
+				"damage": "4d10+13",
+				"xp": 640,
+				"gold": "32d10+220",
+				"flurry": {
+					"every": 4,
+					"blows": 2,
+					"says": "The tails of the crown pull every way at once, and the Rat King bites with all of them."
+				},
+				"drops": {
+					"warrior": "gnawed",
+					"thief": "incisor",
+					"mage": "verminous",
+					"cleric": "sewer"
+				}
+			}
 		},
 		{
 			"id": "acolyte",

@@ -138,7 +138,8 @@ class extends="testbox.system.BaseSpec" {
 					var file = expandPath( "/areas/#dir#/area.json" )
 					if ( fileExists( file ) ) {
 						for ( var item in jsonDeserialize( fileRead( file ) ).items ) {
-							if ( [ "neck", "finger" ].find( item.slot ?: "" ) ) {
+							// What the woken leave is a class's own gear, and keeps other rules: see WokenLadderSpec.
+							if ( [ "neck", "finger" ].find( item.slot ?: "" ) && !( item.bound ?: false ) ) {
 								variables.pieces.append( variables.world.makeItem( "#dir#:#item.id#" ) )
 							}
 						}

@@ -276,7 +276,30 @@
 					"item": "plait",
 					"chance": 100
 				}
-			]
+			],
+			"woken": {
+				"step": 5,
+				"name": "the woken Harvest King",
+				"long": "The Harvest King stands in the stubble, three times the height of a man, with crows in him.",
+				"description": "He has grown since the last sheaf. There is green in the straw, and the plaits move like muscle. Nobody is going to burn him now.",
+				"rises": "The straw rustles, draws together, and stands. The Harvest King is taller than he was.",
+				"hp": 770,
+				"ac": -5,
+				"damage": "4d10+15",
+				"xp": 800,
+				"gold": "40d10+300",
+				"mend": {
+					"every": 6,
+					"heals": "2d10+6",
+					"says": "Green shoots run through the Harvest King's straw, and the rents in him plait shut."
+				},
+				"drops": {
+					"warrior": "straw",
+					"thief": "barley",
+					"mage": "ergot",
+					"cleric": "sheaf"
+				}
+			}
 		}
 	],
 	"items": [
@@ -408,6 +431,74 @@
 				"warrior",
 				"cleric"
 			]
+		},
+		{
+			"id": "straw",
+			"name": "a ring of bound straw",
+			"keywords": [
+				"straw"
+			],
+			"long": "A ring of bound straw lies here.",
+			"description": "Three straws plaited tight. It ought to break, and it will not.",
+			"type": "armour",
+			"slot": "finger",
+			"hit": 1,
+			"life": 6,
+			"classes": [
+				"warrior"
+			],
+			"bound": true
+		},
+		{
+			"id": "barley",
+			"name": "a ring of twisted barley",
+			"keywords": [
+				"barley"
+			],
+			"long": "A ring of twisted barley lies here.",
+			"description": "The beards of the barley are still on it, and they catch on nothing unless you want them to.",
+			"type": "armour",
+			"slot": "finger",
+			"hit": 1,
+			"life": 5,
+			"classes": [
+				"thief"
+			],
+			"bound": true
+		},
+		{
+			"id": "ergot",
+			"name": "a ring of black rye",
+			"keywords": [
+				"ergot"
+			],
+			"long": "A ring of black rye lies here.",
+			"description": "Rye gone black and horned with ergot. Wearing it, you see what the fields saw.",
+			"type": "armour",
+			"slot": "finger",
+			"spell": 2,
+			"mind": 3,
+			"classes": [
+				"mage"
+			],
+			"bound": true
+		},
+		{
+			"id": "sheaf",
+			"name": "a ring of the last sheaf",
+			"keywords": [
+				"sheaf"
+			],
+			"long": "A ring of the last sheaf lies here.",
+			"description": "Cut from the last sheaf of a harvest that was brought in whole. It smells of bread.",
+			"type": "armour",
+			"slot": "finger",
+			"spell": 2,
+			"mind": 5,
+			"classes": [
+				"cleric"
+			],
+			"bound": true
 		}
 	],
 	"resets": [

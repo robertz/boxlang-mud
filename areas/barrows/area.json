@@ -447,6 +447,79 @@
 			"slot": "finger",
 			"rest": 2,
 			"value": 150
+		},
+		{
+			"id": "bossed",
+			"name": "a bossed shield",
+			"keywords": [
+				"bossed"
+			],
+			"long": "A bossed shield lies here.",
+			"description": "Limewood under bronze, with a boss like a fist. It was laid over a king's face, and it has not forgotten the weight of the mound.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 3,
+			"hit": 3,
+			"life": 8,
+			"classes": [
+				"warrior"
+			],
+			"bound": true
+		},
+		{
+			"id": "obol",
+			"name": "an obol on a pin",
+			"keywords": [
+				"obol"
+			],
+			"long": "An obol on a pin lies here.",
+			"description": "The coin from under a dead king's tongue. Held in the hand, it buys you a moment nobody else has.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 3,
+			"hit": 4,
+			"life": 5,
+			"classes": [
+				"thief"
+			],
+			"bound": true
+		},
+		{
+			"id": "runestave",
+			"name": "a rune-stave",
+			"keywords": [
+				"rune-stave"
+			],
+			"long": "A rune-stave lies here.",
+			"description": "A flat stick of ash cut with twenty-four marks. They are not in the order anyone alive learned them.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 1,
+			"spell": 5,
+			"mana": 1,
+			"mind": 4,
+			"classes": [
+				"mage"
+			],
+			"bound": true
+		},
+		{
+			"id": "urn",
+			"name": "a burial urn",
+			"keywords": [
+				"urn"
+			],
+			"long": "A burial urn lies here.",
+			"description": "A small clay pot stopped with wax. Whoever is in it is on your side.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 3,
+			"heal": 9,
+			"mana": 1,
+			"classes": [
+				"cleric"
+			],
+			"bound": true
 		}
 	],
 	"mobs": [
@@ -720,7 +793,30 @@
 				}
 			],
 			"xp": 250,
-			"gold": "10d10+50"
+			"gold": "10d10+50",
+			"woken": {
+				"step": 9,
+				"name": "the woken barrow king",
+				"long": "The barrow king stands under the capstone in all his gold, and the mound has grown to fit him.",
+				"description": "The crown that grew into the bone has grown out again, in tines. He is looking at you as a man looks at a field he means to plough.",
+				"rises": "The bier cracks across. The barrow king stands up through it, and goes on standing up.",
+				"hp": 900,
+				"ac": -5,
+				"damage": "4d10+17",
+				"xp": 960,
+				"gold": "48d10+380",
+				"leech": {
+					"every": 4,
+					"damage": "6d10+14",
+					"says": "The barrow king lays his hand on you, and the cold of the mound comes up your arm."
+				},
+				"drops": {
+					"warrior": "bossed",
+					"thief": "obol",
+					"mage": "runestave",
+					"cleric": "urn"
+				}
+			}
 		}
 	],
 	"resets": [

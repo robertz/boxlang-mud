@@ -417,6 +417,74 @@
 			"slot": "neck",
 			"life": 8,
 			"value": 500
+		},
+		{
+			"id": "processional",
+			"name": "a processional cross",
+			"keywords": [
+				"processional"
+			],
+			"long": "A processional cross lies here.",
+			"description": "Six feet of oak with a cross of bog-black iron at the head. It was carried before an abbot, and it clears a way.",
+			"type": "weapon",
+			"damage": "2d12+5",
+			"hit": 3,
+			"classes": [
+				"warrior"
+			],
+			"bound": true
+		},
+		{
+			"id": "paperknife",
+			"name": "a scriptorium paper-knife",
+			"keywords": [
+				"paper-knife"
+			],
+			"long": "A scriptorium paper-knife lies here.",
+			"description": "A slip of horn and steel for cutting pages. It has opened more than books.",
+			"type": "weapon",
+			"damage": "2d7+7",
+			"hit": 3,
+			"dagger": true,
+			"classes": [
+				"thief"
+			],
+			"bound": true
+		},
+		{
+			"id": "aspergillum",
+			"name": "an aspergillum",
+			"keywords": [
+				"aspergillum"
+			],
+			"long": "An aspergillum lies here.",
+			"description": "A silver sprinkler, heavy with water that came out of the fen and has not dried in three hundred years.",
+			"type": "weapon",
+			"damage": "2d9+3",
+			"spell": 5,
+			"mana": 1,
+			"classes": [
+				"mage"
+			],
+			"bound": true
+		},
+		{
+			"id": "thurible",
+			"name": "a sunken thurible",
+			"keywords": [
+				"thurible"
+			],
+			"long": "A sunken thurible lies here.",
+			"description": "A censer on three chains, green with the fen. Swung, it still smokes.",
+			"type": "weapon",
+			"damage": "2d11+3",
+			"heal": 5,
+			"spell": 7,
+			"hit": 2,
+			"classes": [
+				"cleric"
+			],
+			"bound": true
 		}
 	],
 	"mobs": [
@@ -667,7 +735,30 @@
 					"item": "pectoral",
 					"chance": 50
 				}
-			]
+			],
+			"woken": {
+				"step": 13,
+				"name": "the woken abbot",
+				"long": "The drowned abbot stands on the water in mitre and cope, and the bells of his abbey are ringing under it.",
+				"description": "The weed has gone from the gold thread. He raises two fingers, and this time it is a blessing, and you would rather it were not.",
+				"rises": "A bell tolls under the fen. The drowned abbot comes up out of the water dry, and it closes under his feet like a floor.",
+				"hp": 965,
+				"ac": -6,
+				"damage": "4d10+19",
+				"xp": 1120,
+				"gold": "56d10+460",
+				"leech": {
+					"every": 4,
+					"damage": "5d10+16",
+					"says": "The drowned abbot signs you with two fingers, and your lungs fill with fen water."
+				},
+				"drops": {
+					"warrior": "processional",
+					"thief": "paperknife",
+					"mage": "aspergillum",
+					"cleric": "thurible"
+				}
+			}
 		}
 	],
 	"resets": [

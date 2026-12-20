@@ -392,7 +392,35 @@
 					"item": "wicket",
 					"chance": 50
 				}
-			]
+			],
+			"woken": {
+				"step": 21,
+				"name": "the woken Prior",
+				"long": "The Prior stands a pace in front of the Door with his arms at his sides, and the Door is holding itself.",
+				"description": "He has let go. He is thin as a rake and very strong and, for the first time since the spring, he has both hands free.",
+				"rises": "The Door groans, and holds, with nobody against it. The Prior takes one step away from it and flexes his hands.",
+				"hp": 1450,
+				"ac": -8,
+				"damage": "4d10+26",
+				"xp": 1440,
+				"gold": "72d10+620",
+				"rage": {
+					"below": 40,
+					"damage": "4d10+38",
+					"says": "The Prior stops minding the Door at all, and gives you his whole attention."
+				},
+				"sweep": {
+					"every": 3,
+					"damage": "5d10+12",
+					"says": "The Prior flings his arms wide, and the Door groans, and the quiet behind it comes out like a wave."
+				},
+				"drops": {
+					"warrior": "lintel",
+					"thief": "latchlifter",
+					"mage": "christening",
+					"cleric": "passingbell"
+				}
+			}
 		},
 		{
 			"id": "housekeeper",
@@ -702,6 +730,74 @@
 				"thief"
 			],
 			"value": 600
+		},
+		{
+			"id": "lintel",
+			"name": "the Lintel",
+			"keywords": [
+				"lintel"
+			],
+			"long": "The Lintel lies here.",
+			"description": "A sword hewn from the oak over the Door, edged with the iron of its strap. It is heavier than it looks and goes where it is sent.",
+			"type": "weapon",
+			"damage": "2d12+8",
+			"hit": 4,
+			"classes": [
+				"warrior"
+			],
+			"bound": true
+		},
+		{
+			"id": "latchlifter",
+			"name": "the latch-lifter",
+			"keywords": [
+				"latch-lifter"
+			],
+			"long": "The latch-lifter lies here.",
+			"description": "A long flat blade for slipping between a door and its frame. It has been through the Door and come back.",
+			"type": "weapon",
+			"damage": "2d8+8",
+			"hit": 4,
+			"dagger": true,
+			"classes": [
+				"thief"
+			],
+			"bound": true
+		},
+		{
+			"id": "christening",
+			"name": "a christening staff",
+			"keywords": [
+				"christening"
+			],
+			"long": "A christening staff lies here.",
+			"description": "The staff the Prior carried to every christening in the village. Half the names in the country were said over it.",
+			"type": "weapon",
+			"damage": "2d10+3",
+			"spell": 6,
+			"mana": 1,
+			"classes": [
+				"mage"
+			],
+			"bound": true
+		},
+		{
+			"id": "passingbell",
+			"name": "the passing bell",
+			"keywords": [
+				"passing-bell"
+			],
+			"long": "The passing bell lies here.",
+			"description": "A hand bell on an iron shaft, rung for the dying. Swung in earnest, it is rung for whoever is in front of it.",
+			"type": "weapon",
+			"damage": "2d12+5",
+			"heal": 6,
+			"spell": 9,
+			"hit": 2,
+			"classes": [
+				"cleric"
+			],
+			"bound": true
 		}
 	],
 	"resets": [

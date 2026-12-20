@@ -43,38 +43,48 @@ class {
 		return compare( arguments.character.woken.day, variables.game.today() ) == 0
 	}
 
+	/**
+	 * Why a character cannot wake what lies in this room, or "" if they
+	 * can. With nothing to wake here it is "nothing".
+	 */
+	function refusal( sess ) {
+		var c = arguments.sess.character
+		var world = variables.game.getWorld()
+		var room = world.getRoom( c.roomId )
+		var here = world.wakeable( room.id )
+		if ( !isSimpleValue( arguments.sess.fighting ) ) {
+			return static.NO_WAY
+		}
+		if ( c.level < Levels::MAX_LEVEL ) {
+			return "What the dead of this country become when they are called back is for those who have reached level #Levels::MAX_LEVEL#."
+		}
+		if ( !here.len() ) {
+			return "nothing"
+		}
+		var form = here[ 1 ]
+		if ( room.mobs.some( ( mob ) => compare( mob.templateId, form.templateId ) == 0 ) ) {
+			return "#Combat::cap( form.name )# is already awake."
+		}
+		if ( room.mobs.some( ( mob ) => compare( mob.templateId, form.of ) == 0 ) ) {
+			return "#Combat::cap( world.mobName( form.of ) )# is still standing. Kill it first, and wake what is left."
+		}
+		if ( spent( c ) ) {
+			return "You have won against the woken once today. There will be strength for another tomorrow."
+		}
+		return ""
+	}
+
 	function run( sess ) {
 		var sess = arguments.sess
 		var c = sess.character
-		if ( !isSimpleValue( sess.fighting ) ) {
-			sess.send( static.NO_WAY )
-			return
-		}
-		if ( c.level < Levels::MAX_LEVEL ) {
-			sess.send( "What the dead of this country become when they are called back is for those who have reached level #Levels::MAX_LEVEL#." )
+		var why = refusal( sess )
+		if ( len( why ) ) {
+			sess.send( why == "nothing" ? listing( c ) : why )
 			return
 		}
 		var world = variables.game.getWorld()
 		var room = world.getRoom( c.roomId )
-		var here = world.wakeable( room.id )
-		if ( !here.len() ) {
-			sess.send( listing( c ) )
-			return
-		}
-		var form = here[ 1 ]
-		if ( room.mobs.some( ( mob ) => compare( mob.templateId, form.templateId ) == 0 ) ) {
-			sess.send( "#Combat::cap( form.name )# is already awake." )
-			return
-		}
-		if ( room.mobs.some( ( mob ) => compare( mob.templateId, form.of ) == 0 ) ) {
-			sess.send( "#Combat::cap( world.mobName( form.of ) )# is still standing. Kill it first, and wake what is left." )
-			return
-		}
-		if ( spent( c ) ) {
-			sess.send( "You have won against the woken once today. There will be strength for another tomorrow." )
-			return
-		}
-		variables.game.getCombat().unsneak( sess )
+		var form = world.wakeable( room.id )[ 1 ]
 		sess.send( "You call #world.mobName( form.of )# back." )
 		variables.game.tellRoom( room, "#c.name# calls #world.mobName( form.of )# back.", sess )
 		world.wake( form.templateId, room.id )
