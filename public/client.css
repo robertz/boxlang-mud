@@ -182,8 +182,10 @@ button:focus-visible, summary:focus-visible, .map [role="button"]:focus-visible 
 .map .mark.on { fill: var(--bg); }
 .map .point { fill: #1a211d; stroke: #8fa397; stroke-width: 1; pointer-events: none; }
 .map .point.quest, .map .point.ready { fill: #e6c35c; stroke: #1a211d; }
+.map .point.task { stroke: #e6c35c; }
 .map .point-sign { fill: #d8e2dc; font: 700 9px var(--sans); text-anchor: middle; pointer-events: none; }
 .map .point.quest + .point-sign, .map .point.ready + .point-sign { fill: #1a211d; }
+.map .point.task + .point-sign { fill: #e6c35c; }
 .map .door line { stroke: var(--gold); stroke-width: 4; stroke-linecap: round; }
 .map .door.open line { stroke: #6f6236; }
 .map .door line.grip { stroke: transparent; stroke-width: 14; }

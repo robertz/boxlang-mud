@@ -37,8 +37,8 @@ class {
 		TRAINED_WINDED_SECONDS = 60
 	}
 
-	static function backstabTimes( level ) {
-		return arguments.level >= 10 ? 4 : arguments.level >= 5 ? 3 : 2
+	static function backstabTimes( level, unseen = false ) {
+		return ( arguments.level >= 10 ? 4 : arguments.level >= 5 ? 3 : 2 ) + ( arguments.unseen ? 1 : 0 )
 	}
 
 	function init( game, dice ) {
@@ -157,6 +157,7 @@ class {
 			return
 		}
 		var weapon = c.equipment.wield
+		var unseen = sess.sneaking
 		combat.unsneak( sess )
 		combat.engage( sess, mob )
 		variables.game.busy( sess, static.BACKSTAB_TICKS )
@@ -164,8 +165,12 @@ class {
 			tell( sess, "You lunge at #mob.name#'s back and miss.", "#c.name# lunges at #mob.name#'s back and misses." )
 			return
 		}
-		var damage = max( 1, variables.dice.roll( weapon.damage ) ) * Skills::backstabTimes( c.level )
-		tell( sess, "You bury #weapon.name# in #mob.name#'s back.", "#c.name# buries #weapon.name# in #mob.name#'s back." )
+		var damage = max( 1, variables.dice.roll( weapon.damage ) ) * Skills::backstabTimes( c.level, unseen )
+		if ( unseen ) {
+			tell( sess, "Unseen, you bury #weapon.name# in #mob.name#'s back.", "#c.name# steps out of nowhere and buries #weapon.name# in #mob.name#'s back." )
+		} else {
+			tell( sess, "You bury #weapon.name# in #mob.name#'s back.", "#c.name# buries #weapon.name# in #mob.name#'s back." )
+		}
 		combat.hurt( mob, damage )
 		combat.poison( sess, mob )
 	}

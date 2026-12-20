@@ -911,7 +911,9 @@ class {
 	function mapFor( sess ) {
 		var game = this
 		var sess = arguments.sess
-		return Maps::chart( variables.world, sess.character.visited, sess.character.roomId, ( room ) => Maps::points( game, sess, room ) )
+		// Found once for the whole map: it is the same list in every room.
+		var underWay = variables.quests.underWay( sess )
+		return Maps::chart( variables.world, sess.character.visited, sess.character.roomId, ( room ) => Maps::points( game, sess, room, underWay ) )
 	}
 
 	/**

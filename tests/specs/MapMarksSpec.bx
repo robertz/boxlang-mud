@@ -74,8 +74,8 @@ class extends="testbox.system.BaseSpec" {
 				variables.c.visited[ "town:inn" ] = true
 				expect( marksAt( 0, -1 ) ).toBe( [
 					[ "kind": "quest", "text": "Quest: the elder" ],
-					[ "kind": "shop", "text": "Shop: the elder" ],
-					[ "kind": "guild", "text": "Your guild: the elder" ]
+					[ "kind": "guild", "text": "Your guild: the elder" ],
+					[ "kind": "shop", "text": "Shop: the elder" ]
 				] )
 				expect( marksAt( -1, 0 ) ).toBe( [ [ "kind": "waystone", "text": "Waystone" ], [ "kind": "safe", "text": "Safe room" ] ] )
 				expect( marksAt( 0, 0 ) ).toBe( [] )
@@ -90,16 +90,16 @@ class extends="testbox.system.BaseSpec" {
 			it( "marks a quest giver only while they have something for this character", function() {
 				town()
 				variables.h.type( variables.bob, "north" )
-				expect( kindsAt( 0, 0 ) ).toBe( [ "quest", "shop", "guild" ] )
+				expect( kindsAt( 0, 0 ) ).toBe( [ "quest", "guild", "shop" ] )
 				variables.h.type( variables.bob, "talk" )
 				variables.h.type( variables.bob, "accept" )
-				expect( kindsAt( 0, 0 ) ).withContext( "work under way" ).toBe( [ "shop", "guild" ] )
+				expect( kindsAt( 0, 0 ) ).withContext( "work under way, and the rats live here too" ).toBe( [ "task", "guild", "shop" ] )
 				variables.c.journal[ "town:rats" ].progress = 2
 				expect( marksAt( 0, 0 )[ 1 ] ).toBe( [ "kind": "ready", "text": "Quest to hand in: the elder" ] )
 				variables.h.type( variables.bob, "talk" )
-				expect( kindsAt( 0, 0 ) ).withContext( "the next quest is for level 2" ).toBe( [ "shop", "guild" ] )
+				expect( kindsAt( 0, 0 ) ).withContext( "the next quest is for level 2" ).toBe( [ "guild", "shop" ] )
 				variables.c.level = 2
-				expect( kindsAt( 0, 0 ) ).toBe( [ "quest", "shop", "guild" ] )
+				expect( kindsAt( 0, 0 ) ).toBe( [ "quest", "guild", "shop" ] )
 			} )
 
 			it( "keeps the mark while whoever lives there is dead", function() {
@@ -107,13 +107,13 @@ class extends="testbox.system.BaseSpec" {
 				variables.c.visited[ "town:hall" ] = true
 				var world = variables.h.mud.getWorld()
 				world.removeMob( variables.h.mobsIn( "town:hall" ).filter( ( mob ) => mob.templateId == "town:elder" )[ 1 ] )
-				expect( kindsAt( 0, -1 ) ).toBe( [ "quest", "shop", "guild" ] )
+				expect( kindsAt( 0, -1 ) ).toBe( [ "quest", "guild", "shop" ] )
 			} )
 
 			it( "sends the marks with the map, and the map again when a mark changes", function() {
 				town()
 				variables.h.type( variables.bob, "north" )
-				expect( maps().last().d.rooms.filter( ( room ) => room.here )[ 1 ].marks.map( ( mark ) => mark.kind ) ).toBe( [ "quest", "shop", "guild" ] )
+				expect( maps().last().d.rooms.filter( ( room ) => room.here )[ 1 ].marks.map( ( mark ) => mark.kind ) ).toBe( [ "quest", "guild", "shop" ] )
 				variables.h.type( variables.bob, "talk" )
 				variables.bob.clear()
 				variables.h.settle()
@@ -121,7 +121,27 @@ class extends="testbox.system.BaseSpec" {
 				variables.h.type( variables.bob, "accept" )
 				variables.h.settle()
 				expect( maps().len() ).withContext( "the quest mark went" ).toBe( 1 )
-				expect( maps()[ 1 ].d.rooms.filter( ( room ) => room.here )[ 1 ].marks.map( ( mark ) => mark.kind ) ).toBe( [ "shop", "guild" ] )
+				expect( maps()[ 1 ].d.rooms.filter( ( room ) => room.here )[ 1 ].marks.map( ( mark ) => mark.kind ) ).toBe( [ "task", "guild", "shop" ] )
+			} )
+
+			it( "marks where the work of a quest under way is, until there is enough of it", function() {
+				town()
+				var mud = variables.h.mud
+				var marksIn = ( roomId ) => Maps::points( mud, variables.sess, mud.getWorld().getRoom( roomId ) ).filter( ( mark ) => mark.kind == "task" )
+				expect( marksIn( "town:hall" ) ).withContext( "not taken yet" ).toBe( [] )
+				variables.c.journal[ "town:rats" ] = { progress: 0, done: false }
+				expect( marksIn( "town:hall" ) ).toBe( [ [ "kind": "task", "text": "Rats in the hall: a large rat" ] ] )
+				expect( marksIn( "town:tower" ) ).toBe( [] )
+				variables.c.journal[ "town:rats" ].progress = 2
+				expect( marksIn( "town:hall" ) ).withContext( "two are dead" ).toBe( [] )
+				variables.c.journal[ "town:rats" ].done = true
+				variables.c.journal[ "town:stones" ] = { progress: 0, done: false }
+				expect( marksIn( "town:tower" ) ).withContext( "stones lie in the tower" ).toBe( [ [ "kind": "task", "text": "Stones for the well: a smooth stone" ] ] )
+				expect( marksIn( "woods:edge" ) ).withContext( "and the wolf drops them" ).toBe( [ [ "kind": "task", "text": "Stones for the well: a grey wolf" ] ] )
+				expect( marksIn( "town:hall" ) ).toBe( [] )
+				variables.c.inventory.append( mud.getWorld().makeItem( "town:stone" ) )
+				variables.c.inventory.append( mud.getWorld().makeItem( "town:stone" ) )
+				expect( marksIn( "town:tower" ) ).withContext( "two are carried" ).toBe( [] )
 			} )
 
 		} )

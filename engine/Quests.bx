@@ -49,6 +49,8 @@ class {
 				return { kind: met( arguments.sess, quest ) ? "ready" : "active", quest: quest }
 			}
 		}
+		var home = arguments.mob.templateId.listFirst( ":" )
+		var offer = ""
 		for ( var quest in theirs ) {
 			if ( c.journal.keyExists( quest.id ) ) {
 				continue
@@ -60,7 +62,19 @@ class {
 				later = isSimpleValue( later ) ? quest : later
 				continue
 			}
-			return { kind: "offer", quest: quest }
+			if ( isSimpleValue( offer ) ) {
+				offer = quest
+				continue
+			}
+			// Work another area's file gives this person waits behind their own, unless
+			// it is for a higher level: someone who comes late is asked what suits them now.
+			if ( quest.id.listFirst( ":" ) != home && offer.id.listFirst( ":" ) == home && quest.level > offer.level ) {
+				offer = quest
+				break
+			}
+		}
+		if ( !isSimpleValue( offer ) ) {
+			return { kind: "offer", quest: offer }
 		}
 		return isSimpleValue( later ) ? { kind: "none", quest: "" } : { kind: "later", quest: later }
 	}
@@ -92,6 +106,15 @@ class {
 			return arguments.sess.character.journal[ arguments.quest.id ].progress >= arguments.quest.count
 		}
 		return carried( arguments.sess, arguments.quest ) >= arguments.quest.count
+	}
+
+	/**
+	 * The quests a character has taken and still has work to do for.
+	 */
+	function underWay( sess ) {
+		var sess = arguments.sess
+		var journal = sess.character.journal
+		return variables.game.getWorld().quests().filter( ( quest ) => journal.keyExists( quest.id ) && !journal[ quest.id ].done && !met( sess, quest ) )
 	}
 
 	/**

@@ -500,14 +500,31 @@ class extends="testbox.system.BaseSpec" {
 					expect( says( variables.tom, "backstab rat" ) ).toBe( [ "You bury a rusty dagger in a large rat's back." ] )
 				} )
 
-				it( "does three times the damage at level 5, and ends sneaking", function() {
+				it( "does three times the damage at level 5", function() {
 					variables.t.level = 5
 					variables.rat.hp = 100
-					variables.h.type( variables.tom, "sneak" )
 					variables.h.rolls.push( 15, 3 )
-					expect( says( variables.tom, "backstab rat" ) ).toBe( [ "You stop sneaking.", "You bury a rusty dagger in a large rat's back." ] )
+					expect( says( variables.tom, "backstab rat" ) ).toBe( [ "You bury a rusty dagger in a large rat's back." ] )
 					expect( variables.rat.hp ).toBe( 91 )
+				} )
+
+				it( "does one more times the damage from a thief who is sneaking, and ends the sneaking", function() {
+					variables.t.level = 5
+					variables.rat.hp = 100
+					variables.h.type( variables.bob, "n" )
+					variables.h.type( variables.tom, "sneak" )
+					variables.bob.clear()
+					variables.h.rolls.push( 15, 3 )
+					expect( says( variables.tom, "backstab rat" ) ).toBe( [ "You stop sneaking.", "Unseen, you bury a rusty dagger in a large rat's back." ] )
+					expect( variables.bob.texts() ).toBe( [ "Tom steps out of nowhere and buries a rusty dagger in a large rat's back." ] )
+					expect( variables.rat.hp ).toBe( 88 )
 					expect( variables.tomSess.sneaking ).toBeFalse()
+				} )
+
+				it( "gains nothing from sneaking when it misses", function() {
+					variables.h.type( variables.tom, "sneak" )
+					variables.h.rolls.push( 6 )
+					expect( says( variables.tom, "backstab rat" ) ).toBe( [ "You stop sneaking.", "You lunge at a large rat's back and miss." ] )
 				} )
 
 				it( "works once: a wounded monster is wary", function() {
@@ -519,6 +536,7 @@ class extends="testbox.system.BaseSpec" {
 
 				it( "does more as the thief rises", function() {
 					expect( [ 1, 4, 5, 9, 10, 20 ].map( ( level ) => engine.Skills::backstabTimes( level ) ) ).toBe( [ 2, 2, 3, 3, 4, 4 ] )
+					expect( [ 1, 5, 10 ].map( ( level ) => engine.Skills::backstabTimes( level, true ) ) ).withContext( "unseen" ).toBe( [ 3, 4, 5 ] )
 				} )
 
 				it( "can kill outright", function() {

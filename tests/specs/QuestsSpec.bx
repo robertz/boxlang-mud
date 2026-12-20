@@ -237,6 +237,28 @@ class extends="testbox.system.BaseSpec" {
 					expect( says( "talk" )[ 1 ] ).toInclude( "Quest: Stones for the well. Bring a smooth stone, 2 of them." ).toInclude( "Reward: 10 experience, a leather cap." )
 				} )
 
+				it( "comes after work another area's file gives the same person, when that work is for a higher level", function() {
+					TempAreas::remove( variables.dir )
+					town()
+					TempAreas::edit( variables.dir, "woods", ( area ) => {
+						area.quests = [ {
+							id: "cull", name: "A cull", giver: "town:elder", level: 3,
+							offer: "Thin the rats out for me.", done: "Good.",
+							goal: { kill: "town:rat", count: 1 }, reward: { xp: 10, gold: 1 }
+						} ]
+					} )
+					play()
+					var quests = variables.h.mud.getQuests()
+					var elder = variables.h.mobsIn( "town:plaza" )[ 1 ]
+					expect( quests.standing( variables.bobSess, elder ).quest.id ).withContext( "level 1" ).toBe( "town:rats" )
+					variables.c.level = 3
+					expect( quests.standing( variables.bobSess, elder ).quest.id ).withContext( "level 3, with rats (level 1) on offer" ).toBe( "woods:cull" )
+					variables.c.journal[ "town:rats" ] = { progress: 2, done: true }
+					expect( quests.standing( variables.bobSess, elder ).quest.id ).withContext( "level 3, with stones (level 2) on offer" ).toBe( "woods:cull" )
+					variables.c.journal[ "woods:cull" ] = { progress: 1, done: true }
+					expect( quests.standing( variables.bobSess, elder ).quest.id ).toBe( "town:stones" )
+				} )
+
 				it( "tells whoever finishes one quest that there is another", function() {
 					TempAreas::remove( variables.dir )
 					town()

@@ -237,6 +237,7 @@ typing: one round in five a warrior swings twice, and a thief avoids
 fifteen blows in a hundred that would have landed, or forty when two or more
 monsters are fighting them. After a skill other than sneak your next command waits (eight
 seconds for circle, six for kick or a failed bash, four for backstab,
+which does one more times the dagger's damage from a thief who is sneaking,
 two for a bash that works), and runs when the wait is over; up to five commands
 are kept. `look` and `get` never wait. Rescue turns every monster attacking a group member on the
 warrior and costs two seconds. Gouge, when it lands, makes each of a
@@ -384,7 +385,8 @@ connection that has not answered it for a minute.
 Beside the story are the map, who and what is here, and tabs for your
 pack, gear, quests and what has been said. A room you have been in wears a
 badge for what is kept there: `!` someone with work for you, `?` someone
-waiting for work you have finished, `$` a shop, `G` your guild, `V` a
+waiting for work you have finished, `x` where the work of a quest you
+have taken is, `$` a shop, `G` your guild, `V` a
 vault, `J` a job board, `W` a waystone. On the map, click a room next
 to you to walk there or a door beside you to open or close it, drag to
 look around, and use the wheel or the buttons to zoom; ways with no room
@@ -490,8 +492,10 @@ declared in is its outside, where the key is needed; from the other
 side it locks and unlocks by a latch, so nobody is shut in. With
 `"keeps": true` the lock keeps the key: it breaks when the door is
 unlocked, as every boss's does. Doors
-return to this state when monsters respawn, unless a player is in
-either room.
+return to this state when monsters respawn. One that began locked and
+whose key is kept does so whoever is there, and they are told it swings
+shut: everyone meant to pass has the key. Any other waits until no player
+is in either room.
 
 A room may have `"after": [ { "quest": "crownlight:putitout",
 "description": "..." } ]`: how it reads to a character who has finished
@@ -512,7 +516,9 @@ two rooms from the room its reset puts it in (at most 10), one step at
 a time: one chance in four every half minute while it is not fighting.
 It never leaves its own area, respawn counts it at its home wherever it
 has got to, and a shopkeeper cannot wander. An aggressive one enters no
-safe room, nor one where two aggressive monsters already are. `"arrives"`
+safe room, nor one where two aggressive monsters already are, and while
+wanderers from elsewhere make two or more in a room no aggressive monster
+respawns there. `"arrives"`
 and `"leaves"` give it its own words for coming and going, with a `*`
 in the second for the direction.
 
@@ -550,8 +556,10 @@ from then on, to a character who has finished the quest, when they `talk`
 and there is no work to offer.
 Someone with news of several quests speaks of the one with the highest level.
 A quest's `after` may be someone else's quest; the giver should then have
-`talks` that say what they are waiting for. A giver offers its quests in the order listed, one at a time (one
-already taken comes before any new offer), and each character can do
+`talks` that say what they are waiting for. A giver offers its quests in the order listed, its own area's before any
+another area's file gives it, one at a time (one
+already taken comes before any new offer; and another area's quest goes
+first when it is for a higher level than the giver's own next one), and each character can do
 each once. Whoever gives a quest cannot be attacked,
 and so cannot be aggressive or wander; what is fetched cannot be
 something a shop sells. A monster, item or quest of another area is
@@ -630,7 +638,7 @@ Server to client:
 | `Char.Vitals` | `{ "hp", "maxhp", "mp", "maxmp" }` |
 | `Char.Status` | `{ "level", "xp", "tnl", "span" }`: experience still needed for the next level, and the size of the current level. At level 20 both are for the next rank of renown, and `"renown"` is the rank |
 | `Room.Info` | `{ "id", "name", "area", "exits" }` |
-| `Room.Map` | `{ "rooms": [ { "x", "y", "seen", "here", "name", "up", "down", "marks": [ { "kind", "text" } ] } ], "links": [ { "x", "y", "way", "fog", "door" } ], "away": [ { "x", "y", "way", "area" } ] }`: the character's level of the area, laid out around them at 0,0. An unseen room is an outline with no name. A link runs `east` or `south` from its `x`,`y`; `fog` means one end is unseen; `door` is `""`, `"open"` or `"closed"`. `away` is a way into another area. `marks` are a seen room's points of interest, most pressing first: `kind` is `ready` or `quest` (only while whoever lives there has a quest for this character to hand in or to take), `shop`, `guild` (the character's own), `vault`, `board`, `waystone` or `safe`, and `text` is a line to show. They go by who lives in the room, alive or not. Sent on entering the game, on every move, after a reload, when a door beside the character opens or closes, and when a mark changes. |
+| `Room.Map` | `{ "rooms": [ { "x", "y", "seen", "here", "name", "up", "down", "marks": [ { "kind", "text" } ] } ], "links": [ { "x", "y", "way", "fog", "door" } ], "away": [ { "x", "y", "way", "area" } ] }`: the character's level of the area, laid out around them at 0,0. An unseen room is an outline with no name. A link runs `east` or `south` from its `x`,`y`; `fog` means one end is unseen; `door` is `""`, `"open"` or `"closed"`. `away` is a way into another area. `marks` are a seen room's points of interest, most pressing first: `kind` is `ready` or `quest` (only while whoever lives there has a quest for this character to hand in or to take), `task` (what lives or lies there is still wanted by a quest the character has taken; `text` is the quest's name and what is wanted), `guild` (the character's own), `shop`, `vault`, `board`, `waystone` or `safe`, and `text` is a line to show. They go by who lives in the room, alive or not. Sent on entering the game, on every move, after a reload, when a door beside the character opens or closes, and when a mark changes. |
 | `Char.Affects` | `[ { "name", "seconds", "amount", "counts", "left" } ]`: what is at work on the character. A row with `left` is shown as it is and not counted down. |
 | `Session.Resume` | `{ "token", "seconds" }`: what to send back in `hello` to pick the character up again, and for how long it is good. An empty token means log in. |
 | `Char.Name` | `{ "name", "class" }` |

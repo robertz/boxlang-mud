@@ -8,7 +8,7 @@ class extends="testbox.system.BaseSpec" {
 
 	function layout() {
 		return {
-			stile: { north: "tithe:cartway", south: "downs:lynchets" },
+			stile: { west: "tithe:orchard", south: "downs:lynchets" },
 			cinderpath: { north: "smoulder:ride", south: "downs:scorch" },
 			lynchets: { north: "downs:stile", east: "downs:dewpond", south: "downs:hedgegap" },
 			dewpond: { west: "downs:lynchets", east: "downs:figure", south: "downs:combe" },
@@ -59,7 +59,7 @@ class extends="testbox.system.BaseSpec" {
 				for ( var id in rooms ) {
 					expect( variables.world.getRoom( "downs:" & id ).exits ).withContext( id ).toBe( rooms[ id ] )
 				}
-				var joined = { "hollin:orchard": "east", "tithe:cartway": "south", "smoulder:ride": "south" }
+				var joined = { "hollin:orchard": "east", "tithe:orchard": "east", "smoulder:ride": "south" }
 				for ( var id in joined ) {
 					var there = variables.world.getRoom( id )
 					expect( there.exits[ joined[ id ] ] ?: "" ).withContext( id ).toInclude( "downs:" )
@@ -127,6 +127,17 @@ class extends="testbox.system.BaseSpec" {
 				for ( var door in [ "downs:hedgegap", "downs:stile" ] ) {
 					for ( var near in variables.world.reachOf( door, 2 ) ) {
 						expect( range.keyExists( near ) ).withContext( "#near#, two steps from #door#" ).toBeFalse()
+					}
+				}
+			} )
+
+			it( "is one step, on its two gentle sides, from rooms where nothing above its own first level attacks", function() {
+				for ( var door in [ "downs:hedgegap", "downs:stile" ] ) {
+					var ways = variables.world.getRoom( door ).exits
+					for ( var way in ways ) {
+						if ( ways[ way ].listFirst( ":" ) != "downs" ) {
+							expect( variables.world.residents( ways[ way ] ).filter( ( one ) => one.aggressive && one.level > 2 ).map( ( one ) => one.name ) ).withContext( ways[ way ] ).toBe( [] )
+						}
 					}
 				}
 			} )
