@@ -216,8 +216,26 @@ class extends="testbox.system.BaseSpec" {
 				expect( world.wanderWays( rat ) ).notToInclude( "south" )
 			} )
 
-			it( "goes back to how it was made when the area resets, unless someone is beside it", function() {
+			it( "shuts and locks again when the area resets, whoever is beside it, if its key is one that is kept", function() {
 				var world = variables.h.mud.getWorld()
+				unbar()
+				variables.h.mud.relocate( variables.annSess, "town:hall" )
+				variables.bob.clear()
+				variables.ann.clear()
+				variables.h.combat.respawn()
+				variables.h.settle()
+				expect( [ door().closed, door().locked ] ).withContext( "Bob is in the plaza" ).toBe( [ true, true ] )
+				expect( variables.bob.texts() ).toBe( [ "The hall door swings shut." ] )
+				expect( variables.ann.texts() ).toInclude( "The hall door swings shut." )
+				variables.bob.clear()
+				variables.h.combat.respawn()
+				variables.h.settle()
+				expect( variables.bob.texts() ).withContext( "it was shut already" ).toBe( [] )
+			} )
+
+			it( "waits until nobody is beside it when the area resets, if it eats its key", function() {
+				var world = variables.h.mud.getWorld()
+				door().keeps = true
 				unbar()
 				world.resetAreas()
 				expect( [ door().closed, door().locked ] ).withContext( "Bob is in the plaza" ).toBe( [ false, false ] )

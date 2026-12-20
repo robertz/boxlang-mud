@@ -737,6 +737,11 @@ class {
 		for ( var mob in variables.game.getWorld().resetAreas() ) {
 			variables.game.tellRoom( roomOf( mob ), mob.arrives )
 		}
+		for ( var hung in variables.game.getWorld().slammed() ) {
+			for ( var room in hung.rooms ) {
+				variables.game.tellRoom( room, "#Combat::cap( hung.door.name )# swings shut." )
+			}
+		}
 		variables.game.getDoors().redraw( variables.game.getWorld().swung() )
 	}
 

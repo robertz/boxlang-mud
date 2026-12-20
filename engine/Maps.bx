@@ -12,7 +12,8 @@ class {
 		LEGEND = "[@] you   [<] a way up   [>] a way down   [=] both   ? not yet visited"
 		NL = char( 10 )
 		// In the order a client should prefer them when it has room for one.
-		POINT_NAMES = [ ready: "Quest to hand in", quest: "Quest", shop: "Shop", guild: "Your guild", vault: "Vault", board: "Job board", waystone: "Waystone", safe: "Safe room" ]
+		// A guild's master keeps a shop too, so the guild comes first or it would never show.
+		POINT_NAMES = [ ready: "Quest to hand in", quest: "Quest", task: "", guild: "Your guild", shop: "Shop", vault: "Vault", board: "Job board", waystone: "Waystone", safe: "Safe room" ]
 	}
 
 	static function show( game, sess ) {
@@ -153,7 +154,7 @@ class {
 	 * go as a shopkeeper dies and returns. A quest is marked only while
 	 * its giver has something for this character.
 	 */
-	static function points( game, sess, room ) {
+	static function points( game, sess, room, underWay = "" ) {
 		var quests = arguments.game.getQuests()
 		var folk = arguments.game.getWorld().residents( arguments.room.id )
 		var found = {}
@@ -173,6 +174,10 @@ class {
 				}
 			}
 		}
+		var work = Maps::work( arguments.game.getWorld(), isSimpleValue( arguments.underWay ) ? quests.underWay( arguments.sess ) : arguments.underWay, arguments.room, folk )
+		if ( len( work ) ) {
+			found.task = work
+		}
 		if ( arguments.room.waystone ) {
 			found.waystone = static.POINT_NAMES.waystone
 		}
@@ -186,6 +191,23 @@ class {
 			}
 		}
 		return marks
+	}
+
+	/**
+	 * What in a room a quest under way still wants: the quest's name and
+	 * the monster to kill, or the thing or whoever drops it.
+	 */
+	static function work( world, underWay, room, folk ) {
+		for ( var quest in arguments.underWay ) {
+			var wanted = arguments.folk.filter( ( one ) => quest.kills.find( one.templateId ) > 0 || one.loot.some( ( entry ) => compare( entry.item, quest.fetch ) == 0 ) )
+			if ( !wanted.len() ) {
+				wanted = arguments.world.strewn( arguments.room.id ).filter( ( thing ) => compare( thing.templateId, quest.fetch ) == 0 )
+			}
+			if ( wanted.len() ) {
+				return quest.name & ": " & wanted[ 1 ].name
+			}
+		}
+		return ""
 	}
 
 	static function mark( room ) {

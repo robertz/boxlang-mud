@@ -34,19 +34,19 @@
 		{
 			"id": "orchard",
 			"name": "The Windfall Orchard",
-			"description": "Nobody has picked the apples. They lie in heaps under the trees and have gone to cider where they fell, and the whole orchard smells like a tavern floor. A gap in the wall leads north to the cross.",
+			"description": "Nobody has picked the apples. They lie in heaps under the trees and have gone to cider where they fell, and the whole orchard smells like a tavern floor. A gap in the wall leads north to the cross, and a stile in the far bank leads east onto the open hill.",
 			"exits": {
-				"north": "fieldcross"
+				"north": "fieldcross",
+				"east": "downs:stile"
 			}
 		},
 		{
 			"id": "cartway",
 			"name": "The Cartway",
-			"description": "A hay cart stands in the middle of the track with its shafts on the ground, half loaded, a fork still standing in the load. Whoever was loading it stopped between one forkful and the next. The field cross is west, and farm roofs show to the east. A stile in the bank leads south onto the open hill.",
+			"description": "A hay cart stands in the middle of the track with its shafts on the ground, half loaded, a fork still standing in the load. Whoever was loading it stopped between one forkful and the next. The field cross is west, and farm roofs show to the east.",
 			"exits": {
 				"west": "fieldcross",
-				"east": "farmyard",
-				"south": "downs:stile"
+				"east": "farmyard"
 			}
 		},
 		{

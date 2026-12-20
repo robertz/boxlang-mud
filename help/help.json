@@ -255,7 +255,7 @@
 		"keywords": [
 			"backstab"
 		],
-		"text": "backstab <target>\n\nThief, level 1. Start a fight by stabbing a monster in the back. You must be wielding a dagger, and the monster must be unhurt and not fighting: a wounded one is wary of you. It hits more easily than a plain attack and does double damage, triple from level 5 and four times from level 10. You cannot act again for four seconds. A monster that attacks on sight is already fighting you by the time you could strike, unless you sneak in unseen first."
+		"text": "backstab <target>\n\nThief, level 1. Start a fight by stabbing a monster in the back. You must be wielding a dagger, and the monster must be unhurt and not fighting: a wounded one is wary of you. It hits more easily than a plain attack and does double damage, triple from level 5 and four times from level 10. If you are sneaking when you strike, it does one more times the damage again. You cannot act again for four seconds. A monster that attacks on sight is already fighting you by the time you could strike, unless you sneak in unseen first."
 	},
 	{
 		"keywords": [
@@ -547,7 +547,7 @@
 			"key",
 			"keys"
 		],
-		"text": "open <door>, close <door>, unlock <door>, lock <door>\n\nSome ways out have a door. Name it by its direction (open north) or by what it is (open door). A closed way shows in brackets in a room's exits, and nothing walks, flees or wanders through it. A locked door needs its key. The key to a door with something terrible behind it breaks off in the lock, so each visit needs another; any other key you keep. Keys are found, usually on something that did not want to give them up. From the inside a lock works by a latch and needs no key. Doors left open close again in time, once nobody is beside them."
+		"text": "open <door>, close <door>, unlock <door>, lock <door>\n\nSome ways out have a door. Name it by its direction (open north) or by what it is (open door). A closed way shows in brackets in a room's exits, and nothing walks, flees or wanders through it. A locked door needs its key. The key to a door with something terrible behind it breaks off in the lock, so each visit needs another; any other key you keep. Keys are found, usually on something that did not want to give them up. From the inside a lock works by a latch and needs no key. Doors left open close again in time: one whose key you keep swings shut and locks whoever is beside it, and any other waits until nobody is."
 	},
 	{
 		"keywords": [

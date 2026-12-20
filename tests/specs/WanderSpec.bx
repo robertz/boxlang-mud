@@ -131,6 +131,37 @@ class extends="testbox.system.BaseSpec" {
 					expect( variables.world.wanderWays( variables.rats[ 1 ] ) ).toInclude( "up" )
 				} )
 
+				it( "is not brought back at home while hunters from elsewhere crowd the room", function() {
+					town( ( area ) => {
+						area.mobs[ 1 ].aggressive = true
+					} )
+					variables.world.removeMob( variables.rats[ 2 ] )
+					var strays = []
+					for ( var i = 1; i <= 2; i++ ) {
+						var stray = new engine.Mob( variables.world.mobTemplate( "town:rat" ), "town:tower" )
+						stray.roomId = "town:hall"
+						variables.h.room( "town:hall" ).mobs.append( stray )
+						strays.append( stray )
+					}
+					expect( variables.world.resetAreas().filter( ( mob ) => mob.home == "town:hall" ).len() ).withContext( "three hunters stand in the hall" ).toBe( 0 )
+					variables.world.removeMob( strays[ 1 ] )
+					expect( variables.world.resetAreas().filter( ( mob ) => mob.home == "town:hall" ).len() ).withContext( "one stray and one at home" ).toBe( 0 )
+					variables.world.removeMob( strays[ 2 ] )
+					expect( variables.world.resetAreas().filter( ( mob ) => mob.home == "town:hall" ).len() ).toBe( 1 )
+				} )
+
+				it( "is brought back whatever stands in the room if it does not attack", function() {
+					town()
+					variables.world.removeMob( variables.rats[ 2 ] )
+					for ( var i = 1; i <= 2; i++ ) {
+						var stray = new engine.Mob( variables.world.mobTemplate( "town:rat" ), "town:tower" )
+						stray.roomId = "town:hall"
+						stray.aggressive = true
+						variables.h.room( "town:hall" ).mobs.append( stray )
+					}
+					expect( variables.world.resetAreas().filter( ( mob ) => mob.home == "town:hall" ).len() ).toBe( 1 )
+				} )
+
 				it( "may come and go in words of its own", function() {
 					town( ( area ) => {
 						area.mobs[ 1 ].wander = 1

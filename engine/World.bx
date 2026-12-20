@@ -632,16 +632,29 @@ class {
 			}
 			variables.sittingOut.delete( place )
 			for ( var i = alive + 1; i <= reset.max; i++ ) {
+				// Hunters that wandered in count against the room: without this a
+				// respawn stands a third beside two that are already more than enough.
+				if ( variables.mobTemplates[ reset.mob ].aggressive && overrun( room ) ) {
+					break
+				}
 				var mob = new Mob( variables.mobTemplates[ reset.mob ], room.id )
 				room.mobs.append( mob )
 				spawned.append( mob )
 			}
 		}
 		variables.swungRooms = []
+		variables.slammedDoors = []
 		for ( var hung in variables.doors ) {
-			if ( !hung.rooms.some( ( room ) => room.occupants.len() > 0 ) ) {
+			var watched = hung.rooms.some( ( room ) => room.occupants.len() > 0 )
+			// A door whose key is kept shuts on whoever stands by it: everyone meant
+			// to pass has the key, and a busy room would otherwise hold it open for good.
+			// One that eats its key waits, or it would lock a group out of its own fight.
+			if ( !watched || ( hung.locked && !hung.door.keeps ) ) {
 				if ( hung.door.closed != hung.closed ) {
 					variables.swungRooms.append( hung.rooms, true )
+					if ( watched ) {
+						variables.slammedDoors.append( hung )
+					}
 				}
 				hung.door.closed = hung.closed
 				hung.door.locked = hung.locked
@@ -662,6 +675,22 @@ class {
 	 */
 	function swung() {
 		return variables.swungRooms
+	}
+
+	/**
+	 * The doors the last reset shut with someone standing beside them.
+	 */
+	function slammed() {
+		return variables.slammedDoors
+	}
+
+	/**
+	 * Whether hunters from elsewhere have made a crowd of a room.
+	 */
+	function overrun( room ) {
+		var roomId = arguments.room.id
+		var hunters = arguments.room.mobs.filter( ( mob ) => mob.aggressive )
+		return hunters.len() >= static.CROWD && hunters.some( ( mob ) => mob.home != roomId )
 	}
 
 	/**
@@ -921,6 +950,13 @@ class {
 	 */
 	function residents( roomId ) {
 		return variables.resets.filter( ( reset ) => reset.room == roomId ).map( ( reset ) => variables.mobTemplates[ reset.mob ] )
+	}
+
+	/**
+	 * The templates of the things a reset leaves on a room's floor.
+	 */
+	function strewn( roomId ) {
+		return variables.itemResets.filter( ( reset ) => reset.room == roomId ).map( ( reset ) => variables.itemTemplates[ reset.item ] )
 	}
 
 	function mobTemplate( templateId ) {

@@ -133,7 +133,7 @@ function enterRoom( id, ways ) {
 	exits = ways || {};
 }
 
-const POINT_SIGNS = { ready: "?", quest: "!", shop: "$", guild: "G", vault: "V", board: "J", waystone: "W" };
+const POINT_SIGNS = { ready: "?", quest: "!", task: "x", shop: "$", guild: "G", vault: "V", board: "J", waystone: "W" };
 
 function drawMap( map ) {
 	mapSvg.replaceChildren();

@@ -17,16 +17,16 @@
 		{
 			"id": "stile",
 			"name": "The Stile",
-			"description": "A stile of grey ash rails crosses the bank beside the cart track, its step worn into a saddle. On the far side the plough has never been. The track is over the stile to the north, and a sheep path climbs south onto the open hill.",
+			"description": "A stile of grey ash rails crosses the bank at the end of the orchard, its step worn into a saddle. On this side the plough has never been. The apple trees are over the stile to the west, and a sheep path climbs south onto the open hill.",
 			"exits": {
-				"north": "tithe:cartway",
+				"west": "tithe:orchard",
 				"south": "lynchets"
 			}
 		},
 		{
 			"id": "lynchets",
 			"name": "The Lynchets",
-			"description": "The hillside is cut into long level steps, each the width of a plough team, by people who farmed here before anyone wrote anything. Harebells grow on the risers. A stile shows by the cart track to the north, a pond glints on the hilltop to the east, and a hedge with a gap in it lies south.",
+			"description": "The hillside is cut into long level steps, each the width of a plough team, by people who farmed here before anyone wrote anything. Harebells grow on the risers. A stile shows by the orchard trees to the north, a pond glints on the hilltop to the east, and a hedge with a gap in it lies south.",
 			"exits": {
 				"north": "stile",
 				"east": "dewpond",
