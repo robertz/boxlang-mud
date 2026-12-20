@@ -236,6 +236,7 @@ class {
 			vault: row.vault ?: {},
 			deaths: row.deaths ?: [],
 			work: row.work ?: {},
+			woken: row.woken ?: {},
 			isAdmin: row.isAdmin ?: false
 		} )
 	}

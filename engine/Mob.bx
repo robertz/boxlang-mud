@@ -48,6 +48,19 @@ class {
 		this.sweep = t.sweep ?: ""
 		// Rounds of this fight so far, to know when the next sweep is due.
 		this.swings = 0
+		this.mend = t.mend ?: ""
+		this.rage = t.rage ?: ""
+		this.leech = t.leech ?: ""
+		this.ward = t.ward ?: ""
+		this.flurry = t.flurry ?: ""
+		this.daze = t.daze ?: ""
+		this.raging = false
+		// Rounds for which it still takes half of every blow.
+		this.warded = 0
+		// A woken boss: which boss it is the harder form of, and what it leaves each class.
+		this.woken = t.woken ?: false
+		this.of = t.of ?: ""
+		this.drops = t.drops ?: {}
 		return this
 	}
 

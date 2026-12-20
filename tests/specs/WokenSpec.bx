@@ -1,0 +1,320 @@
+import tests.helpers.TempAreas;
+
+/**
+ * Woken bosses: waking one where it fell, the one win a day, the piece
+ * each win leaves, and the tricks a monster may have.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function piece( job ) {
+		return { id: arguments.job & "prize", name: "a #arguments.job#'s prize", keywords: [ arguments.job & "prize" ], long: "A prize lies here.", type: "armour", slot: "neck", life: 5, classes: [ arguments.job ], bound: true }
+	}
+
+	function town( change = "" ) {
+		var extra = arguments.change
+		var pieces = [ "warrior", "thief", "mage", "cleric" ].map( ( job ) => piece( job ) )
+		variables.dir = TempAreas::copy()
+		TempAreas::edit( variables.dir, "town", ( area ) => {
+			area.items.append( pieces, true )
+			area.mobs.append( {
+				id: "ogre", name: "the ogre", keywords: [ "ogre" ], long: "The ogre squats here.", level: 5, hp: 40, ac: 5, damage: "1d4", boss: true, xp: 100,
+				woken: {
+					step: 1, name: "the woken ogre", long: "The ogre stands here, awake.", description: "It is bigger than it was.", rises: "The ogre gets up again, and it is not pleased.",
+					hp: 60, ac: 5, damage: "1d4", xp: 300, gold: "1d1+9",
+					drops: { warrior: "warriorprize", thief: "thiefprize", mage: "mageprize", cleric: "clericprize" }
+				}
+			} )
+			area.resets.append( { mob: "ogre", room: "tower", max: 1 } )
+			if ( !isSimpleValue( extra ) ) {
+				extra( area )
+			}
+		} )
+		return variables.dir
+	}
+
+	function refusal( change ) {
+		var dir = town( arguments.change )
+		try {
+			TempAreas::load( dir )
+		} catch ( "Mud.BadArea" e ) {
+			return e.message
+		} finally {
+			TempAreas::remove( dir )
+		}
+		return ""
+	}
+
+	function ogreOf( area ) {
+		return arguments.area.mobs.filter( ( mob ) => mob.id == "ogre" )[ 1 ]
+	}
+
+	function says( line, conn = variables.bob ) {
+		arguments.conn.clear()
+		variables.h.sess( arguments.conn ).busyUntil = 0
+		variables.h.type( arguments.conn, arguments.line )
+		return arguments.conn.texts().toList( char( 10 ) )
+	}
+
+	function start( change = "" ) {
+		town( arguments.change )
+		variables.clock = { day: "2026-12-20" }
+		var clock = variables.clock
+		variables.h = new tests.helpers.MudHarness( options = { areasDir: variables.dir, today: () => clock.day } )
+		variables.bob = variables.h.create( "b", "Bob" )
+		variables.s = variables.h.sess( variables.bob )
+		variables.c = variables.s.character
+		variables.c.append( { level: 20, hp: 500, maxHp: 500 } )
+	}
+
+	function toTower( conn = variables.bob ) {
+		variables.h.mud.relocate( variables.h.sess( arguments.conn ), "town:tower" )
+	}
+
+	function mob( word ) {
+		var word = arguments.word
+		var found = variables.h.mobsIn( "town:tower" ).filter( ( mob ) => mob.keywords[ 1 ] == word )
+		return found.len() ? found[ 1 ] : ""
+	}
+
+	function slay( word, conn = variables.bob ) {
+		mob( arguments.word ).hp = 1
+		return says( "kill " & arguments.word, arguments.conn )
+	}
+
+	function turn( swings ) {
+		variables.ogre.swings = arguments.swings
+		variables.h.combat.act( variables.ogre )
+	}
+
+	function run() {
+		describe( "woken bosses", function() {
+
+			beforeEach( function() {
+				start()
+			} )
+
+			afterEach( function() {
+				TempAreas::remove( variables.dir )
+			} )
+
+			it( "are listed for a character of the last level, and kept from anyone else", function() {
+				expect( says( "wake" ) ).toInclude( "You have beaten 0 of the 1 woken." ).toInclude( "[ ] the woken ogre, in " ).toInclude( "You may win against one today." )
+				variables.c.level = 19
+				expect( says( "wake" ) ).toInclude( "for those who have reached level 20" )
+			} )
+
+			it( "cannot be woken while the boss still stands", function() {
+				toTower()
+				expect( says( "wake" ) ).toInclude( "The ogre is still standing. Kill it first" )
+				expect( isSimpleValue( mob( "woken" ) ) ).toBeTrue()
+			} )
+
+			it( "rise where the boss fell, and only once", function() {
+				toTower()
+				slay( "ogre" )
+				expect( says( "wake" ) ).toInclude( "You call the ogre back." ).toInclude( "The ogre gets up again, and it is not pleased." )
+				var risen = mob( "woken" )
+				expect( [ risen.name, risen.level, risen.hp, risen.aggressive, risen.templateId ] ).toBe( [ "the woken ogre", 20, 60, true, "town:ogre.woken" ] )
+				expect( says( "wake" ) ).toInclude( "The woken ogre is already awake." )
+			} )
+
+			it( "leave the winner a piece for their class, once a day", function() {
+				toTower()
+				slay( "ogre" )
+				says( "wake" )
+				var won = slay( "woken" )
+				expect( won ).toInclude( "You have beaten the woken ogre! That is 1 of the 1 woken." ).toInclude( "you take a warrior's prize" ).toInclude( "You receive 300 experience points." ).toInclude( "You find 10 gold" )
+				expect( variables.c.inventory.map( ( item ) => item.templateId ) ).toBe( [ "town:warriorprize" ] )
+				expect( variables.c.woken ).toBe( { day: "2026-12-20", beaten: [ "town:ogre.woken" ] } )
+				expect( says( "wake" ) ).toInclude( "You have won against the woken once today." )
+				expect( isSimpleValue( mob( "woken" ) ) ).toBeTrue()
+				expect( variables.h.store.rows.bob.woken ).toBe( { day: "2026-12-20", beaten: [ "town:ogre.woken" ] } )
+			} )
+
+			it( "give the piece again only to someone who no longer has it", function() {
+				toTower()
+				slay( "ogre" )
+				says( "wake" )
+				slay( "woken" )
+				variables.clock.day = "2026-12-21"
+				says( "wake" )
+				expect( slay( "woken" ) ).toInclude( "You already have what the woken ogre had to give." ).notToInclude( "You have beaten" )
+				expect( variables.c.inventory.len() ).toBe( 1 )
+				expect( says( "drop warriorprize" ) ).toInclude( "it falls to dust before it lands" )
+				expect( variables.h.room( "town:tower" ).items.some( ( item ) => item.templateId == "town:warriorprize" ) ).toBeFalse()
+				variables.clock.day = "2026-12-22"
+				says( "wake" )
+				expect( slay( "woken" ) ).toInclude( "you take a warrior's prize" )
+				variables.h.mud.relocate( variables.s, "town:plaza" )
+				expect( says( "wake" ) ).toInclude( "[x] the woken ogre" )
+			} )
+
+			it( "count what is worn or in the vault as still had", function() {
+				toTower()
+				slay( "ogre" )
+				says( "wake" )
+				slay( "woken" )
+				says( "wear warriorprize" )
+				expect( variables.c.equipment.keyExists( "neck" ) ).toBeTrue()
+				variables.clock.day = "2026-12-21"
+				says( "wake" )
+				expect( slay( "woken" ) ).toInclude( "You already have" )
+				variables.c.equipment = {}
+				variables.c.vault.items = [ { item: "town:warriorprize", count: 1 } ]
+				variables.clock.day = "2026-12-22"
+				says( "wake" )
+				expect( slay( "woken" ) ).toInclude( "You already have" )
+			} )
+
+			it( "do not spend the day's waking on a fight that is lost", function() {
+				toTower()
+				slay( "ogre" )
+				says( "wake" )
+				variables.h.mud.relocate( variables.s, "town:plaza" )
+				variables.h.combat.round()
+				expect( isSimpleValue( mob( "woken" ) ) ).toBeTrue()
+				toTower()
+				expect( says( "wake" ) ).toInclude( "You call the ogre back." )
+			} )
+
+			it( "keep the boss from coming back while they are up", function() {
+				toTower()
+				slay( "ogre" )
+				says( "wake" )
+				variables.h.combat.respawn()
+				variables.h.combat.respawn()
+				variables.h.combat.respawn()
+				expect( isSimpleValue( mob( "ogre" ) ) ).toBeTrue()
+				slay( "woken" )
+				variables.h.combat.respawn()
+				variables.h.combat.respawn()
+				expect( mob( "ogre" ).name ).toBe( "the ogre" )
+			} )
+
+			it( "pay a helper who has not won today, and not one who has", function() {
+				var ann = variables.h.create( "a", "Ann", "secret12", "mage" )
+				var annSess = variables.h.sess( ann )
+				annSess.character.append( { level: 20, hp: 500, maxHp: 500 } )
+				var cal = variables.h.create( "c", "Cal", "secret12", "cleric" )
+				var calSess = variables.h.sess( cal )
+				calSess.character.append( { level: 20, hp: 500, maxHp: 500 } )
+				calSess.character.woken.day = "2026-12-20"
+				toTower()
+				toTower( ann )
+				toTower( cal )
+				says( "follow bob", ann )
+				says( "follow bob", cal )
+				says( "group ann" )
+				says( "group cal" )
+				slay( "ogre" )
+				says( "wake" )
+				ann.clear()
+				cal.clear()
+				slay( "woken" )
+				expect( ann.texts().toList() ).toInclude( "you take a mage's prize" )
+				expect( cal.texts().toList() ).toInclude( "You have already won against the woken today" )
+				expect( calSess.character.inventory.len() ).toBe( 0 )
+				expect( annSess.character.woken.day ).toBe( "2026-12-20" )
+			} )
+
+			it( "are remembered across a login", function() {
+				toTower()
+				slay( "ogre" )
+				says( "wake" )
+				slay( "woken" )
+				variables.h.leave( variables.bob )
+				variables.bob = variables.h.login( "b2", "Bob" )
+				expect( variables.h.sess( variables.bob ).character.woken.beaten ).toBe( [ "town:ogre.woken" ] )
+			} )
+
+		} )
+
+		describe( "a monster's tricks", function() {
+
+			beforeEach( function() {
+				start()
+				toTower()
+				variables.ogre = mob( "ogre" )
+				variables.ogre.hp = 20
+				variables.h.combat.engage( variables.ogre, variables.s )
+			} )
+
+			afterEach( function() {
+				TempAreas::remove( variables.dir )
+			} )
+
+			it( "mend it every so many rounds", function() {
+				variables.ogre.mend = { every: 2, heals: "1d6+4", says: "The ogre licks its wounds." }
+				variables.bob.clear()
+				turn( 1 )
+				expect( variables.ogre.hp ).toBe( 20 )
+				turn( 2 )
+				expect( variables.ogre.hp ).toBe( 30 )
+				variables.h.settle()
+				expect( variables.bob.texts().toList() ).toInclude( "The ogre licks its wounds." )
+			} )
+
+			it( "make it hit harder when it is nearly dead", function() {
+				variables.ogre.rage = { below: 50, damage: "1d1+29", says: "The ogre goes mad." }
+				variables.ogre.hp = 30
+				turn( 1 )
+				expect( variables.c.hp ).toBe( 496 )
+				variables.ogre.hp = 19
+				turn( 2 )
+				expect( variables.ogre.raging ).toBeTrue()
+				expect( variables.c.hp ).toBe( 466 )
+			} )
+
+			it( "halve what it takes for a few rounds", function() {
+				variables.ogre.hp = 40
+				variables.ogre.ward = { every: 3, rounds: 2, says: "The ogre hunches behind its arms." }
+				turn( 3 )
+				variables.h.combat.hurt( variables.ogre, 10 )
+				expect( variables.ogre.hp ).toBe( 35 )
+				turn( 4 )
+				turn( 5 )
+				variables.h.combat.hurt( variables.ogre, 10 )
+				expect( variables.ogre.hp ).toBe( 25 )
+			} )
+
+			it( "feed it on what a blow takes", function() {
+				variables.ogre.leech = { every: 1, damage: "1d1+11", says: "The ogre bites deep." }
+				turn( 1 )
+				expect( [ variables.c.hp, variables.ogre.hp ] ).toBe( [ 488, 32 ] )
+			} )
+
+			it( "give it several blows at once", function() {
+				variables.ogre.flurry = { every: 1, blows: 3, says: "The ogre lays about it." }
+				turn( 1 )
+				expect( variables.c.hp ).toBe( 488 )
+			} )
+
+			it( "keep its foe from acting for a while", function() {
+				variables.ogre.daze = { every: 1, ticks: 30, says: "The ogre claps its hands about your ears." }
+				variables.s.busyUntil = 0
+				turn( 1 )
+				expect( variables.s.busyUntil ).toBe( variables.h.mud.ticks() + 30 )
+			} )
+
+		} )
+
+		describe( "an area file with a woken boss", function() {
+
+			it( "is refused when the woken form is not all there", function() {
+				expect( refusal() ).toBe( "" )
+				expect( refusal( ( area ) => { ogreOf( area ).boss = false } ) ).toInclude( "mob town:ogre has a woken form and is not a boss" )
+				expect( refusal( ( area ) => { ogreOf( area ).woken.delete( "rises" ) } ) ).toInclude( "mob town:ogre.woken has no rises" )
+				expect( refusal( ( area ) => { ogreOf( area ).woken.delete( "step" ) } ) ).toInclude( "has no step" )
+				expect( refusal( ( area ) => { ogreOf( area ).woken.damage = "lots" } ) ).toInclude( "which is not a dice string" )
+				expect( refusal( ( area ) => { ogreOf( area ).woken.drops.delete( "mage" ) } ) ).toInclude( "must drop one thing for each class" )
+				expect( refusal( ( area ) => { ogreOf( area ).woken.drops.mage = "nothing" } ) ).toInclude( "drops town:nothing, which does not exist" )
+				expect( refusal( ( area ) => { ogreOf( area ).woken.drops.mage = "clericprize" } ) ).toInclude( "it must be bound and for that class alone" )
+				expect( refusal( ( area ) => { ogreOf( area ).woken.mend = { every: 0, heals: "1d4", says: "It mends." } } ) ).toInclude( "has a mend whose every is not a whole number of rounds from 1 to 100" )
+				expect( refusal( ( area ) => { ogreOf( area ).woken.leech = { every: 2, damage: "1d4" } } ) ).toInclude( "has a leech that says nothing" )
+				expect( refusal( ( area ) => { area.items.filter( ( item ) => item.id == "mageprize" )[ 1 ].value = 5 } ) ).toInclude( "is bound to whoever won it and has a value" )
+			} )
+
+		} )
+	}
+
+}
