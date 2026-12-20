@@ -507,11 +507,14 @@ class {
 		forget( mob )
 		variables.game.getItems().leaveCorpse( mob )
 		variables.game.getWorld().removeMob( mob )
-		variables.game.getLevels().award( mob, killers )
-		variables.game.getShops().pay( mob, killers )
+		// Settled before anything is paid, so that the experience of this
+		// very fight cannot lift someone to the level that earns a piece.
+		var owed = variables.game.getWoken().owed( mob, killers )
+		variables.game.getLevels().award( mob, owed )
+		variables.game.getShops().pay( mob, owed )
 		variables.game.getQuests().killed( mob, killers )
 		variables.game.getJobs().killed( mob, killers )
-		variables.game.getWoken().killed( mob, killers )
+		variables.game.getWoken().killed( mob, killers, owed )
 	}
 
 	function die( sess, killer = "" ) {
@@ -635,9 +638,6 @@ class {
 	function act( mob ) {
 		var mob = arguments.mob
 		var room = roomOf( mob )
-		if ( mob.warded > 0 ) {
-			mob.warded--
-		}
 		if ( isStruct( mob.rage ) ) {
 			var low = mob.hp * 100 <= mob.maxHp * mob.rage.below
 			if ( low && !mob.raging ) {
@@ -701,6 +701,11 @@ class {
 				if ( mob.hp <= 0 ) {
 					continue
 				}
+			}
+			// A ward runs out by the round, not by the monster's turns, so
+			// knocking it down does not make the ward last.
+			if ( mob.warded > 0 ) {
+				mob.warded--
 			}
 			if ( mob.down > 0 ) {
 				mob.down--

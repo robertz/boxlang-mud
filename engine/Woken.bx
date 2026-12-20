@@ -107,11 +107,24 @@ class {
 	}
 
 	/**
+	 * Those of a monster's killers it pays: everyone, unless it is a
+	 * woken boss, which pays only the last level and only those who
+	 * have not won today. Otherwise one who had won could be paid over
+	 * and over by fights that others woke.
+	 */
+	function owed( mob, killers ) {
+		if ( !arguments.mob.woken ) {
+			return arguments.killers
+		}
+		return arguments.killers.filter( ( sess ) => sess.character.level >= Levels::MAX_LEVEL && !spent( sess.character ) )
+	}
+
+	/**
 	 * A woken boss is dead: each of its killers who has not won today
 	 * has now, and takes the piece for their class unless they still
 	 * have it.
 	 */
-	function killed( mob, killers ) {
+	function killed( mob, killers, owed ) {
 		var mob = arguments.mob
 		if ( !mob.woken ) {
 			return
@@ -120,11 +133,8 @@ class {
 		var total = world.ladder().len()
 		for ( var sess in arguments.killers ) {
 			var c = sess.character
-			if ( c.level < Levels::MAX_LEVEL ) {
-				continue
-			}
-			if ( spent( c ) ) {
-				sess.send( "You have already won against the woken today, and take nothing from this one." )
+			if ( !arguments.owed.contains( sess ) ) {
+				sess.send( c.level < Levels::MAX_LEVEL ? "That was a fight for those who have reached level #Levels::MAX_LEVEL#, and you take nothing from it." : "You have already won against the woken today, and take nothing from this one." )
 				continue
 			}
 			c.woken.day = variables.game.today()

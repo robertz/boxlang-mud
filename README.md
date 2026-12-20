@@ -358,7 +358,7 @@ sets of weapon, body, off hand, neck and two rings, and a last weapon,
 body and off hand. The piece cannot be sold and falls to dust if dropped,
 and the same boss gives it again only to someone who no longer has it. A
 character may win against one woken boss a day; a lost fight does not
-count. Helpers who have not won that day take a piece too.
+count. Helpers of level 20 who have not won that day take a piece too; anyone else in the fight takes nothing from it, not gold or experience.
 
 Some monsters carry gold, and most of what monsters drop can be sold to
 the smith in the village, who also sells arms and armour, or to the
@@ -555,8 +555,8 @@ that many hit points in a hundred it strikes with these dice), `leech`
 (`every`, `damage`, `says`: one blow that heals it by what it takes),
 `ward` (`every`, `rounds`, `says`: for so many rounds it takes half of
 every blow), `flurry` (`every`, `blows`, `says`: several blows at once)
-or `daze` (`every`, `ticks`, `says`: whoever it is fighting can do
-nothing for that long).
+or `daze` (`every`, `ticks`, `says`: whoever it is fighting can give no
+command that takes time for that long, though they go on trading blows).
 
 A boss may have a `"woken"` form, which a character of level 20 can wake
 where the boss has been killed. It needs a `step` (its place among the

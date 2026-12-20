@@ -229,11 +229,34 @@ class extends="testbox.system.BaseSpec" {
 				says( "wake" )
 				ann.clear()
 				cal.clear()
+				var before = [ calSess.character.gold, calSess.character.xp ]
+				var had = variables.c.xp
 				slay( "woken" )
+				expect( [ calSess.character.gold, calSess.character.xp ] ).withContext( "nothing more for one who has won today" ).toBe( before )
+				expect( variables.c.xp ).withContext( "the experience is shared by the two it is owed to" ).toBe( had + 150 )
 				expect( ann.texts().toList() ).toInclude( "you take a mage's prize" )
 				expect( cal.texts().toList() ).toInclude( "You have already won against the woken today" )
 				expect( calSess.character.inventory.len() ).toBe( 0 )
 				expect( annSess.character.woken.day ).toBe( "2026-12-20" )
+			} )
+
+			it( "give nothing to a helper below the last level, even one the fight would have raised to it", function() {
+				var dee = variables.h.create( "d", "Dee", "secret12", "thief" )
+				var deeSess = variables.h.sess( dee )
+				deeSess.character.append( { level: 19, hp: 500, maxHp: 500, xp: engine.Levels::needed( 20 ) - 1 } )
+				toTower()
+				toTower( dee )
+				says( "follow bob", dee )
+				says( "group dee" )
+				slay( "ogre" )
+				deeSess.character.xp = engine.Levels::needed( 20 ) - 1
+				deeSess.character.level = 19
+				says( "wake" )
+				dee.clear()
+				slay( "woken" )
+				expect( [ deeSess.character.level, deeSess.character.inventory.len(), deeSess.character.woken.day ] ).toBe( [ 19, 0, "" ] )
+				expect( dee.texts().toList() ).toInclude( "for those who have reached level 20, and you take nothing from it" )
+				expect( variables.c.inventory.len() ).toBe( 1 )
 			} )
 
 			it( "are remembered across a login", function() {
@@ -290,10 +313,20 @@ class extends="testbox.system.BaseSpec" {
 				turn( 3 )
 				variables.h.combat.hurt( variables.ogre, 10 )
 				expect( variables.ogre.hp ).toBe( 35 )
-				turn( 4 )
-				turn( 5 )
+				expect( variables.ogre.warded ).toBe( 2 )
+				variables.ogre.warded = 0
 				variables.h.combat.hurt( variables.ogre, 10 )
 				expect( variables.ogre.hp ).toBe( 25 )
+			} )
+
+			it( "does not keep its ward longer for being knocked down", function() {
+				variables.ogre.ward = { every: 3, rounds: 2, says: "The ogre hunches behind its arms." }
+				turn( 3 )
+				variables.ogre.hp = 5000
+				variables.ogre.down = 3
+				variables.h.combat.round()
+				variables.h.combat.round()
+				expect( [ variables.ogre.warded, variables.ogre.down ] ).toBe( [ 0, 1 ] )
 			} )
 
 			it( "feed it on what a blow takes", function() {
