@@ -674,8 +674,28 @@
 			"xp": 0,
 			"talks": [
 				"The drawers go back to the first king. He was owed money too.",
-				"The lighthouse account has been open for three hundred years. I do not like an open account."
-			]
+				"The lighthouse account has been open for three hundred years. I do not like an open account.",
+				"Guild marks? Yes, those come to me. Type marks, and I will show you what the guild allows for them."
+			],
+			"marks": {
+				"sells": [
+					{
+						"item": "docketring",
+						"price": 10
+					}
+				],
+				"titles": [
+					{
+						"name": "of the Guild Rolls",
+						"price": 5
+					},
+					{
+						"name": "the Tireless",
+						"price": 15
+					}
+				],
+				"perk": 3
+			}
 		},
 		{
 			"id": "dean",
@@ -1412,6 +1432,23 @@
 			"classes": [
 				"cleric"
 			],
+			"bound": true
+		},
+		{
+			"id": "docketring",
+			"name": "a guild docket ring",
+			"keywords": [
+				"docket",
+				"ring"
+			],
+			"long": "A ring notched all round its edge lies here.",
+			"description": "A band of dark horn, notched all round like a tally, one notch for each docket the guild has closed in your name. The archivist cuts them, and does not miscount.",
+			"type": "armour",
+			"slot": "finger",
+			"life": 6,
+			"mind": 6,
+			"rest": 3,
+			"value": 0,
 			"bound": true
 		}
 	],

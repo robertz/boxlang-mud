@@ -237,6 +237,7 @@ class {
 			deaths: row.deaths ?: [],
 			work: row.work ?: {},
 			woken: row.woken ?: {},
+			marks: row.marks ?: {},
 			isAdmin: row.isAdmin ?: false
 		} )
 	}

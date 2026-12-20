@@ -95,6 +95,8 @@ class {
 				return game.getJobs().run( sess, arguments.args )
 			case "wake":
 				return game.getWoken().run( sess )
+			case "marks":
+				return game.getMarks().run( sess, arguments.args )
 			case "train":
 				return Training::run( game, sess, arguments.args )
 			case "deaths":

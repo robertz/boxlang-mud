@@ -110,7 +110,13 @@ class {
 			var coins = Jobs::pay( entry )
 			sess.character.gold = Shops::more( sess.character.gold, coins )
 			sess.send( "#who# crosses a line out of the book and counts out your pay.#static.NL#You receive #Shops::coins( coins )#." )
+			// Asked before the pay, which can be what lifts someone to the
+			// last level: the mark is for a job done at it.
+			var marked = sess.character.level >= Levels::MAX_LEVEL
 			variables.game.getLevels().gain( sess, coins )
+			if ( marked ) {
+				variables.game.getMarks().earn( sess )
+			}
 			sess.send( "There will be another job for you tomorrow." )
 			variables.game.save( sess )
 			return

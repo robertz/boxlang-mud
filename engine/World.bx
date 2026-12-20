@@ -93,6 +93,17 @@ class {
 				}
 			}
 		}
+		for ( var templateId in variables.mobTemplates ) {
+			var takes = variables.mobTemplates[ templateId ].marks
+			for ( var entry in ( isStruct( takes ) ? takes.sells : [] ) ) {
+				if ( !variables.itemTemplates.keyExists( entry.item ) ) {
+					bad( "mob #templateId# gives #entry.item# for marks, which does not exist" )
+				}
+				if ( !( variables.itemTemplates[ entry.item ].bound ?: false ) ) {
+					bad( "mob #templateId# gives #entry.item# for marks, and it must be bound" )
+				}
+			}
+		}
 		var steps = {}
 		for ( var form in ladder() ) {
 			if ( steps.keyExists( form.step ) ) {
@@ -633,6 +644,47 @@ class {
 		return arguments.id.find( ":" ) ? arguments.id : arguments.area.id & ":" & arguments.id
 	}
 
+	/**
+	 * What someone gives for guild marks, checked and with its item ids
+	 * made whole: things, titles, and a perk of renown given back.
+	 */
+	function marksOf( area, templateId, mobData ) {
+		var area = arguments.area
+		var id = arguments.templateId
+		var plan = arguments.mobData.marks
+		if ( !isStruct( plan ) ) {
+			bad( "mob #id# has marks that are not a list of what they buy" )
+		}
+		if ( ( arguments.mobData.aggressive ?: false ) || ( arguments.mobData.wander ?: 0 ) != 0 ) {
+			bad( "mob #id# takes marks, and can neither be aggressive nor wander" )
+		}
+		var found = { sells: [], titles: [], perk: plan.perk ?: 0 }
+		var prices = [ found.perk ?: "" ]
+		for ( var entry in ( plan.sells ?: [] ) ) {
+			if ( !isStruct( entry ) || !isSimpleValue( entry.item ?: {} ) || !len( entry.item ?: "" ) ) {
+				bad( "mob #id# gives something for marks that names no item" )
+			}
+			found.sells.append( { item: scoped( area, entry.item ), price: entry.price ?: "" } )
+			prices.append( entry.price ?: "" )
+		}
+		for ( var entry in ( plan.titles ?: [] ) ) {
+			if ( !isStruct( entry ) || !isSimpleValue( entry.name ?: {} ) || !len( trim( entry.name ?: "" ) ) ) {
+				bad( "mob #id# has a title for marks with no name" )
+			}
+			if ( entry.name.find( "," ) ) {
+				bad( "mob #id# has a title for marks with a comma in it, #entry.name#" )
+			}
+			found.titles.append( { name: entry.name, price: entry.price ?: "" } )
+			prices.append( entry.price ?: "" )
+		}
+		for ( var price in prices ) {
+			if ( !whole( price, plan.keyExists( "perk" ) || price != 0 ? 1 : 0 ) ) {
+				bad( "mob #id# has a price in marks that is not a whole number of 1 or more" )
+			}
+		}
+		return found
+	}
+
 	function loadMobs( area ) {
 		var area = arguments.area
 		for ( var mobData in ( area.mobs ?: [] ) ) {
@@ -676,6 +728,10 @@ class {
 				if ( mobData[ post ] && ( ( mobData.aggressive ?: false ) || ( mobData.wander ?: 0 ) != 0 ) ) {
 					bad( "mob #templateId# keeps a #post#, and can neither be aggressive nor wander" )
 				}
+			}
+			var takes = ""
+			if ( named( mobData, "marks" ) ) {
+				takes = marksOf( area, templateId, mobData )
 			}
 			if ( named( mobData, "talks" ) ) {
 				var lines = mobData.talks ?: ""
@@ -776,6 +832,7 @@ class {
 				talks: mobData.talks ?: [],
 				vault: mobData.vault ?: false,
 				board: mobData.board ?: false,
+				marks: takes,
 				loot: ( mobData.loot ?: [] ).map( ( entry ) => {
 					return { item: scoped( area, entry.item ), chance: entry.chance }
 				} )

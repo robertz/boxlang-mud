@@ -203,10 +203,19 @@ class {
 			return
 		}
 		c.gold = javacast( "int", c.gold - static.UNDO_COST )
-		c.renown.perks = c.renown.perks.filter( ( held ) => held != name )
-		Renown::stretch( arguments.game, sess, static.PERKS[ name ], -1 )
+		Renown::release( arguments.game, sess, name )
 		arguments.game.save( sess )
 		sess.send( "You give up #name#, and #Shops::coins( static.UNDO_COST )#. You may choose another." )
+	}
+
+	/**
+	 * Takes a perk away, whatever was paid for that.
+	 */
+	static function release( game, sess, name ) {
+		var name = arguments.name
+		var c = arguments.sess.character
+		c.renown.perks = c.renown.perks.filter( ( held ) => held != name )
+		Renown::stretch( arguments.game, arguments.sess, static.PERKS[ name ], -1 )
 	}
 
 	/**
@@ -223,11 +232,14 @@ class {
 	}
 
 	/**
-	 * The finished quests that earned a character a title.
+	 * The finished quests that earned a character a title, and after
+	 * them the titles bought with guild marks. Each has an `id` to be
+	 * worn by and the `title` itself.
 	 */
 	static function titles( game, character ) {
 		var journal = arguments.character.journal ?: {}
-		return arguments.game.getWorld().quests().filter( ( quest ) => len( quest.title ) && journal.keyExists( quest.id ) && journal[ quest.id ].done )
+		var earned = arguments.game.getWorld().quests().filter( ( quest ) => len( quest.title ) && journal.keyExists( quest.id ) && journal[ quest.id ].done )
+		return earned.append( Marks::titles( arguments.game, arguments.character ), true )
 	}
 
 	/**
@@ -268,7 +280,7 @@ class {
 		var earned = Renown::titles( arguments.game, c )
 		var typed = lCase( trim( arguments.args ) )
 		if ( !earned.len() ) {
-			sess.send( "You have no titles yet. Some quests earn one." )
+			sess.send( "You have no titles yet. Some quests earn one, and guild marks buy others." )
 			return
 		}
 		if ( !len( typed ) ) {

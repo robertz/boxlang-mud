@@ -211,6 +211,7 @@ client is usually given a whole network to pick addresses from.
 | `home`, `home set` | Hear where you wake after dying, or, at a waystone, make it there. It is the temple until you choose. |
 | `recall` | Go home at once by the chip of waystone everyone carries, once every half hour of play. Not in a fight, and it takes you alone. |
 | `wake` | At level 20, where a boss has just been killed: wake its harder form. Anywhere else, list the woken and which you have beaten. |
+| `marks`, `marks <thing>`, `marks perk <perk>` | At level 20 a job board pays a guild mark with each job. With the archivist in Kingsmouth's archive: see what marks buy, buy a ring or a title, or give back a perk of renown to choose again. Anywhere else, count them. |
 | `map` (`m`) | Draw the visited rooms around you, up to three rooms away. |
 | `follow <player>`, `group [player]`, `gtell <text>` (`gt`) | Walk after another player; as leader, take a follower into your group or list it; talk to the group. |
 | `renown`, `renown <perk>`, `renown forget <perk>` | At level 20: see your rank and the perks, choose one, or give one up for 500 gold. |
@@ -360,6 +361,10 @@ and the same boss gives it again only to someone who no longer has it. A
 character may win against one woken boss a day; a lost fight does not
 count. Helpers of level 20 who have not won that day take a piece too; anyone else in the fight takes nothing from it, not gold or experience.
 
+At level 20 a job board also pays a guild mark with each job. The
+archivist in Kingsmouth takes them (`marks`) for a ring, for titles, and
+for a perk of renown given back to be chosen again without the gold.
+
 Some monsters carry gold, and most of what monsters drop can be sold to
 the smith in the village, who also sells arms and armour, or to the
 outfitter, who sells cheap armour for a new character. The acolyte in
@@ -483,7 +488,10 @@ aggressive.
 
 A monster with `"talks": [ "Fresh eels!" ]` is someone to talk to: `talk`
 gives one of the lines, unless they have a quest or news for that player.
-One with `"vault": true` keeps the vault, and one with `"board": true`
+One with `"marks"` takes guild marks: `{ "sells": [ { "item", "price" } ],
+"titles": [ { "name", "price" } ], "perk": price }`, where every price is
+in marks, each item is `"bound"`, and `perk` is what it costs to give a
+perk of renown back. One with `"vault": true` keeps the vault, and one with `"board": true`
 keeps a job board. None of them can be fought or be aggressive, and the
 last two cannot wander. The board sends players after any monster that is
 aggressive, is not a boss and has at least two in the world.
