@@ -800,7 +800,7 @@
 				"long": "The barrow king stands under the capstone in all his gold, and the mound has grown to fit him.",
 				"description": "The crown that grew into the bone has grown out again, in tines. He is looking at you as a man looks at a field he means to plough.",
 				"rises": "The bier cracks across. The barrow king stands up through it, and goes on standing up.",
-				"hp": 950,
+				"hp": 925,
 				"ac": -5,
 				"damage": "4d10+17",
 				"xp": 960,
