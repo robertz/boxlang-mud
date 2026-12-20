@@ -103,6 +103,15 @@ class extends="testbox.system.BaseSpec" {
 				expect( says( "wake" ) ).toInclude( "for those who have reached level 20" )
 			} )
 
+			it( "are told of on reaching the last level", function() {
+				variables.c.level = 19
+				variables.c.xp = engine.Levels::needed( 20 ) - 1
+				variables.bob.clear()
+				variables.h.mud.getLevels().gain( variables.s, 1 )
+				variables.h.settle()
+				expect( variables.bob.texts().toList() ).toInclude( "You rise to level 20!" ).toInclude( "the bosses of this country can be woken: see help wake" )
+			} )
+
 			it( "cannot be woken while the boss still stands", function() {
 				toTower()
 				expect( says( "wake" ) ).toInclude( "The ogre is still standing. Kill it first" )

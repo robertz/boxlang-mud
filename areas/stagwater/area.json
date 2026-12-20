@@ -372,7 +372,7 @@
 				"long": "The Bargemaster stands at the head of the table with the chain over his shoulder like a sash.",
 				"description": "He has put on every coat he ever took, one over another, and he fills the cabin. He has read your letters. He did not think much of them.",
 				"rises": "A chair scrapes. The Bargemaster rises from the table, takes off the spectacles, and folds them away.",
-				"hp": 730,
+				"hp": 800,
 				"ac": -5,
 				"damage": "4d10+16",
 				"xp": 840,

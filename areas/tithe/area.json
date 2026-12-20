@@ -283,7 +283,7 @@
 				"long": "The Harvest King stands in the stubble, three times the height of a man, with crows in him.",
 				"description": "He has grown since the last sheaf. There is green in the straw, and the plaits move like muscle. Nobody is going to burn him now.",
 				"rises": "The straw rustles, draws together, and stands. The Harvest King is taller than he was.",
-				"hp": 770,
+				"hp": 800,
 				"ac": -5,
 				"damage": "4d10+15",
 				"xp": 800,

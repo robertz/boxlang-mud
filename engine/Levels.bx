@@ -110,6 +110,9 @@ class {
 		sess.send( "You gain #hpGain# hit points and #mpGain# mana." )
 		variables.game.tellRoom( variables.game.getWorld().getRoom( c.roomId ), "#c.name# has reached level #c.level#!", sess )
 		Training::remind( variables.game, sess, c.level )
+		if ( c.level == static.MAX_LEVEL ) {
+			sess.send( "There is no level past this one. What you earn now is renown, and the bosses of this country can be woken: see help wake." )
+		}
 	}
 
 	/**

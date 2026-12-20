@@ -575,7 +575,7 @@
 				"long": "The bandit chief stands with his back to the wall and his falchion low, and does not look grey at all.",
 				"description": "He is twenty years younger than the man you killed, and remembers every trick the older one had forgotten. The boots fit him now.",
 				"rises": "The chair goes over. The bandit chief is on his feet again, younger, and smiling about it.",
-				"hp": 770,
+				"hp": 800,
 				"ac": -4,
 				"damage": "4d10+14",
 				"xp": 720,
