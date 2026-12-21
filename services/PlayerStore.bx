@@ -11,7 +11,7 @@ class {
 
 	struct function findByName( required string name ) {
 		var q = variables.db.query(
-			"SELECT id, name, password_hash, room_id, level, xp, gold, hp, max_hp, mp, max_mp, is_admin, class_name, description, lessons_paid, lessons_undone, vault_gold, work_mob, work_progress, work_paid, perks, title, home FROM players WHERE name = ?",
+			"SELECT id, name, password_hash, room_id, level, xp, gold, hp, max_hp, mp, max_mp, is_admin, class_name, description, lessons_paid, lessons_undone, vault_gold, work_mob, work_progress, work_paid, perks, title, home, woken_day, woken_beaten FROM players WHERE name = ?",
 			[ arguments.name ]
 		)
 		if ( !q.recordCount ) {
@@ -58,7 +58,8 @@ class {
 			home: q.home,
 			deaths: deaths,
 			vault: { gold: q.vault_gold, items: stored },
-			work: { mob: q.work_mob, progress: q.work_progress, paid: q.work_paid }
+			work: { mob: q.work_mob, progress: q.work_progress, paid: q.work_paid },
+			woken: { day: q.woken_day, beaten: q.woken_beaten.listToArray() }
 		}
 	}
 
@@ -81,7 +82,7 @@ class {
 	/**
 	 * The player and everything they carry are saved together or not at
 	 * all. A snapshot without `items`, `aliases`, `affects`, `quests`, `xp`, `gold`,
-	 * `description`, `training`, `renown`, `home`, `vault`, `work` or `deaths` leaves the saved ones alone. `rooms` only ever adds: a room once visited stays visited.
+	 * `description`, `training`, `renown`, `home`, `vault`, `work`, `woken` or `deaths` leaves the saved ones alone. `rooms` only ever adds: a room once visited stays visited.
 	 */
 	function save( required struct player ) {
 		var p = arguments.player
@@ -129,6 +130,9 @@ class {
 			}
 			if ( p.keyExists( "work" ) ) {
 				variables.db.execute( "UPDATE players SET work_mob = ?, work_progress = ?, work_paid = ? WHERE id = ?", [ p.work.mob, p.work.progress, p.work.paid, p.id ] )
+			}
+			if ( p.keyExists( "woken" ) ) {
+				variables.db.execute( "UPDATE players SET woken_day = ?, woken_beaten = ? WHERE id = ?", [ p.woken.day, p.woken.beaten.toList(), p.id ] )
 			}
 			if ( p.keyExists( "deaths" ) ) {
 				variables.db.execute( "DELETE FROM player_deaths WHERE player_id = ?", [ p.id ] )

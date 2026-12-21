@@ -998,7 +998,30 @@
 					"item": "fists",
 					"chance": 100
 				}
-			]
+			],
+			"woken": {
+				"step": 16,
+				"name": "the woken Chainwarden",
+				"long": "The Chainwarden stands with the harbour chain wound twice round each fist, and the sea is coming in under the door.",
+				"description": "The barnacles have opened. He is seven feet of black iron and tide, and he has heard no king tell him otherwise.",
+				"rises": "The windlass turns by itself. The Chainwarden stands up out of the water on the floor, with the chain coming after him link by link.",
+				"hp": 1040,
+				"ac": -7,
+				"damage": "4d10+21",
+				"xp": 1240,
+				"gold": "62d10+520",
+				"flurry": {
+					"every": 4,
+					"blows": 2,
+					"says": "The Chainwarden lets out a fathom of chain and brings it round, and round again."
+				},
+				"drops": {
+					"warrior": "harbourlink",
+					"thief": "barnacle",
+					"mage": "signalglass",
+					"cleric": "oathtoken"
+				}
+			}
 		},
 		{
 			"id": "jeweller",
@@ -1320,6 +1343,76 @@
 			"slot": "finger",
 			"heal": 2,
 			"value": 1500
+		},
+		{
+			"id": "harbourlink",
+			"name": "a link of the harbour chain",
+			"keywords": [
+				"harbour-link"
+			],
+			"long": "A link of the harbour chain lies here.",
+			"description": "One link, the size of a fist, hung on a tarred cord. It held a fleet, and it would not mind holding you up.",
+			"type": "armour",
+			"slot": "neck",
+			"life": 20,
+			"hit": 2,
+			"classes": [
+				"warrior"
+			],
+			"bound": true
+		},
+		{
+			"id": "barnacle",
+			"name": "a barnacle on a wire",
+			"keywords": [
+				"barnacle"
+			],
+			"long": "A barnacle on a wire lies here.",
+			"description": "A grey shell that opens when it is safe and shuts a breath before it is not.",
+			"type": "armour",
+			"slot": "neck",
+			"life": 18,
+			"hit": 2,
+			"classes": [
+				"thief"
+			],
+			"bound": true
+		},
+		{
+			"id": "signalglass",
+			"name": "a signal-glass",
+			"keywords": [
+				"signal-glass"
+			],
+			"long": "A signal-glass lies here.",
+			"description": "A lens from a flagship's lantern, on a chain. Something still answers when it is uncovered.",
+			"type": "armour",
+			"slot": "neck",
+			"mind": 16,
+			"spell": 1,
+			"life": 3,
+			"classes": [
+				"mage"
+			],
+			"bound": true
+		},
+		{
+			"id": "oathtoken",
+			"name": "an admiral's oath-token",
+			"keywords": [
+				"oath-token"
+			],
+			"long": "An admiral's oath-token lies here.",
+			"description": "A lead disc stamped with a crowned anchor, sworn on by every captain of the fleet that went under.",
+			"type": "armour",
+			"slot": "neck",
+			"mind": 20,
+			"heal": 4,
+			"spell": 2,
+			"classes": [
+				"cleric"
+			],
+			"bound": true
 		}
 	],
 	"resets": [

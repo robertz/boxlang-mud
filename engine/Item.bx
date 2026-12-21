@@ -19,6 +19,7 @@ class {
 		this.value = t.value ?: 0
 		this.classes = t.classes ?: []
 		this.dagger = t.dagger ?: false
+		this.bound = t.bound ?: false
 		this.hit = t.hit ?: 0
 		this.spell = t.spell ?: 0
 		this.heal = t.heal ?: 0

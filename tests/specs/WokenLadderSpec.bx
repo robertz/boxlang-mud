@@ -1,0 +1,212 @@
+/**
+ * The 21 woken bosses as they are written in the area files: their
+ * order, what each leaves, and their strengths, which were settled by
+ * `scripts/woken-sim.bxs` and are pinned here so that nobody changes
+ * them by accident.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	// Boss, hit points, armour class, damage, tricks: easiest first.
+	static {
+		LADDER = [
+			[ "village:ratking", 640, -4, "4d10+13", "flurry" ],
+			[ "hollin:hob", 830, -4, "4d10+14", "daze" ],
+			[ "greywood:chief", 800, -4, "4d10+14", "rage" ],
+			[ "bridge:wreckmaster", 850, -4, "4d10+15", "sweep" ],
+			[ "tithe:harvestking", 780, -5, "4d10+15", "mend" ],
+			[ "stagwater:bargemaster", 760, -5, "4d10+16", "ward" ],
+			[ "smoulder:collier", 770, -5, "4d10+16", "flurry" ],
+			[ "stagroad:captain", 840, -5, "4d10+17", "ward" ],
+			[ "barrows:king", 925, -5, "4d10+17", "leech" ],
+			[ "undercrown:fool", 920, -6, "4d10+18", "daze" ],
+			[ "harrowdown:greyback", 960, -6, "4d10+18", "rage" ],
+			[ "strand:widow", 846, -6, "4d10+19", "mend" ],
+			[ "fen:abbot", 965, -6, "4d10+19", "leech" ],
+			[ "lychway:lastbearer", 970, -6, "4d10+20", "ward" ],
+			[ "vesper:tollmaster", 1015, -7, "4d10+20", "daze" ],
+			[ "kingsmouth:chainwarden", 1040, -7, "4d10+21", "flurry" ],
+			[ "stagshorn:staglord", 1160, -7, "4d10+21", "rage" ],
+			[ "longdusk:king", 1080, -7, "4d10+22", "mend" ],
+			[ "crownlight:lampwright", 1260, -7, "4d10+22", "sweep" ],
+			[ "heights:glasswright", 1140, -8, "4d10+23", "sweep,ward" ],
+			[ "threshold:prior", 1450, -8, "4d10+26", "sweep,rage" ]
+		]
+		// Where the piece of each step is worn: three rising rounds of six, then the last three.
+		PLACES = [ "wield", "body", "shield", "neck", "finger", "finger" ]
+		LAST = [ "shield", "body", "wield" ]
+		JOBS = [ "warrior", "thief", "mage", "cleric" ]
+	}
+
+	function place( item ) {
+		return arguments.item.type == "weapon" ? "wield" : arguments.item.slot
+	}
+
+	/**
+	 * A rough worth for one piece, to set a later round beside an earlier.
+	 */
+	function worth( item ) {
+		var dice = arguments.item.type == "weapon" ? engine.Dice::parse( arguments.item.damage ) : { count: 0, sides: 0, bonus: 0 }
+		var blow = dice.count * ( dice.sides + 1 ) / 2 + dice.bonus
+		var gifts = 0
+		for ( var gift in engine.Gear::gifts() ) {
+			gifts += arguments.item[ gift ] ?: 0
+		}
+		return blow + ( arguments.item.ac ?: 0 ) * 3 + gifts
+	}
+
+	function run() {
+		describe( "the woken ladder", function() {
+
+			beforeEach( function() {
+				// Loaded once: nothing here changes the world.
+				if ( variables.keyExists( "ladder" ) ) {
+					return
+				}
+				variables.world = new engine.World().load( expandPath( "/areas" ) )
+				variables.ladder = variables.world.ladder()
+				variables.things = []
+				for ( var dir in directoryList( expandPath( "/areas" ), false, "name" ) ) {
+					var file = expandPath( "/areas/#dir#/area.json" )
+					if ( fileExists( file ) ) {
+						var area = jsonDeserialize( fileRead( file ) )
+						for ( var item in area.items ) {
+							variables.things.append( variables.world.itemTemplate( area.id & ":" & item.id ) )
+						}
+					}
+				}
+			} )
+
+			it( "has every boss in the world on it, in order of its area", function() {
+				expect( variables.ladder.map( ( form ) => form.of ) ).toBe( static.LADDER.map( ( row ) => row[ 1 ] ) )
+				expect( variables.ladder.map( ( form ) => form.step ) ).toBe( static.LADDER.map( ( row, at ) => at ) )
+				var bosses = variables.world.mobs().filter( ( mob ) => variables.world.mobTemplate( mob.templateId ).boss ).map( ( mob ) => mob.templateId )
+				expect( bosses.sort( "text" ) ).toBe( static.LADDER.map( ( row ) => row[ 1 ] ).sort( "text" ) )
+				var before = 0
+				for ( var form in variables.ladder ) {
+					var level = variables.world.mobTemplate( form.of ).level
+					expect( level ).withContext( form.name ).toBeGTE( before )
+					before = level
+				}
+			} )
+
+			it( "keeps the strengths the simulation settled", function() {
+				for ( var at = 1; at <= static.LADDER.len(); at++ ) {
+					var row = static.LADDER[ at ]
+					var form = variables.ladder[ at ]
+					var tricks = [ "sweep", "mend", "rage", "leech", "ward", "flurry", "daze" ].filter( ( trick ) => isStruct( form[ trick ] ) )
+					expect( [ form.of, form.hp, form.ac, form.damage, tricks.toList() ] ).toBe( row )
+					expect( form.level ).toBe( 20 )
+					expect( form.aggressive ).toBeTrue()
+				}
+			} )
+
+			it( "gives each a name of its own, and something to say when it rises", function() {
+				for ( var form in variables.ladder ) {
+					var boss = variables.world.mobTemplate( form.of )
+					expect( form.name ).withContext( form.of ).notToBe( boss.name )
+					expect( form.name ).toInclude( "woken" )
+					expect( form.long ).notToBe( boss.long )
+					expect( form.description ).notToBe( boss.description )
+					expect( len( form.rises ) ).toBeGT( 20 )
+					expect( form.keywords ).toInclude( "woken" )
+				}
+			} )
+
+			it( "leaves each class a bound piece for the place its step fills", function() {
+				for ( var form in variables.ladder ) {
+					var wanted = form.step <= 18 ? static.PLACES[ ( form.step - 1 ) % 6 + 1 ] : static.LAST[ form.step - 18 ]
+					for ( var job in static.JOBS ) {
+						var piece = variables.world.itemTemplate( form.drops[ job ] )
+						expect( place( piece ) ).withContext( "#form.name# for a #job#" ).toBe( wanted )
+						expect( piece.classes ).toBe( [ job ] )
+						expect( piece.bound ).toBeTrue()
+						expect( piece.value ).toBe( 0 )
+						if ( job == "thief" && wanted == "wield" ) {
+							expect( piece.dagger ).toBeTrue()
+						}
+					}
+				}
+			} )
+
+			it( "makes each round better than the one before, and the first better than anything else", function() {
+				for ( var job in static.JOBS ) {
+					var best = {}
+					for ( var item in variables.things ) {
+						if ( ( item.bound ?: false ) || ![ "weapon", "armour" ].find( item.type ) || ( ( item.classes ?: [] ).len() && !item.classes.find( job ) ) ) {
+							continue
+						}
+						if ( job == "thief" && item.type == "weapon" && !( item.dagger ?: false ) ) {
+							continue
+						}
+						best[ place( item ) ] = max( best[ place( item ) ] ?: 0, worth( item ) )
+					}
+					var last = {}
+					for ( var form in variables.ladder ) {
+						var piece = variables.world.itemTemplate( form.drops[ job ] )
+						// The two rings of a round are worn together, so each is set against its own line.
+						var line = place( piece ) & ( place( piece ) == "finger" ? ( form.step - 1 ) % 6 : "" )
+						var now = worth( piece )
+						// A ring's gifts are of different kinds, and do not add up to a fair comparison.
+						if ( place( piece ) != "finger" ) {
+							expect( now ).withContext( "#piece.name# against what a #job# can find" ).toBeGT( best[ place( piece ) ] ?: 0 )
+						}
+						if ( last.keyExists( line ) ) {
+							expect( now ).withContext( "#piece.name# against the #job#'s piece before it" ).toBeGT( last[ line ] )
+						}
+						last[ line ] = now
+					}
+				}
+			} )
+
+			it( "gives no piece a word that another thing answers to, nor the start of one", function() {
+				var words = []
+				for ( var item in variables.things ) {
+					for ( var word in item.keywords ) {
+						words.append( { word: word, id: item.templateId } )
+					}
+				}
+				for ( var form in variables.ladder ) {
+					for ( var job in static.JOBS ) {
+						var id = form.drops[ job ]
+						for ( var mine in variables.world.itemTemplate( id ).keywords ) {
+							var clashes = words.filter( ( other ) => other.id != id && ( other.word.left( mine.len() ) == mine || mine.left( other.word.len() ) == other.word ) )
+							expect( clashes ).withContext( id ).toBe( [] )
+						}
+					}
+				}
+			} )
+
+			it( "keeps the pieces out of shops, loot and the floor", function() {
+				var pieces = {}
+				for ( var form in variables.ladder ) {
+					for ( var job in static.JOBS ) {
+						pieces[ form.drops[ job ] ] = true
+					}
+				}
+				expect( pieces.count() ).toBe( 84 )
+				for ( var mob in variables.world.mobs() ) {
+					for ( var entry in mob.loot ) {
+						expect( pieces.keyExists( entry.item ) ).withContext( "#mob.name# carries #entry.item#" ).toBeFalse()
+					}
+					for ( var id in ( isSimpleValue( mob.shop ) ? [] : mob.shop.sells ) ) {
+						expect( pieces.keyExists( id ) ).withContext( "#mob.name# sells #id#" ).toBeFalse()
+					}
+				}
+				for ( var room in variables.world.rooms() ) {
+					for ( var item in room.items ) {
+						expect( pieces.keyExists( item.templateId ) ).withContext( room.id ).toBeFalse()
+					}
+				}
+			} )
+
+			it( "is in the help and the README", function() {
+				var readme = fileRead( expandPath( "/README.md" ) )
+				expect( readme ).toInclude( "| `wake` |" ).toInclude( '"woken"' )
+				var help = jsonDeserialize( fileRead( expandPath( "/help/help.json" ) ) )
+				expect( help.some( ( entry ) => entry.keywords.find( "wake" ) > 0 ) ).toBeTrue()
+			} )
+
+		} )
+	}
+
+}

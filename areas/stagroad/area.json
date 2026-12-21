@@ -384,7 +384,30 @@
 					"item": "warrant",
 					"chance": 100
 				}
-			]
+			],
+			"woken": {
+				"step": 8,
+				"name": "the woken Road Captain",
+				"long": "The Road Captain sits a horse that is not there, with his sabre at the salute.",
+				"description": "The moustache is still waxed. Under him, where the spurs go in, the air has four legs and is restless.",
+				"rises": "Hooves ring on the floor of the church, and there is no horse. The Road Captain rises in his stirrups.",
+				"hp": 840,
+				"ac": -5,
+				"damage": "4d10+17",
+				"xp": 920,
+				"gold": "46d10+360",
+				"ward": {
+					"every": 6,
+					"rounds": 2,
+					"says": "The Road Captain wheels the horse that is not there, and your blows go where he was."
+				},
+				"drops": {
+					"warrior": "dragoon",
+					"thief": "riding",
+					"mage": "dalmatic",
+					"cleric": "scapular"
+				}
+			}
 		},
 		{
 			"id": "fence",
@@ -748,6 +771,78 @@
 			"slot": "finger",
 			"life": 3,
 			"value": 150
+		},
+		{
+			"id": "dragoon",
+			"name": "a dragoon's breast-and-back",
+			"keywords": [
+				"dragoon"
+			],
+			"long": "A dragoon's breast-and-back lies here.",
+			"description": "Two plates of browned steel, buckled at the shoulder, with a dent over the heart that has been beaten out again.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 5,
+			"hit": 2,
+			"life": 10,
+			"classes": [
+				"warrior"
+			],
+			"bound": true
+		},
+		{
+			"id": "riding",
+			"name": "a riding coat",
+			"keywords": [
+				"riding"
+			],
+			"long": "A riding coat lies here.",
+			"description": "Long, dark and many-caped, with pockets where no honest tailor puts them.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 5,
+			"hit": 3,
+			"life": 8,
+			"classes": [
+				"thief"
+			],
+			"bound": true
+		},
+		{
+			"id": "dalmatic",
+			"name": "a bishop's dalmatic",
+			"keywords": [
+				"dalmatic"
+			],
+			"long": "A bishop's dalmatic lies here.",
+			"description": "Stiff with thread of gold and three hundred years of incense. It was looted, and it has forgiven nobody.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 5,
+			"spell": 2,
+			"mind": 6,
+			"classes": [
+				"mage"
+			],
+			"bound": true
+		},
+		{
+			"id": "scapular",
+			"name": "a field chaplain's scapular",
+			"keywords": [
+				"scapular"
+			],
+			"long": "A field chaplain's scapular lies here.",
+			"description": "Two squares of rough cloth on cords, sweat-stained, that have been to every burial on the road.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 5,
+			"heal": 4,
+			"mind": 8,
+			"classes": [
+				"cleric"
+			],
+			"bound": true
 		}
 	],
 	"resets": [

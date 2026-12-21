@@ -446,6 +446,14 @@ class {
 		var room = roomOf( sess )
 		for ( var stack in Items::stacks( dropping ) ) {
 			var what = Items::label( stack[ 1 ].name, stack.len() )
+			// What a woken boss left is nobody else's to pick up.
+			if ( stack[ 1 ].bound ) {
+				for ( var item in stack ) {
+					c.inventory = without( c.inventory, item )
+				}
+				sess.send( "You let go of #what#, and it falls to dust before it lands." )
+				continue
+			}
 			for ( var item in stack ) {
 				c.inventory = without( c.inventory, item )
 				item.decayAt = variables.game.ticks() + static.LITTER_TICKS

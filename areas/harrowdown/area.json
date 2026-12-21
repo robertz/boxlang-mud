@@ -386,7 +386,30 @@
 					"item": "ruff",
 					"chance": 100
 				}
-			]
+			],
+			"woken": {
+				"step": 11,
+				"name": "woken Greyback",
+				"long": "Old Greyback stands among the stones as high at the shoulder as a horse, and the whole down has gone quiet.",
+				"description": "White from the nose to the tail now, and the spearhead has worked its way out of the shoulder and lies in the grass. It has remembered being young.",
+				"rises": "The grass lies down flat as if under a wind. Old Greyback gets to its feet, shakes once, and is white all over.",
+				"hp": 960,
+				"ac": -6,
+				"damage": "4d10+18",
+				"xp": 1040,
+				"gold": "52d10+420",
+				"rage": {
+					"below": 40,
+					"damage": "4d10+29",
+					"says": "Old Greyback tastes its own blood, lays back its ears, and comes on in earnest."
+				},
+				"drops": {
+					"warrior": "guardhair",
+					"thief": "carnassial",
+					"mage": "moonlit",
+					"cleric": "hunter"
+				}
+			}
 		},
 		{
 			"id": "drover",
@@ -610,6 +633,74 @@
 			"life": 6,
 			"rest": 2,
 			"value": 500
+		},
+		{
+			"id": "guardhair",
+			"name": "a ring of guard-hair",
+			"keywords": [
+				"guard-hair"
+			],
+			"long": "A ring of guard-hair lies here.",
+			"description": "Coarse white hairs from a wolf's spine, plaited round and round. The hackles of whoever wears it never quite lie down.",
+			"type": "armour",
+			"slot": "finger",
+			"hit": 2,
+			"life": 6,
+			"classes": [
+				"warrior"
+			],
+			"bound": true
+		},
+		{
+			"id": "carnassial",
+			"name": "a carnassial ring",
+			"keywords": [
+				"carnassial"
+			],
+			"long": "A carnassial ring lies here.",
+			"description": "A shearing tooth from the back of a wolf's jaw, drilled and set on a band.",
+			"type": "armour",
+			"slot": "finger",
+			"hit": 2,
+			"life": 5,
+			"classes": [
+				"thief"
+			],
+			"bound": true
+		},
+		{
+			"id": "moonlit",
+			"name": "a moonlit ring",
+			"keywords": [
+				"moonlit"
+			],
+			"long": "A moonlit ring lies here.",
+			"description": "A band of bone so white it throws a shadow at night.",
+			"type": "armour",
+			"slot": "finger",
+			"spell": 2,
+			"mind": 5,
+			"classes": [
+				"mage"
+			],
+			"bound": true
+		},
+		{
+			"id": "hunter",
+			"name": "a buried hunter's ring",
+			"keywords": [
+				"hunter"
+			],
+			"long": "A buried hunter's ring lies here.",
+			"description": "Plain iron, from the hand of someone who went up the down with a spear and did not come back. They are glad it is out of the ground.",
+			"type": "armour",
+			"slot": "finger",
+			"spell": 3,
+			"mind": 8,
+			"classes": [
+				"cleric"
+			],
+			"bound": true
 		}
 	],
 	"resets": [

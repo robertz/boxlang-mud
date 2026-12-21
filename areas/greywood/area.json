@@ -279,6 +279,78 @@
 			"classes": [
 				"warrior"
 			]
+		},
+		{
+			"id": "roundel",
+			"name": "an iron-rimmed roundel",
+			"keywords": [
+				"roundel"
+			],
+			"long": "An iron-rimmed roundel lies here.",
+			"description": "A small round shield with a spike at the boss and notches all round the rim, one for each coach.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 3,
+			"hit": 3,
+			"life": 4,
+			"classes": [
+				"warrior"
+			],
+			"bound": true
+		},
+		{
+			"id": "loaded",
+			"name": "a loaded die",
+			"keywords": [
+				"loaded"
+			],
+			"long": "A loaded die lies here.",
+			"description": "It comes up six. Held in the off hand it tells you, a moment early, where the other man is going to be.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 3,
+			"hit": 4,
+			"classes": [
+				"thief"
+			],
+			"bound": true
+		},
+		{
+			"id": "ransom",
+			"name": "a book of ransom notes",
+			"keywords": [
+				"ransom"
+			],
+			"long": "A book of ransom notes lies here.",
+			"description": "Every note the chief ever sent, in a dozen forced hands. Read aloud, the demands are still obeyed.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 1,
+			"spell": 4,
+			"mana": 1,
+			"mind": 2,
+			"classes": [
+				"mage"
+			],
+			"bound": true
+		},
+		{
+			"id": "pyx",
+			"name": "a stolen pyx",
+			"keywords": [
+				"pyx"
+			],
+			"long": "A stolen pyx lies here.",
+			"description": "A little silver box that was taken from a priest on the road. It is glad to be back in decent hands.",
+			"type": "armour",
+			"slot": "shield",
+			"ac": 3,
+			"heal": 8,
+			"mana": 1,
+			"classes": [
+				"cleric"
+			],
+			"bound": true
 		}
 	],
 	"mobs": [
@@ -496,7 +568,30 @@
 					"chance": 50
 				}
 			],
-			"gold": "3d10"
+			"gold": "3d10",
+			"woken": {
+				"step": 3,
+				"name": "the woken bandit chief",
+				"long": "The bandit chief stands with his back to the wall and his falchion low, and does not look grey at all.",
+				"description": "He is twenty years younger than the man you killed, and remembers every trick the older one had forgotten. The boots fit him now.",
+				"rises": "The chair goes over. The bandit chief is on his feet again, younger, and smiling about it.",
+				"hp": 800,
+				"ac": -4,
+				"damage": "4d10+14",
+				"xp": 720,
+				"gold": "36d10+260",
+				"rage": {
+					"below": 40,
+					"damage": "4d10+25",
+					"says": "The bandit chief spits blood, laughs, and stops holding anything back."
+				},
+				"drops": {
+					"warrior": "roundel",
+					"thief": "loaded",
+					"mage": "ransom",
+					"cleric": "pyx"
+				}
+			}
 		},
 		{
 			"id": "forester",

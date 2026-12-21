@@ -1,0 +1,171 @@
+/**
+ * The harder forms of the bosses, for characters of the last level. A
+ * boss is woken where it has just been killed, a character may win
+ * against one woken boss a day, and each win leaves a piece of gear made
+ * for the winner's class. Everything here runs on the game thread.
+ */
+class {
+
+	static {
+		NL = char( 10 )
+		NO_WAY = "No way!  You are fighting for your life!"
+	}
+
+	function init( game ) {
+		variables.game = arguments.game
+		return this
+	}
+
+	static function load( character ) {
+		var row = arguments.character.woken ?: {}
+		arguments.character.woken = { day: row.day ?: "", beaten: duplicate( row.beaten ?: [] ) }
+	}
+
+	static function saved( character ) {
+		return duplicate( arguments.character.woken )
+	}
+
+	/**
+	 * Whether a character still has a thing: worn, carried or in the vault.
+	 */
+	static function owns( character, templateId ) {
+		var c = arguments.character
+		var id = arguments.templateId
+		for ( var slot in c.equipment ) {
+			if ( compare( c.equipment[ slot ].templateId, id ) == 0 ) {
+				return true
+			}
+		}
+		return c.inventory.some( ( item ) => compare( item.templateId, id ) == 0 ) || !isNull( Vaults::entryFor( c.vault, id ) )
+	}
+
+	function spent( character ) {
+		return compare( arguments.character.woken.day, variables.game.today() ) == 0
+	}
+
+	/**
+	 * Why a character cannot wake what lies in this room, or "" if they
+	 * can. With nothing to wake here it is "nothing".
+	 */
+	function refusal( sess ) {
+		var c = arguments.sess.character
+		var world = variables.game.getWorld()
+		var room = world.getRoom( c.roomId )
+		var here = world.wakeable( room.id )
+		if ( !isSimpleValue( arguments.sess.fighting ) ) {
+			return static.NO_WAY
+		}
+		if ( c.level < Levels::MAX_LEVEL ) {
+			return "What the dead of this country become when they are called back is for those who have reached level #Levels::MAX_LEVEL#."
+		}
+		if ( !here.len() ) {
+			return "nothing"
+		}
+		var form = here[ 1 ]
+		if ( room.mobs.some( ( mob ) => compare( mob.templateId, form.templateId ) == 0 ) ) {
+			return "#Combat::cap( form.name )# is already awake."
+		}
+		if ( room.mobs.some( ( mob ) => compare( mob.templateId, form.of ) == 0 ) ) {
+			return "#Combat::cap( world.mobName( form.of ) )# is still standing. Kill it first, and wake what is left."
+		}
+		if ( spent( c ) ) {
+			return "You have won against the woken once today. There will be strength for another tomorrow."
+		}
+		return ""
+	}
+
+	function run( sess ) {
+		var sess = arguments.sess
+		var c = sess.character
+		var why = refusal( sess )
+		if ( len( why ) ) {
+			sess.send( why == "nothing" ? listing( c ) : why )
+			return
+		}
+		var world = variables.game.getWorld()
+		var room = world.getRoom( c.roomId )
+		var form = world.wakeable( room.id )[ 1 ]
+		sess.send( "You call #world.mobName( form.of )# back." )
+		variables.game.tellRoom( room, "#c.name# calls #world.mobName( form.of )# back.", sess )
+		world.wake( form.templateId, room.id )
+		variables.game.tellRoom( room, form.rises )
+	}
+
+	function listing( character ) {
+		var c = arguments.character
+		var world = variables.game.getWorld()
+		var all = world.ladder()
+		var won = all.filter( ( form ) => c.woken.beaten.find( form.templateId ) > 0 ).len()
+		var lines = [ "You have beaten #won# of the #all.len()# woken." ]
+		for ( var form in all ) {
+			var lair = world.lairOf( form.of )
+			lines.append( "  " & ( c.woken.beaten.find( form.templateId ) ? "[x] " : "[ ] " ) & form.name & ( len( lair ) ? ", in #world.getRoom( lair ).area#" : "" ) )
+		}
+		lines.append( "To wake one, kill the boss and type wake where it fell." )
+		lines.append( spent( c ) ? "You have won against one today. There will be strength for another tomorrow." : "You may win against one today. A fight you lose does not count." )
+		return lines.toList( static.NL )
+	}
+
+	/**
+	 * Those of a monster's killers it pays: everyone, unless it is a
+	 * woken boss, which pays only the last level and only those who
+	 * have not won today. Otherwise one who had won could be paid over
+	 * and over by fights that others woke.
+	 */
+	function owed( mob, killers ) {
+		if ( !arguments.mob.woken ) {
+			return arguments.killers
+		}
+		return arguments.killers.filter( ( sess ) => sess.character.level >= Levels::MAX_LEVEL && !spent( sess.character ) )
+	}
+
+	/**
+	 * A woken boss is dead: each of its killers who has not won today
+	 * has now, and takes the piece for their class unless they still
+	 * have it.
+	 */
+	function killed( mob, killers, owed ) {
+		var mob = arguments.mob
+		if ( !mob.woken ) {
+			return
+		}
+		var world = variables.game.getWorld()
+		var total = world.ladder().len()
+		for ( var sess in arguments.killers ) {
+			var c = sess.character
+			if ( !arguments.owed.contains( sess ) ) {
+				sess.send( c.level < Levels::MAX_LEVEL ? "That was a fight for those who have reached level #Levels::MAX_LEVEL#, and you take nothing from it." : "You have already won against the woken today, and take nothing from this one." )
+				continue
+			}
+			c.woken.day = variables.game.today()
+			if ( !c.woken.beaten.find( mob.templateId ) ) {
+				c.woken.beaten.append( mob.templateId )
+				sess.send( Looks::yellow( "You have beaten #mob.name#! That is #c.woken.beaten.len()# of the #total# woken." ) )
+			}
+			var pieceId = mob.drops[ c.job ] ?: ""
+			if ( Woken::owns( c, pieceId ) ) {
+				sess.send( "You already have what #mob.name# had to give." )
+			} else {
+				var piece = world.makeItem( pieceId )
+				if ( !isNull( piece ) ) {
+					c.inventory.append( piece )
+					sess.send( "Out of what is left of #mob.name# you take #piece.name#." )
+				}
+			}
+			variables.game.save( sess )
+		}
+	}
+
+	/**
+	 * A woken boss with nobody left in the room lies down again.
+	 */
+	function settle() {
+		var world = variables.game.getWorld()
+		for ( var mob in world.mobs() ) {
+			if ( mob.woken && !world.getRoom( mob.roomId ).occupants.len() ) {
+				world.removeMob( mob )
+			}
+		}
+	}
+
+}

@@ -9,6 +9,18 @@ class {
 		FARTHEST = 10
 		// An aggressive monster does not wander in where this many already wait.
 		CROWD = 2
+		// What a monster may do besides strike, and what each needs said of it.
+		TRICKS = [
+			"sweep": [ "every", "damage", "says" ],
+			"mend": [ "every", "heals", "says" ],
+			"rage": [ "below", "damage", "says" ],
+			"leech": [ "every", "damage", "says" ],
+			"ward": [ "every", "rounds", "says" ],
+			"flurry": [ "every", "blows", "says" ],
+			"daze": [ "every", "ticks", "says" ]
+		]
+		// The end of a woken boss's id, after its own.
+		WOKEN = ".woken"
 	}
 
 	function init() {
@@ -78,6 +90,23 @@ class {
 			for ( var entry in variables.mobTemplates[ templateId ].loot ) {
 				if ( !variables.itemTemplates.keyExists( entry.item ) ) {
 					bad( "mob #templateId# carries #entry.item#, which does not exist" )
+				}
+			}
+		}
+		var steps = {}
+		for ( var form in ladder() ) {
+			if ( steps.keyExists( form.step ) ) {
+				bad( "mob #form.templateId# and mob #steps[ form.step ]# are both step #form.step# among the woken" )
+			}
+			steps[ form.step ] = form.templateId
+			for ( var job in form.drops ) {
+				var itemId = form.drops[ job ]
+				if ( !variables.itemTemplates.keyExists( itemId ) ) {
+					bad( "mob #form.templateId# drops #itemId#, which does not exist" )
+				}
+				var piece = variables.itemTemplates[ itemId ]
+				if ( ( piece.classes ?: [] ).toList() != job || !( piece.bound ?: false ) ) {
+					bad( "mob #form.templateId# drops #itemId# for a #job#, and it must be bound and for that class alone" )
 				}
 			}
 		}
@@ -321,6 +350,15 @@ class {
 				}
 				template.dagger = itemData.dagger
 			}
+			if ( named( itemData, "bound" ) ) {
+				if ( !isType( itemData.bound ?: "", "Boolean" ) ) {
+					bad( "item #templateId# has bound set to something that is not true or false" )
+				}
+				if ( itemData.bound && template.value > 0 ) {
+					bad( "item #templateId# is bound to whoever won it and has a value, and cannot be sold" )
+				}
+				template.bound = itemData.bound
+			}
 			var gifts = 0
 			for ( var gift in Gear::gifts() ) {
 				if ( !named( itemData, gift ) ) {
@@ -438,6 +476,159 @@ class {
 		}
 	}
 
+	/**
+	 * What a monster may do besides strike: each trick is checked here,
+	 * for an ordinary monster or a woken one.
+	 */
+	function tricks( templateId, data ) {
+		var id = arguments.templateId
+		var data = arguments.data
+		for ( var trick in static.TRICKS ) {
+			if ( !named( data, trick ) ) {
+				continue
+			}
+			var plan = data[ trick ] ?: ""
+			var needs = static.TRICKS[ trick ]
+			if ( !isStruct( plan ) ) {
+				bad( "mob #id# has a #trick# that is not #needs[ 1 ]#, #needs[ 2 ]# and #needs[ 3 ]#" )
+			}
+			for ( var field in needs ) {
+				var value = plan[ field ] ?: ""
+				if ( field == "damage" || field == "heals" ) {
+					try {
+						Dice::parse( value )
+					} catch ( any e ) {
+						bad( "mob #id# has a #trick# whose #field# is not a dice string" )
+					}
+				} else if ( field == "says" ) {
+					if ( !text( value ) ) {
+						bad( "mob #id# has a #trick# that says nothing" )
+					}
+				} else if ( !whole( value, field == "blows" ? 2 : 1, field == "ticks" ? 600 : field == "below" ? 99 : 100 ) ) {
+					bad( "mob #id# has a #trick# whose #field# is not a whole number#field == 'every' ? ' of rounds from 1 to 100' : ''#" )
+				}
+			}
+		}
+	}
+
+	/**
+	 * The harder form of a boss that a character of the last level can
+	 * wake: a second template beside the boss's own, which no reset
+	 * ever stands in a room.
+	 */
+	function loadWoken( area, mobData ) {
+		var area = arguments.area
+		var bossId = area.id & ":" & arguments.mobData.id
+		var plan = arguments.mobData.woken ?: ""
+		var id = bossId & static.WOKEN
+		if ( !isStruct( plan ) ) {
+			bad( "mob #bossId# has a woken form that is not a set of fields" )
+		}
+		for ( var field in [ "name", "long", "description", "rises" ] ) {
+			if ( !text( plan[ field ] ?: "" ) ) {
+				bad( "mob #id# has no #field#" )
+			}
+		}
+		if ( !whole( plan.hp ?: "", 1 ) ) {
+			bad( "mob #id# has hp #plan.hp ?: 'nothing'#, which is not a whole number of 1 or more" )
+		}
+		if ( !whole( plan.ac ?: "", -100 ) ) {
+			bad( "mob #id# has ac #plan.ac ?: 'nothing'#, which is not a whole number" )
+		}
+		if ( !whole( plan.step ?: "", 1, 100 ) ) {
+			bad( "mob #id# has no step, its place among the woken" )
+		}
+		for ( var dice in [ "damage", "gold" ] ) {
+			try {
+				Dice::parse( plan[ dice ] ?: "" )
+			} catch ( any e ) {
+				bad( "mob #id# has #dice# #isSimpleValue( plan[ dice ] ?: {} ) ? ( plan[ dice ] ?: 'nothing' ) : 'set to something'#, which is not a dice string" )
+			}
+		}
+		if ( !isNumeric( plan.xp ?: "" ) || plan.xp < 0 ) {
+			bad( "mob #id# has xp that is not a number from 0 up" )
+		}
+		tricks( id, plan )
+		var drops = plan.drops ?: ""
+		if ( !isStruct( drops ) || Classes::ids().some( ( job ) => !text( drops[ job ] ?: "" ) ) || drops.count() != Classes::ids().len() ) {
+			bad( "mob #id# must drop one thing for each class, and nothing else" )
+		}
+		var form = duplicate( variables.mobTemplates[ bossId ] )
+		form.append( {
+			templateId: id,
+			name: plan.name,
+			long: plan.long,
+			description: plan.description,
+			keywords: [ "woken" ].append( form.keywords, true ),
+			level: Levels::MAX_LEVEL,
+			hp: plan.hp,
+			ac: plan.ac,
+			damage: plan.damage,
+			xp: plan.xp,
+			gold: plan.gold,
+			aggressive: true,
+			boss: false,
+			wander: 0,
+			loot: [],
+			woken: true,
+			wakes: "",
+			of: bossId,
+			step: plan.step,
+			rises: plan.rises,
+			arrives: plan.rises,
+			drops: drops.map( ( job, itemId ) => scoped( area, itemId ) )
+		} )
+		for ( var trick in static.TRICKS ) {
+			form[ trick ] = plan[ trick ] ?: ""
+		}
+		variables.mobTemplates[ id ] = form
+		variables.mobTemplates[ bossId ].wakes = id
+	}
+
+	/**
+	 * Every woken form, easiest first.
+	 */
+	function ladder() {
+		var templates = variables.mobTemplates
+		return templates.keyArray().filter( ( id ) => templates[ id ].woken ).map( ( id ) => templates[ id ] ).sort( ( a, b ) => a.step - b.step )
+	}
+
+	/**
+	 * The bosses that live in a room and can be woken.
+	 */
+	function wakeable( roomId ) {
+		var roomId = arguments.roomId
+		var found = []
+		for ( var reset in variables.resets ) {
+			var template = variables.mobTemplates[ reset.mob ]
+			if ( compare( reset.room, roomId ) == 0 && reset.max > 0 && len( template.wakes ) && !found.find( template.wakes ) ) {
+				found.append( template.wakes )
+			}
+		}
+		return found.map( ( id ) => variables.mobTemplates[ id ] )
+	}
+
+	/**
+	 * The room a boss is put in, or "".
+	 */
+	function lairOf( templateId ) {
+		for ( var reset in variables.resets ) {
+			if ( compare( reset.mob, arguments.templateId ) == 0 && reset.max > 0 ) {
+				return reset.room
+			}
+		}
+		return ""
+	}
+
+	/**
+	 * Stands a woken boss in a room.
+	 */
+	function wake( templateId, roomId ) {
+		var mob = new Mob( variables.mobTemplates[ arguments.templateId ], arguments.roomId )
+		variables.roomsById[ arguments.roomId ].mobs.append( mob )
+		return mob
+	}
+
 	function scoped( area, id ) {
 		return arguments.id.find( ":" ) ? arguments.id : arguments.area.id & ":" & arguments.id
 	}
@@ -495,22 +686,9 @@ class {
 					bad( "mob #templateId# talks and is aggressive, and cannot be both" )
 				}
 			}
-			if ( named( mobData, "sweep" ) ) {
-				var sweep = mobData.sweep ?: ""
-				if ( !isStruct( sweep ) ) {
-					bad( "mob #templateId# has a sweep that is not every, damage and says" )
-				}
-				if ( !whole( sweep.every ?: "", 1, 100 ) ) {
-					bad( "mob #templateId# has a sweep whose every is not a whole number of rounds from 1 to 100" )
-				}
-				try {
-					Dice::parse( sweep.damage ?: "" )
-				} catch ( any e ) {
-					bad( "mob #templateId# has a sweep whose damage is not a dice string" )
-				}
-				if ( !text( sweep.says ?: "" ) ) {
-					bad( "mob #templateId# has a sweep that says nothing" )
-				}
+			tricks( templateId, mobData )
+			if ( named( mobData, "woken" ) && !( mobData.boss ?: false ) ) {
+				bad( "mob #templateId# has a woken form and is not a boss" )
 			}
 			for ( var entry in ( mobData.loot ?: [] ) ) {
 				if ( !isNumeric( entry.chance ?: "" ) || entry.chance < 0 || entry.chance > 100 ) {
@@ -578,6 +756,14 @@ class {
 				aggressive: mobData.aggressive ?: false,
 				boss: mobData.boss ?: false,
 				sweep: mobData.sweep ?: "",
+				mend: mobData.mend ?: "",
+				rage: mobData.rage ?: "",
+				leech: mobData.leech ?: "",
+				ward: mobData.ward ?: "",
+				flurry: mobData.flurry ?: "",
+				daze: mobData.daze ?: "",
+				woken: false,
+				wakes: "",
 				wander: mobData.wander ?: 0,
 				arrives: mobData.arrives ?: "#Combat::cap( mobData.name )# has arrived.",
 				leaves: mobData.leaves ?: "#Combat::cap( mobData.name )# leaves *.",
@@ -593,6 +779,11 @@ class {
 				loot: ( mobData.loot ?: [] ).map( ( entry ) => {
 					return { item: scoped( area, entry.item ), chance: entry.chance }
 				} )
+			}
+		}
+		for ( var mobData in ( area.mobs ?: [] ) ) {
+			if ( named( mobData, "woken" ) ) {
+				loadWoken( area, mobData )
 			}
 		}
 		for ( var reset in ( area.resets ?: [] ) ) {
@@ -616,14 +807,22 @@ class {
 		// A monster counts at its home, wherever it has wandered to.
 		// Counted once for them all: a count for each reset outlasts a tick.
 		var living = {}
+		// A boss does not come back while its woken form is up.
+		var awake = {}
 		for ( var mob in mobs() ) {
 			var key = mob.templateId & " " & mob.home
 			living[ key ] = ( living[ key ] ?: 0 ) + 1
+			if ( mob.woken ) {
+				awake[ mob.of ] = true
+			}
 		}
 		for ( var reset in variables.resets ) {
 			var room = variables.roomsById[ reset.room ]
 			var place = reset.mob & " " & reset.room
 			var alive = living[ place ] ?: 0
+			if ( awake.keyExists( reset.mob ) ) {
+				continue
+			}
 			// The clock is the same for everyone, so a boss killed just before
 			// it strikes would be back at once. It sits out the first stroke.
 			if ( !arguments.first && alive < reset.max && variables.mobTemplates[ reset.mob ].boss && !variables.sittingOut.keyExists( place ) ) {

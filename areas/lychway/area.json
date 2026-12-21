@@ -279,7 +279,30 @@
 					"item": "chisel",
 					"chance": 100
 				}
-			]
+			],
+			"woken": {
+				"step": 14,
+				"name": "the woken Last Bearer",
+				"long": "The Last Bearer stands with the bier on his back and five men's shadows at its other corners.",
+				"description": "The five who fell have come back to their places. You cannot see them. You can see the bier ride level, and hear six men breathing.",
+				"rises": "The bier lifts by all six corners. The Last Bearer straightens under it, and he is not carrying it alone.",
+				"hp": 970,
+				"ac": -6,
+				"damage": "4d10+20",
+				"xp": 1160,
+				"gold": "58d10+480",
+				"ward": {
+					"every": 6,
+					"rounds": 2,
+					"says": "Five pairs of hands you cannot see lower the bier between you and the Last Bearer."
+				},
+				"drops": {
+					"warrior": "coffinboard",
+					"thief": "weeds",
+					"mage": "windingsheet",
+					"cleric": "sexton"
+				}
+			}
 		},
 		{
 			"id": "bierwright",
@@ -406,6 +429,78 @@
 			"damage": "1d10+2",
 			"dagger": true,
 			"value": 420
+		},
+		{
+			"id": "coffinboard",
+			"name": "a coffin-board harness",
+			"keywords": [
+				"coffin-board"
+			],
+			"long": "A coffin-board harness lies here.",
+			"description": "Elm planks strapped front and back with a bearer's webbing. It has been under a great weight for a long time and does not mind yours.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 5,
+			"hit": 3,
+			"life": 14,
+			"classes": [
+				"warrior"
+			],
+			"bound": true
+		},
+		{
+			"id": "weeds",
+			"name": "a mute's black weeds",
+			"keywords": [
+				"weeds"
+			],
+			"long": "A mute's black weeds lies here.",
+			"description": "The dress of a man paid to walk before a funeral and say nothing. Nobody looks at it twice.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 5,
+			"hit": 3,
+			"life": 12,
+			"classes": [
+				"thief"
+			],
+			"bound": true
+		},
+		{
+			"id": "windingsheet",
+			"name": "a winding-sheet",
+			"keywords": [
+				"winding-sheet"
+			],
+			"long": "A winding-sheet lies here.",
+			"description": "Fine linen, never used. Wrapped in it, you are a little way along a road the dead know.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 5,
+			"spell": 2,
+			"mind": 8,
+			"classes": [
+				"mage"
+			],
+			"bound": true
+		},
+		{
+			"id": "sexton",
+			"name": "a sexton's long coat",
+			"keywords": [
+				"sexton"
+			],
+			"long": "A sexton's long coat lies here.",
+			"description": "Black, clay-stained at the hem, with a spade-callus worn into each cuff.",
+			"type": "armour",
+			"slot": "body",
+			"ac": 5,
+			"heal": 5,
+			"mind": 10,
+			"classes": [
+				"cleric"
+			],
+			"bound": true
 		}
 	],
 	"resets": [

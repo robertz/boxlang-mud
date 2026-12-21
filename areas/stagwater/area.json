@@ -365,7 +365,30 @@
 					"item": "mailbag",
 					"chance": 100
 				}
-			]
+			],
+			"woken": {
+				"step": 6,
+				"name": "the woken Bargemaster",
+				"long": "The Bargemaster stands at the head of the table with the chain over his shoulder like a sash.",
+				"description": "He has put on every coat he ever took, one over another, and he fills the cabin. He has read your letters. He did not think much of them.",
+				"rises": "A chair scrapes. The Bargemaster rises from the table, takes off the spectacles, and folds them away.",
+				"hp": 760,
+				"ac": -5,
+				"damage": "4d10+16",
+				"xp": 840,
+				"gold": "42d10+320",
+				"ward": {
+					"every": 6,
+					"rounds": 2,
+					"says": "The Bargemaster hauls the table up on its end and gets behind it."
+				},
+				"drops": {
+					"warrior": "shackle",
+					"thief": "grommet",
+					"mage": "postmaster",
+					"cleric": "spectacle"
+				}
+			}
 		},
 		{
 			"id": "lockkeeper",
@@ -585,6 +608,72 @@
 				"cleric"
 			],
 			"value": 200
+		},
+		{
+			"id": "shackle",
+			"name": "a shackle-ring",
+			"keywords": [
+				"shackle"
+			],
+			"long": "A shackle-ring lies here.",
+			"description": "A ring bent from one link of a river chain. It is too heavy for a finger and sits on yours well enough.",
+			"type": "armour",
+			"slot": "finger",
+			"hit": 2,
+			"classes": [
+				"warrior"
+			],
+			"bound": true
+		},
+		{
+			"id": "grommet",
+			"name": "a grommet ring",
+			"keywords": [
+				"grommet"
+			],
+			"long": "A grommet ring lies here.",
+			"description": "A ring from a mail sack's mouth. Everything that passed through it was somebody else's.",
+			"type": "armour",
+			"slot": "finger",
+			"hit": 2,
+			"classes": [
+				"thief"
+			],
+			"bound": true
+		},
+		{
+			"id": "postmaster",
+			"name": "a postmaster's ring",
+			"keywords": [
+				"postmaster"
+			],
+			"long": "A postmaster's ring lies here.",
+			"description": "A seal ring for letters. Press it to wax and the letter is read at the other end before it is sent.",
+			"type": "armour",
+			"slot": "finger",
+			"spell": 2,
+			"life": 3,
+			"classes": [
+				"mage"
+			],
+			"bound": true
+		},
+		{
+			"id": "spectacle",
+			"name": "a spectacle-rim ring",
+			"keywords": [
+				"spectacle"
+			],
+			"long": "A spectacle-rim ring lies here.",
+			"description": "One rim of a pair of spectacles, bent round. Their owner would like you to have it.",
+			"type": "armour",
+			"slot": "finger",
+			"hit": 1,
+			"heal": 3,
+			"classes": [
+				"cleric"
+			],
+			"bound": true
 		}
 	],
 	"resets": [

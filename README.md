@@ -210,6 +210,7 @@ client is usually given a whole network to pick addresses from.
 | `deaths` | How often you have died, and to what, worst first. Only you see it. `score` gives the total. |
 | `home`, `home set` | Hear where you wake after dying, or, at a waystone, make it there. It is the temple until you choose. |
 | `recall` | Go home at once by the chip of waystone everyone carries, once every half hour of play. Not in a fight, and it takes you alone. |
+| `wake` | At level 20, where a boss has just been killed: wake its harder form. Anywhere else, list the woken and which you have beaten. |
 | `map` (`m`) | Draw the visited rooms around you, up to three rooms away. |
 | `follow <player>`, `group [player]`, `gtell <text>` (`gt`) | Walk after another player; as leader, take a follower into your group or list it; talk to the group. |
 | `renown`, `renown <perk>`, `renown forget <perk>` | At level 20: see your rank and the perks, choose one, or give one up for 500 gold. |
@@ -345,6 +346,19 @@ the first and 500 more for each after it, without end. Every other rank
 up to the tenth brings a perk of the player's choosing, from the list in
 `engine/Renown.bx`. A rank is worked out from experience and is never
 lost: dying costs a tenth of the way to the next.
+
+A character of level 20 can also wake the bosses. Kill one, type `wake`
+where it fell, and a harder form of it gets up: level 20 whatever it was,
+with a trick of its own. There are 21, from the Rat King to the Prior,
+and `wake` anywhere else lists them, easiest first. Each is meant for one
+character to beat about half the time in the gear of those below it, and
+two comfortably. A win leaves a piece of gear made for the winner's
+class, better than anything sold or dropped: across the 21, three rising
+sets of weapon, body, off hand, neck and two rings, and a last weapon,
+body and off hand. The piece cannot be sold and falls to dust if dropped,
+and the same boss gives it again only to someone who no longer has it. A
+character may win against one woken boss a day; a lost fight does not
+count. Helpers of level 20 who have not won that day take a piece too; anyone else in the fight takes nothing from it, not gold or experience.
 
 Some monsters carry gold, and most of what monsters drop can be sold to
 the smith in the village, who also sells arms and armour, or to the
@@ -534,6 +548,28 @@ A monster may have a `"sweep": { "every": 2, "damage": "6d10+14", "says":
 "It spins." }`: every second round of a fight, in place of its usual
 blow, the room is told what it `says` and everyone there is struck at,
 fighting or not, unless they are sneaking.
+
+Besides a sweep, a monster may `mend` (`every`, `heals`, `says`: it heals
+that much as well as striking), `rage` (`below`, `damage`, `says`: under
+that many hit points in a hundred it strikes with these dice), `leech`
+(`every`, `damage`, `says`: one blow that heals it by what it takes),
+`ward` (`every`, `rounds`, `says`: for so many rounds it takes half of
+every blow), `flurry` (`every`, `blows`, `says`: several blows at once)
+or `daze` (`every`, `ticks`, `says`: whoever it is fighting can give no
+command that takes time for that long, though they go on trading blows).
+
+A boss may have a `"woken"` form, which a character of level 20 can wake
+where the boss has been killed. It needs a `step` (its place among the
+woken, easiest first, and no two the same), a `name`, `long`,
+`description`, what the room is told when it `rises`, `hp`, `ac`,
+`damage`, `xp`, `gold`, any tricks, and `drops`: one item for each class.
+It is always level 20 and aggressive, carries nothing else, and lies down
+again when nobody is left in the room. Its boss does not come back while
+it is up. Its id is the boss's with `.woken` after it.
+
+An item with `"bound": true` belongs to whoever won it: it must have no
+value, and it falls to dust when dropped. What a woken boss drops must be
+bound and for one class.
 
 An area may list `"quests"`. Each has an `id`, a `name`, the `giver` (a
 monster), what the giver says as the `offer` and when it is `done`, one

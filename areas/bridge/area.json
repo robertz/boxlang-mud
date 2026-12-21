@@ -299,7 +299,30 @@
 					"item": "seal",
 					"chance": 100
 				}
-			]
+			],
+			"woken": {
+				"step": 4,
+				"name": "the woken Wreckmaster",
+				"long": "The Wreckmaster stands under the last arch with the maul on his shoulder, and the arch is waiting for him.",
+				"description": "Stone dust has set on him like mortar. He has stopped counting, because he knows the number now, and it is one.",
+				"rises": "A stone drops out of the arch and does not land. The Wreckmaster has caught it, and he stands up with it in his hand.",
+				"hp": 850,
+				"ac": -4,
+				"damage": "4d10+15",
+				"xp": 760,
+				"gold": "38d10+280",
+				"sweep": {
+					"every": 4,
+					"damage": "5d10+8",
+					"says": "The Wreckmaster swings the maul into the pier, and the arch lets go of a cartload of stone."
+				},
+				"drops": {
+					"warrior": "voussoir",
+					"thief": "plumbbob",
+					"mage": "pendant",
+					"cleric": "mortar"
+				}
+			}
 		},
 		{
 			"id": "ferryman",
@@ -446,6 +469,75 @@
 			"description": "A disc of lead stamped with a stag on a bridge. It once meant that somebody had paid.",
 			"type": "other",
 			"value": 45
+		},
+		{
+			"id": "voussoir",
+			"name": "a voussoir on a thong",
+			"keywords": [
+				"voussoir"
+			],
+			"long": "A voussoir on a thong lies here.",
+			"description": "A wedge of dressed stone from the crown of an arch. While it hangs at your throat, you are the part that holds the rest up.",
+			"type": "armour",
+			"slot": "neck",
+			"life": 14,
+			"hit": 1,
+			"classes": [
+				"warrior"
+			],
+			"bound": true
+		},
+		{
+			"id": "plumbbob",
+			"name": "a plumb-bob on a cord",
+			"keywords": [
+				"plumb-bob"
+			],
+			"long": "A plumb-bob on a cord lies here.",
+			"description": "A lead weight that hangs dead straight whatever you are doing. It knows where the middle of a thing is.",
+			"type": "armour",
+			"slot": "neck",
+			"life": 12,
+			"hit": 1,
+			"classes": [
+				"thief"
+			],
+			"bound": true
+		},
+		{
+			"id": "pendant",
+			"name": "a mason's pendant",
+			"keywords": [
+				"pendant"
+			],
+			"long": "A mason's pendant lies here.",
+			"description": "A brass square and compasses on a chain, worn smooth. The lines it rules stay ruled.",
+			"type": "armour",
+			"slot": "neck",
+			"mind": 13,
+			"life": 2,
+			"classes": [
+				"mage"
+			],
+			"bound": true
+		},
+		{
+			"id": "mortar",
+			"name": "a string of mortar",
+			"keywords": [
+				"mortar"
+			],
+			"long": "A string of mortar lies here.",
+			"description": "Knuckles of old lime mortar on a cord, each one prised from between two stones that then stayed up anyway.",
+			"type": "armour",
+			"slot": "neck",
+			"mind": 14,
+			"heal": 2,
+			"spell": 1,
+			"classes": [
+				"cleric"
+			],
+			"bound": true
 		}
 	],
 	"resets": [

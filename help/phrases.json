@@ -23,7 +23,7 @@
 		{ "means": "look", "say": [ "look around", "where am i", "exits" ] },
 		{ "means": "score", "say": [ "stats", "status" ] },
 		{ "means": "rest", "say": [ "sit", "sit down", "sleep", "lie down" ] },
-		{ "means": "stand", "say": [ "stand up", "get up", "wake", "wake up" ] },
+		{ "means": "stand", "say": [ "stand up", "get up", "wake up" ] },
 		{ "means": "list", "say": [ "browse" ] },
 		{ "means": "buy", "say": [ "purchase" ] },
 		{ "means": "sell loot", "say": [ "sell junk", "sell trophies" ] },

@@ -369,7 +369,30 @@
 					"item": "firesteel",
 					"chance": 100
 				}
-			]
+			],
+			"woken": {
+				"step": 7,
+				"name": "the woken Master Collier",
+				"long": "The Master Collier stands in the middle of the burn with the poker white in his fist, and he is looking straight at you.",
+				"description": "His eyes are the colour of the inside of a kiln. He saw the light for as long as it takes to blink, and he has it by heart now.",
+				"rises": "The ash in the chair glows, and gathers, and gets up. The Master Collier has the poker in his fist again.",
+				"hp": 770,
+				"ac": -5,
+				"damage": "4d10+16",
+				"xp": 880,
+				"gold": "44d10+340",
+				"flurry": {
+					"every": 4,
+					"blows": 2,
+					"says": "The poker goes from red to white, and the Master Collier lays about him with it."
+				},
+				"drops": {
+					"warrior": "rabble",
+					"thief": "kilnglass",
+					"mage": "firebrand",
+					"cleric": "quenching"
+				}
+			}
 		},
 		{
 			"id": "lyewife",
@@ -647,6 +670,74 @@
 				"mage"
 			],
 			"value": 180
+		},
+		{
+			"id": "rabble",
+			"name": "a glowing rabble",
+			"keywords": [
+				"rabble"
+			],
+			"long": "A glowing rabble lies here.",
+			"description": "A collier's long iron rake, for drawing a burn. The teeth have never cooled.",
+			"type": "weapon",
+			"damage": "2d12+3",
+			"hit": 3,
+			"classes": [
+				"warrior"
+			],
+			"bound": true
+		},
+		{
+			"id": "kilnglass",
+			"name": "a kiln-glass knife",
+			"keywords": [
+				"kiln-glass"
+			],
+			"long": "A kiln-glass knife lies here.",
+			"description": "A blade of fused black glass from the bottom of a kiln, with an edge you could see through.",
+			"type": "weapon",
+			"damage": "1d12+7",
+			"hit": 3,
+			"dagger": true,
+			"classes": [
+				"thief"
+			],
+			"bound": true
+		},
+		{
+			"id": "firebrand",
+			"name": "a firebrand",
+			"keywords": [
+				"firebrand"
+			],
+			"long": "A firebrand lies here.",
+			"description": "A length of charred oak with a coal at the heart that no rain puts out.",
+			"type": "weapon",
+			"damage": "2d8+3",
+			"spell": 5,
+			"mana": 1,
+			"classes": [
+				"mage"
+			],
+			"bound": true
+		},
+		{
+			"id": "quenching",
+			"name": "a quenching iron",
+			"keywords": [
+				"quenching"
+			],
+			"long": "A quenching iron lies here.",
+			"description": "The heavy iron that is dropped into the water butt to make it hiss. It puts fires out, and people.",
+			"type": "weapon",
+			"damage": "2d10+3",
+			"heal": 4,
+			"spell": 5,
+			"hit": 1,
+			"classes": [
+				"cleric"
+			],
+			"bound": true
 		}
 	],
 	"resets": [

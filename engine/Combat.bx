@@ -302,7 +302,7 @@ class {
 				riposte( target, attacker, true )
 				return
 			}
-			var usual = attacker.isMob ? attacker.damage : Items::weaponDice( attacker.character )
+			var usual = attacker.isMob ? ( attacker.raging ? attacker.rage.damage : attacker.damage ) : Items::weaponDice( attacker.character )
 			damage = max( 1, variables.dice.roll( len( arguments.dice ) ? arguments.dice : usual ) )
 			if ( !attacker.isMob ) {
 				damage += Affects::total( attacker.character, "damage" )
@@ -397,6 +397,9 @@ class {
 			if ( damage <= 0 ) {
 				return
 			}
+		}
+		if ( target.isMob && target.warded > 0 ) {
+			damage = max( 1, int( damage / 2 ) )
 		}
 		hurt.hp -= damage
 		if ( hurt.hp <= 0 && !target.isMob ) {
@@ -504,10 +507,14 @@ class {
 		forget( mob )
 		variables.game.getItems().leaveCorpse( mob )
 		variables.game.getWorld().removeMob( mob )
-		variables.game.getLevels().award( mob, killers )
-		variables.game.getShops().pay( mob, killers )
+		// Settled before anything is paid, so that the experience of this
+		// very fight cannot lift someone to the level that earns a piece.
+		var owed = variables.game.getWoken().owed( mob, killers )
+		variables.game.getLevels().award( mob, owed )
+		variables.game.getShops().pay( mob, owed )
 		variables.game.getQuests().killed( mob, killers )
 		variables.game.getJobs().killed( mob, killers )
+		variables.game.getWoken().killed( mob, killers, owed )
 	}
 
 	function die( sess, killer = "" ) {
@@ -620,7 +627,64 @@ class {
 		return present
 	}
 
+	function due( mob, trick ) {
+		return isStruct( arguments.mob[ arguments.trick ] ) && arguments.mob.swings % arguments.mob[ arguments.trick ].every == 0
+	}
+
+	/**
+	 * A monster's turn in a fight: its ordinary blow, or whichever of
+	 * its tricks has come round.
+	 */
+	function act( mob ) {
+		var mob = arguments.mob
+		var room = roomOf( mob )
+		if ( isStruct( mob.rage ) ) {
+			var low = mob.hp * 100 <= mob.maxHp * mob.rage.below
+			if ( low && !mob.raging ) {
+				variables.game.tellRoom( room, mob.rage.says )
+			}
+			mob.raging = low
+		}
+		if ( due( mob, "mend" ) && mob.hp < mob.maxHp ) {
+			mob.hp = javacast( "int", min( mob.maxHp, mob.hp + variables.dice.roll( mob.mend.heals ) ) )
+			variables.game.tellRoom( room, mob.mend.says )
+		}
+		if ( due( mob, "ward" ) ) {
+			mob.warded = mob.ward.rounds
+			variables.game.tellRoom( room, mob.ward.says )
+		}
+		if ( due( mob, "sweep" ) ) {
+			return sweep( mob )
+		}
+		var foe = mob.fighting
+		if ( due( mob, "leech" ) ) {
+			// What the blow takes, it keeps: a blow turned by stone or an image feeds it nothing.
+			var before = sheet( foe ).hp
+			variables.game.tellRoom( room, mob.leech.says )
+			attack( mob, foe, mob.leech.damage )
+			if ( mob.hp > 0 ) {
+				mob.hp = javacast( "int", min( mob.maxHp, mob.hp + max( 0, before - max( 0, sheet( foe ).hp ) ) ) )
+			}
+			return
+		}
+		if ( due( mob, "flurry" ) ) {
+			variables.game.tellRoom( room, mob.flurry.says )
+			for ( var blow = 1; blow <= mob.flurry.blows; blow++ ) {
+				if ( mob.hp > 0 && engaged( mob ) && Combat::same( mob.fighting, foe ) ) {
+					attack( mob, foe )
+				}
+			}
+			return
+		}
+		if ( due( mob, "daze" ) && !foe.isMob ) {
+			variables.game.tellRoom( room, mob.daze.says )
+			foe.busyUntil = max( foe.busyUntil, variables.game.ticks() ) + mob.daze.ticks
+		}
+		attack( mob, foe )
+	}
+
 	function round() {
+		variables.game.getWoken().settle()
 		for ( var sess in variables.game.playing() ) {
 			if ( engaged( sess ) ) {
 				var foe = sess.fighting
@@ -637,6 +701,11 @@ class {
 				if ( mob.hp <= 0 ) {
 					continue
 				}
+			}
+			// A ward runs out by the round, not by the monster's turns, so
+			// knocking it down does not make the ward last.
+			if ( mob.warded > 0 ) {
+				mob.warded--
 			}
 			if ( mob.down > 0 ) {
 				mob.down--
@@ -660,17 +729,16 @@ class {
 			}
 			if ( !engaged( mob ) ) {
 				mob.swings = 0
+				mob.raging = false
+				mob.warded = 0
 			}
 			if ( engaged( mob ) ) {
 				var foes = roomOf( mob ).occupants.filter( ( sess ) => Combat::same( sess.fighting, mob ) )
 				if ( foes.len() > 1 ) {
 					mob.fighting = variables.dice.pick( foes )
 				}
-				if ( isStruct( mob.sweep ) && ++mob.swings % mob.sweep.every == 0 ) {
-					sweep( mob )
-				} else {
-					attack( mob, mob.fighting )
-				}
+				mob.swings++
+				act( mob )
 			} else if ( mob.aggressive && !roomOf( mob ).safe ) {
 				var prey = roomOf( mob ).occupants.filter( ( sess ) => !overlooks( mob, sess ) )
 				if ( prey.len() ) {

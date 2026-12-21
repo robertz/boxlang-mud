@@ -18,7 +18,7 @@ class extends="testbox.system.BaseSpec" {
 				var id = variables.store.create( newPlayer( "Bob" ) )
 				expect( id ).toBeGT( 0 )
 				var found = variables.store.findByName( "bOB" )
-				expect( found ).toBe( { id: id, name: "Bob", passwordHash: "hash-for-Bob", roomId: "village:square", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10, xp: 0, gold: 0, items: [], aliases: [], affects: [], quests: [], rooms: [], isAdmin: false, job: "warrior", description: "", training: { abilities: [], paid: 0, undone: 0 }, renown: { perks: [], title: "" }, home: "", deaths: [], vault: { gold: 0, items: [] }, work: { mob: "", progress: 0, paid: "" } } )
+				expect( found ).toBe( { id: id, name: "Bob", passwordHash: "hash-for-Bob", roomId: "village:square", level: 1, hp: 20, maxHp: 20, mp: 10, maxMp: 10, xp: 0, gold: 0, items: [], aliases: [], affects: [], quests: [], rooms: [], isAdmin: false, job: "warrior", description: "", training: { abilities: [], paid: 0, undone: 0 }, renown: { perks: [], title: "" }, home: "", deaths: [], vault: { gold: 0, items: [] }, work: { mob: "", progress: 0, paid: "" }, woken: { day: "", beaten: [] } } )
 			} )
 
 			it( "keeps the class a player was made with, through a save", function() {
@@ -172,6 +172,15 @@ class extends="testbox.system.BaseSpec" {
 				variables.store.save( structCopy( sheet ).append( { vault: { gold: 0, items: [] }, work: { mob: "", progress: 0, paid: "" } } ) )
 				found = variables.store.findByName( "Bob" )
 				expect( [ found.vault, found.work ] ).toBe( [ { gold: 0, items: [] }, { mob: "", progress: 0, paid: "" } ] )
+			} )
+
+			it( "saves the woken a player has beaten and the day of the last win, and leaves them alone when a save has none", function() {
+				var id = variables.store.create( newPlayer( "Bob" ) )
+				var sheet = { id: id, roomId: "village:inn", level: 20, hp: 20, maxHp: 20, mp: 10, maxMp: 10 }
+				var woken = { day: "2026-12-20", beaten: [ "village:ratking.woken", "hollin:hob.woken" ] }
+				variables.store.save( structCopy( sheet ).append( { woken: woken } ) )
+				variables.store.save( sheet )
+				expect( variables.store.findByName( "Bob" ).woken ).toBe( woken )
 			} )
 
 			it( "adds the rooms a player has visited, each once, and leaves them alone when a save has none", function() {
