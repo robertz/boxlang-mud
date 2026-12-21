@@ -28,6 +28,7 @@ class {
 		this.talks = t.talks ?: []
 		this.vault = t.vault ?: false
 		this.board = t.board ?: false
+		this.marks = t.marks ?: ""
 		this.wander = t.wander ?: 0
 		this.arrives = t.arrives ?: ""
 		this.leaves = t.leaves ?: ""

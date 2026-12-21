@@ -1,0 +1,194 @@
+/**
+ * Guild marks: what a job board pays at the last level, and what the
+ * one who takes them gives for them.
+ */
+class extends="testbox.system.BaseSpec" {
+
+	function town( change = "" ) {
+		var extra = arguments.change
+		variables.dir = tests.helpers.TempAreas::copy()
+		tests.helpers.TempAreas::edit( variables.dir, "town", ( area ) => {
+			var person = { level: 5, hp: 50, ac: 5, damage: "1d6", aggressive: false, xp: 0 }
+			area.items.append( { id: "guildring", name: "a guild ring", keywords: [ "guildring", "ring" ], long: "A guild ring lies here.", type: "armour", slot: "finger", rest: 2, bound: true } )
+			area.mobs.append( structCopy( person ).append( { id: "clerk", name: "the clerk", keywords: [ "clerk" ], long: "The clerk is here.", board: true } ) )
+			area.mobs.append( structCopy( person ).append( {
+				id: "scribe", name: "the scribe", keywords: [ "scribe" ], long: "The scribe is here.",
+				marks: { sells: [ { item: "guildring", price: 4 } ], titles: [ { name: "of the Rolls", price: 3 } ], perk: 2 }
+			} ) )
+			area.mobs.append( { id: "wolf", name: "a grey wolf", keywords: [ "wolf" ], long: "A wolf is here.", level: 2, hp: 1, ac: 10, damage: "1d2", aggressive: true, xp: 10 } )
+			area.resets.append( { mob: "clerk", room: "hall", max: 1 } )
+			area.resets.append( { mob: "scribe", room: "plaza", max: 1 } )
+			area.resets.append( { mob: "wolf", room: "tower", max: 6 } )
+			if ( !isSimpleValue( extra ) ) {
+				extra( area )
+			}
+		} )
+		return variables.dir
+	}
+
+	function start() {
+		town()
+		variables.clock = { day: "2026-12-20" }
+		var clock = variables.clock
+		variables.h = new tests.helpers.MudHarness( "good", "town:hall", { areasDir: variables.dir, respawnRoomId: "town:hall", today: () => clock.day } )
+		variables.conn = variables.h.create( "c1", "Bob" )
+		variables.s = variables.h.sess( variables.conn )
+		variables.c = variables.s.character
+		variables.c.level = 20
+		variables.c.xp = engine.Levels::needed( 20 )
+	}
+
+	function typed( line ) {
+		variables.conn.clear()
+		variables.s.busyUntil = 0
+		variables.h.type( variables.conn, arguments.line )
+		return variables.conn.texts().toList( char( 10 ) )
+	}
+
+	function work() {
+		variables.h.rolls.push( 1 )
+		typed( "jobs" )
+		var wolf = variables.h.mobsIn( "town:tower" )[ 1 ]
+		for ( var i = 1; i <= 5; i++ ) {
+			variables.h.mud.getJobs().killed( wolf, [ variables.s ] )
+		}
+		return typed( "jobs" )
+	}
+
+	function toScribe() {
+		variables.h.mud.relocate( variables.s, "town:plaza" )
+	}
+
+	function refusal( change ) {
+		var dir = town( arguments.change )
+		try {
+			tests.helpers.TempAreas::load( dir )
+		} catch ( "Mud.BadArea" e ) {
+			return e.message
+		} finally {
+			tests.helpers.TempAreas::remove( dir )
+		}
+		return ""
+	}
+
+	function scribeOf( area ) {
+		return arguments.area.mobs.filter( ( mob ) => mob.id == "scribe" )[ 1 ]
+	}
+
+	function run() {
+		describe( "guild marks", function() {
+
+			beforeEach( function() {
+				start()
+			} )
+
+			afterEach( function() {
+				tests.helpers.TempAreas::remove( variables.dir )
+			} )
+
+			it( "are paid by the board with each job done at the last level, and to nobody below it", function() {
+				expect( work() ).toInclude( "And a guild mark, for one who needs no teaching. You have 1 guild mark." )
+				expect( variables.c.marks ).toBe( 1 )
+				expect( variables.h.store.rows.bob.marks.count ).toBe( 1 )
+				variables.clock.day = "2026-12-21"
+				variables.c.level = 19
+				variables.c.xp = engine.Levels::needed( 20 ) - 1
+				expect( work() ).withContext( "the pay that makes a level 20 is not a job done at it" ).toInclude( "You rise to level 20!" ).notToInclude( "guild mark" )
+				expect( variables.c.marks ).toBe( 1 )
+			} )
+
+			it( "are counted anywhere, with word of who takes them", function() {
+				variables.c.marks = 2
+				expect( typed( "marks" ) ).toBe( "You have 2 guild marks. A job board pays one with each job done at level 20. The scribe takes them, in The Plaza, in Test Town." )
+			} )
+
+			it( "are listed against what they buy", function() {
+				toScribe()
+				variables.c.marks = 5
+				var list = typed( "marks" )
+				expect( list ).toInclude( "The scribe takes guild marks for these:" ).toInclude( "a guild ring" ).toInclude( "4 guild marks" ).toInclude( "the title Bob, of the Rolls" ).toInclude( "a perk given back" ).toInclude( "You have 5 guild marks." )
+			} )
+
+			it( "buy a thing once, which cannot then be sold or passed on", function() {
+				toScribe()
+				variables.c.marks = 3
+				expect( typed( "marks ring" ) ).toInclude( "The scribe wants 4 guild marks for that. You have 3 guild marks." )
+				variables.c.marks = 9
+				expect( typed( "marks ring" ) ).toInclude( "hands you a guild ring" )
+				expect( [ variables.c.marks, variables.c.inventory.map( ( item ) => item.templateId ) ] ).toBe( [ 5, [ "town:guildring" ] ] )
+				expect( typed( "marks ring" ) ).toInclude( "You have one already" )
+				expect( variables.c.marks ).toBe( 5 )
+				expect( typed( "drop guildring" ) ).toInclude( "falls to dust" )
+			} )
+
+			it( "buy a title, which is worn like any other", function() {
+				toScribe()
+				variables.c.marks = 3
+				expect( typed( "marks rolls" ) ).toInclude( "You have earned a title: Bob, of the Rolls." )
+				expect( [ variables.c.marks, variables.c.renown.bought, variables.c.renown.title ] ).toBe( [ 0, [ "of the Rolls" ], "marks:of the Rolls" ] )
+				expect( typed( "title" ) ).toInclude( "You are known as Bob, of the Rolls." )
+				expect( typed( "title none" ) ).toInclude( "You are now known as Bob." )
+				expect( typed( "title rolls" ) ).toInclude( "You are now known as Bob, of the Rolls." )
+				variables.c.marks = 3
+				expect( typed( "marks rolls" ) ).toInclude( "You are Bob, of the Rolls already." )
+				expect( variables.c.marks ).toBe( 3 )
+			} )
+
+			it( "give a perk back to be chosen again", function() {
+				toScribe()
+				variables.c.xp = engine.Levels::needed( 20 ) + engine.Renown::needed( 2 )
+				typed( "renown vigour" )
+				var most = variables.c.maxHp
+				variables.c.marks = 2
+				expect( typed( "marks perk" ) ).toInclude( "Which perk? You have vigour." )
+				expect( typed( "marks perk guard" ) ).toInclude( "Which perk? You have vigour." )
+				var gold = variables.c.gold
+				expect( typed( "marks perk vig" ) ).toInclude( "You give up vigour, and may choose another: type renown." )
+				expect( [ variables.c.marks, variables.c.renown.perks, variables.c.maxHp, variables.c.gold ] ).toBe( [ 0, [], most - 15, gold ] )
+				expect( typed( "renown guard" ) ).toInclude( "You choose guard" )
+			} )
+
+			it( "are remembered across a login, with the titles they bought", function() {
+				toScribe()
+				variables.c.marks = 7
+				typed( "marks rolls" )
+				variables.h.leave( variables.conn )
+				variables.conn = variables.h.login( "c2", "Bob" )
+				var back = variables.h.sess( variables.conn ).character
+				expect( [ back.marks, back.renown.bought, back.renown.title ] ).toBe( [ 4, [ "of the Rolls" ], "marks:of the Rolls" ] )
+			} )
+
+			it( "make whoever takes them someone not to be fought", function() {
+				toScribe()
+				typed( "kill scribe" )
+				expect( isSimpleValue( variables.s.fighting ) ).toBeTrue()
+			} )
+
+		} )
+
+		describe( "an area file with someone who takes marks", function() {
+
+			it( "is the archivist's in Kingsmouth, with a ring, titles and a perk given back", function() {
+				var world = new engine.World().load( expandPath( "/areas" ) )
+				var takes = world.mobs().filter( ( mob ) => isStruct( mob.marks ) )
+				expect( takes.map( ( mob ) => mob.templateId ) ).toBe( [ "kingsmouth:archivist" ] )
+				var plan = takes[ 1 ].marks
+				expect( plan.sells.map( ( entry ) => entry.item ) ).toBe( [ "kingsmouth:docketring" ] )
+				expect( plan.titles.len() ).toBe( 2 )
+				expect( plan.perk ).toBeGT( 0 )
+				expect( fileRead( expandPath( "/README.md" ) ) ).toInclude( "| `marks`" )
+			} )
+
+			it( "is refused when what they give is not all there", function() {
+				expect( refusal() ).toBe( "" )
+				expect( refusal( ( area ) => { scribeOf( area ).aggressive = true } ) ).toInclude( "mob town:scribe takes marks, and can neither be aggressive nor wander" )
+				expect( refusal( ( area ) => { scribeOf( area ).marks.sells[ 1 ].item = "nothing" } ) ).toInclude( "mob town:scribe gives town:nothing for marks, which does not exist" )
+				expect( refusal( ( area ) => { scribeOf( area ).marks.sells[ 1 ].price = 0 } ) ).toInclude( "has a price in marks that is not a whole number of 1 or more" )
+				expect( refusal( ( area ) => { scribeOf( area ).marks.titles[ 1 ].name = "" } ) ).toInclude( "has a title for marks with no name" )
+				expect( refusal( ( area ) => { area.items.filter( ( item ) => item.id == "guildring" )[ 1 ].delete( "bound" ) } ) ).toInclude( "gives town:guildring for marks, and it must be bound" )
+			} )
+
+		} )
+	}
+
+}

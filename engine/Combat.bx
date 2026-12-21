@@ -112,10 +112,11 @@ class {
 
 	/**
 	 * A shopkeeper, a guild's master, someone who gives quests or only
-	 * talks, or keeps a vault or a job board: not to be fought.
+	 * talks, or keeps a vault or a job board or takes guild marks: not
+	 * to be fought.
 	 */
 	static function civil( mob ) {
-		return !isSimpleValue( arguments.mob.shop ) || arguments.mob.giver || len( arguments.mob.trains ) > 0 || arguments.mob.talks.len() > 0 || arguments.mob.vault || arguments.mob.board
+		return !isSimpleValue( arguments.mob.shop ) || arguments.mob.giver || len( arguments.mob.trains ) > 0 || arguments.mob.talks.len() > 0 || arguments.mob.vault || arguments.mob.board || isStruct( arguments.mob.marks )
 	}
 
 	/**

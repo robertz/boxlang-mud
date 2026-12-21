@@ -168,7 +168,7 @@ class extends="testbox.system.BaseSpec" {
 
 			it( "gives a title for a quest at any level, worn at once if it is the first", function() {
 				build()
-				expect( typed( "title" ) ).toBe( "You have no titles yet. Some quests earn one." )
+				expect( typed( "title" ) ).toBe( "You have no titles yet. Some quests earn one, and guild marks buy others." )
 				variables.h.mud.relocate( variables.sess, "town:tower" )
 				typed( "accept" )
 				variables.c.journal[ "town:rats" ].progress = 1

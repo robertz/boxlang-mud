@@ -659,6 +659,14 @@
 			"board",
 			"daily"
 		],
-		"text": "jobs\njobs new\n\nThe guild clerk in the Guildhall at Kingsmouth and the moot crier in Overwater keep a job board between them. With either, jobs gives you a job: five of one kind of monster, near your own level, somewhere in the world. It only sends you where you can go: work on the road west of the village is for those carrying the key to the lych door. Kill them, in as many visits as you like, then go back and type jobs again to be paid in gold and experience. A kill counts for everyone who shares it.\n\nThe board pays you once a day, and there is a new job the next day, which begins at midnight UTC. A job you have not finished keeps until you do. If one does not suit you, jobs new at the board changes it for another, from nothing. Anywhere else, jobs shows how far along you are, and so does quests."
+		"text": "jobs\njobs new\n\nThe guild clerk in the Guildhall at Kingsmouth and the moot crier in Overwater keep a job board between them. With either, jobs gives you a job: five of one kind of monster, near your own level, somewhere in the world. It only sends you where you can go: work on the road west of the village is for those carrying the key to the lych door. Kill them, in as many visits as you like, then go back and type jobs again to be paid in gold and experience. A kill counts for everyone who shares it.\n\nThe board pays you once a day, and there is a new job the next day, which begins at midnight UTC. A job you have not finished keeps until you do. If one does not suit you, jobs new at the board changes it for another, from nothing. Anywhere else, jobs shows how far along you are, and so does quests. At level 20 the board pays a guild mark as well: see help marks."
+	},
+	{
+		"keywords": [
+			"marks",
+			"mark",
+			"tokens"
+		],
+		"text": "marks\nmarks <thing>\nmarks perk <perk>\n\nFor characters of level 20. At that level a job board pays a guild mark with every job, on top of the gold. The archivist in Kingsmouth's archive takes them.\n\nWith the archivist, marks shows what they buy: a ring, titles to wear, and a perk of renown given back so that you can choose another. Type marks and a word of what you want, as in marks ring or marks tireless. To give back a perk, type marks perk and its name, then renown to choose again; it costs marks here and no gold.\n\nA thing bought with marks is yours alone: it cannot be sold, and it falls to dust if you drop it. Anywhere else, marks says how many you have."
 	}
 ]

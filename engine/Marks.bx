@@ -1,0 +1,225 @@
+/**
+ * Guild marks: what a job board pays a character of the last level on
+ * top of the gold, and what someone who takes them gives in return. A
+ * thing, a title, or a perk of renown given back to be chosen again.
+ * Everything here runs on the game thread.
+ */
+class {
+
+	static {
+		NL = char( 10 )
+		NO_WAY = "No way!  You are fighting for your life!"
+		// The start of the id a bought title is worn by, before its name.
+		TITLE = "marks:"
+	}
+
+	function init( game ) {
+		variables.game = arguments.game
+		return this
+	}
+
+	/**
+	 * Runs after `Renown::load`, which makes the place bought titles are
+	 * kept in.
+	 */
+	static function load( character ) {
+		var held = arguments.character.marks ?: {}
+		if ( !isStruct( held ) ) {
+			held = { count: held }
+		}
+		arguments.character.marks = javacast( "int", max( 0, val( held.count ?: 0 ) ) )
+		arguments.character.renown.bought = ( held.titles ?: [] ).slice( 1 )
+	}
+
+	static function saved( character ) {
+		return { count: arguments.character.marks, titles: arguments.character.renown.bought.slice( 1 ) }
+	}
+
+	static function count( number ) {
+		return arguments.number == 1 ? "1 guild mark" : "#arguments.number# guild marks"
+	}
+
+	/**
+	 * A job is done: the board pays a mark to those there is nothing
+	 * else left to pay.
+	 */
+	function earn( sess ) {
+		var c = arguments.sess.character
+		if ( c.level < Levels::MAX_LEVEL ) {
+			return
+		}
+		c.marks = javacast( "int", c.marks + 1 )
+		arguments.sess.send( "And a guild mark, for one who needs no teaching. You have #Marks::count( c.marks )#." )
+	}
+
+	/**
+	 * Everyone in the world who takes marks.
+	 */
+	function keepers() {
+		return variables.game.getWorld().mobs().filter( ( mob ) => isStruct( mob.marks ) )
+	}
+
+	/**
+	 * The titles marks can buy, as the journal's quests give theirs.
+	 */
+	static function titles( game, character ) {
+		var bought = ( arguments.character.renown ?: {} ).bought ?: []
+		var found = []
+		var seen = {}
+		for ( var mob in arguments.game.getWorld().mobs() ) {
+			for ( var entry in ( isStruct( mob.marks ) ? mob.marks.titles : [] ) ) {
+				if ( bought.find( entry.name ) && !seen.keyExists( entry.name ) ) {
+					seen[ entry.name ] = true
+					found.append( { id: static.TITLE & entry.name, title: entry.name } )
+				}
+			}
+		}
+		return found
+	}
+
+	function run( sess, args ) {
+		var sess = arguments.sess
+		var c = sess.character
+		if ( !isSimpleValue( sess.fighting ) ) {
+			sess.send( static.NO_WAY )
+			return
+		}
+		var world = variables.game.getWorld()
+		var here = world.getRoom( c.roomId ).mobs.filter( ( mob ) => isStruct( mob.marks ) )
+		if ( !here.len() ) {
+			var all = keepers()
+			var where = all.len() ? " #Combat::cap( all[ 1 ].name )# takes them, in #world.getRoom( all[ 1 ].roomId ).name#, in #world.getRoom( all[ 1 ].roomId ).area#." : ""
+			sess.send( "You have #Marks::count( c.marks )#. A job board pays one with each job done at level #Levels::MAX_LEVEL#." & where )
+			return
+		}
+		var keeper = here[ 1 ]
+		var typed = lCase( trim( arguments.args ) )
+		if ( !len( typed ) ) {
+			sess.send( listing( c, keeper ) )
+			return
+		}
+		if ( typed.listFirst( " " ) == "perk" ) {
+			return again( sess, keeper, trim( typed.listRest( " " ) ) )
+		}
+		var words = typed.listToArray( " " ).filter( ( word ) => ![ "a", "an", "the", "of", "title" ].find( word ) )
+		for ( var entry in keeper.marks.sells ) {
+			var item = world.itemTemplate( entry.item )
+			if ( words.len() && words.every( ( word ) => item.keywords.some( ( key ) => key.left( word.len() ) == word ) ) ) {
+				return thing( sess, keeper, entry )
+			}
+		}
+		for ( var entry in keeper.marks.titles ) {
+			var name = lCase( entry.name )
+			if ( words.len() && words.every( ( word ) => find( " " & word, " " & name ) > 0 ) ) {
+				return title( sess, keeper, entry )
+			}
+		}
+		sess.send( "#Combat::cap( keeper.name )# has nothing like that. Type marks to see what there is." )
+	}
+
+	function listing( character, keeper ) {
+		var c = arguments.character
+		var world = variables.game.getWorld()
+		var plan = arguments.keeper.marks
+		var rows = []
+		for ( var entry in plan.sells ) {
+			var item = world.itemTemplate( entry.item )
+			rows.append( { what: item.name, price: entry.price, note: Gear::brief( item, c ) } )
+		}
+		for ( var entry in plan.titles ) {
+			rows.append( { what: "the title " & Renown::joined( c.name, entry.name ), price: entry.price, note: c.renown.bought.find( entry.name ) ? "yours" : "" } )
+		}
+		if ( plan.perk ) {
+			rows.append( { what: "a perk given back", price: plan.perk, note: "type marks perk and its name, then choose again" } )
+		}
+		var wide = rows.map( ( row ) => len( row.what ) ).max() + 2
+		var lines = [ "#Combat::cap( arguments.keeper.name )# takes guild marks for these:" ]
+		for ( var row in rows ) {
+			lines.append( "  " & row.what & repeatString( " ", wide - len( row.what ) ) & left( Marks::count( row.price ) & "          ", 16 ) & row.note )
+		}
+		lines.append( "You have #Marks::count( c.marks )#. Type marks and a word of what you want." )
+		return lines.toList( static.NL )
+	}
+
+	/**
+	 * True, having said so, when a character has too few marks.
+	 */
+	function short( sess, keeper, price ) {
+		if ( arguments.sess.character.marks >= arguments.price ) {
+			return false
+		}
+		arguments.sess.send( "#Combat::cap( arguments.keeper.name )# wants #Marks::count( arguments.price )# for that. You have #Marks::count( arguments.sess.character.marks )#." )
+		return true
+	}
+
+	function pay( sess, price ) {
+		var c = arguments.sess.character
+		c.marks = javacast( "int", c.marks - arguments.price )
+		variables.game.save( arguments.sess )
+	}
+
+	function thing( sess, keeper, entry ) {
+		var sess = arguments.sess
+		var c = sess.character
+		var who = Combat::cap( arguments.keeper.name )
+		if ( Woken::owns( c, arguments.entry.item ) ) {
+			sess.send( "You have one already, and #arguments.keeper.name# will not sell you two." )
+			return
+		}
+		if ( short( sess, arguments.keeper, arguments.entry.price ) ) {
+			return
+		}
+		var item = variables.game.getWorld().makeItem( arguments.entry.item )
+		c.inventory.append( item )
+		sess.send( "#who# counts your marks into a drawer and hands you #item.name#." )
+		pay( sess, arguments.entry.price )
+	}
+
+	function title( sess, keeper, entry ) {
+		var sess = arguments.sess
+		var c = sess.character
+		var name = arguments.entry.name
+		if ( c.renown.bought.find( name ) ) {
+			sess.send( "You are #Renown::joined( c.name, name )# already. Type title to wear it." )
+			return
+		}
+		if ( short( sess, arguments.keeper, arguments.entry.price ) ) {
+			return
+		}
+		c.renown.bought.append( name )
+		var first = !len( c.renown.title )
+		if ( first ) {
+			c.renown.title = static.TITLE & name
+		}
+		sess.send( "#Combat::cap( arguments.keeper.name )# counts your marks into a drawer and writes in the rolls." )
+		sess.send( Looks::yellow( "You have earned a title: #Renown::joined( c.name, name )#." ) & ( first ? " Type title to change it." : " Type title to wear it." ) )
+		pay( sess, arguments.entry.price )
+	}
+
+	/**
+	 * Gives back a perk of renown for marks, where `renown forget` takes
+	 * gold, so that another may be chosen.
+	 */
+	function again( sess, keeper, typed ) {
+		var sess = arguments.sess
+		var c = sess.character
+		var typed = arguments.typed
+		var price = arguments.keeper.marks.perk
+		if ( !price ) {
+			sess.send( "#Combat::cap( arguments.keeper.name )# has nothing like that. Type marks to see what there is." )
+			return
+		}
+		var matches = len( typed ) ? c.renown.perks.filter( ( name ) => compare( name.left( typed.len() ), typed ) == 0 ) : []
+		if ( !matches.len() ) {
+			sess.send( c.renown.perks.len() ? "Which perk? You have #c.renown.perks.toList( ', ' )#." : "You have no perk to give back." )
+			return
+		}
+		if ( short( sess, arguments.keeper, price ) ) {
+			return
+		}
+		Renown::release( variables.game, sess, matches[ 1 ] )
+		sess.send( "#Combat::cap( arguments.keeper.name )# strikes a line out of the rolls. You give up #matches[ 1 ]#, and may choose another: type renown." )
+		pay( sess, price )
+	}
+
+}
