@@ -177,6 +177,7 @@ function showWho() {
 function setPlaying( on ) {
 	document.body.classList.toggle( "playing", on );
 	if ( !on ) {
+		setAlarm( false );
 		person = null;
 		showWho();
 		el( "room-name" ).textContent = "";
