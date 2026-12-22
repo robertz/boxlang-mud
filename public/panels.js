@@ -84,8 +84,35 @@ function showHere( rows ) {
 	document.getElementById( "here-none" ).hidden = rows.length > 0;
 }
 
+// A fight in a tab nobody is looking at blinks the tab's icon red, so
+// that it can be seen from another tab. Browsers slow the timers of a
+// hidden page to about one a second, which is the pace wanted anyway.
+let inFight = false;
+let blinkTimer = null;
+
+function setIcon( red ) {
+	document.querySelector( 'link[rel="icon"]' ).href = red ? "favicon-red.svg" : "favicon.svg";
+}
+
+function setAlarm( fighting ) {
+	inFight = fighting;
+	const wanted = inFight && document.hidden;
+	if ( wanted && !blinkTimer ) {
+		let red = true;
+		setIcon( red );
+		blinkTimer = setInterval( () => { red = !red; setIcon( red ); }, 1000 );
+	} else if ( !wanted && blinkTimer ) {
+		clearInterval( blinkTimer );
+		blinkTimer = null;
+		setIcon( false );
+	}
+}
+
+document.addEventListener( "visibilitychange", () => setAlarm( inFight ) );
+
 function showFoe( foe ) {
 	const fighting = !!( foe && foe.name );
+	setAlarm( fighting );
 	document.getElementById( "foe" ).hidden = !fighting;
 	if ( fighting ) {
 		document.getElementById( "foe-name" ).textContent = foe.name;
