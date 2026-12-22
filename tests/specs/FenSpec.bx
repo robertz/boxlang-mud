@@ -74,6 +74,19 @@ class extends="testbox.system.BaseSpec" {
 				}
 			} )
 
+			// Two at once in the cloister and again in the nave was too much, with
+			// nowhere in the abbey to rest: see the roadmap.
+			it( "sets one monk at a time on whoever goes through the abbey, and keeps the five the old soldier asks for", function() {
+				var monks = {}
+				for ( var room in variables.rooms ) {
+					var here = room.mobs.filter( ( mob ) => mob.templateId == "fen:monk" ).len()
+					if ( here ) {
+						monks[ room.id ] = here
+					}
+				}
+				expect( monks ).toBe( { "fen:cloister": 1, "fen:refectory": 2, "fen:dormitory": 1, "fen:nave": 1 } )
+			} )
+
 			it( "has a safe hut at its edge where a fowler sells potions and a step above the pedlar", function() {
 				var hut = variables.world.getRoom( "fen:fowlerhut" )
 				expect( hut.safe ).toBeTrue()

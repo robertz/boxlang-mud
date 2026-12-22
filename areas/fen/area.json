@@ -825,7 +825,7 @@
 		{
 			"mob": "monk",
 			"room": "cloister",
-			"max": 2
+			"max": 1
 		},
 		{
 			"mob": "monk",
@@ -845,7 +845,7 @@
 		{
 			"mob": "monk",
 			"room": "nave",
-			"max": 2
+			"max": 1
 		},
 		{
 			"mob": "abbot",
