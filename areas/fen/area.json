@@ -110,10 +110,20 @@
 		{
 			"id": "dormitory",
 			"name": "The Dormitory",
-			"description": "Rows of stone cells without doors, each with a pallet rotted to slime. A stair, narrow and steep, climbs up inside the wall towards the bell. The cloister is back to the east.",
+			"description": "Rows of stone cells without doors, each with a pallet rotted to slime. A stair, narrow and steep, climbs up inside the wall towards the bell. A low doorway opens west, and the air that comes through it is warm. The cloister is back to the east.",
 			"exits": {
 				"east": "cloister",
+				"west": "warminghouse",
 				"up": "belltower"
+			}
+		},
+		{
+			"id": "warminghouse",
+			"name": "The Warming-house",
+			"description": "The one room where the brothers were allowed a fire, and it is still lit: a bank of peat glowing in a wide hearth, with nobody by to feed it. The flood has stopped at the sill as if it had been told to. The benches along the wall are dry. The dormitory lies back to the east.",
+			"safe": true,
+			"exits": {
+				"east": "dormitory"
 			}
 		},
 		{

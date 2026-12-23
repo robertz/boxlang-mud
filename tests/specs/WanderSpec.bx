@@ -358,7 +358,7 @@ class extends="testbox.system.BaseSpec" {
 					for ( var mob in world.mobs().filter( ( mob ) => mob.wander > 0 ) ) {
 						expect( reFindNoCase( "brook|earth|in the light|den\b|\b(gorse|road|scree|slide|branch)\b", mob.long ) ).withContext( "#mob.long# reads right in any room" ).toBe( 0 )
 					}
-					expect( world.rooms().filter( ( room ) => room.safe && ![ "Kingsmouth", "Overwater" ].find( room.area ) ).map( ( room ) => room.id ).sort( "text" ) ).toBe( [ "barrows:camp", "crownlight:chapel", "fen:fowlerhut", "greywood:hut", "harrowdown:bothy", "heights:hut", "hollin:green", "hollin:kitchen", "longdusk:piperfire", "lychway:bearersrest", "smoulder:dugout", "stagroad:fence", "stagshorn:cave", "stagwater:lockhouse", "strand:boat", "strand:seastair", "threshold:kitchen", "undercrown:nook", "vesper:almshouse", "village:chapter", "village:drillyard", "village:dry", "village:inn", "village:readingroom", "village:temple", "wildwood:hut" ] )
+					expect( world.rooms().filter( ( room ) => room.safe && ![ "Kingsmouth", "Overwater" ].find( room.area ) ).map( ( room ) => room.id ).sort( "text" ) ).toBe( [ "barrows:camp", "crownlight:chapel", "fen:fowlerhut", "fen:warminghouse", "greywood:hut", "harrowdown:bothy", "heights:hut", "hollin:green", "hollin:kitchen", "longdusk:piperfire", "lychway:bearersrest", "smoulder:dugout", "stagroad:fence", "stagshorn:cave", "stagwater:lockhouse", "strand:boat", "strand:seastair", "threshold:kitchen", "undercrown:nook", "vesper:almshouse", "village:chapter", "village:drillyard", "village:dry", "village:inn", "village:readingroom", "village:temple", "wildwood:hut" ] )
 				} )
 
 				it( "lets only a few hunters roam, never in a crowd, and never gains or loses a monster", function() {

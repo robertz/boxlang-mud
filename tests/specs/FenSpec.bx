@@ -40,12 +40,12 @@ class extends="testbox.system.BaseSpec" {
 				variables.tiers = [
 					{ rooms: [ "logcauseway", "reeds", "fowlerhut", "mere", "islet" ], levels: [ 9, 10 ], aggressive: "some" },
 					{ rooms: [ "channel", "sunkroad", "lichyard", "gatehouse" ], levels: [ 10, 11 ], aggressive: "all" },
-					{ rooms: [ "cloister", "refectory", "dormitory", "belltower", "nave", "crypt" ], levels: [ 11, 12, 14 ], aggressive: "all" }
+					{ rooms: [ "cloister", "refectory", "dormitory", "warminghouse", "belltower", "nave", "crypt" ], levels: [ 11, 12, 14 ], aggressive: "all" }
 				]
 			} )
 
-			it( "lies south of the black tarn, fifteen rooms deep, and both sides say so", function() {
-				expect( variables.rooms.len() ).toBe( 15 )
+			it( "lies south of the black tarn, sixteen rooms deep, and both sides say so", function() {
+				expect( variables.rooms.len() ).toBe( 16 )
 				expect( variables.rooms[ 1 ].area ).toBe( "The Drowned Fen" )
 				expect( variables.world.getRoom( "barrows:tarn" ).exits.south ).toBe( "fen:logcauseway" )
 				expect( variables.world.getRoom( "fen:logcauseway" ).exits.north ).toBe( "barrows:tarn" )
@@ -87,10 +87,23 @@ class extends="testbox.system.BaseSpec" {
 				expect( monks ).toBe( { "fen:cloister": 1, "fen:refectory": 2, "fen:dormitory": 1, "fen:nave": 1 } )
 			} )
 
+			// Off the dormitory and not the nave: a mage or a cleric has nothing left
+			// for the sexton by then, and never saw the nave.
+			it( "has somewhere to rest in the abbey, a step from the foot of the sexton's stair", function() {
+				var refuge = variables.world.getRoom( "fen:warminghouse" )
+				expect( [ refuge.safe, refuge.waystone, refuge.mobs.len(), refuge.doors.count() ] ).toBe( [ true, false, 0, 0 ] )
+				expect( refuge.exits ).toBe( { east: "fen:dormitory" } )
+				var dormitory = variables.world.getRoom( "fen:dormitory" )
+				expect( dormitory.exits.west ).toBe( "fen:warminghouse" )
+				expect( dormitory.exits.up ).toBe( "fen:belltower" )
+				expect( fileRead( expandPath( "/help/help.json" ) ) ).toInclude( "warming-house" )
+				expect( fileRead( expandPath( "/README.md" ) ) ).toInclude( "warming-house" )
+			} )
+
 			it( "has a safe hut at its edge where a fowler sells potions and a step above the pedlar", function() {
 				var hut = variables.world.getRoom( "fen:fowlerhut" )
 				expect( hut.safe ).toBeTrue()
-				expect( variables.rooms.filter( ( room ) => room.safe ).len() ).toBe( 1 )
+				expect( variables.rooms.filter( ( room ) => room.safe ).map( ( room ) => room.id ).sort( "text" ) ).toBe( [ "fen:fowlerhut", "fen:warminghouse" ] )
 				var help = fileRead( expandPath( "./help/help.json" ) )
 				expect( help ).withContext( "help names the fowler among the shopkeepers" ).toInclude( "fowler in the fen" )
 				expect( help ).withContext( "help names the hut among the safe rooms" ).toInclude( "fowler's hut" )

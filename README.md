@@ -314,8 +314,8 @@ run down only while the character is in the game, and are saved with it.
 
 Out of a fight, hit points and mana come back a tenth at a time every
 half minute. In a safe room (the village inn and temple, the
-woodcutter's hut in the Greywood, the pedlar's camp in the Barrows, and
-the fowler's hut in the Drowned Fen, the green and the farm kitchen in
+woodcutter's hut in the Greywood, the pedlar's camp in the Barrows,
+the fowler's hut and the abbey's warming-house in the Drowned Fen, the green and the farm kitchen in
 Hollin Vale, and one room in each area on the
 north and east roads but the first, and in each on the road west, the lock-keeper's cottage on the Stag Water,
 the charcoal-burner's hut in the Wildwood,
